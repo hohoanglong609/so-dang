@@ -20,7 +20,7 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 ## Đang dở
 
 - C1 tới C15 đã sửa, mỗi lỗi một commit, có test trong `e2e/scene-mishaps.spec.ts` (riêng C5 không có test vì trình duyệt trên máy tính không có thanh công cụ co lại).
-- Đang chạy trọn `npm run check` và `npm run e2e` để lấy mốc, rồi giao một agent chưa viết mã soát SPEC mục 5 từng dòng và đọc lại phần vừa sửa.
+- Hai agent chưa viết mã đang soát: một soát SPEC mục 5 phần "Ba hình" (`bao-cao/dot-1/soat-spec5-a.md`), một soát phần "Chỉnh ngay trên hình" và đọc lại các bản sửa C1 tới C15 (`bao-cao/dot-1/soat-spec5-b.md`). Hai file đó ghi dần, bị ngắt thì đọc tiếp từ đó. Trong lúc soát có file tạm `pw.shared.config.ts` ở thư mục gốc và `e2e/tmp-spec5*`: xong thì xóa, không commit.
 
 ## Kết quả soát chéo
 
@@ -68,8 +68,9 @@ Chỉ iPhone thật trả lời được: vuốt mép có bị chặn thật kh�
 | `e2e/scene` WebKit | trước khi thêm `src/ve/warm.ts` | 14 trên 15. Đỏ: "mở hai màn chỉnh từ đủ bốn nơi", do test bấm Esc trước khi màn chỉnh nhận phím. Đã sửa test, **đã chạy lại 3 lần mỗi trình duyệt, xanh** |
 | Hai test mới về khựng trong `e2e/scene` | mới nhất | xanh trên cả hai trình duyệt |
 | `e2e/ai-lab`, hai trình duyệt | sau khi sửa B1 tới B4 | 26 trên 26 xanh |
-| `e2e/scene-mishaps` | mới nhất | C1, C2, C12 xanh trên cả hai trình duyệt. Còn lại đỏ, chưa sửa mã |
-| `npm run check` và `npm run e2e` trọn bộ | chưa chạy | chưa biết |
+| `e2e/scene-mishaps`, hai trình duyệt | sau khi sửa C1 tới C15 | xanh |
+| `npm run check` | sau khi sửa C1 tới C15 | xanh |
+| `npm run e2e` trọn bộ, hai trình duyệt | sau khi sửa C1 tới C15 | 105 xanh, 3 đỏ vì máy bận lúc chạy chung với agent soát: chờ hình quá 5 giây (2), cú chạm giả tới muộn (1). Đã sửa test cho khỏi phụ thuộc tốc độ máy, ba test đó chạy lại xanh. Phải chạy lại trọn bộ sau khi sửa kết quả soát |
 
 Tắt `npm run dev` trước khi chạy `npm run e2e`: Vite 8 chỉ cho mỗi thư mục mở một máy chủ.
 
