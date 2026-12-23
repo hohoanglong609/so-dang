@@ -35,7 +35,7 @@ Trạng thái: `chưa`, `đang làm`, `chờ kiểm thử`, `chờ soát`, `cầ
 | Đợt | Việc | Long xem gì | Trạng thái |
 | --- | --- | --- | --- |
 | 0 | Khung dự án, bộ máy vẽ, chỉnh dáng và chỉnh cách chụp trên hình, câu lệnh AI, màn mẫu, test nền | Trang thử chỉnh và trang mẫu trên iPhone | chờ Long thử |
-| [1](viec/dot-1.md) | Dữ liệu, AI và trang chấm, màn cảnh với ba hình | Cảnh mẫu trên iPhone, chấm 10 cảnh thật | chưa |
+| [1](viec/dot-1.md) | Dữ liệu, AI và trang chấm, màn cảnh với ba hình | Cảnh mẫu trên iPhone, chấm 10 cảnh thật | đang làm |
 | [2](viec/dot-2.md) | Trọn quy trình, thư viện, cài lên iPhone | Ra ngoài chụp thử | chưa |
 | [3](viec/dot-3.md) | So với mẫu, dáng của nhóm, sao lưu | Gửi bài cho bạn, nhập dáng mới | chưa |
 | [4](viec/dot-4.md) | Soát toàn bộ | Chụp thử 10 chỗ | chưa |
@@ -56,7 +56,34 @@ Ghi lỗi hoặc điều chưa ưng vào đây, hoặc nhắn thẳng cho Claude
 
 Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 
+**Đợt 1, màn cảnh**
+
+- "Tôi chụp xong rồi" chỉ đánh dấu đã chụp rồi quay về Chọn chỗ, vì So với mẫu thuộc đợt 3. "Lưu dáng này" cũng để đợt 3.
+- Các chỗ cùng một tấm ảnh xếp cạnh nhau, tấm có chỗ tốt nhất đứng đầu. Dải thẻ tự cuộn cho thẻ đang chọn vào giữa.
+- Câu "Dáng này cần ..." chỉ hiện khi dáng thật sự cần đồ dựa. Dáng ghi `khong` hoặc `loi_di` thì không nhắc.
+- Câu an toàn chỉ hiện với dáng tựa lan can.
+- Dấu "cỡ người có thể chưa đúng" mất khi người dùng kéo, chụm hoặc dùng phím mũi tên. Đổi dáng, lật người thì vẫn giữ.
+- Đổi chỗ, đổi hình không thêm bước vào nút lùi. Mở màn chỉnh thì có.
+- Máy bật Giảm chuyển động mà người dùng bấm Chạy tiếp thì các bước vẫn qua, mỗi bước hiện luôn hình cuối.
+- Cảnh chỉ có một tấm thì ẩn chữ "Tấm 1". Bài đã có bước dọn thì ẩn dòng "Dọn" trong bảng.
+- "Xóa cảnh" nằm cuối hình Chọn chỗ. Xóa cảnh mẫu rồi mở lại thì app dựng cảnh mẫu mới.
+- Máy hẹp 360 thì dòng nhắc kéo người xuống hai hàng.
+- Trang đầu giữ ba liên kết nhỏ tới các trang thử, đợt 2 sẽ thay cả trang này.
+
+**Đợt 1, dữ liệu và AI**
+
+- Ảnh lưu trong máy dạng dãy byte, không phải Blob: WebKit từ chối ghi Blob.
+- Dáng không ghi đồ dựa nào thì không được cộng 3 điểm khi người dùng chọn "Không có gì".
+- Một lần hỏi AI gọi nhiều nhất 3 lần, chung hạn 90 giây. Máy chủ báo lỗi 5xx thì nói "đang bận", báo hết giờ thì nói "trả lời quá lâu".
+- Người dùng tự dừng thì câu báo là "Đã dừng hỏi AI. Đang gợi ý từ thư viện." SPEC mục 9 chưa có câu này.
+- Trang chấm: lần đầu gửi ảnh phải bấm "Đồng ý, hỏi AI". Câu lỗi thay nửa sau "Đang gợi ý từ thư viện" bằng việc làm tiếp, vì trang đó không có gợi ý từ thư viện.
+- Trang chấm: thêm nút "Không chỗ nào đạt", để cảnh hỏng cũng được tính. Kết quả mẫu để riêng, không tính vào mốc.
+- Trang chấm: hỏi lại cùng một bộ ảnh thì vẫn cộng vào điểm, nhưng mốc 10 cảnh đếm theo số bộ ảnh khác nhau.
+
 ## Ý để sau
+
+- AI có trả về lời nhắc và câu tóm tắt cho cả cảnh. SPEC chưa nói hiện ở đâu nên app chưa hiện.
+- `recentScenes` đang đọc hết ảnh của các cảnh và trả về cả cảnh mẫu. Đợt 2 làm trang đầu thì nên quyết có ẩn cảnh mẫu không, và có cần bản đọc nhẹ không.
 
 ## Nhật ký
 
