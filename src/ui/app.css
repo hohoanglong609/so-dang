@@ -1133,9 +1133,10 @@ button {
 }
 
 /* ---------- Màn cảnh ---------- */
-/* Tính theo phần còn lại dưới thanh trạng thái, nên app đã cài và Safari ra cùng một cỡ hình như màn mẫu */
+/* Tính theo phần còn lại dưới thanh trạng thái, nên app đã cài và Safari ra cùng một cỡ hình như màn mẫu.
+   svh chứ không dvh: cuộn trang trong Safari thì thanh công cụ thu lại, dvh đổi theo từng nhịp và hình phải vẽ lại liên tục */
 .stage {
-  height: min(118vw, (100dvh - var(--top)) * 0.54);
+  height: min(118vw, (100svh - var(--top)) * 0.54);
   -webkit-touch-callout: none;
 }
 /* Máy hẹp thì dòng nhắc xuống hai hàng, không cụt chữ */
