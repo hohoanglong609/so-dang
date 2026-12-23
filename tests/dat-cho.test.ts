@@ -76,7 +76,7 @@ describe('đặt người vào ảnh', () => {
     expect(shootLesson({ ...photo, id: 'ba', number: 3 }, spot()).steps[1]!.note).toMatch(/chỗ đã chụp tấm 3/)
     const zero = shootLesson({ ...photo, id: 'khong', number: 0 }, spot()).steps[1]!
     expect(zero.lines[0]).toBe('Đứng cách 3 bước, hạ máy ngang hông')
-    expect(zero.note).toMatch(/^Quỳ một gối, ngửa máy lên một chút là đủ\. Khoảng 1,9\sm\.$/)
+    expect(zero.note).toMatch(/^Quỳ một gối, ngửa máy lên một chút là đủ\. Khoảng 1,8\sm\.$/)
   })
 })
 

@@ -4,7 +4,7 @@ import { groupByPhoto } from '../core/group-shots'
 import { newId } from '../core/id'
 import type { People } from '../ve'
 import { jpegSize, type NewPhoto } from './images'
-import { sampleScene } from './sample-scene'
+import { sampleScenes, type SampleScene } from './sample-scene'
 import type { CustomPose, PoseState, Scene, SceneShot, ScenePhoto, StoredImage } from './types'
 
 export type NewScene = { title?: string; people: People; note?: string; photos: NewPhoto[] }
@@ -152,37 +152,38 @@ export async function getImage(id: string): Promise<StoredImage | undefined> {
 /* ---------- Cảnh mẫu ---------- */
 /** Câu lỗi khi hỏng ở khúc tải ảnh mẫu. Lỗi khác là hỏng ở khúc cất vào máy */
 export const NO_SAMPLE_PHOTOS = 'Chưa tải được cảnh mẫu, kiểm tra mạng rồi thử lại'
-/** Dựng cảnh mẫu nếu chưa có hoặc đã xóa. Gọi bao nhiêu lần cũng một cảnh, chỗ đã kéo giữ nguyên */
-export async function ensureSampleScene(): Promise<string> {
-  if (await liveScene(SAMPLE_ID)) return SAMPLE_ID
-  const photos = await Promise.all(sampleScene.photos.map(loadSample)).catch((cause) => {
+/** Dựng cảnh mẫu nếu chưa có hoặc đã xóa. Gọi bao nhiêu lần cũng một cảnh, chỗ đã kéo giữ nguyên. id: khóa trong sampleScenes */
+export async function ensureSampleScene(id: string = SAMPLE_ID): Promise<string> {
+  if (await liveScene(id)) return id
+  const sample = sampleScenes[id]!,
+    photos = await Promise.all(sample.photos.map((p) => loadSample(p, sample))).catch((cause) => {
       throw new Error(NO_SAMPLE_PHOTOS, { cause })
     }),
     at = now(),
-    { title, people, place, shots } = sampleScene
+    { title, people, place, shots } = sample
   await db.transaction('rw', db.scenes, async () => {
     // Trong lúc tải ảnh có thể lượt gọi khác đã dựng xong và người dùng đã kéo
-    if (await liveScene(SAMPLE_ID)) return
+    if (await liveScene(id)) return
     await db.scenes.put({
-      id: SAMPLE_ID,
+      id,
       title,
       people,
       place,
       source: 'mau',
       photos,
-      shots: shots.map((s, i) => ({ ...s.spot, id: `${SAMPLE_ID}-${i + 1}`, photo: s.photo, doubtful: false })),
+      shots: shots.map((s, i) => ({ ...s.spot, id: `${id}-${i + 1}`, photo: s.photo, doubtful: false })),
       createdAt: at,
       updatedAt: at,
     })
   })
-  return SAMPLE_ID
+  return id
 }
-async function loadSample(path: string): Promise<RawPhoto> {
+async function loadSample(path: string, { focal35, horizon }: SampleScene): Promise<RawPhoto> {
   const answer = await fetch(import.meta.env.BASE_URL + path)
   if (!answer.ok) throw new Error(`${path}: ${answer.status}`)
   const bytes = await answer.arrayBuffer(),
     // Máy chủ có thể trả trang web thay cho file thiếu, nên phải nhìn đúng là JPEG
     size = jpegSize(new Uint8Array(bytes))
   if (!size) throw new Error(`${path}: không phải JPEG`)
-  return { id: newId(), blob: { bytes, type: 'image/jpeg' }, ...size, focal35: sampleScene.focal35, horizon: sampleScene.horizon }
+  return { id: newId(), blob: { bytes, type: 'image/jpeg' }, ...size, focal35, horizon }
 }
