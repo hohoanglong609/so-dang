@@ -19,7 +19,7 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 
 ## Đang dở
 
-- Soát chéo: đã giao ba agent chạy cùng lúc, chỉ đọc và bấm thử. Phần A và B đã có kết quả, ghi ở mục "Kết quả soát chéo". Hai góc SPEC mục 5 và bẫy iPhone mục 11 chưa có: phiên đứt trước khi ghi vào đây thì giao lại hai góc đó.
+- Soát chéo: đã giao ba agent chạy cùng lúc, chỉ đọc và bấm thử. Phần A và B, bẫy iPhone mục 11 đã có kết quả, ghi ở mục "Kết quả soát chéo". Góc SPEC mục 5 chưa có: phiên đứt trước khi ghi vào đây thì giao lại góc đó.
 - Không có file mã nào đang sửa dở. File tạm, không commit, xong thì xóa: `pw.shared.config.ts` ở thư mục gốc, `e2e/tmp-*`, `tests/tmp-*`.
 
 ## Kết quả soát chéo
@@ -34,6 +34,27 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 - [x] B4, nhẹ. Bấm Dừng lúc đang đặt người thì mất câu trả lời mà không báo gì. Chỉ đọc mã, chưa gặp lại.
 - [x] B5, nhẹ. Ảnh `man/17-cham-ai-ket-qua-6.jpg` và `-7.jpg` trùng nhau.
 - [x] T1. Test còn hở, phá mã mà test vẫn xanh: mốc 90 giây mặc định; điểm cộng của dáng thích và của đồ dựa; ngưỡng tiêu cự 0,5x; "có một chỗ muốn chụp theo" chỉ xét chỗ đầu; đếm cả cảnh chưa chấm.
+
+**Bẫy iPhone và mã màn hình.** Gặp lại trên cả hai trình duyệt, trừ chỗ ghi khác.
+
+- [ ] C1, **nặng**. `src/ui/edit/SpotBoard.tsx` `move`: chụm hai ngón rồi nhấc một ngón, ngón kia nhích 1 px thì người co về cỡ nhỏ nhất và bị lưu. Sửa: còn dưới hai ngón thì bỏ qua cho tới khi nhấc hết.
+- [ ] C2, **nặng**. `src/ui/edit/use-editing.ts`, `EditFrame.tsx`: chạm đúp "Chỉnh dáng" mở hai lần, "Xong" không đóng, phần chỉnh sau đó bị mất. Sửa: `open`, `close` xem địa chỉ thật, không xem `params` của lần vẽ trước.
+- [ ] C3, vừa. `EditFrame.tsx`: đang chỉnh mà iOS tải lại app thì mất phần đang chỉnh. Sửa: lưu cả khi màn bị ẩn; "Hủy" phải trả lại bản cũ.
+- [ ] C4, vừa. `SceneScreen.tsx` `save`: chỗ 1 lưu hỏng, chỗ 2 lưu được thì câu báo "Chưa lưu được" biến mất dù chỗ 1 vẫn chưa lưu.
+- [ ] C5, vừa. `app.css` `.stage` dùng `100dvh`: trong Safari thanh công cụ co lại thì hình đổi cỡ và vẽ lại. Sửa: `100svh`.
+- [ ] C6, vừa. `EditFrame.tsx`: chạm đúp "Hủy" thì lần thứ hai trúng nút lùi phía sau, văng ra khỏi cảnh.
+- [ ] C7, nhẹ. `App.tsx`: file mã của một màn không tải được thì trắng cả app.
+- [ ] C8, nhẹ. `SceneScreen.tsx`: xóa cảnh hỏng mà không báo.
+- [ ] C9, nhẹ. `SceneScreen.tsx`: máy hết chỗ lúc mở lần đầu mà lại bảo kiểm tra mạng.
+- [ ] C10, nhẹ. `AiLab.tsx`: hình lớn chưa chặn vuốt mép như màn cảnh.
+- [ ] C11, nhẹ. `SceneScreen.tsx`: bấm "Tôi chụp xong rồi" rồi bấm lùi ngay thì bị kéo lại vào cảnh.
+- [ ] C12, nhẹ. `SpotBoard.tsx`: chạm hai ngón không nhúc nhích thì mở Chỉnh dáng.
+- [ ] C13, nhẹ. `SceneScreen.tsx`: chữ tải quá 1,5 giây thì số trên hình giữ kiểu chữ dự phòng.
+- [ ] C14, nhẹ. `SceneScreen.tsx`: đổi hình thì bàn phím mất chỗ đang đứng.
+- [ ] C15, nhẹ. `app.css`: thanh tiến độ cao 28 px, SPEC mục 12 ghi nút cao ít nhất 44 px.
+- [ ] C16. Ảnh 48 triệu điểm ảnh bị mở ra ở cỡ gốc trước khi thu nhỏ (`src/data/images.ts`), chừng 195 MB. SPEC mục 11 ghi "Thu nhỏ ảnh khi giải mã". Chỉ iPhone thật mới biết có hỏng không.
+
+Chỉ iPhone thật trả lời được: vuốt mép có bị chặn thật không; quay lại từ Camera thì hình có bị trắng không; tải bảng chấm trong app đã cài có bị kẹt không; bộ nhớ với ảnh 24 và 48 triệu điểm ảnh.
 
 ## Test
 
