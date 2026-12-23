@@ -43,7 +43,7 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 - [x] C1, **nặng**. `src/ui/edit/SpotBoard.tsx` `move`: chụm hai ngón rồi nhấc một ngón, ngón kia nhích 1 px thì người co về cỡ nhỏ nhất và bị lưu. Sửa: còn dưới hai ngón thì bỏ qua cho tới khi nhấc hết.
 - [x] C2, **nặng**. `src/ui/edit/use-editing.ts`, `EditFrame.tsx`: chạm đúp "Chỉnh dáng" mở hai lần, "Xong" không đóng, phần chỉnh sau đó bị mất. Sửa: `open`, `close` xem địa chỉ thật, không xem `params` của lần vẽ trước.
 - [x] C3, vừa. `EditFrame.tsx`: đang chỉnh mà iOS tải lại app thì mất phần đang chỉnh. Sửa: lưu cả khi màn bị ẩn; "Hủy" phải trả lại bản cũ.
-- [ ] C4, vừa. `SceneScreen.tsx` `save`: chỗ 1 lưu hỏng, chỗ 2 lưu được thì câu báo "Chưa lưu được" biến mất dù chỗ 1 vẫn chưa lưu.
+- [x] C4, vừa. `SceneScreen.tsx` `save`: chỗ 1 lưu hỏng, chỗ 2 lưu được thì câu báo "Chưa lưu được" biến mất dù chỗ 1 vẫn chưa lưu.
 - [ ] C5, vừa. `app.css` `.stage` dùng `100dvh`: trong Safari thanh công cụ co lại thì hình đổi cỡ và vẽ lại. Sửa: `100svh`.
 - [ ] C6, vừa. `EditFrame.tsx`: chạm đúp "Hủy" thì lần thứ hai trúng nút lùi phía sau, văng ra khỏi cảnh.
 - [ ] C7, nhẹ. `App.tsx`: file mã của một màn không tải được thì trắng cả app.

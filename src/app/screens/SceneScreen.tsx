@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { buildFigure, changePose, isBuilt, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type OverviewPhoto, type Side, type Spot } from '../../ve'
+import { saveQueue } from '../../core/save-queue'
 import { leansOnRailing, neededProp, shootFacts } from '../../core/scene-text'
 import { SAMPLE_ID, deleteScene, ensureSampleScene, getScene, markDone, updateShot } from '../../data/db'
 import { openPhoto } from '../../data/overview'
@@ -150,14 +151,12 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
   const leave = () => navigate('/')
 
   /* ---------- Sửa chỗ đang chọn, lưu ngay ---------- */
+  const [store] = useState(() => saveQueue<Partial<SceneShot>>((id, patch) => updateShot(scene.id, id, patch), setUnsaved))
   const save = (spot: Spot, more: Partial<SceneShot> = {}): SceneShot => {
     const next: SceneShot = { ...shot, ...spot, ...more },
       { id, ...patch } = next
     onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === id ? next : s)) })
-    updateShot(scene.id, id, patch).then(
-      () => setUnsaved(false),
-      () => setUnsaved(true),
-    )
+    store(id, patch)
     return next
   }
   const learned = () => {
