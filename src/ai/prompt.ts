@@ -50,11 +50,11 @@ Với mỗi chỗ:
 - light: nguồn sáng chính ở phía nào theo ảnh: "trai", "phai", "truoc" (sau lưng người chụp), "sau" (sau lưng người mẫu), "deu" (sáng đều).
 - sun: kiểu nắng tại chỗ người đứng: "gat" (nắng gắt chiếu xiên, bóng đổ có mép rõ), "dinh" (nắng trưa rọi từ trên đỉnh đầu), "mem" (chỗ râm hoặc trời nhiều mây), "toi" (thiếu sáng, buổi tối, trong nhà ít đèn).
 - depth: cách làm cho tấm ảnh có chiều sâu, dựa vào một vật nhìn thấy trong chính ảnh đó. label là tên vật, viết thường, tối đa 24 ký tự. box_2d là khung bao vật đó. kind là một trong:
-  "duong_dan": lối đi, hàng gạch, hàng cột, lan can chạy từ gần ra xa. box_2d bao mặt lối đi, từ mép dưới ảnh tới chỗ nó khuất. Người đứng ngay trên lối đó, dùng dáng toan_than.
-  "khung_trong_khung": cổng vòm, khung cửa, hai thân cây đứng hai bên. box_2d bao cả viền khung. Người đứng phía sau khung một hai bước, ngay giữa lòng khung, dùng dáng toan_than.
-  "nen_xa": tòa tháp, ngọn núi, cổng chùa ở xa hơn người ít nhất 15 bước. box_2d bao trọn vật đó. Dùng dáng toan_than hoặc nua_nguoi.
+  "duong_dan": lối đi, hàng gạch, hàng cột, lan can chạy từ gần ra xa. box_2d bao mặt lối đi, từ mép dưới ảnh tới chỗ nó khuất. Người đứng ngay trên lối đó, dùng dáng có tu_the là dung hoặc di_chuyen.
+  "khung_trong_khung": cổng vòm, khung cửa, hai thân cây đứng hai bên. box_2d bao cả viền khung. Người đứng phía sau khung một hai bước, ngay giữa lòng khung, dùng dáng có tu_the là dung hoặc di_chuyen.
+  "nen_xa": tòa tháp, ngọn núi, cổng chùa ở xa hơn người ít nhất 15 bước. box_2d bao trọn vật đó. Người đứng lệch sang một bên của vật, dùng dáng toan_than hoặc nua_nguoi.
   "tien_canh": lá cây, bụi hoa, đèn lồng nằm giữa người chụp và người mẫu. box_2d bao vật đó. Người đứng sau vật đó hai ba bước, dùng dáng nua_nguoi hoặc can_mat.
-  "phan_chieu": vũng nước nông, sàn bóng, mặt đá ướt nằm ngay trước chân người. box_2d bao mặt nước. Người đứng chỗ khô, ngay sau mép nước phía xa, dùng dáng toan_than.
+  "phan_chieu": vũng nước nông, sàn bóng, mặt đá ướt nằm ngay trước chân người. box_2d bao mặt nước. Người đứng chỗ khô, ngay sau mép nước phía xa, dùng dáng có tu_the là dung hoặc di_chuyen.
   "tach_nen": tường, hàng rào, bụi cây mà người đứng cách ra được ba bước trở lên. box_2d bao phần nền sau người. Dùng khi không có cách nào ở trên.
   "khong": chỗ này không dùng cách nào. label để trống, box_2d là [0, 0, 0, 0].
 - low: true khi nên hạ máy ngang gối cho người cao hẳn lên: phía trên có trời, mái nhà, tán lá đẹp, còn phía sau ngang hông thì rối. Chỉ dùng với dáng toan_than đang đứng hoặc bước đi. Còn lại là false.
