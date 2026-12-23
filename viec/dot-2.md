@@ -12,7 +12,7 @@ Chia thành năm phiếu nhỏ, làm lần lượt. Mỗi phiếu một phiên C
 | [2-3](2-3.md) | Thư viện dáng, chín bố cục, chọn nhanh | Tìm dáng, chọn nhanh lúc mất mạng |
 | [2-4](2-4.md) | Nối và soát | Đi trọn quy trình ngoài đường |
 
-Chiều sâu và góc máy (SPEC mục 15) là phiếu 2-5, khung chat viết sau khi Long duyệt hình.
+Chiều sâu và góc máy (SPEC mục 15) là phiếu 2-5. Bộ máy vẽ và câu hỏi AI khung chat đã làm xong ngày 24/12/2026.
 
 Long đã xem AI chạy trên iPhone ngày 23/12/2026 và ưng, nên không chờ chấm đủ 10 cảnh. Chấm tiếp trong lúc dùng thật.
 
