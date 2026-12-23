@@ -3,8 +3,6 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, u
 import { createLessonPlayer, type LessonPlayer } from '../core/lesson-player'
 import type { Lesson } from '../ve'
 
-const LONGEST_FRAME = 120 // mili giây. Máy khựng lâu hơn thì hình đi tiếp từ chỗ cũ, không nhảy cóc
-
 const motion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null
 const useReducedMotion = () =>
   useSyncExternalStore(
@@ -48,7 +46,8 @@ export function useLesson(lesson: Lesson, start: LessonStart | null, hooks: Hook
     const l = loop.current
     const run = (now: number) => {
       l.frame = 0
-      const ms = l.last ? Math.min(LONGEST_FRAME, now - l.last) : 0,
+      // Giờ thật, như trang mẫu: máy khựng thì hình nhảy qua đoạn đó, mỗi bước vẫn dài đúng holdMs
+      const ms = l.last ? now - l.last : 0,
         was = [player.step, player.button].join()
       l.last = now
       const redraw = player.tick(ms)
@@ -78,7 +77,10 @@ export function useLesson(lesson: Lesson, start: LessonStart | null, hooks: Hook
         if (on) reasons.current.add(reason)
         else reasons.current.delete(reason)
         player.freeze(reason, on)
-        if (!on) wake()
+        if (on) return
+        // Trình duyệt ngừng gọi khung hình khi app bị ẩn: quãng nghỉ đó không tính vào bài
+        if (!reasons.current.size) loop.current.last = 0
+        wake()
       },
       [player, wake],
     ),

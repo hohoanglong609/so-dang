@@ -1,6 +1,6 @@
 // Những lỗi agent soát chéo tìm ra trên màn cảnh: mỗi bài giữ một lỗi không quay lại.
 import { expect, type Page } from '@playwright/test'
-import { button, cards, dialog, drag, lesson, open, places, ready, stage, steps, still, stored, test } from './scene-page'
+import { atStep, button, cards, dialog, drag, lesson, open, places, ready, stage, steps, still, stored, test } from './scene-page'
 
 type Finger = [kind: 'pointerdown' | 'pointermove' | 'pointerup', id: number, x: number, y: number]
 const fingers = (page: Page, list: Finger[]) =>
@@ -40,6 +40,32 @@ test('máy chậm thì mỗi bước của bài vẫn dài đúng bấy nhiêu g
   })
   expect(took).toBeGreaterThan(hold - 50)
   expect(took).toBeLessThan(hold + 1000)
+})
+
+test('ra khỏi app rồi quay lại: bài chạy tiếp từ chỗ cũ, không tính quãng đi vắng', async ({ page }) => {
+  await open(page)
+  await button(page, 'Tạo dáng').click()
+  await atStep(page, 'pose-1')
+  // Trình duyệt thật ngừng gọi khung hình khi app bị ẩn
+  await page.evaluate(async () => {
+    const frame = requestAnimationFrame.bind(window),
+      held: FrameRequestCallback[] = [],
+      show = (hidden: boolean) => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
+        document.dispatchEvent(new Event('visibilitychange'))
+      }
+    let away = true
+    window.requestAnimationFrame = (f) => frame((t) => (away ? held.push(f) : f(t)))
+    await new Promise((r) => setTimeout(r, 200))
+    show(true)
+    await new Promise((r) => setTimeout(r, 4000))
+    away = false
+    show(false)
+    held.forEach((f) => frame(f))
+  })
+  await page.waitForTimeout(150)
+  await atStep(page, 'pose-1')
+  await atStep(page, 'pose-2')
 })
 
 test('bấm Đổi dáng thì thấy trọn dải hình, ở cả ba cỡ máy', async ({ page }) => {
