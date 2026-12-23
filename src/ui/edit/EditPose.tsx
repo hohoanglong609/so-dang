@@ -42,6 +42,7 @@ export function EditPose({ photo, spot, onSave, onClose }: Props) {
       stage={editor}
       refresh={refresh}
       onSave={() => onSave(applyPoseEdit(from, editor))}
+      onRestore={() => onSave({ ...from, edit: from.edit })}
       onClose={onClose}
       views={[
         { id: 'photo', title: 'Trong ảnh' },

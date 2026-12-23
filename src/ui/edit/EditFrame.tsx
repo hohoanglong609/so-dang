@@ -11,6 +11,8 @@ interface Props {
   refresh: () => void
   /** Lưu lại. Gọi khi bấm Xong, và khi màn bị đóng bằng nút lùi hay cử chỉ vuốt: phần đã chỉnh không bao giờ mất vì lỡ tay */
   onSave: () => void
+  /** Trả về như lúc mở màn. Gọi khi bấm Hủy mà phần đang chỉnh đã được lưu tạm lúc ra khỏi app */
+  onRestore: () => void
   onClose: () => void
   /** Hai cách nhìn, nút nằm ở đáy hình */
   views: { id: string; title: string }[]
@@ -23,20 +25,31 @@ interface Props {
   warning?: string | null
   children: ReactNode
 }
-export function EditFrame({ title, stage, refresh, onSave, onClose, views, view, onView, beside, tip, warning, children }: Props) {
+export function EditFrame({ title, stage, refresh, onSave, onRestore, onClose, views, view, onView, beside, tip, warning, children }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null),
     loop = useRef<ReturnType<typeof runStage> | null>(null),
     dialog = useRef<HTMLDivElement>(null),
     save = useRef(onSave),
     settled = useRef(false), // đã bấm Xong hoặc đã bỏ
+    kept = useRef(false), // đã lưu tạm, bản trong máy không còn là bản lúc mở màn
     [asking, setAsking] = useState(false)
   save.current = onSave
-  useEffect(
-    () => () => {
-      if (!settled.current && stage.canUndo) save.current()
-    },
-    [stage],
-  )
+  useEffect(() => {
+    const keep = () => {
+        if (!settled.current && (stage.canUndo || kept.current)) save.current()
+      },
+      // Ra khỏi app thì iPhone có thể tải lại trang lúc nào không hay, không báo trước: lưu tạm ngay lúc này
+      hide = () => {
+        if (document.visibilityState !== 'hidden') return
+        keep()
+        kept.current ||= stage.canUndo
+      }
+    document.addEventListener('visibilitychange', hide)
+    return () => {
+      document.removeEventListener('visibilitychange', hide)
+      keep()
+    }
+  }, [stage])
   // Lỡ chạm Hủy thì chưa mất gì: phải chạm lần nữa trong ba giây
   useEffect(() => {
     if (!asking) return
@@ -46,6 +59,7 @@ export function EditFrame({ title, stage, refresh, onSave, onClose, views, view,
   const cancel = () => {
       if (stage.canUndo && !asking) return setAsking(true)
       settled.current = true
+      if (kept.current) onRestore()
       onClose()
     },
     done = () => {

@@ -47,6 +47,7 @@ export function EditShot({ photo, spot, onSave, onClose }: Props) {
       stage={editor}
       refresh={refresh}
       onSave={() => onSave(applyShotEdit(from, editor))}
+      onRestore={() => onSave({ ...from, shot: from.shot })}
       onClose={onClose}
       views={[
         { id: 'frame', title: 'Khung ngắm' },
