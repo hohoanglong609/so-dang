@@ -97,8 +97,10 @@ test('chỉnh cách chụp: kéo khung, đổi nút, đứng xa gần, bài các
   await button(page, 'Chỉnh cách chụp').click()
   await still(page)
   const first = await tell(page).innerText(),
-    b = (await page.locator('.board canvas').boundingBox())!
-  await drag(page, [b.x + b.width * 0.5, b.y + b.height * 0.5], [b.x + b.width * 0.5 - 56, b.y + b.height * 0.5])
+    b = (await page.locator('.board canvas').boundingBox())!,
+    // Từ giữa khung tới vạch một phần ba là một phần sáu bề rộng khung. Khung dọc 3:4, cao bằng sân trừ hai hàng nút
+    third = ((b.height - 122) * 0.75) / 6
+  await drag(page, [b.x + b.width * 0.5, b.y + b.height * 0.5], [b.x + b.width * 0.5 - third, b.y + b.height * 0.5])
   await still(page)
   await expect(button(page, 'Trái')).toHaveAttribute('aria-pressed', 'true')
   await expect(tell(page)).toContainText('vạch dọc bên trái')
