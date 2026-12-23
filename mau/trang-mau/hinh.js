@@ -390,16 +390,16 @@ export function doChup(anh, chup) {
     d0 = chup.may ? dangRieng(theoId[chup.id], D, chup.may) : theoId[chup.id],
     C = mayCuaAnh(anh, chup),
     S0 = laySau(anh, chup, d0),
-    // Khung đã tự kéo thì ba cách tự quyết khung thôi không dùng nữa
     caoM0 = khungCaoM(d0, D.mat.y, D.rong, 1.6, D.rongDau),
     // Tiền cảnh: máy phải đứng sau vật che góc. Vật nằm quá xa người thì khung nào cũng không với tới, bỏ cách này
     itNhat = S0?.loai === 'tien_canh' ? cachTienCanh(S0, anh, C) : 0,
     voi = !itNhat || kh || itNhat < cachDung({ ...d0, photo: { ...d0.photo, zoom: '3x' } }, caoM0).m * 1.7,
+    // Khung đã tự kéo thì ba cách tự quyết khung thôi không dùng nữa
     S = S0 && !(kh && S0.K.rieng) && voi ? S0 : null,
     d = S && !kh ? { ...d0, photo: { ...d0.photo, zoom: zoomSau(S, d0, caoM0, C.D, chup.may?.zoom, itNhat) } } : d0,
     caoCam = chup.may?.cao ?? S?.K.cao ?? (gocThap(chup, d0) ? 'ngang_goi' : caoMay(d0)),
     // Bài có hạ máy thì hình trong máy vẽ đúng theo độ cao mới: người nhìn từ dưới lên, đường chân trời hạ xuống
-    tam = S?.K.ha || (!S && !kh && gocThap(chup, d0)) ? (chup.may?.cao ? null : S?.K.tam) ?? CAO_MAY[caoCam] : null,
+    tam = S?.K.ha || (!S && gocThap(chup, d0)) ? (chup.may?.cao ? null : S?.K.tam) ?? CAO_MAY[caoCam] : null,
     goc = { tam, ha: tam ? kep(tam / C.cao0, 0.15, 1.35) : 1 },
     g = d.photo,
     [mx, my] = C.may(D.mat.x, D.mat.y, D.mat.z),

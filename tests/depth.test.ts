@@ -124,6 +124,12 @@ describe('bài chụp theo từng cách', () => {
     // Gần hơn hai mét thì chân phình to
     expect(facts(s).meters).toBeGreaterThanOrEqual(1.99)
   })
+  it('góc thấp mà tự kéo khung: vẫn toàn thân thì máy vẫn thấp, vào sát nửa người thì thôi', () => {
+    const low: Spot = { ...at('nen_xa'), depth: null, low: true },
+      height = (h: number) => facts({ ...low, shot: { frame: { height: h, faceX: 0.5, faceY: 0.33 } } }).cameraHeight
+    expect(height(2.7)).toBe('ngang_goi')
+    expect(height(1.3)).not.toBe('ngang_goi')
+  })
   it('ngược sáng và chỗ tối thì có thêm bước lấy sáng', () => {
     const s: Spot = { ...at('nen_xa'), depth: null }
     expect(kinds({ ...s, light: 'sau', sun: 'mem' })).toContain('sang')
