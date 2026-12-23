@@ -5,7 +5,7 @@ import { THU_VIEN } from './du-lieu.js'
 import { benHop } from './bo-cuc.js'
 import { tiLe, caoCamBien, caoMay, khungCaoM, cachDung, diMayBuoc, BUOC } from './tinh-khung.js'
 import { catDuoi, dangRieng } from './khung-rieng.js'
-import { cachTienCanh, cotNen, denCua, doBong, hoaCanh, khungSau, laySau, phongNen, zoomSau } from './chieu-sau.js'
+import { cachTienCanh, cotNen, cotTienCanh, denCua, doBong, hoaCanh, khungSau, laySau, phongNen, zoomSau } from './chieu-sau.js'
 
 export const CHU = "'Be Vietnam Pro', system-ui, sans-serif"
 export const M = { nen: '#10202F', khung: '#FFD34D', nhan: '#A63D60', nhat: '#FBE6EC', muc: '#2B2328', don: '#FF6B5E', sang: '#FFF3C4' }
@@ -467,7 +467,7 @@ export function doChup(anh, chup) {
   if (g.framing === 'toan_than') cao = max(cao, ((b[3] - my) / (2 / 3)) * 1.05, (my - b[1]) * 3 * 1.05, (b[2] - b[0]) / 0.9 / a)
   // Kéo nền lại gần: đặt người ở cột nào thấy được vật phía sau nhiều nhất
   const benNen = S?.loai === 'nen_xa' ? cotNen(S, { b, m: { x: mx }, rong: cao * a, phong: phongNen(C.D, cachDung(d, cao / km).m) }) : null,
-    benChon = chup.ben ?? benNen ?? benHop(d, chup),
+    benChon = chup.ben ?? benNen ?? (itNhat && S ? cotTienCanh(S, mx, benHop(d, chup)) : benHop(d, chup)),
     cot = { giua: 0.5, trai: 1 / 3, phai: 2 / 3 }[benChon]
   let rongThem = false
   // Đứng đúng cột đã chọn mà bàn tay hay một bên người thò ra ngoài khung thì lùi thêm cho đủ, không dời người khỏi cột. Phải lùi quá xa mới chịu dời
@@ -500,8 +500,10 @@ export function doChup(anh, chup) {
       }
     }
   }
-  if (S && itNhat) {
-    const co = itNhat / cachDung(d, cao / km).m
+  // Tiền cảnh: lùi cho đủ để đứng sau vật che góc. Máy ngang gối: lùi cho đủ 2 mét, gần hơn thì chân phình to
+  const phaiXa = S && itNhat ? itNhat : !S && goc.tam && caoCam === 'ngang_goi' ? 2 : 0
+  if (phaiXa) {
+    const co = phaiXa / cachDung(d, cao / km).m
     if (co > 1.02) {
       cao *= min(co, 1.8)
       rongThem = true

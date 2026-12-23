@@ -108,7 +108,8 @@ export function laySau(anh, chup, d) {
 export function cachTienCanh(S, anh, C) {
   const yh = (anh.chanTroi ?? 0.5) * anh.h,
     y = S.hop[3] - yh,
-    vat = y > 0.04 * anh.h ? min(C.D, (C.cao0 * C.f) / y) : C.D / 2 // cành lá treo trên cao, không biết cách bao xa: coi như ở giữa máy và người
+    chan = y > 0.04 * anh.h ? min(C.D, (C.cao0 * C.f) / y) : C.D / 2, // cành lá treo trên cao, không biết cách bao xa: coi như ở giữa máy và người
+    vat = S.hop[3] > anh.h * 0.985 ? min(chan, 2.1) : chan // gốc vật nằm ngoài ảnh thì nó còn gần máy hơn mép dưới của ảnh
   return max(0.6, C.D - vat + 0.35)
 }
 // Zoom hợp với cách này. Phải lùi quá xa chỗ đã chụp tấm tổng quát thì bớt một nấc, vì sau lưng có khi không còn chỗ
@@ -168,6 +169,9 @@ export function cotNen(S, { b, m, rong, phong }) {
   }
   return tot.ben
 }
+
+/** Tiền cảnh nằm bên nào thì che góc bên đó, nên người đứng ở giữa hoặc ở bên kia. ben: cột mà dáng này hay đứng */
+export const cotTienCanh = (S, mx, ben) => (ben === ((S.hop[0] + S.hop[2]) / 2 < mx ? 'trai' : 'phai') ? 'giua' : ben)
 
 /* ---------- Nắng ---------- */
 const HUONG = { trai: [-0.55, 0.72, 0.62], phai: [0.55, 0.72, 0.62], truoc: [-0.16, 0.7, 0.8], sau: [0.42, 0.66, -0.62], deu: [-0.3, 0.86, 0.6] }
@@ -273,14 +277,17 @@ export function vePhong(x, anh, V, kv, m, neo, ha = 1) {
     }
   }
   // Mặt sàn: r là khoảng cách cũ từ máy tới hàng sàn này, chia cho khoảng cách cũ tới người
-  const dai = max(1.5 / kv, (V[3] - V[1]) / 260)
+  const dai = max(1.5 / kv, (V[3] - V[1]) / 260),
+    day = anh.h - ch - 1,
+    // Từ hàng này trở xuống là chỗ sát chân máy, tấm ảnh không chụp tới: lật mặt sàn lại, giữ nguyên nhịp ở mép ảnh nên đường gạch vẫn thẳng
+    het = F / day + m - 1 > 0 ? (F * ha * m) / (F / day + m - 1) : 1e6,
+    nhip = (day * day * ha * m) / (het * het)
   for (let y = max(V[1], ch2); y < V[3]; y += dai) {
-    const o = y + dai / 2 - ch2,
-      r = (F * ha * m) / o + 1 - m
-    let cu = r > 0.02 ? F / r : 1e6
-    const day = anh.h - ch - 1
-    if (cu > day) cu = max(day * 0.5, day - ((cu - day) % (day * 0.5))) // hết ảnh ở phía dưới
-    const k = kep(o / (cu * ha), min(m, 0.4), max(m, 2.6)),
+    const o = y + dai / 2 - ch2
+    let cu = o < het ? F / ((F * ha * m) / o + 1 - m) : (o - het) * nhip
+    if (o >= het) cu = day - abs(((cu + day * 0.5) % day) - day * 0.5)
+    cu = max(cu, 0.5)
+    const k = kep(o / (cu * ha), min(m, 0.4), max(m, 4)),
       h1 = max(0.6, min(dai / (k * ha), 12 * dai))
     ve(kep(ch + cu - h1 / 2, 0, anh.h - h1), h1, y, dai, k)
   }

@@ -9,7 +9,7 @@ import { nenMoi } from '../src/ve/may/chieu-sau.js'
 import { changePose, moveSpot, poseLesson, poses, shootLesson, type Box, type DepthKind, type OverviewPhoto, type Spot } from '../src/ve'
 
 const photo = (number = 1): OverviewPhoto => ({ id: `den-${number}`, image: null as never, width: 1200, height: 1600, focal35: 24, horizon: 0.5, number })
-const at = (kind: DepthKind): Spot => depthScene.shots.find((s) => s.spot.depth!.kind === kind)!.spot
+const at = (kind: DepthKind): Spot => depthScene.shots.find((s) => s.spot.depth?.kind === kind)!.spot
 const kinds = (s: Spot) => shootLesson(photo(), s).steps.map((b) => b.kind)
 const facts = (s: Spot) => shootLesson(photo(), s).facts
 
@@ -74,7 +74,7 @@ describe('đọc chiều sâu, nắng, góc thấp từ AI', () => {
 describe('bài chụp theo từng cách', () => {
   it.each<[DepthKind, string, string[], string]>([
     ['tach_nen', 'Tách khỏi nền', ['dung', 'may', 'zoom', 'sau', 'vach', 'cot', 'bam'], '2x'],
-    ['tien_canh', 'Tiền cảnh che góc', ['dung', 'may', 'zoom', 'sau', 'vach', 'lech', 'bam'], '3x'],
+    ['tien_canh', 'Tiền cảnh che góc', ['dung', 'may', 'zoom', 'sau', 'vach', 'cot', 'bam'], '3x'],
     ['duong_dan', 'Đường dẫn vào người', ['dung', 'may', 'zoom', 'sau', 'cot', 'bam'], '1x'],
     ['khung_trong_khung', 'Khung trong khung', ['dung', 'may', 'zoom', 'sau', 'sang', 'bam'], '1x'],
     ['nen_xa', 'Kéo nền lại gần', ['dung', 'may', 'zoom', 'chan', 'sau', 'bam'], '3x'],
@@ -103,6 +103,15 @@ describe('bài chụp theo từng cách', () => {
       plant = (cao0 * f) / (s.depth!.box![2] * 1.6 - 800)
     expect(shootLesson(p, s).facts.meters).toBeGreaterThan(D - plant)
   })
+  it('tiền cảnh nằm bên nào thì che góc bên đó, người không đứng cùng bên', () => {
+    const s = at('tien_canh'),
+      a = shootLesson(photo(), s)
+    expect(a.steps.find((b) => b.kind === 'sau')!.note).toContain('che góc dưới bên trái')
+    expect(a.facts.side).toBe('giua')
+    const other = shootLesson(photo(), { ...s, depth: { ...s.depth!, box: [680, 605, 1000, 1000] } })
+    expect(other.steps.find((b) => b.kind === 'sau')!.note).toContain('che góc dưới bên phải')
+    expect(other.facts.side).toBe('trai')
+  })
   it('cành lá rủ từ trên xuống thì che góc trên', () => {
     const s: Spot = { ...at('tien_canh'), depth: { kind: 'tien_canh', label: 'cành lá', box: [0, 600, 300, 1000] } }
     expect(shootLesson(photo(), s).steps.find((b) => b.kind === 'sau')!.note).toContain('che góc trên bên phải')
@@ -112,6 +121,8 @@ describe('bài chụp theo từng cách', () => {
     expect(facts(s).cameraHeight).toBe('ngang_goi')
     expect(shootLesson(photo(), s).steps[1]!.lines[0]).toContain('để máy ngang gối')
     expect(facts({ ...s, poseId: 'nhin-qua-vai' }).cameraHeight).toBe('ngang_mat')
+    // Gần hơn hai mét thì chân phình to
+    expect(facts(s).meters).toBeGreaterThanOrEqual(1.99)
   })
   it('ngược sáng và chỗ tối thì có thêm bước lấy sáng', () => {
     const s: Spot = { ...at('nen_xa'), depth: null }

@@ -1,8 +1,8 @@
-// Cảnh mẫu thứ hai: mỗi chỗ một cách tạo chiều sâu. Đi hết từng bước của cả sáu bài, chỉnh, kéo người đi chỗ khác.
+// Cảnh mẫu thứ hai: sáu cách tạo chiều sâu và một góc máy thấp. Đi hết từng bước của cả bảy bài, chỉnh, kéo người đi chỗ khác.
 import { expect, type Page } from '@playwright/test'
 import { atStep, button, cards, dialog, ready, say, stage, steps, test } from './scene-page'
 
-const LESSONS = ['Kéo nền lại gần', 'Đường dẫn vào người', 'Khung trong khung', 'Tiền cảnh che góc', 'Tách khỏi nền', 'Soi bóng nước']
+const LESSONS = ['Kéo nền lại gần', 'Đường dẫn vào người', 'Khung trong khung', 'Tiền cảnh che góc', 'Tách khỏi nền', 'Toàn thân cao hơn', 'Soi bóng nước']
 const title = (page: Page) => page.getByRole('heading', { name: /^Bố cục: / }),
   called = (name: string) => `Bố cục: ${name.toLowerCase()}`
 const open = async (page: Page, cho: number, hinh: 'canh' | 'chup') => {
@@ -23,15 +23,15 @@ const glance = (page: Page) =>
   })
 const apart = (a: number[], b: number[]) => a.reduce((n, v, i) => n + Math.abs(v - b[i]!), 0) / a.length
 
-test('trang đầu mở được cảnh góc máy, đủ sáu chỗ trên bốn tấm', async ({ page }) => {
+test('trang đầu mở được cảnh góc máy, đủ bảy chỗ trên bốn tấm', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Góc máy, nắng và chiều sâu' }).click()
   await atStep(page, 'shoot-0')
   await expect(title(page)).toHaveText(called(LESSONS[0]!))
   await button(page, 'Chọn chỗ').click()
-  await expect(cards(page)).toHaveCount(6)
-  await expect(cards(page).locator('span')).toHaveText(['Tấm 1', 'Tấm 1', 'Tấm 2', 'Tấm 3', 'Tấm 3', 'Tấm 4'])
-  await expect(page.locator('.results canvas[data-ready="1"]')).toHaveCount(6)
+  await expect(cards(page)).toHaveCount(7)
+  await expect(cards(page).locator('span')).toHaveText(['Tấm 1', 'Tấm 1', 'Tấm 2', 'Tấm 3', 'Tấm 3', 'Tấm 4', 'Tấm 4'])
+  await expect(page.locator('.results canvas[data-ready="1"]')).toHaveCount(7)
   await button(page, 'Về trang Cảnh').click()
   // Cảnh mẫu không nằm trong danh sách cảnh của người dùng
   await expect(page.getByText('Cảnh đã mở')).toHaveCount(0)
