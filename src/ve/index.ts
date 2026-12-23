@@ -10,6 +10,7 @@ import { DANG } from './may/dang.js'
 import { moChinh } from './may/ve-chinh.js'
 import { moChinhChup } from './may/chinh-chup.js'
 import { THU_VIEN } from './may/du-lieu.js'
+import { createWarmer, type Frame } from './warm'
 import type { AnhMay, ChoMay, MayRieng } from './may/kieu.js'
 import type {
   Box,
@@ -229,9 +230,24 @@ const step = (b: { loai: string; ten?: string; chu?: string; phu?: string; dong?
   seconds: b.dai,
   holdMs: b.ms,
 })
+/** Giấy nháp để vẽ thử. Xong là trả bộ nhớ ngay, iPhone không tự dọn kịp */
+function onScratch(width: number, height: number, draw: (ctx: CanvasRenderingContext2D) => void): void {
+  const c = document.createElement('canvas')
+  c.width = width
+  c.height = height
+  const x = c.getContext('2d')
+  if (x) draw(x)
+  c.width = c.height = 0
+}
 /** Bài cho người mẫu: từ đứng thẳng đơ, từng phần chuyển vào dáng */
 export function poseLesson(spot: Spot): Lesson {
-  const bai = soanDang(toSpot(spot))
+  const bai = soanDang(toSpot(spot)),
+    last = bai.buoc.length - 1,
+    // Bộ máy tự làm trước phần chuyển dáng, còn thiếu hình mở đầu của mỗi bước và hình cuối bài
+    warm = createWarmer<FigureStyle>(
+      (i): Frame[] => (i >= last ? [] : i + 1 === last ? [[last, 0], [last, 99]] : [[i + 1, 0]]),
+      ([i, s], w, h, o) => onScratch(w, h, (x) => bai.ve(x, w, h, { i, s, goc: o.angle ?? 0, kieu: o.figure ?? 'mau', u: w / 390 })),
+    )
   return {
     kind: 'pose',
     title: bai.d.title,
@@ -241,14 +257,19 @@ export function poseLesson(spot: Spot): Lesson {
     clampAngle: (a) => a,
     draw: (ctx, width, height, o) =>
       bai.ve(ctx, width, height, { i: o.step, s: o.time, goc: o.angle ?? 0, kieu: o.figure ?? 'mau', nhap: o.draft ?? false, u: width / 390 }),
-    prepare: (i, width, height, o) => bai.chuan(i, { w: width, h: height, goc: o.angle ?? 0, kieu: o.figure ?? 'mau', u: width / 390 }),
+    prepare: (i, width, height, o) =>
+      warm(i, width, height, o) || bai.chuan(i, { w: width, h: height, goc: o.angle ?? 0, kieu: o.figure ?? 'mau', u: width / 390 }),
   }
 }
 /** Bài cho người chụp: đừng làm gì, đứng đâu, cầm máy sao, zoom mấy, canh vạch nào, bấm lúc nào */
 export function shootLesson(photo: OverviewPhoto, spot: Spot): ShootLesson {
   const bai = soanChup(toPhoto(photo), toSpot(spot)),
     Q = bai.Q,
-    g = Q.d.photo
+    g = Q.d.photo,
+    warm = createWarmer<FigureStyle>(
+      (i): Frame[] => (i + 1 < bai.buoc.length ? [[i + 1, 0], [i + 1, 99]] : []),
+      ([i, s], w, h, o) => onScratch(w, h, (x) => veBuoc(x, w, h, bai, { i, s, goc: o.angle ?? 34, kieu: o.figure ?? 'mau' })),
+    )
   return {
     kind: 'shoot',
     title: bai.ten,
@@ -266,7 +287,7 @@ export function shootLesson(photo: OverviewPhoto, spot: Spot): ShootLesson {
         chu: o.labels ?? true,
         nhap: o.draft ?? false,
       }),
-    prepare: () => false,
+    prepare: warm,
     facts: {
       compositionId: bai.ma,
       framing: g.framing,
