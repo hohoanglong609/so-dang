@@ -21,7 +21,7 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 
 - C1 tới C15 đã sửa, mỗi lỗi một commit, có test trong `e2e/scene-mishaps.spec.ts` (riêng C5 không có test vì trình duyệt trên máy tính không có thanh công cụ co lại).
 - Hai agent chưa viết mã đã soát xong SPEC mục 5: `bao-cao/dot-1/soat-spec5-a.md`, `bao-cao/dot-1/soat-spec5-b.md`. D1 tới D12 đã sửa, test ở `tests/edit-saved.test.ts` và `e2e/scene-review.spec.ts`. `npm run check` xanh sau D12.
-- D13 tới D17 (agent thấy thêm lúc thử lại) cũng đã sửa. Đang chạy trọn `npm run check` và `npm run e2e` lần cuối.
+- D13 tới D17 (agent thấy thêm lúc thử lại) cũng đã sửa. `npm run check` và `npm run e2e` trọn bộ đã xanh. Đang chụp lại màn hình.
 
 ## Kết quả soát chéo
 
@@ -98,6 +98,8 @@ Chỉ iPhone thật trả lời được: vuốt mép có bị chặn thật kh�
 | `e2e/scene-mishaps`, hai trình duyệt | sau khi sửa C1 tới C15 | xanh |
 | `npm run check` | sau khi sửa C1 tới C15 | xanh |
 | `npm run e2e` trọn bộ, hai trình duyệt | sau khi sửa C1 tới C15 | 105 xanh, 3 đỏ vì máy bận lúc chạy chung với agent soát: chờ hình quá 5 giây (2), cú chạm giả tới muộn (1). Đã sửa test cho khỏi phụ thuộc tốc độ máy, ba test đó chạy lại xanh. Phải chạy lại trọn bộ sau khi sửa kết quả soát |
+| `npm run check` | sau khi sửa D1 tới D18, mã cuối | xanh, 370 test |
+| `npm run e2e` trọn bộ, hai trình duyệt | sau khi sửa D1 tới D18, mã cuối | xanh, 140 trên 140 |
 
 Tắt `npm run dev` trước khi chạy `npm run e2e`: Vite 8 chỉ cho mỗi thư mục mở một máy chủ.
 
@@ -151,7 +153,6 @@ Cách đo: bản đã đóng gói, Chromium 390 × 844 không có card đồ h�
 
 ## Bước tiếp theo
 
-1. `npm run check`, rồi `npm run e2e` trọn bộ hai trình duyệt, không chạy gì khác cùng lúc.
-2. Chụp lại ảnh trong `dot-1/man/` cho màn nào đổi, bằng `dot-1/cong-cu/capture.spec.ts`.
-3. Viết nốt `dot-1/bao-cao.md` theo AGENTS mục 18, đánh dấu ô trong `viec/dot-1.md`, cập nhật `TASKS.md`: trạng thái `chờ kiểm thử`, một dòng nhật ký. Commit.
-4. Báo Long: làm được gì, mở thế nào, phần nào phải thử trên iPhone thật và với khóa AI thật.
+1. Chụp lại ảnh trong `dot-1/man/` cho màn nào đổi, bằng `dot-1/cong-cu/capture.spec.ts`.
+2. Viết nốt `dot-1/bao-cao.md` theo AGENTS mục 18, đánh dấu ô trong `viec/dot-1.md`, cập nhật `TASKS.md`: trạng thái `chờ kiểm thử`, một dòng nhật ký. Commit.
+3. Báo Long: làm được gì, mở thế nào, phần nào phải thử trên iPhone thật và với khóa AI thật.
