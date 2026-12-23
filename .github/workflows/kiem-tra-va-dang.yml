@@ -1,5 +1,5 @@
 # Mỗi yêu cầu gộp: kiểm kiểu, test, build, rồi bấm thử trên Chrome và WebKit.
-# Mỗi lần nhánh chính có mã mới: thêm bước đăng lên GitHub Pages, mở được bằng iPhone sau vài phút.
+# Mỗi lần nhánh chính có mã mới: build rồi đăng lên GitHub Pages, mở được bằng iPhone sau chừng hai phút.
 name: Kiểm tra và đăng
 on:
   pull_request:
@@ -19,12 +19,16 @@ jobs:
     name: Kiểm kiểu, test, build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      playwright: ${{ steps.ban.outputs.playwright }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
+      - id: ban
+        run: echo "playwright=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
       - run: npm ci
       - run: npm run check
       - uses: actions/upload-pages-artifact@v5
@@ -34,8 +38,13 @@ jobs:
 
   bam-thu:
     name: Bấm thử trên ${{ matrix.browser }}
+    # Nhánh chính chỉ nhận mã đã bấm thử ở yêu cầu gộp, nên không bấm lại: bản mới lên web ngay, không phải xếp hàng
+    if: github.event_name != 'push'
+    needs: ma
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # Máy có sẵn trình duyệt, đúng bản Playwright trong package-lock.json. Cài WebKit bằng apt có hôm mất 23 phút
+    container: mcr.microsoft.com/playwright:v${{ needs.ma.outputs.playwright }}-noble
     strategy:
       fail-fast: false
       matrix:
@@ -47,7 +56,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run e2e -- --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@v7
         if: failure()
