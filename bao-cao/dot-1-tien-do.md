@@ -63,7 +63,7 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 - [x] D5, vừa. `SceneScreen.tsx`: bấm "Đổi dáng" thì dải hình mở ở dưới mép màn hình.
 - [x] D6, nhẹ. `src/ve/index.ts`: Chỉnh cách chụp, nút "Về gốc" không hiện khi chỉ đổi cột từ hôm trước, và không tắt sau khi bấm.
 - [x] D7, nhẹ. `SpotBoard.tsx`: mở thẳng chỗ 2 hoặc 4 thì số trên đầu sai trong 0,2 tới 0,4 giây.
-- [ ] D8, nhẹ. `SceneScreen.tsx`: mở thẳng một bài thì nút cuối bài hiện sớm ở giữa màn rồi nhảy xuống.
+- [x] D8, nhẹ. `SceneScreen.tsx`: mở thẳng một bài thì nút cuối bài hiện sớm ở giữa màn rồi nhảy xuống.
 - [x] D9, nhẹ. `stage-loop.ts`: ngón tay dừng mà chưa nhấc thì tên kiểu tay và số độ còn là của 90 ms trước.
 - [ ] D10, nhẹ. `SceneScreen.tsx`: dấu đã chụp ghi hỏng thì không được ghi bù.
 - [ ] D11, nhẹ. `SceneScreen.tsx`: ảnh hỏng mà bấm Chỉnh dáng thì kẹt.

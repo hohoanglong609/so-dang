@@ -220,6 +220,7 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
           start={sided === shot}
           covered={editing !== null}
           tabs={tabs}
+          trouble={trouble}
           onLeave={leave}
           link={
             <button className="link" onClick={() => open(view)}>
@@ -228,7 +229,6 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
           }
           onSide={(side) => setSided(save(setSide(shot, side)))}
         >
-          {trouble}
           {view === 'dang' ? (
             <button className="btn main big" style={{ marginTop: 16 }} onClick={() => goTo({ hinh: 'chup' })}>
               Đưa máy cho người chụp
@@ -375,12 +375,14 @@ interface LessonViewProps {
   start: boolean
   covered: boolean
   tabs: ReactNode
+  trouble: ReactNode
   link: ReactNode
+  /** Nút cuối bài */
   children: ReactNode
   onSide: (side: Side) => void
   onLeave: () => void
 }
-function LessonView({ kind, shot, photo, start, covered, tabs, link, children, onSide, onLeave }: LessonViewProps) {
+function LessonView({ kind, shot, photo, start, covered, tabs, trouble, link, children, onSide, onLeave }: LessonViewProps) {
   // Dựng người mẫu mất 0,1 đến 0,4 giây: cho hiện nút vừa bấm trước đã rồi mới dựng
   const [built, setBuilt] = useState(() => isBuilt(shot)),
     ready = built && (kind === 'dang' || photo !== null)
@@ -402,7 +404,7 @@ function LessonView({ kind, shot, photo, start, covered, tabs, link, children, o
       <>
         <Stage onLeave={onLeave}>{null}</Stage>
         {tabs}
-        {children}
+        {trouble}
       </>
     )
   const warnings = [
@@ -442,6 +444,7 @@ function LessonView({ kind, shot, photo, start, covered, tabs, link, children, o
           </p>
         </>
       )}
+      {trouble}
       {children}
     </LessonPlayer>
   )
