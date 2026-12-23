@@ -1146,3 +1146,12 @@ button {
   white-space: normal;
   text-wrap: balance;
 }
+/* Vạch tiến độ nhìn mảnh nhưng vùng bấm cao 44 px: nới lên tới nút ba hình, xuống phần trống trên câu chữ */
+.bars button {
+  position: relative;
+}
+.bars button::after {
+  content: '';
+  position: absolute;
+  inset: -4px -2px -12px;
+}
