@@ -20,7 +20,8 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 ## Đang dở
 
 - C1 tới C15 đã sửa, mỗi lỗi một commit, có test trong `e2e/scene-mishaps.spec.ts` (riêng C5 không có test vì trình duyệt trên máy tính không có thanh công cụ co lại).
-- Hai agent chưa viết mã đã soát xong SPEC mục 5: `bao-cao/dot-1/soat-spec5-a.md`, `bao-cao/dot-1/soat-spec5-b.md`. Các lỗi cần sửa là D1 tới D12 bên dưới. Test viết sẵn ở `tests/edit-saved.test.ts` và `e2e/scene-review.spec.ts`: bài nào còn đỏ thì lỗi đó chưa sửa.
+- Hai agent chưa viết mã đã soát xong SPEC mục 5: `bao-cao/dot-1/soat-spec5-a.md`, `bao-cao/dot-1/soat-spec5-b.md`. D1 tới D12 đã sửa, test ở `tests/edit-saved.test.ts` và `e2e/scene-review.spec.ts`. `npm run check` xanh sau D12.
+- Agent soát thứ hai đang thử lại D1 tới D12, ghi vào mục "Soát lại bản sửa D" cuối `soat-spec5-b.md`. File tạm của agent là `e2e/tmp-spec5b-*`: còn sót thì xóa.
 
 ## Kết quả soát chéo
 
@@ -141,7 +142,8 @@ Cách đo: bản đã đóng gói, Chromium 390 × 844 không có card đồ h�
 
 ## Bước tiếp theo
 
-1. Giao một agent chưa viết mã soát SPEC mục 5 từng dòng và bấm thử đủ 5 chỗ. Chỉ đọc, không sửa. Agent dùng chung máy chủ `npm run dev` bằng `cong-cu/pw.shared.config.ts`: chép ra thư mục gốc, xong thì xóa. Có lỗi thì viết test đỏ trước rồi sửa.
-2. `npm run check`, rồi `npm run e2e` trọn bộ hai trình duyệt.
-3. Viết `bao-cao/dot-1/bao-cao.md` theo AGENTS mục 18, đánh dấu ô trong `viec/dot-1.md`, cập nhật `TASKS.md`: trạng thái `chờ kiểm thử`, "Đã tự quyết", "Ý để sau", một dòng nhật ký. Commit.
-4. Báo Long: làm được gì, mở thế nào, phần nào phải thử trên iPhone thật và với khóa AI thật.
+1. Đọc mục "Soát lại bản sửa D" trong `dot-1/soat-spec5-b.md`. Có lỗi thì viết test đỏ trước rồi sửa, mỗi lỗi một commit.
+2. `npm run check`, rồi `npm run e2e` trọn bộ hai trình duyệt, không chạy gì khác cùng lúc.
+3. Chụp lại ảnh trong `dot-1/man/` cho màn nào đổi, bằng `dot-1/cong-cu/capture.spec.ts`.
+4. Viết nốt `dot-1/bao-cao.md` theo AGENTS mục 18, đánh dấu ô trong `viec/dot-1.md`, cập nhật `TASKS.md`: trạng thái `chờ kiểm thử`, một dòng nhật ký. Commit.
+5. Báo Long: làm được gì, mở thế nào, phần nào phải thử trên iPhone thật và với khóa AI thật.
