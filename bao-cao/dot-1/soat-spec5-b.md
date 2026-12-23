@@ -195,3 +195,48 @@ Thấy: cả 5 thẻ trống, kể cả thẻ của tấm lành, sang chỗ 1 v�
 - **Bài đỏ 1.** `e2e/scene-mishaps.spec.ts:167` trên Chromium: đỏ 13 trên 20 lần. Bài bấm thẻ 2 rồi gõ mũi tên liền. Từ lúc bấm thẻ tới lúc chỗ 2 thành chỗ đang chọn mất 4 tới 30 mili giây, phím gõ trong lúc đó dời chỗ 1. Tay người không bấm kịp như vậy. Sửa ở bài thử: chờ canvas ghi "Chỗ 2" rồi mới gõ.
 - **Bài đỏ 2.** `e2e/edit.spec.ts:137` trên WebKit: đỏ 1 lần khi chạy cả bộ, chạy lặp thì đỏ 4 trên 5 lần chạy xong. Bài gõ Escape ngay khi màn chỉnh vừa hiện, lúc bàn phím còn ở canvas phía sau, nên Escape không tới. Chờ 50 mili giây thì 4 trên 4 lần đều đóng. iPhone không có phím này. Sửa ở `EditFrame.tsx` (đưa bàn phím vào màn chỉnh trước khi vẽ) hoặc ở bài thử.
 - Hai bài và `EditFrame.tsx` không đổi trong các bản sửa D. Chưa chạy hai bài trên bản 02b9c5b nên không biết trước đó có đỏ không.
+
+## Soát bốn bản sửa cuối (D13 tới D16)
+
+Người soát: agent chưa viết bốn bản này. Chỉ đọc và bấm thử trên bản `8e103bd`, Chromium 390 x 844 và WebKit cỡ iPhone 14, bằng bài thử tạm đã xóa. Chưa thử trên iPhone thật.
+
+Kết quả: D13, D15, D16 đạt. D14 đạt với cảnh một người, còn hở với cảnh nhóm ba người (lỗi 16, có từ trước). Không thấy lỗi mới do bốn bản này gây ra.
+
+### Lỗi còn lại
+
+**16. Vừa. Cảnh ba người: chạm vòng tròn có số của chỗ chưa chọn thì không chọn sang chỗ đó.** `src/ui/edit/SpotBoard.tsx:97` và `:100`. Gặp lại thật trên cả hai trình duyệt.
+Các bước: cảnh có `people` bằng 3, ba chỗ do `defaultSpots(3, ...)` tự đặt trên cùng một tấm. Chọn chỗ 1, chạm vòng tròn số 2 hoặc số 3 trên sàn (Chromium: điểm 86,365 và 304,365).
+Thấy: mở Chỉnh cách chụp của chỗ 1. Đang ở chỗ 2 chạm số 3, hay ở chỗ 3 chạm số 2, thì nhảy sang chỗ 1. Chỉ chạm số 1 là đúng: 2 trên 6 cặp.
+Đáng ra: chạm số nào chọn chỗ đó (SPEC, "Chạm người chưa chọn thì chọn").
+Lý do: nhóm chưa chọn không có thân để chạm nên vẫn xét bằng hộp, hộp của chỗ đang chọn xét trước và rộng trùm lên vòng tròn. Phần xét hộp này D14 giữ nguyên, nên lỗi có từ trước (đọc mã, chưa chạy lại bản cũ). Hướng sửa: xét vòng tròn trên sàn trước khi xét hộp.
+Vẫn chọn được bằng dải thẻ. Cảnh hai người với `defaultSpots(2, ...)`: đúng cả 6 cặp.
+
+### D13, màn chỉnh thôi vẽ khi không ai chạm: đạt
+
+- Đúng nguyên nhân: màn viết lại chữ rồi gọi vẽ lại, nay kiểu vẽ lại đó không báo ngược nữa. Mỗi thao tác chỉ còn một bản kỹ, không vẽ thêm trong 0,8 giây sau đó.
+- Chữ không đứng lại ở giá trị cũ. Làm ngẫu nhiên: bấm nút, kéo, kéo rồi giữ tay 0,7 giây, chụm, thước xoay, hoàn tác, làm lại, Về gốc, bị hủy giữa chừng, đổi cách nhìn, kéo xoay lúc đang chuyển sang 3D, đổi cỡ sân. Sau mỗi lần so chữ và nút với lúc ép màn viết lại: Chromium 220 lần, WebKit 120 lần, Chromium chậm 6 lần 50 lần, không lần nào lệch. Phép so có đối chứng: đổi sân mà không báo màn thì bắt được.
+- Hình luôn về `fine`, lâu nhất 1,0 giây trên Chromium, 1,3 giây trên WebKit, 3,7 giây khi máy chậm 6 lần. WebKit có một lần bản kỹ khác bản vẽ lại 3 điểm ảnh, mỗi điểm lệch 1 trên 255, mắt không thấy.
+- Đổi cỡ thử bằng cách đổi chiều cao sân, không phải xoay máy thật.
+
+### D14, chạm trúng thân ai thì là người đó: đạt với cảnh một người
+
+- Dời người 2 tới gần trùng người 1. Kéo từ chỗ hai thân chồng nhau, 3 điểm, chọn 1 rồi chọn 2: luôn dời người đang chọn. Kéo từ phần thân riêng của người kia: chỉ chuyển chọn, không dời ai.
+- Chạm số trên đầu: Chromium đúng cả hai người. WebKit, hai số gần đè lên nhau (tính ra cách chừng 13 điểm) thì người đang chọn được ưu tiên.
+- `hit` chỉ gọi một lần lúc đặt tay, không gọi lúc di. Đặt tay mất 0,5 tới 1,3 mili giây, lâu nhất 2,1. Mỗi lần di lâu nhất 0,5 trên Chromium, 1 trên WebKit.
+
+### D15, một tấm hỏng: đạt
+
+- Hỏng tấm 1, 2, 3, mở thẳng vào chỗ của tấm hỏng hoặc chỗ lành: mọi thẻ của tấm lành có hình, chỉ thẻ của tấm hỏng trống. Bấm 12 thẻ liên tục rồi dừng ở chỗ lành: sân có người, lời báo mất, nút chỉnh sáng lại.
+
+### D16, nhận phím trước khi vẽ: đạt
+
+- Đóng mở lung tung 80 vòng, 320 lượt (nút, chạm đúp, Escape, Xong, Hủy, lùi, tới; lượt nào rơi vào lúc nút không bấm được thì bỏ qua), mỗi trình duyệt: đường dẫn, màn chỉnh, khóa màn sau, khóa cuộn luôn khớp nhau, không lần nào kẹt.
+- Chỉnh rồi lùi, bấm mở lại sau 0, 5, 30 mili giây và ngay lúc màn vừa mất: phần đã chỉnh còn nguyên.
+- Chạm đúp nút mở và nút Xong: đúng một bước. Đóng xong phím về lại nút vừa bấm (WebKit về trang, vì Safari không đưa phím vào nút khi chạm).
+- Escape bấm trước khi màn kịp hiện (13 mili giây Chromium, 30 WebKit sau Enter) vẫn bị bỏ qua. Tay người không kịp như vậy, không tính là lỗi.
+
+### Chưa thử
+
+- iPhone thật: chụm bằng hai ngón thật, vuốt lùi từ mép, xoay máy, pin và nóng máy.
+- Cảnh nhóm do AI trả về thật, chỉ thử chỗ tự đặt.
+- Không chạy lại cả bộ `npm run check` và `npm run e2e`.
