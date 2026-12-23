@@ -285,7 +285,14 @@ function SpotView({ scene, index, photo, tabs, trouble, hint, changingPose, onCh
     here = useMemo(() => shots.map((s, i) => ({ s, i })).filter(({ s }) => s.photo === shot.photo), [shots, shot.photo]),
     spots = useMemo(() => here.map(({ s }) => s), [here]),
     choices = useMemo(() => poses.filter((p) => p.people === scene.people), [scene.people]),
-    [asking, setAsking] = useState(false)
+    [asking, setAsking] = useState(false),
+    // Dải hình mở ra ở dưới mép màn hình: vừa bấm mở thì cuộn tới. Quay lại từ hình khác thì trang vẫn ở đầu
+    strip = useRef<HTMLDivElement>(null),
+    wasOpen = useRef(changingPose)
+  useEffect(() => {
+    if (changingPose && !wasOpen.current) strip.current?.scrollIntoView({ block: 'nearest' })
+    wasOpen.current = changingPose
+  }, [changingPose])
   return (
     <>
       <Stage onLeave={onLeave}>
@@ -333,7 +340,11 @@ function SpotView({ scene, index, photo, tabs, trouble, hint, changingPose, onCh
           Lật người
         </button>
       </div>
-      {changingPose && <PoseStrip poses={choices} selected={shot.poseId} onPick={(id) => onSave(changePose(shot, id))} />}
+      {changingPose && (
+        <div ref={strip} style={{ scrollMarginBottom: 'calc(var(--bottom) + 8px)' }}>
+          <PoseStrip poses={choices} selected={shot.poseId} onPick={(id) => onSave(changePose(shot, id))} />
+        </div>
+      )}
       {asking ? (
         <div style={{ marginTop: 20 }}>
           <p>Xóa cảnh này cùng các chỗ đã chỉnh?</p>

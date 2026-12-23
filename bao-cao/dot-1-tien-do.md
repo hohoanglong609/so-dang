@@ -60,7 +60,7 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 - [x] D2, vừa. `SpotBoard.tsx`: chỗ 2, 3, 4 chạm khung vàng không mở được Chỉnh cách chụp, vì vùng chạm người là cả hộp bao.
 - [x] D3, vừa. `SpotBoard.tsx`: chụm hai ngón mà ngón đầu đặt ngoài người thì người bị kéo đi và lưu. Đặt yên hai ngón kiểu đó thì mở Chỉnh dáng.
 - [x] D4, vừa. `use-lesson.ts`: máy chậm thì mỗi bước của bài dài hơn `holdMs`, vì khung hình nào cũng chỉ tính tối đa 120 ms.
-- [ ] D5, vừa. `SceneScreen.tsx`: bấm "Đổi dáng" thì dải hình mở ở dưới mép màn hình.
+- [x] D5, vừa. `SceneScreen.tsx`: bấm "Đổi dáng" thì dải hình mở ở dưới mép màn hình.
 - [x] D6, nhẹ. `src/ve/index.ts`: Chỉnh cách chụp, nút "Về gốc" không hiện khi chỉ đổi cột từ hôm trước, và không tắt sau khi bấm.
 - [x] D7, nhẹ. `SpotBoard.tsx`: mở thẳng chỗ 2 hoặc 4 thì số trên đầu sai trong 0,2 tới 0,4 giây.
 - [ ] D8, nhẹ. `SceneScreen.tsx`: mở thẳng một bài thì nút cuối bài hiện sớm ở giữa màn rồi nhảy xuống.
