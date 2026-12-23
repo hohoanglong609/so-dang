@@ -1,7 +1,8 @@
 // Khung chung của hai màn chỉnh: hình lớn ở trên, nút Hủy, hoàn tác, Xong nằm trên hình, bảng điều khiển ở dưới.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { EditStage } from '../../ve'
+import { screenChanged } from './second-tap'
 import { runStage } from './stage-loop'
 
 interface Props {
@@ -50,6 +51,10 @@ export function EditFrame({ title, stage, refresh, onSave, onRestore, onClose, v
       keep()
     }
   }, [stage])
+  useLayoutEffect(() => {
+    screenChanged()
+    return screenChanged
+  }, [])
   // Lỡ chạm Hủy thì chưa mất gì: phải chạm lần nữa trong ba giây
   useEffect(() => {
     if (!asking) return

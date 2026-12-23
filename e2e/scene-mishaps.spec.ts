@@ -93,6 +93,29 @@ test('chạm đúp nút Hủy: lần chạm thứ hai không rơi trúng nút l�
   await expect(page.getByRole('link', { name: 'Xem thử với cảnh mẫu' })).toBeVisible()
 })
 
+test('chạm đúp nút mở màn chỉnh: lần chạm thứ hai không bấm trúng nút trong màn vừa mở', async ({ page }) => {
+  await open(page)
+  // Chạm vào chỗ mà màn chỉnh sẽ có nút Tay nằm đúng đó
+  await button(page, 'Chỉnh dáng').click()
+  await still(page)
+  const part = (await button(page, 'Tay').boundingBox())!
+  await button(page, 'Hủy').click()
+  await expect(dialog(page)).toHaveCount(0)
+  await page.evaluate((y) => {
+    const b = [...document.querySelectorAll<HTMLElement>('#root button')].find((b) => b.textContent === 'Chỉnh dáng')!
+    b.style.cssText = `position:fixed;left:0;top:${y}px;width:100%;height:44px;z-index:9`
+  }, part.y)
+  await page.waitForTimeout(500)
+  const tap = () => page.touchscreen.tap(part.x + part.width / 2, part.y + part.height / 2)
+  await tap()
+  await page.waitForTimeout(150)
+  await tap()
+  await still(page)
+  await expect(button(page, 'Tay')).toHaveAttribute('aria-pressed', 'false')
+  await tap()
+  await expect(page.getByRole('button', { name: /^Tay/ })).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('đang chỉnh mà iOS tải lại app: phần đã chỉnh vẫn còn', async ({ page }) => {
   await open(page)
   await button(page, 'Chỉnh dáng').click()
