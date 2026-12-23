@@ -58,7 +58,7 @@ export const sampleScene = {
 }
 
 const depth = (kind: DepthKind, label: string, box: Box) => ({ kind, label, box })
-/** Cảnh mẫu thứ hai: mỗi chỗ dạy một cách tạo chiều sâu, dưới nắng xiên */
+/** Cảnh mẫu thứ hai: sáu cách tạo chiều sâu và một góc máy thấp, dưới nắng xiên */
 export const depthScene: SampleScene = {
   title: 'Phố đèn lồng',
   people: 1,
@@ -104,6 +104,14 @@ export const depthScene: SampleScene = {
       stand: 'Đứng trước cửa gỗ, cách tường ba bước',
       camera: 'Đứng ngoài sân, quay về cửa gỗ',
       why: 'Cửa gỗ và tường vàng ấm màu, nắng xiên một bên mặt.',
+    }),
+    shot(3, 'dung-tay-dut-tui', 0.36, 0.7, {
+      light: 'truoc',
+      sun: 'gat',
+      low: true,
+      stand: 'Đứng giữa phố, qua khỏi vũng nước vài bước',
+      camera: 'Đứng cạnh vũng nước, quay về tòa tháp',
+      why: 'Hạ máy xuống thì người nổi hẳn lên nền trời.',
     }),
     shot(3, 'dung-ngua-mat-don-nang', 0.5, 0.731, {
       light: 'truoc',

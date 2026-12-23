@@ -265,14 +265,14 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 
 ## 15. Nắng, góc máy và chiều sâu [L]
 
-Long duyệt hình ngày 23/12/2026 và muốn đây là phần mạnh nhất của app. Hình đã duyệt: `mau/goc-may/*.jpg`. Bộ máy vẽ, câu hỏi AI và cảnh mẫu thứ hai (`/canh/mau-sau`, "Phố đèn lồng", mỗi chỗ một cách) khung chat đã làm xong. Phiếu 2-5 làm phần màn hình còn lại.
+Long duyệt hình ngày 23/12/2026 và muốn đây là phần mạnh nhất của app. Hình đã duyệt: `mau/goc-may/*.jpg`. Bộ máy vẽ, câu hỏi AI và cảnh mẫu thứ hai (`/canh/mau-sau`, "Phố đèn lồng": sáu chỗ cho sáu cách, thêm một chỗ góc máy thấp) khung chat đã làm xong. Phiếu 2-5 làm phần màn hình còn lại.
 
 **Sáu cách tạo chiều sâu.** Mỗi chỗ chụp dùng nhiều nhất một cách. AI chỉ chọn khi thấy vật đó trong ảnh và khoanh được nó. Không thấy thì ghi `khong`, bài chụp như thường.
 
 | Mã | Tên hiện trong app | AI chọn khi thấy | Người mẫu | Người chụp |
 | --- | --- | --- | --- | --- |
 | `tach_nen` | Tách khỏi nền | tường, hàng rào, bụi cây | đứng cách nền ba bước trở lên | bấm 2x, chuyển qua Chân dung |
-| `tien_canh` | Tiền cảnh che góc | lá, hoa, đèn lồng ở gần, hoặc cành lá rủ xuống | đứng sau vật đó hai ba bước | đứng ngay sau vật, bấm 2x hoặc 3x, cho nó che một góc |
+| `tien_canh` | Tiền cảnh che góc | lá, hoa, đèn lồng ở gần, hoặc cành lá rủ xuống | đứng sau vật đó hai ba bước | đứng ngay sau vật, bấm 2x hoặc 3x, cho nó che góc phía bên nó đang nằm |
 | `duong_dan` | Đường dẫn vào người | lối đi, hàng gạch, hàng cột | đứng ngay trên lối đó | để 1x, máy ngang hông, chừa mặt đường trước chân |
 | `khung_trong_khung` | Khung trong khung | cổng vòm, khung cửa, hai thân cây | qua khỏi khung một hai bước, ngay giữa | để 1x, máy ngang ngực, thấy trọn khung |
 | `nen_xa` | Kéo nền lại gần | tháp, núi, cổng chùa ở xa | đứng yên, lệch sang bên cho vật ló ra | lùi xa rồi bấm 3x; chỗ lùi không đủ thì 2x |
