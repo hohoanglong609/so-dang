@@ -19,9 +19,7 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 
 ## Đang dở
 
-- C1 tới C15 đã sửa, mỗi lỗi một commit, có test trong `e2e/scene-mishaps.spec.ts` (riêng C5 không có test vì trình duyệt trên máy tính không có thanh công cụ co lại).
-- Hai agent chưa viết mã đã soát xong SPEC mục 5: `bao-cao/dot-1/soat-spec5-a.md`, `bao-cao/dot-1/soat-spec5-b.md`. D1 tới D12 đã sửa, test ở `tests/edit-saved.test.ts` và `e2e/scene-review.spec.ts`. `npm run check` xanh sau D12.
-- D13 tới D17 (agent thấy thêm lúc thử lại) cũng đã sửa. `npm run check` và `npm run e2e` trọn bộ đã xanh. Đã chụp lại màn hình. Một agent đang soát bốn bản sửa cuối (D13 tới D16), kết quả ở cuối `dot-1/soat-spec5-b.md`.
+Không còn gì dở. Mọi lỗi soát ra ở mục dưới đã sửa, trừ C16 (đo trên iPhone ở đợt 2) và các chỗ trong `src/ve/may`. C5 không có test vì trình duyệt trên máy tính không có thanh công cụ co lại. D19 mới có test, chưa có agent khác xem.
 
 ## Kết quả soát chéo
 
@@ -102,8 +100,8 @@ Chỉ iPhone thật trả lời được: vuốt mép có bị chặn thật kh�
 | `e2e/scene-mishaps`, hai trình duyệt | sau khi sửa C1 tới C15 | xanh |
 | `npm run check` | sau khi sửa C1 tới C15 | xanh |
 | `npm run e2e` trọn bộ, hai trình duyệt | sau khi sửa C1 tới C15 | 105 xanh, 3 đỏ vì máy bận lúc chạy chung với agent soát: chờ hình quá 5 giây (2), cú chạm giả tới muộn (1). Đã sửa test cho khỏi phụ thuộc tốc độ máy, ba test đó chạy lại xanh. Phải chạy lại trọn bộ sau khi sửa kết quả soát |
-| `npm run check` | sau khi sửa D1 tới D18, mã cuối | xanh, 370 test |
-| `npm run e2e` trọn bộ, hai trình duyệt | sau khi sửa D1 tới D18, mã cuối | xanh, 140 trên 140 |
+| `npm run check` | sau khi sửa D1 tới D19, mã cuối | xanh, 370 test |
+| `npm run e2e` trọn bộ, hai trình duyệt | sau khi sửa D1 tới D19, mã cuối | xanh, 144 trên 144 |
 
 Tắt `npm run dev` trước khi chạy `npm run e2e`: Vite 8 chỉ cho mỗi thư mục mở một máy chủ.
 
@@ -157,6 +155,8 @@ Cách đo: bản đã đóng gói, Chromium 390 × 844 không có card đồ h�
 
 ## Bước tiếp theo
 
-1. Đọc mục "Soát bốn bản sửa cuối" ở cuối `dot-1/soat-spec5-b.md`. Có lỗi thì viết test đỏ trước rồi sửa, chạy lại `npm run check` và `npm run e2e`.
-2. Bỏ dòng "DỞ" đầu `dot-1/bao-cao.md`, đổi đợt 1 trong `TASKS.md` thành `chờ kiểm thử`, thêm một dòng nhật ký, commit.
-3. Báo Long: làm được gì, mở thế nào, phần nào phải thử trên iPhone thật và với khóa AI thật.
+Phần code của đợt 1 đã xong, trạng thái `chờ kiểm thử`.
+
+1. Codex kiểm thử `viec/dot-1.md` theo mục Kiểm thử trong `AGENTS.md`.
+2. Khung chat soát, quyết các điểm ở mục "Chờ khung chat quyết định".
+3. Long thử trên iPhone và chấm 10 cảnh thật.

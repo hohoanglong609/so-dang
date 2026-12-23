@@ -35,7 +35,7 @@ Trạng thái: `chưa`, `đang làm`, `chờ kiểm thử`, `chờ soát`, `cầ
 | Đợt | Việc | Long xem gì | Trạng thái |
 | --- | --- | --- | --- |
 | 0 | Khung dự án, bộ máy vẽ, chỉnh dáng và chỉnh cách chụp trên hình, câu lệnh AI, màn mẫu, test nền | Trang thử chỉnh và trang mẫu trên iPhone | chờ Long thử |
-| [1](viec/dot-1.md) | Dữ liệu, AI và trang chấm, màn cảnh với ba hình | Cảnh mẫu trên iPhone, chấm 10 cảnh thật | đang làm |
+| [1](viec/dot-1.md) | Dữ liệu, AI và trang chấm, màn cảnh với ba hình | Cảnh mẫu trên iPhone, chấm 10 cảnh thật | chờ kiểm thử |
 | [2](viec/dot-2.md) | Trọn quy trình, thư viện, cài lên iPhone | Ra ngoài chụp thử | chưa |
 | [3](viec/dot-3.md) | So với mẫu, dáng của nhóm, sao lưu | Gửi bài cho bạn, nhập dáng mới | chưa |
 | [4](viec/dot-4.md) | Soát toàn bộ | Chụp thử 10 chỗ | chưa |
@@ -93,5 +93,6 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 
 ## Nhật ký
 
+- 23/12/2026: đợt 1. Có dữ liệu trong máy, phần hỏi AI, trang chấm `#/thu/ai`, màn cảnh ba hình trên cảnh mẫu 5 chỗ. `npm run check` xanh 370 test, `npm run e2e` xanh 144 bài trên Chromium và WebKit. Chưa đạt: kéo tay chân và xoay sân 3D còn khựng quá 100 ms khi giả lập máy chậm, nằm trong `src/ve/may`. Chưa thử: iPhone thật, một lần hỏi AI thật, ảnh HEIC. Báo cáo ở `bao-cao/dot-1/bao-cao.md`.
 - 23/12/2026: thêm vào đợt 0 phần chỉnh dáng và chỉnh cách chụp ngay trên hình (`src/ui/edit/`, thử ở `#/thu/chinh`), SPEC bản 4, bốn màn mẫu `12` tới `15`. Đã chạy: test tính toán, test trình duyệt trên Chromium ở ba bề rộng. Chưa thử: iPhone thật.
 - 23/12/2026: đợt 0. Có bộ máy vẽ 32 dáng, chín bố cục, đặt người theo khung của AI, câu lệnh và phần đọc trả lời AI, 11 màn mẫu, cảnh mẫu 3 tấm. Test chạy trên Chromium và WebKitGTK 2.52. Chưa thử: iPhone thật, một lần gọi AI thật.

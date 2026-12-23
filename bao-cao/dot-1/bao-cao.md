@@ -1,7 +1,5 @@
 # Báo cáo đợt 1: dữ liệu, AI và màn cảnh
 
-DỞ: còn chờ kết quả soát bốn bản sửa cuối.
-
 Phiếu: `viec/dot-1.md`. Ngày làm: 23/12/2026.
 
 ## Đã làm
@@ -18,7 +16,7 @@ Phiếu: `viec/dot-1.md`. Ngày làm: 23/12/2026.
 
 - **Dữ liệu, AI:** 5 lỗi nhẹ và vừa, thêm một số test còn hở. Đã sửa. Không lộ khóa, không mất dữ liệu.
 - **Bẫy iPhone và mã màn hình:** 16 điểm, 2 nặng. Đã sửa 15. Điểm còn lại là ảnh 48 triệu điểm ảnh bị mở ở cỡ gốc trước khi thu nhỏ. Đợt 1 chưa có màn nào chọn ảnh trên iPhone, nên để đợt 2 đo trên máy thật.
-- **SPEC mục 5 từng dòng:** hai agent, 82 dòng. Lần đầu 68 dòng đúng. Đã sửa hết phần nằm ngoài `src/ve/may`, rồi agent tìm ra lỗi thử lại: đạt cả. Lần thử lại thấy thêm ba lỗi có từ trước, cũng đã sửa, nhưng ba bản sửa cuối này chưa có agent khác xem, chỉ có test. Bảng từng dòng ở `soat-spec5-a.md` và `soat-spec5-b.md`.
+- **SPEC mục 5 từng dòng:** hai agent, 82 dòng. Lần đầu 68 dòng đúng. Đã sửa hết phần nằm ngoài `src/ve/may`, rồi agent tìm ra lỗi thử lại: đạt cả. Lần thử lại thấy thêm vài lỗi có từ trước, đã sửa và được một agent thứ ba soát: đạt. Agent đó thấy thêm một lỗi cũ ở cảnh nhóm (chạm vòng tròn số trên sàn không chọn được chỗ), cũng đã sửa. Riêng bản sửa cuối cùng này mới có test, chưa có agent khác xem. Bảng từng dòng ở `soat-spec5-a.md` và `soat-spec5-b.md`.
 
 Các lỗi đáng kể nhất đã sửa:
 
@@ -45,9 +43,9 @@ Mọi màn, mọi trạng thái nằm ở `man/`, 390 × 844, chỉ dùng cảnh
 | Lệnh | Kết quả |
 | --- | --- |
 | `npm run check` (kiểm kiểu, test, đóng gói) | xanh, 370 test trong 16 file |
-| `npm run e2e` (Chromium và WebKit) | xanh, 140 trên 140, 3,8 phút |
+| `npm run e2e` (Chromium và WebKit) | xanh, 144 trên 144, 3,7 phút |
 
-Lần chạy trọn bộ ngay trước đó đỏ 1 bài: test tải lại trang 10 phần nghìn giây sau khi bấm "Tôi chụp xong rồi", trong khi máy cần khoảng 80 phần nghìn giây để ghi xong. Đã đo ra nguyên nhân, sửa test cho chờ ghi xong. Tay người không nhanh tới mức đó nên app giữ nguyên.
+Trước đó có một lần chạy trọn bộ đỏ 1 bài: test tải lại trang 10 phần nghìn giây sau khi bấm "Tôi chụp xong rồi", trong khi máy cần khoảng 80 phần nghìn giây để ghi xong. Đã đo ra nguyên nhân, sửa test cho chờ ghi xong. Tay người không nhanh tới mức đó nên app giữ nguyên.
 
 Ba bề rộng 360, 390, 430 có test riêng: không tràn ngang, nút đủ cao.
 
@@ -81,7 +79,7 @@ Trong `src/ui/edit/`, đều vì lỗi thật và đều có test:
 
 Ngoài thư mục đó:
 
-- `src/ve/index.ts`: dựng sẵn bước sau (`src/ve/warm.ts`); quyết "đã chỉnh hay chưa" bằng chính hình, không bằng câu chữ; cho biết điểm chạm có trúng người không.
+- `src/ve/index.ts`: dựng sẵn bước sau (`src/ve/warm.ts`); quyết "đã chỉnh hay chưa" bằng chính hình, không bằng câu chữ; cho biết điểm chạm có trúng người, trúng vòng tròn số trên sàn không.
 - `e2e/edit.spec.ts`: quãng kéo tính theo cỡ khung, vì màn thử của WebKit thấp hơn làm cú kéo cũ vượt quá một nấc.
 - `playwright.config.ts`: chờ tối đa 15 giây cho một hình hiện ra, vì máy bận thì 5 giây không đủ.
 - `src/app/App.tsx`, `src/ui/app.css`: thêm đường dẫn và vài luật.
