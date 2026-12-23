@@ -24,9 +24,11 @@ export const button = (page: Page, name: string) => page.getByRole('button', { n
   dialog = (page: Page) => page.getByRole('dialog'),
   still = (page: Page) => page.waitForSelector('.board canvas[data-state="fine"]'),
   atStep = (page: Page, step: string) => expect(stage(page)).toHaveAttribute('data-step', step)
+/** Mọi người trên tấm này đã đứng vào hình */
+export const ready = (page: Page, people = 2) => expect(stage(page)).toHaveAttribute('data-ready', String(people))
 export const open = async (page: Page, cho = 1) => {
   await page.goto(`/#/canh/mau?cho=${cho}&hinh=canh`)
-  await expect(stage(page)).toHaveAttribute('data-ready', cho === 5 ? '1' : '2')
+  await ready(page, cho === 5 ? 1 : 2)
 }
 /** Mở một bài và cho đứng yên ở bước 0 để thử tay */
 export const lesson = async (page: Page, name: 'Tạo dáng' | 'Cách chụp') => {

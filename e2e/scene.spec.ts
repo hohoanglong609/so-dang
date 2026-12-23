@@ -1,6 +1,6 @@
 // Màn cảnh trên cảnh mẫu: chọn chỗ, hai bài chạy từng bước, chỉnh rồi tải lại vẫn còn.
 import { expect, type Page } from '@playwright/test'
-import { atStep, button, cards, dialog, drag, lesson, onStage, open, places, say, stage, steps, still, stored, test } from './scene-page'
+import { atStep, button, cards, dialog, drag, lesson, onStage, open, places, ready, say, stage, steps, still, stored, test } from './scene-page'
 
 test('trang đầu mở cảnh mẫu: đủ 5 thẻ, chọn thẻ thì đổi ảnh', async ({ page }) => {
   await page.goto('/')
@@ -17,7 +17,7 @@ test('trang đầu mở cảnh mẫu: đủ 5 thẻ, chọn thẻ thì đổi �
     if (i === 2) await expect(page.locator('h2')).toHaveText(title)
   }
   await cards(page).nth(4).click()
-  await expect(stage(page)).toHaveAttribute('data-ready', '1')
+  await ready(page, 1)
   await expect(stage(page)).toHaveAttribute('aria-label', /^Chỗ 5\./)
   await button(page, 'Về trang Cảnh').click()
   await expect(page.getByRole('link', { name: 'Xem thử với cảnh mẫu' })).toBeVisible()
@@ -31,7 +31,7 @@ test('kéo người thì số bước tiến lùi đổi theo, tải lại vẫn
     await button(page, 'Cách chụp').click()
     const line = await steps(page).nth(1).innerText()
     await button(page, 'Chọn chỗ').click()
-    await expect(stage(page)).toHaveAttribute('data-ready', '2')
+    await ready(page)
     return line
   }
   const first = await walk()
@@ -51,7 +51,7 @@ test('kéo người thì số bước tiến lùi đổi theo, tải lại vẫn
   expect(await walk()).not.toBe(far)
   const last = await stored(page)
   await page.reload()
-  await expect(stage(page)).toHaveAttribute('data-ready', '2')
+  await ready(page)
   expect(await stored(page)).toEqual(last)
   await expect(hint).toHaveCount(0)
 })
@@ -61,7 +61,7 @@ test('kéo người lại sát máy thì bài đổi từ tiến sang lùi', asy
   await button(page, 'Cách chụp').click()
   await expect(steps(page).nth(1)).toContainText(/Tiến \d+ bước/)
   await button(page, 'Chọn chỗ').click()
-  await expect(stage(page)).toHaveAttribute('data-ready', '1')
+  await ready(page, 1)
   const { person } = await places(page, 4)
   await drag(page, person, [person[0], person[1] + 190])
   await button(page, 'Cách chụp').click()
@@ -262,7 +262,7 @@ test('chỉnh dáng và khung: thẻ, hai bài đổi theo, tải lại vẫn c�
   }
   await check()
   await page.reload()
-  await expect(stage(page)).toHaveAttribute('data-ready', '2')
+  await ready(page)
   await expect(page.locator('h2')).toContainText(', đã chỉnh')
   await expect(card.locator('b')).toHaveText('Cận mặt')
   await check()

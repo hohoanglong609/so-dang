@@ -19,6 +19,19 @@ const breakStorage = (page: Page, times = 1e9) =>
       return put.apply(this, a)
     }
   }, times)
+/** Lần chạm thứ hai của một cú chạm đúp: rơi vào màn đang có lúc này, giờ ghi trên sự kiện cách lần đầu ms mili giây dù máy chạy test nhanh hay chậm */
+const markTaps = (page: Page) => page.evaluate(() => addEventListener('pointerdown', (e) => (document.body.dataset.tapAt = String(e.timeStamp)), true))
+const tapAgain = (page: Page, x: number, y: number, ms: number) =>
+  page.evaluate(
+    ([x, y, ms]) => {
+      const target = document.elementFromPoint(x, y)!,
+        o = { pointerId: 9, isPrimary: true, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true, detail: 1 },
+        down = new PointerEvent('pointerdown', o)
+      Object.defineProperty(down, 'timeStamp', { value: Number(document.body.dataset.tapAt) + ms })
+      for (const e of [down, new PointerEvent('pointerup', o), new MouseEvent('click', o)]) target.dispatchEvent(e)
+    },
+    [x, y, ms] as const,
+  )
 const hide = (page: Page, hidden: boolean) =>
   page.evaluate((hidden) => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (hidden ? 'hidden' : 'visible') })
@@ -83,13 +96,15 @@ test('chạm đúp nút Hủy: lần chạm thứ hai không rơi trúng nút l�
   await button(page, 'Chỉnh dáng').click()
   await still(page)
   const b = (await button(page, 'Hủy').boundingBox())!,
-    tap = () => page.touchscreen.tap(b.x + 20, b.y + b.height / 2)
-  await tap()
+    [x, y] = [b.x + 20, b.y + b.height / 2]
+  await markTaps(page)
+  await page.touchscreen.tap(x, y)
   await expect(dialog(page)).toHaveCount(0)
-  await tap()
+  await tapAgain(page, x, y, 200)
   await page.waitForTimeout(600)
   await expect(cards(page)).toHaveCount(5)
-  await tap()
+  // Chạm lại sau đó thì là chạm thật
+  await page.touchscreen.tap(x, y)
   await expect(page.getByRole('link', { name: 'Xem thử với cảnh mẫu' })).toBeVisible()
 })
 
@@ -106,13 +121,14 @@ test('chạm đúp nút mở màn chỉnh: lần chạm thứ hai không bấm t
     b.style.cssText = `position:fixed;left:0;top:${y}px;width:100%;height:44px;z-index:9`
   }, part.y)
   await page.waitForTimeout(500)
-  const tap = () => page.touchscreen.tap(part.x + part.width / 2, part.y + part.height / 2)
-  await tap()
-  await page.waitForTimeout(150)
-  await tap()
+  const [x, y] = [part.x + part.width / 2, part.y + part.height / 2]
+  await markTaps(page)
+  await page.touchscreen.tap(x, y)
+  await expect(dialog(page)).toHaveCount(1)
+  await tapAgain(page, x, y, 200)
   await still(page)
   await expect(button(page, 'Tay')).toHaveAttribute('aria-pressed', 'false')
-  await tap()
+  await page.touchscreen.tap(x, y)
   await expect(page.getByRole('button', { name: /^Tay/ })).toHaveAttribute('aria-pressed', 'true')
 })
 

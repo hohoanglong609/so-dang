@@ -8,6 +8,8 @@ const port = 5200 + (createHash('md5').update(process.cwd()).digest().readUInt16
 export default defineConfig({
   testDir: 'e2e',
   timeout: 90_000,
+  // Người mẫu dựng bằng CPU, không có card đồ họa: máy đang bận việc khác thì một hình có khi mất hơn 5 giây mặc định
+  expect: { timeout: 15_000 },
   use: { baseURL: `http://localhost:${port}`, locale: 'vi-VN', trace: 'retain-on-failure' },
   webServer: { command: `npm run dev -- --port ${port} --strictPort`, url: `http://localhost:${port}`, reuseExistingServer: true },
   projects: [
