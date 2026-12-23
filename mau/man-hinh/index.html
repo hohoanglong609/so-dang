@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Màn mẫu</title>
+    <style>
+      /* Phần này chỉ để bày các màn mẫu cạnh nhau, app không dùng */
+      #ban { display: flex; flex-wrap: wrap; gap: 40px 36px; padding: 32px; background: #e4dcdf; }
+      #ban figure { margin: 0; }
+      #ban figcaption { width: 390px; padding: 0 4px 10px; font-weight: 700; }
+      .may { position: relative; width: 390px; height: 844px; border-radius: 44px; overflow: hidden; background: var(--bg); }
+      .may .screen { --top: 47px; --bottom: 26px; min-height: 100%; height: 844px; overflow: auto; scrollbar-width: none; }
+      .may .stage { height: 430px; }
+      .may .tt { position: absolute; z-index: 9; inset: 0 0 auto; height: 47px; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0 38px; font: 600 16px/1 system-ui, sans-serif; pointer-events: none; }
+      .may .tt i { width: 25px; height: 12px; border: 1.5px solid; border-radius: 4px; position: relative; }
+      .may .tt i::before { content: ''; position: absolute; inset: 1.5px 6px 1.5px 1.5px; background: currentColor; border-radius: 1.5px; }
+      .may.toi .tt { color: #fff; }
+      .may .vach { position: absolute; z-index: 9; left: 50%; bottom: 8px; width: 138px; height: 5px; margin-left: -69px; border-radius: 9px; background: currentColor; pointer-events: none; }
+      body.mot #ban { padding: 0; }
+      body.mot figcaption, body.mot figure:not(.hien) { display: none; }
+      body.mot .may { border-radius: 0; }
+      /* Camera của iPhone, vẽ phỏng để minh họa bước đầu và bước cuối */
+      .cam { height: 100%; background: #000; color: #fff; }
+      .cam .ngam { position: absolute; left: 0; top: 104px; width: 390px; height: 520px; background: center/cover; }
+      .cam .ngam canvas { width: 390px; height: 520px; display: block; }
+      .cam .luoi { position: absolute; inset: 0; background: linear-gradient(#fff9, #fff9) 33.3% 0/1px 100% no-repeat, linear-gradient(#fff9, #fff9) 66.6% 0/1px 100% no-repeat, linear-gradient(#fff9, #fff9) 0 33.3%/100% 1px no-repeat, linear-gradient(#fff9, #fff9) 0 66.6%/100% 1px no-repeat; }
+      .cam .zoom { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; display: flex; gap: 8px; }
+      .cam .zoom b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #0009; font-size: 13px; }
+      .cam .zoom b.on { width: 42px; height: 42px; color: #ffd34d; font-size: 15px; margin: -3px 0; }
+      .cam .che { position: absolute; left: 0; right: 0; bottom: 172px; text-align: center; font-size: 14px; font-weight: 600; color: #ffd34d; }
+      .cam .bam { position: absolute; left: 50%; bottom: 74px; width: 74px; height: 74px; margin-left: -37px; border-radius: 50%; border: 4px solid #fff; background: #fff content-box; padding: 4px; }
+      .cam .cuon { position: absolute; left: 30px; bottom: 84px; display: flex; }
+      .cam .cuon img { width: 52px; height: 52px; border-radius: 9px; object-fit: cover; border: 1.5px solid #fff; }
+      .cam .cuon img + img { margin-left: -40px; }
+    </style>
+  </head>
+  <body>
+    <main id="ban"></main>
+    <script type="module" src="./man-hinh.ts"></script>
+  </body>
+</html>

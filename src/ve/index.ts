@@ -1,0 +1,458 @@
+// Cửa duy nhất từ app vào bộ máy vẽ. App chỉ import từ đây, không import từ ./may.
+// Thư mục ./may là phần Long đã duyệt: không sửa. Test tests/may-ve.test.ts canh giữ điều đó.
+import { veTrenAnh, veDang, doChup, vungCaCanh, layDang, daCo, mayCuaAnh, theoId } from './may/hinh.js'
+import { soanChup, veBuoc, coDongTay } from './may/chi-dan.js'
+import { soanDang } from './may/chi-dang.js'
+import { BO_CUC, benHop } from './may/bo-cuc.js'
+import { datTheoHop, coTheoSan, choMacDinh } from './may/dat-cho.js'
+import { o as choMau } from './may/canh.js'
+import { DANG } from './may/dang.js'
+import { moChinh } from './may/ve-chinh.js'
+import { moChinhChup } from './may/chinh-chup.js'
+import { THU_VIEN } from './may/du-lieu.js'
+import type { AnhMay, ChoMay, MayRieng } from './may/kieu.js'
+import type {
+  Box,
+  Composition,
+  Figure,
+  FigureStyle,
+  Lesson,
+  LessonStep,
+  OverviewPhoto,
+  People,
+  Pose,
+  PoseEdit,
+  PoseEditor,
+  ShootLesson,
+  ShotEdit,
+  ShotEditor,
+  Side,
+  Spot,
+} from './types'
+
+export type * from './types'
+
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
+export const MIN_SCALE = 0.05
+export const MAX_SCALE = 0.9
+
+/* ---------- Đổi kiểu dữ liệu của app sang kiểu của bộ máy ---------- */
+const photos = new WeakMap<OverviewPhoto, AnhMay>()
+function toPhoto(p: OverviewPhoto): AnhMay {
+  let a = photos.get(p)
+  if (!a) {
+    a = { id: p.id, hinh: p.image, w: p.width, h: p.height, focal35: p.focal35, chanTroi: p.horizon, tam: p.number }
+    photos.set(p, a)
+  }
+  return a
+}
+// Dáng đã chỉnh cũng là một dáng trong bộ máy: ghi vào một lần rồi nhớ theo chính đối tượng đó
+const edited = new WeakMap<PoseEdit, string>()
+let editCount = 0
+function editId(e: PoseEdit): string {
+  let id = edited.get(e)
+  if (!id) {
+    id = `chinh:${++editCount}`
+    putFigure({ ...theoId[e.basePoseId]!, id, model: e.model }, e.basePoseId, e.figure, true)
+    edited.set(e, id)
+  }
+  return id
+}
+// edited: dáng này là bản chỉnh của basePoseId, "Về gốc" thì trở lại dáng đó. Dáng người dùng tự lưu thì tự nó là gốc
+function putFigure(pose: Pose, basePoseId: string, figure?: Figure, edited = false): void {
+  const base = DANG[basePoseId]
+  if (!base) throw new Error(`Không có dáng gốc ${basePoseId}`)
+  if (figure && !isFigure(figure, pose.people)) throw new Error('Khung xương của dáng này bị hỏng')
+  if (base.nguoi.length !== pose.people) throw new Error('Dáng gốc khác số người')
+  DANG[pose.id] = figure ? { ...(figure as unknown as typeof base), ...(edited ? { tu: basePoseId, latGoc: figure.lat === true } : {}) } : base
+  theoId[pose.id] = pose
+}
+/** Khung xương đọc từ file ngoài có dùng được không: đủ người, đủ tay chân, số nào cũng là số thật */
+export function isFigure(value: unknown, people?: number): value is Figure {
+  const v = value as { nguoi?: { L?: { chan?: unknown }; R?: { chan?: unknown } }[]; do?: unknown } | null
+  if (!v || typeof v !== 'object' || !Array.isArray(v.nguoi) || typeof v.do !== 'string') return false
+  if (v.nguoi.length < 1 || v.nguoi.length > 3 || (people && v.nguoi.length !== people)) return false
+  const sane = (x: unknown): boolean => (typeof x === 'number' ? Number.isFinite(x) && Math.abs(x) < 1000 : x === null || typeof x !== 'object' ? true : Object.values(x).every(sane))
+  return v.nguoi.every((p) => Array.isArray(p?.L?.chan) && Array.isArray(p?.R?.chan)) && sane(v.nguoi)
+}
+const toShot = (e: ShotEdit | null | undefined): MayRieng | undefined =>
+  e
+    ? clean({
+        co: e.framing,
+        khung: e.frame && { cao: e.frame.height, u: e.frame.faceX, v: e.frame.faceY },
+        huong: e.orientation,
+        zoom: e.zoom,
+        cao: e.cameraHeight,
+      })
+    : undefined
+const fromShot = (m: MayRieng | null): ShotEdit | null =>
+  m && clean({ framing: m.co, frame: m.khung && { height: m.khung.cao, faceX: m.khung.u, faceY: m.khung.v }, orientation: m.huong, zoom: m.zoom, cameraHeight: m.cao })
+const clean = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T
+const toSpot = (s: Spot, o = 0): ChoMay => ({
+  id: s.edit ? editId(s.edit) : s.poseId,
+  x: s.x,
+  y: s.y,
+  s: s.scale,
+  lat: s.mirrored,
+  ben: s.side,
+  sang: s.light,
+  cho: s.stand,
+  chup: s.camera,
+  vi: s.why,
+  don: s.clean.map((c) => ({ ten: c.label, hop: c.box })),
+  may: toShot(s.shot),
+  mo: s.stand === null,
+  o,
+})
+
+/* ---------- Bộ dáng ---------- */
+export const poses: readonly Pose[] = THU_VIEN
+export const poseById = (id: string): Pose | undefined => theoId[id]
+/**
+ * Thêm một dáng của người dùng. Không có figure thì mượn hình 3D của dáng gốc cùng số người, có thì dùng hình đã chỉnh.
+ * Đã vẽ dáng nào rồi thì đừng ghi đè hình của nó, tạo id mới
+ */
+export function registerPose(pose: Pose, basePoseId: string, figure?: Figure): void {
+  if (THU_VIEN.some((p) => p.id === pose.id)) throw new Error('Không ghi đè dáng gốc')
+  putFigure(pose, basePoseId, figure)
+}
+/** Dựng người mẫu của một dáng, mất chừng 0,1 đến 0,4 giây. Gọi lần lượt từng dáng, giữa hai lần nhường cho màn hình vẽ */
+export function buildFigure(target: string | Spot, mirrored = false): void {
+  const [id, m] = figureOf(target, mirrored)
+  layDang(id, m)
+}
+export function isBuilt(target: string | Spot, mirrored = false): boolean {
+  const [id, m] = figureOf(target, mirrored)
+  return daCo(id, m)
+}
+const figureOf = (t: string | Spot, mirrored: boolean): [string, boolean] => (typeof t === 'string' ? [t, mirrored] : [t.edit ? editId(t.edit) : t.poseId, t.mirrored])
+
+/* ---------- Ảnh tổng quát với người mẫu đứng sẵn ---------- */
+/** Vùng ảnh nhìn thấy khi vẽ lên canvas có tỉ lệ rộng / cao này: [trái, trên, phải, dưới], điểm ảnh của ảnh tổng quát */
+export const visibleArea = (photo: OverviewPhoto, ratio: number): [number, number, number, number] => vungCaCanh(toPhoto(photo), ratio)
+/** Vẽ ảnh tổng quát, người mẫu ở từng chỗ và bốn góc khung vàng của chỗ đang chọn. numbers: số in trên đầu từng chỗ */
+export function drawSpots(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  o: { photo: OverviewPhoto; spots: Spot[]; selected: number; firstNumber?: number; draft?: boolean; figure?: FigureStyle },
+): void {
+  const anh = toPhoto(o.photo)
+  veTrenAnh(ctx, width, height, {
+    anh,
+    ds: o.spots.map(toSpot),
+    chon: o.selected,
+    V: vungCaCanh(anh, width / height),
+    kieu: o.figure ?? 'mau',
+    nhap: o.draft ?? false,
+    soDau: o.firstNumber ?? 1,
+  })
+}
+/** Vùng chạm của một người mẫu, 0..1 theo canvas có tỉ lệ rộng / cao này */
+export function spotArea(photo: OverviewPhoto, spot: Spot, ratio: number): { left: number; top: number; width: number; height: number } {
+  const anh = toPhoto(photo),
+    V = vungCaCanh(anh, ratio),
+    b = doChup(anh, toSpot(spot)).bao,
+    w = V[2] - V[0],
+    h = V[3] - V[1]
+  return { left: (b[0] - V[0]) / w, top: (b[1] - V[1]) / h, width: (b[2] - b[0]) / w, height: (b[3] - b[1]) / h }
+}
+
+/* ---------- Đặt người vào ảnh ---------- */
+/** Dời chỗ đứng trên mặt sàn: đi xa thì nhỏ lại, tới gần thì to ra. dx, dy là phần chiều rộng, chiều cao ảnh */
+export function moveSpot(photo: OverviewPhoto, from: Spot, dx: number, dy: number): Spot {
+  const h = photo.horizon,
+    y = clamp(from.y + dy, h + 0.08, 1.12),
+    to = { ...from, x: clamp(from.x + dx, 0.02, 0.98), y, scale: clamp((from.scale * (y - h)) / Math.max(0.02, from.y - h), MIN_SCALE, MAX_SCALE) }
+  // Lời AI viết riêng cho chỗ cũ, đi xa hơn một bước thì không còn đúng
+  return from.stand !== null && metersApart(photo, from, to) > 0.7 ? { ...to, stand: null, camera: null, why: null } : to
+}
+function metersApart(photo: OverviewPhoto, a: Spot, b: Spot): number {
+  const p = toPhoto(photo),
+    at = (s: Spot) => [((s.x - 0.5) * photo.width) / (s.scale * photo.height), mayCuaAnh(p, { ...toSpot(s), may: undefined }).D] as const,
+    [ax, az] = at(a),
+    [bx, bz] = at(b)
+  return Math.hypot(ax - bx, az - bz)
+}
+export const scaleSpot = (from: Spot, factor: number): Spot => ({ ...from, scale: clamp(from.scale * factor, MIN_SCALE, MAX_SCALE) })
+export function mirrorSpot(s: Spot): Spot {
+  const side: Record<Side, Side> = { trai: 'phai', phai: 'trai', giua: 'giua' }
+  const frame = s.shot?.frame && { ...s.shot.frame, faceX: 1 - s.shot.frame.faceX }
+  return { ...s, mirrored: !s.mirrored, side: s.side && side[s.side], ...(frame ? { shot: { ...s.shot, frame } } : {}) }
+}
+/** Đặt người ở cột nào của khung. Khung đã tự kéo thì dời ngang chính khung đó */
+export const setSide = (s: Spot, side: Side): Spot => ({
+  ...s,
+  side,
+  ...(s.shot?.frame ? { shot: { ...s.shot, frame: { ...s.shot.frame, faceX: { trai: 1 / 3, giua: 1 / 2, phai: 2 / 3 }[side] } } } : {}),
+})
+/** Đổi dáng tại chỗ. Lời AI viết riêng cho dáng cũ và những gì đã chỉnh trên dáng cũ thì bỏ, chỗ cần dọn thì giữ */
+export const changePose = (s: Spot, poseId: string): Spot => ({ ...s, poseId, mirrored: false, side: null, stand: null, camera: null, why: null, edit: null, shot: null })
+/** Đổi khung bao AI trả về thành chỗ đứng: dò tới khi người mẫu 3D vừa khít khung */
+export function fitToBox(photo: OverviewPhoto, spot: Spot, box: Box): Spot {
+  const c = datTheoHop(toPhoto(photo), toSpot(spot), box)
+  return { ...spot, x: c.x, y: c.y, scale: c.s }
+}
+/** Cỡ người so với cỡ đúng nếu đứng trên mặt sàn. 1 là khớp, dưới 1 là nhỏ quá, 0 là chân nằm trên đường chân trời */
+export function floorMatch(photo: OverviewPhoto, spot: Spot): number {
+  const right = coTheoSan(toPhoto(photo), spot.y)
+  return right > 0.02 ? spot.scale / right : 0
+}
+/** Lệch dưới 28% thì chỉnh về cỡ đúng theo mặt sàn. Lệch hơn thì giữ, vì có thể đang đứng trên bậc cao; lệch quá nhiều thì đánh dấu để nhắc người dùng xem lại */
+export function snapToFloor(photo: OverviewPhoto, spot: Spot): { spot: Spot; doubtful: boolean } {
+  const k = floorMatch(photo, spot)
+  if (k > 0.78 && k < 1.28) return { spot: { ...spot, scale: spot.scale / k }, doubtful: false }
+  return { spot, doubtful: k < 0.6 || k > 1.75 }
+}
+/** Ba chỗ dùng được ở mọi nơi, khi không có AI. poseIds: thay bằng dáng khác, tối đa ba */
+export const defaultSpots = (people: People, photo: OverviewPhoto, poseIds?: string[]): Spot[] =>
+  choMacDinh(people, toPhoto(photo), poseIds).map((c) => ({
+    poseId: c.id,
+    x: c.x,
+    y: c.y,
+    scale: c.s,
+    mirrored: false,
+    side: null,
+    light: 'deu',
+    stand: null,
+    camera: null,
+    why: null,
+    clean: [],
+  }))
+
+/* ---------- Hai bài chỉ ---------- */
+const step = (b: { loai: string; ten?: string; chu?: string; phu?: string; dong?: string[]; dai: number; ms: number }): LessonStep => ({
+  kind: b.loai,
+  part: b.ten ?? null,
+  lines: b.dong ?? [b.chu ?? ''],
+  note: b.phu ?? null,
+  seconds: b.dai,
+  holdMs: b.ms,
+})
+/** Bài cho người mẫu: từ đứng thẳng đơ, từng phần chuyển vào dáng */
+export function poseLesson(spot: Spot): Lesson {
+  const bai = soanDang(toSpot(spot))
+  return {
+    kind: 'pose',
+    title: bai.d.title,
+    steps: bai.buoc.map(step),
+    angle: 0,
+    canRotate: () => true,
+    clampAngle: (a) => a,
+    draw: (ctx, width, height, o) =>
+      bai.ve(ctx, width, height, { i: o.step, s: o.time, goc: o.angle ?? 0, kieu: o.figure ?? 'mau', nhap: o.draft ?? false, u: width / 390 }),
+    prepare: (i, width, height, o) => bai.chuan(i, { w: width, h: height, goc: o.angle ?? 0, kieu: o.figure ?? 'mau', u: width / 390 }),
+  }
+}
+/** Bài cho người chụp: đừng làm gì, đứng đâu, cầm máy sao, zoom mấy, canh vạch nào, bấm lúc nào */
+export function shootLesson(photo: OverviewPhoto, spot: Spot): ShootLesson {
+  const bai = soanChup(toPhoto(photo), toSpot(spot)),
+    Q = bai.Q,
+    g = Q.d.photo
+  return {
+    kind: 'shoot',
+    title: bai.ten,
+    steps: bai.buoc.map(step),
+    angle: 34,
+    canRotate: (i) => coDongTay(bai, i),
+    clampAngle: (a) => clamp(a, -70, 70),
+    draw: (ctx, width, height, o) =>
+      veBuoc(ctx, width, height, bai, {
+        i: o.step,
+        s: o.time,
+        goc: o.angle ?? 34,
+        kieu: o.figure ?? 'mau',
+        luoi: o.grid ?? true,
+        chu: o.labels ?? true,
+        nhap: o.draft ?? false,
+      }),
+    prepare: () => false,
+    facts: {
+      compositionId: bai.ma,
+      framing: g.framing,
+      orientation: g.orientation,
+      zoom: g.zoom,
+      cameraHeight: Q.cao,
+      side: Q.ben,
+      move: Q.di.huong,
+      steps: Q.di.buoc,
+      meters: Q.can.m,
+      tooClose: Q.can.gan,
+      outside: Q.thieu,
+      frame: { x: Q.khung.x, y: Q.khung.y, width: Q.khung.w, height: Q.khung.h },
+    },
+  }
+}
+/** Tấm ảnh sẽ ra sao khi chụp đúng. grid: thêm lưới một phần ba. marks: thêm vạch canh và dấu tích, chỉ dùng ở thẻ bố cục */
+export function drawResult(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  photo: OverviewPhoto,
+  spot: Spot,
+  o: { grid?: boolean; marks?: boolean } = {},
+): void {
+  const bai = soanChup(toPhoto(photo), toSpot(spot))
+  veBuoc(ctx, width, height, bai, { i: bai.buoc.length - 1, chu: false, gon: true, luoi: o.grid ?? false, dau: o.marks ?? false })
+}
+/** Hình "đừng làm" cỡ nhỏ, đi cặp với drawResult */
+export function drawMistake(ctx: CanvasRenderingContext2D, width: number, height: number, photo: OverviewPhoto, spot: Spot): void {
+  veBuoc(ctx, width, height, soanChup(toPhoto(photo), toSpot(spot)), { i: 0, chu: false, gon: true })
+}
+/** Hình nhỏ của một dáng cho thư viện, nền trong */
+export function drawPoseThumb(ctx: CanvasRenderingContext2D, width: number, height: number, target: string | Spot, mirrored = false): void {
+  const [id, lat] = figureOf(target, mirrored)
+  veDang(ctx, width, height, { id, lat, tho: 1.8, nen: false, net2: 2, le: [0.07, 0.06], u: width / 230 })
+}
+/** App tự đặt người ở cột nào khi side là null */
+export function autoSide(spot: Spot): Side {
+  const c = toSpot(spot),
+    p = theoId[c.id]
+  if (!p) throw new Error(`Không có dáng ${spot.poseId}`)
+  return benHop(p, c)
+}
+
+/* ---------- Chỉnh ngay trên hình ---------- */
+const lifted = (v: 'cham' | 'keo' | null) => (v === 'cham' ? 'tap' : v === 'keo' ? 'drag' : null)
+/** Mở sân chỉnh dáng cho một chỗ. Sân giữ trạng thái riêng, chỗ đứng gốc không đổi tới khi gọi result() */
+export function editPose(photo: OverviewPhoto, spot: Spot): PoseEditor {
+  const E = moChinh({ anh: toPhoto(photo), cho: toSpot(spot) }),
+    S = E.S
+  return {
+    resize: E.doCo,
+    tick: E.nhip,
+    draw: (ctx, w, h, o = {}) => E.ve(ctx, w, h, { nhap: o.draft, kieuAo: o.figure }),
+    grab: (x, y) => void E.bat(x, y),
+    drag: E.toi,
+    release: () => lifted(E.tha()),
+    cancel: E.bo,
+    pinchStart: E.batChum,
+    pinch: E.chum,
+    pinchEnd: E.thaChum,
+    undo: () => void E.lui(),
+    redo: () => void E.tien(),
+    reset: E.veGoc,
+    mirror: E.lat,
+    pick: E.chonPhan,
+    applyPreset: E.apKieu,
+    turnStart: E.batXoay,
+    turn: E.xoay,
+    turnEnd: E.thaXoay,
+    setView: (v) => E.doiKieu(v === 'orbit' ? '3d' : 'anh'),
+    keepAngle: E.layHuong,
+    spread: E.sat,
+    result() {
+      const { tu, model, ...figure } = E.ketQua()
+      return { basePoseId: tu, model, figure: JSON.parse(JSON.stringify(figure)) as Figure }
+    },
+    get canUndo() {
+      return S.lui.length > 0
+    },
+    get canRedo() {
+      return S.toi.length > 0
+    },
+    get changed() {
+      return E.daChinh()
+    },
+    get busy() {
+      return E.dangKeo() !== null
+    },
+    get label() {
+      return S.nhan
+    },
+    get part() {
+      return E.nhomPhan()
+    },
+    get presets() {
+      return E.kieuDang().map((k) => ({ id: k.id, title: k.ten, active: k.dang, bothArms: k.haiTay }))
+    },
+    get turnLabel() {
+      return E.tenXoay()
+    },
+    get view() {
+      return S.kieu === '3d' ? 'orbit' : 'photo'
+    },
+    get person() {
+      return S.ai
+    },
+    get people() {
+      return S.nguoi.length
+    },
+    baseMirrored: E.latGoc,
+    get sentence() {
+      return E.cauDangNoi()
+    },
+    get unstable() {
+      return E.deNga()
+    },
+  }
+}
+/** Chỗ đứng sau khi chỉnh dáng. Dáng không khác gợi ý thì trả về không có edit */
+export const applyPoseEdit = (spot: Spot, editor: PoseEditor): Spot =>
+  editor.changed ? { ...spot, mirrored: false, edit: editor.result() } : { ...spot, mirrored: editor.baseMirrored, edit: null }
+
+/** Mở sân chỉnh cách chụp cho một chỗ */
+export function editShot(photo: OverviewPhoto, spot: Spot): ShotEditor {
+  const E = moChinhChup({ anh: toPhoto(photo), cho: toSpot(spot) }),
+    S = E.S
+  return {
+    resize: E.doCo,
+    tick: E.nhip,
+    draw: (ctx, w, h, o = {}) => E.ve(ctx, w, h, { nhap: o.draft, kieuAo: o.figure }),
+    grab: (x, y) => void E.bat(x, y),
+    drag: E.toi,
+    release: () => lifted(E.tha()),
+    cancel: E.bo,
+    pinchStart: E.batChum,
+    pinch: E.chum,
+    pinchEnd: E.thaChum,
+    undo: E.lui,
+    redo: E.tien,
+    reset: E.veGoc,
+    setView: (v) => E.doiKieu(v === 'place' ? 'dung' : 'khung'),
+    setFraming: E.datCo,
+    setSide: E.datBen,
+    setOrientation: E.datHuong,
+    setZoom: E.datZoom,
+    setCameraHeight: E.datCao,
+    walk: E.buoc,
+    result() {
+      const r = E.ketQua()
+      return { shot: fromShot(r.may), side: r.ben }
+    },
+    get canUndo() {
+      return S.lui.length > 0
+    },
+    get canRedo() {
+      return S.toi.length > 0
+    },
+    get changed() {
+      return E.ketQua().may !== null || E.ketQua().ben !== spot.side
+    },
+    get busy() {
+      return E.dangKeo() !== null
+    },
+    get label() {
+      return S.nhac
+    },
+    get view() {
+      return S.kieu === 'dung' ? 'place' : 'frame'
+    },
+    get now() {
+      const c = E.dangChon()
+      return { framing: c.co, orientation: c.huong, zoom: c.zoom, cameraHeight: c.cao, side: c.ben }
+    },
+    get summary() {
+      const t = E.tomTat()
+      return { stand: t.dung, meters: t.xa, steps: t.buoc, zoom: t.zoom, align: t.canh, tooClose: t.gan, outside: t.thieu, cropped: t.cat, title: t.ten }
+    },
+  }
+}
+export const applyShotEdit = (spot: Spot, editor: ShotEditor): Spot => ({ ...spot, ...editor.result() })
+
+/* ---------- Chín bố cục ---------- */
+export const compositions: readonly Composition[] = Object.entries(BO_CUC).map(([id, b]) => {
+  const [poseId, scene, X, D] = b.mau,
+    c = choMau(X, D, poseId)
+  return { id, title: b.ten, dont: b.dung[1], dontWhy: b.dung[2], sample: { poseId, scene, x: c.x, y: c.y, scale: c.s } }
+})

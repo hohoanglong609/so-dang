@@ -1,0 +1,114 @@
+{
+  "scene": {
+    "title": "Phố tường vàng",
+    "summary": "Mặt tiền nhà tường vàng có giàn hoa giấy, cửa sổ xanh, cửa gỗ và ba bậc thềm.",
+    "place": "duong_pho",
+    "warning": ""
+  },
+  "photos": [
+    {
+      "photo": 1,
+      "horizon": 500
+    },
+    {
+      "photo": 2,
+      "horizon": 500
+    },
+    {
+      "photo": 3,
+      "horizon": 500
+    }
+  ],
+  "shots": [
+    {
+      "pose_id": "dung-tay-dut-tui",
+      "photo": 1,
+      "box_2d": [
+        475,
+        228,
+        903,
+        432
+      ],
+      "facing": "may",
+      "light": "trai",
+      "stand": "Đứng trước tường vàng, cách tường hai bước",
+      "camera": "Đứng giữa sân lát đá, quay về tường",
+      "why": "Tường vàng trống làm nền, nắng xiên một bên.",
+      "clean": []
+    },
+    {
+      "pose_id": "nhin-qua-vai",
+      "photo": 1,
+      "box_2d": [
+        477,
+        120,
+        808,
+        221
+      ],
+      "facing": "may",
+      "light": "trai",
+      "stand": "Đứng trước cửa sổ xanh, cách tường nửa bước",
+      "camera": "Đứng đối diện cửa sổ xanh",
+      "why": "Cửa xanh trên tường vàng, nền chỉ có hai màu.",
+      "clean": []
+    },
+    {
+      "pose_id": "dung-xoay-tay-dua-len",
+      "photo": 2,
+      "box_2d": [
+        479,
+        143,
+        808,
+        328
+      ],
+      "facing": "may",
+      "light": "trai",
+      "stand": "Đứng dưới giàn hoa, trước cửa sổ xanh",
+      "camera": "Đứng chếch phía bậc thềm, quay về giàn hoa",
+      "why": "Giàn hoa giấy phủ trên đầu, cửa sổ xanh ở ngay phía sau.",
+      "clean": []
+    },
+    {
+      "pose_id": "ngoi-bac-thang-chong-cam",
+      "photo": 2,
+      "box_2d": [
+        556,
+        694,
+        845,
+        849
+      ],
+      "facing": "may",
+      "light": "trai",
+      "stand": "Ngồi bậc trên cùng, trước cửa gỗ",
+      "camera": "Đứng trước bậc thềm, chếch về phía cửa",
+      "why": "Cửa gỗ tạo khung viền quanh người.",
+      "clean": [
+        {
+          "label": "chậu dương xỉ",
+          "box_2d": [
+            660,
+            365,
+            790,
+            625
+          ]
+        }
+      ]
+    },
+    {
+      "pose_id": "dung-ngua-mat-don-nang",
+      "photo": 3,
+      "box_2d": [
+        479,
+        313,
+        842,
+        444
+      ],
+      "facing": "may",
+      "light": "trai",
+      "stand": "Đứng giữa sân lát đá, cách tường ba bước",
+      "camera": "Lùi ra hết sân, quay thẳng vào nhà",
+      "why": "Thấy trọn giàn hoa, đèn lồng và cửa gỗ trong một tấm.",
+      "clean": []
+    }
+  ]
+}

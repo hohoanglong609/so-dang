@@ -1,0 +1,10 @@
+node_modules
+dist
+dev-dist
+test-results
+playwright-report
+.env*
+.claude/settings.local.json
+# Ảnh thật của Long và file sao lưu không vào kho công khai
+anh-that/
+*.zip

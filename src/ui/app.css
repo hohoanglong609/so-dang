@@ -1,0 +1,1133 @@
+/* Hệ hình thức chung của app. Màn mẫu trong mau/man-hinh dùng đúng file này, nên sửa ở đây thì mẫu đổi theo. */
+:root {
+  color-scheme: light;
+  --bg: #fff8f5;
+  --card: #fff;
+  --ink: #2b2328;
+  --muted: #6b5f66;
+  --accent: #a63d60;
+  --accent-soft: #fbe6ec;
+  --line: #e9cfd7;
+  --scene: #10202f;
+  --frame: #ffd34d;
+  --danger: #b23a25;
+  --ok: #1a7f49;
+  --radius: 14px;
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    17px/1.5 'Be Vietnam Pro',
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+h1 {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+h3 {
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.small {
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* ---------- Khung màn hình ---------- */
+.screen {
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--top) + 8px) 16px 0;
+}
+.screen > * {
+  flex-shrink: 0;
+}
+.screen > .grow {
+  flex: 1;
+}
+/* Màn có hình lớn trên cùng: hình sát ngay dưới thanh trạng thái */
+.screen.full {
+  padding-top: var(--top);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin-left: -8px;
+  padding: 0 12px 0 4px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+.back svg {
+  width: 24px;
+  height: 24px;
+}
+/* Nút chính dính ở đáy, trong tầm ngón cái */
+.dock {
+  position: sticky;
+  bottom: 0;
+  margin: 16px -16px 0;
+  padding: 12px 16px calc(var(--bottom) + 12px);
+  background: linear-gradient(transparent, var(--bg) 22%);
+  display: grid;
+  gap: 8px;
+}
+.dock .small {
+  text-align: center;
+}
+.tabs {
+  position: sticky;
+  bottom: 0;
+  margin: 16px -16px 0;
+  padding: 6px 16px calc(var(--bottom) + 4px);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.tabs a {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  border-radius: 10px;
+}
+.tabs a[aria-current] {
+  color: var(--accent);
+}
+.tabs svg {
+  width: 26px;
+  height: 26px;
+}
+.icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Nút và ô nhập ---------- */
+.btn {
+  min-height: 50px;
+  padding: 9px 18px;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--accent);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.btn.main {
+  background: var(--accent);
+  color: #fff;
+}
+.btn.big {
+  min-height: 56px;
+  font-size: 18px;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn:disabled {
+  opacity: 0.55;
+}
+.row {
+  display: flex;
+  gap: 8px;
+}
+.row > .btn {
+  flex: 1;
+  padding-inline: 8px;
+}
+/* Tên ở bên trái, một việc phụ ở bên phải */
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.head .link {
+  flex: none;
+}
+.link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: left;
+}
+/* Nhóm chọn một: số người, ba hình, trái giữa phải */
+.pick {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 13px;
+  background: var(--accent-soft);
+}
+.pick button {
+  min-height: 44px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.pick button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+.field {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  font-size: 16px;
+}
+.field::placeholder {
+  color: #8b7d85;
+}
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 -16px;
+  padding: 3px 16px;
+  scrollbar-width: none;
+}
+.chips button {
+  flex: none;
+  min-height: 40px;
+  padding: 4px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 99px;
+  background: var(--card);
+  font-size: 15px;
+  font-weight: 500;
+}
+.chips button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ---------- Trang Cảnh ---------- */
+/* Ô ngắm: tấm ảnh lớn với bốn góc vàng, là nút vào việc chính */
+.finder {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  min-height: 372px;
+  margin: 12px -16px 0;
+  padding: 24px 30px 26px;
+  background: var(--scene) center/cover;
+  color: #fff;
+  isolation: isolate;
+}
+.finder::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(rgba(16, 32, 47, 0) 30%, rgba(16, 32, 47, 0.88) 78%);
+}
+.finder::after {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  pointer-events: none;
+  --l: var(--frame), var(--frame);
+  background:
+    linear-gradient(var(--l)) 0 0 / 34px 4px,
+    linear-gradient(var(--l)) 0 0 / 4px 34px,
+    linear-gradient(var(--l)) 100% 0 / 34px 4px,
+    linear-gradient(var(--l)) 100% 0 / 4px 34px,
+    linear-gradient(var(--l)) 0 100% / 34px 4px,
+    linear-gradient(var(--l)) 0 100% / 4px 34px,
+    linear-gradient(var(--l)) 100% 100% / 34px 4px,
+    linear-gradient(var(--l)) 100% 100% / 4px 34px;
+  background-repeat: no-repeat;
+}
+.finder h2 {
+  font-size: 24px;
+  line-height: 1.25;
+}
+.finder .btn {
+  margin-top: 12px;
+  border-color: #fff;
+}
+.list {
+  list-style: none;
+}
+.list > li > a,
+.list > li > button {
+  display: grid;
+  grid-template-columns: 68px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.list img {
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.list b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.done {
+  display: flex;
+  gap: 5px;
+}
+.done i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+}
+.done i.on {
+  background: var(--accent);
+}
+
+/* ---------- Cảnh mới ---------- */
+.shots {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 8px;
+}
+.shots .cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--accent-soft) center/cover;
+}
+.shots .cell.empty {
+  border: 2px dashed var(--accent);
+  background: none;
+  color: var(--accent);
+}
+.shots .cell svg {
+  width: 30px;
+  height: 30px;
+}
+.shots span {
+  display: block;
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.num {
+  position: absolute;
+  left: 7px;
+  top: 7px;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
+  border: 2px solid #fff;
+  border-radius: 99px;
+  background: var(--scene);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---------- Hình lớn: chọn chỗ và hai bài chỉ ---------- */
+.stage {
+  position: relative;
+  height: min(118vw, 54dvh);
+  min-height: 330px;
+  margin: 0 -16px;
+  overflow: hidden;
+  background: var(--scene) center/cover;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.stage .leave {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(16, 32, 47, 0.78);
+  color: #fff;
+}
+.stage .leave svg {
+  width: 24px;
+  height: 24px;
+}
+.stage .play {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+}
+.stage .play svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+.hint {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: rgba(16, 32, 47, 0.84);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.stage + .pick {
+  margin: 10px -4px 0;
+}
+/* Dải tấm ảnh sẽ ra: chọn theo kết quả, thẻ nào cũng là khung ngắm thật của chỗ đó */
+.results {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  margin: 10px -16px 0;
+  padding: 4px 16px 8px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.results button {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  scroll-snap-align: center;
+}
+.results canvas {
+  display: block;
+  height: 128px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+.results b {
+  display: block;
+  margin-top: 5px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.results span:not(.num) {
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.results [aria-pressed='true'] canvas {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.results [aria-pressed='true'] .num {
+  background: var(--accent);
+}
+.results [aria-pressed='true'] b {
+  color: var(--accent);
+}
+.results .shot::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/18px no-repeat;
+}
+
+/* ---------- Bài chỉ từng bước ---------- */
+.bars {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 0;
+}
+.bars button {
+  flex: 1;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  align-items: center;
+}
+.bars button::before,
+.bars i {
+  grid-area: 1/1;
+  height: 6px;
+  border-radius: 3px;
+}
+.bars button::before {
+  content: '';
+  background: #ebcbd5;
+}
+.bars i {
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.say {
+  min-height: 96px;
+}
+.say p:first-child,
+.say .each p {
+  font-size: 21px;
+  line-height: 1.33;
+  font-weight: 600;
+}
+.say .note {
+  margin-top: 4px;
+  color: var(--muted);
+}
+/* Nhiều người mẫu: chấm màu khớp màu áo trên hình */
+.each {
+  display: flex;
+  gap: 10px;
+}
+.each::before {
+  content: '';
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: var(--who);
+}
+.each + .each {
+  margin-top: 6px;
+}
+.steps {
+  list-style: none;
+  margin-top: 4px;
+}
+.steps button {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: left;
+}
+.steps b {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 14.5px;
+}
+.steps [aria-current] {
+  background: var(--accent-soft);
+}
+.steps [aria-current]:not(.dont) b {
+  background: var(--accent);
+  color: #fff;
+}
+.steps .dont b {
+  background: #ff3b30 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23fff' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='m7 7 10 10M17 7 7 17'/%3E%3C/svg%3E") center/18px no-repeat;
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  font-weight: 500;
+}
+.warn {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* ---------- So với mẫu ---------- */
+.compare {
+  position: relative;
+  aspect-ratio: 3/4;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--scene);
+  touch-action: pan-y;
+}
+.compare > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.compare .top {
+  clip-path: inset(0 0 0 var(--cut));
+}
+.compare .bar {
+  inset: 0 auto 0 var(--cut);
+  width: 4px;
+  margin-left: -2px;
+  background: #fff;
+}
+.compare .bar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a63d60' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 7-5 5 5 5M16 7l5 5-5 5'/%3E%3C/svg%3E") center/26px no-repeat;
+  box-shadow: 0 1px 6px rgba(16, 32, 47, 0.4);
+}
+.compare .tag {
+  inset: 12px auto auto 12px;
+  width: auto;
+  height: auto;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: rgba(16, 32, 47, 0.84);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.compare .tag.right {
+  inset: 12px 12px auto auto;
+}
+
+/* ---------- Thư viện dáng ---------- */
+.poses {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 12px;
+}
+.poses a {
+  position: relative;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.poses canvas,
+.poses img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5/6;
+  border-radius: 18px;
+  object-fit: cover;
+  background: var(--accent-soft);
+}
+.poses b {
+  display: block;
+  margin-top: 7px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.heart {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+}
+.heart svg {
+  width: 26px;
+  height: 26px;
+}
+.heart[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+/* ---------- Chỉnh ngay trên hình ---------- */
+/* Phủ kín màn hình: hình ở trên giãn hết chỗ còn lại, bảng điều khiển ở dưới trong tầm ngón cái */
+.editor {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  height: 100dvh;
+  margin: 0 auto;
+  /* App đã cài: hình bắt đầu dưới thanh trạng thái, không để hàng nút tụt xuống che đầu người mẫu */
+  padding-top: var(--top);
+  background: var(--bg);
+  outline: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.editor .board {
+  position: relative;
+  flex: 1;
+  min-height: 240px;
+  overflow: hidden;
+  background: var(--scene);
+}
+.editor .board canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.editor .tools {
+  position: absolute;
+  inset: 8px 10px auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+.editor .tools button,
+.editor .float {
+  min-height: 44px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(16, 32, 47, 0.8);
+  color: #fff;
+  font-weight: 600;
+  pointer-events: auto;
+}
+.editor .tools .ok {
+  background: var(--accent);
+}
+.editor .tools .sure {
+  background: var(--danger);
+}
+.editor .tools span {
+  display: flex;
+  gap: 6px;
+}
+.editor .tools .round {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+.editor .tools .round svg {
+  width: 23px;
+  height: 23px;
+}
+.editor .tools .round:disabled {
+  background: rgba(16, 32, 47, 0.5);
+  color: rgba(255, 255, 255, 0.5);
+}
+/* Chữ ngắn báo đang nắm gì, vừa đặt tay vào đâu. Đứng thay chỗ nút hoàn tác trong lúc kéo, để ngón tay không che */
+.editor .flag {
+  padding: 8px 14px;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.editor .toast {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  translate: -50%;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: rgba(16, 32, 47, 0.86);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+.editor .toast.bad {
+  background: var(--danger);
+}
+.editor .toast.passing {
+  animation: leave 4s forwards;
+}
+.editor .views {
+  position: absolute;
+  inset: auto 10px 10px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.editor .tip {
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: rgba(16, 32, 47, 0.84);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  animation: leave 5s forwards;
+}
+@keyframes leave {
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.editor .views .line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.editor .views .float {
+  min-height: 48px;
+  padding: 0 14px;
+  background: var(--accent);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.editor .switch {
+  display: flex;
+  padding: 3px;
+  border-radius: 99px;
+  background: rgba(16, 32, 47, 0.8);
+  pointer-events: auto;
+}
+.editor .switch button {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.editor .switch .zoom {
+  min-width: 42px;
+  padding: 0 6px;
+}
+@media (max-width: 379px) {
+  .editor .switch button {
+    padding: 0 9px;
+  }
+  .editor .switch .zoom {
+    min-width: 40px;
+    padding: 0 4px;
+  }
+}
+.editor .switch button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--ink);
+}
+/* Chỉ cho vuốt ngang ở dải nút, để vuốt lỡ tay không kéo trôi cả màn */
+.editor .panel {
+  touch-action: pan-x;
+  display: grid;
+  gap: 9px;
+  padding: 9px 16px calc(var(--bottom) + 12px);
+}
+/* Câu app sẽ nói. Chiều cao cố định, chữ dài ngắn khác nhau cũng không làm hình trên co giãn lúc đang kéo */
+.editor .tell {
+  display: grid;
+  align-items: center;
+  height: 48px;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.38;
+}
+.editor .tell.flow {
+  display: block;
+  height: 88px;
+  font-size: 15.5px;
+  font-weight: 400;
+  line-height: 1.42;
+  color: var(--muted);
+}
+.editor .tell.flow b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.editor .tell .how {
+  font-weight: 500;
+  color: var(--muted);
+}
+.pick small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+/* Bốn chữ dài trên một hàng: cột rộng hẹp theo chữ, máy hẹp 360 px vẫn đủ chỗ */
+.pick.fit {
+  grid-auto-columns: auto;
+}
+.pick.fit button {
+  padding-inline: 3px;
+}
+.editor .pair {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 9px;
+}
+.editor .named {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+}
+.editor .named > span {
+  color: var(--muted);
+  font-size: 14.5px;
+  white-space: nowrap;
+}
+/* Thước xoay */
+.editor .dial {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  min-height: 56px;
+  border-radius: 13px;
+  background: var(--accent-soft);
+  touch-action: none;
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.editor .dial span {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.editor .dial i {
+  width: calc(100% - 28px);
+  height: 16px;
+  background: repeating-linear-gradient(90deg, #c98ba0 0 2px, transparent 2px 12px) 50% 50% / 1200px 100%;
+  mask: linear-gradient(90deg, transparent, #000 25% 75%, transparent);
+}
+.editor .dial::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  width: 4px;
+  height: 22px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.caption {
+  position: absolute;
+  inset: auto 10px 10px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgba(16, 32, 47, 0.84);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+/* Dải hình nhỏ để đổi dáng */
+.strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 -16px;
+  padding: 4px 16px 8px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.strip button {
+  flex: none;
+  width: 92px;
+  height: 122px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  overflow: hidden;
+  scroll-snap-align: center;
+}
+.strip button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--card);
+}
+.strip canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (min-width: 900px) {
+  .stage {
+    border-radius: 20px;
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* Lời nhắc vẫn phải tự ẩn, không thì che mất hình */
+  .editor .tip,
+  .editor .toast.passing {
+    animation: leave 5s forwards !important;
+  }
+}

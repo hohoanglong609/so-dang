@@ -1,0 +1,4898 @@
+{
+ "anh": {
+  "width": 1650,
+  "height": 2200,
+  "focal35": 26,
+  "horizon": 0.5,
+  "number": 2
+ },
+ "cho": {
+  "x": 0.46,
+  "y": 0.86,
+  "scale": 0.24,
+  "mirrored": false,
+  "side": null,
+  "light": "trai"
+ },
+ "dang": {
+  "ngoi-ghe-bat-cheo": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Ngồi ghế dài, bắt chéo chân",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng ngồi thẳng đơ, gối chĩa vào máy"
+      ],
+      "note": "Đùi ngắn lại, người trông cứng.",
+      "seconds": 2.3,
+      "holdMs": 3429
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Ngồi mép trước ghế, lưng không tựa"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2250
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Bắt chéo, duỗi mũi chân về phía máy"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2286
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Xoay chéo khoảng 45 độ, thả vai"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2143
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Một tay chống ra sau, tay kia để lỏng trên đùi"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2679
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Cằm hơi đưa ra và hạ xuống, nhìn vào máy"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Ngồi ghế, bậc thềm",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng để gối chĩa thẳng vào máy"
+      ],
+      "note": "Đùi ngắn lại, gối to ra. Xoay người sang một bên.",
+      "seconds": 2.3,
+      "holdMs": 3857
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 2 bước, giơ máy cao hơn đầu người mẫu"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,9 m.",
+      "seconds": 2,
+      "holdMs": 6536
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Để 1x"
+      ],
+      "note": "Đừng dùng 0,5x, tay chân gần mép bị kéo dài ra.",
+      "seconds": 1.4,
+      "holdMs": 2893
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Ngửa hoặc cúi máy tới khi hai chỗ chạm nhau.",
+      "seconds": 2.4,
+      "holdMs": 3607
+     },
+     {
+      "kind": "cot",
+      "part": null,
+      "lines": [
+       "Đưa người vào cột giữa"
+      ],
+      "note": "Hai bên chừa trống đều nhau.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Thả vai ra nào, nhìn vào đây\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2929
+     }
+    ],
+    "facts": {
+     "compositionId": "ngoi",
+     "framing": "toan_than",
+     "orientation": "doc",
+     "zoom": "1x",
+     "cameraHeight": "ngang_mat",
+     "side": "giua",
+     "move": "tien",
+     "steps": 2,
+     "meters": 1.868,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 252.942,
+      "y": 816.523,
+      "width": 988.689,
+      "height": 1318.251
+     }
+    }
+   }
+  },
+  "tua-tuong-co-chan": {
+   "tuLat": "phai",
+   "baiDang": {
+    "title": "Tựa tường, một chân co",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng thẳng đơ, hai chân đều nhau"
+      ],
+      "note": "Người trông cứng và to ngang.",
+      "seconds": 2.3,
+      "holdMs": 3393
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Đứng cách tường một bước nhỏ rồi ngả vai vào tường"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2821
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Một chân trụ, chân kia co, đế giày chạm tường"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2643
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Lưng trên chạm tường, hông đẩy nhẹ ra trước"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2571
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Một tay đút túi, tay kia buông lỏng"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2286
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Nhìn dọc theo bức tường, không nhìn máy"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Bước đi, nhìn sang bên",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng để mặt sát mép đang nhìn tới"
+      ],
+      "note": "Ánh mắt bị chặn ngay ở mép ảnh.",
+      "seconds": 2.3,
+      "holdMs": 3321
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 2 bước, hạ máy ngang hông"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 2,0 m.",
+      "seconds": 2,
+      "holdMs": 5786
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Để 1x"
+      ],
+      "note": "Đừng dùng 0,5x, tay chân gần mép bị kéo dài ra.",
+      "seconds": 1.4,
+      "holdMs": 2893
+     },
+     {
+      "kind": "chan",
+      "part": null,
+      "lines": [
+       "Ngửa máy tới khi chân sát mép dưới"
+      ],
+      "note": "Chỉ chừa một dải sàn mỏng. Trống nhiều dưới chân thì người trông thấp.",
+      "seconds": 2.4,
+      "holdMs": 4750
+     },
+     {
+      "kind": "lech",
+      "part": null,
+      "lines": [
+       "Đặt người ở vạch dọc bên trái"
+      ],
+      "note": "Chừa trống phía mặt đang nhìn.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Nhìn xa ra kia, đừng nhìn máy\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2964
+     }
+    ],
+    "facts": {
+     "compositionId": "nhin_ngang",
+     "framing": "toan_than",
+     "orientation": "doc",
+     "zoom": "1x",
+     "cameraHeight": "ngang_hong",
+     "side": "trai",
+     "move": "tien",
+     "steps": 2,
+     "meters": 1.976,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 411.565,
+      "y": 643.06,
+      "width": 1039.763,
+      "height": 1386.35
+     }
+    }
+   }
+  },
+  "ngoi-bac-thang-duoi-chan": {
+   "tuLat": "phai",
+   "baiDang": {
+    "title": "Ngồi bậc thang, duỗi một chân",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng ngồi thẳng đơ, gối chĩa vào máy"
+      ],
+      "note": "Đùi ngắn lại, người trông cứng.",
+      "seconds": 2.3,
+      "holdMs": 3429
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Ngồi mép bậc, hai chân đặt ở các bậc dưới"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2500
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Duỗi một chân ra trước, chân kia co vừa"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2429
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Ngả lưng nhẹ ra sau, xoay chéo với máy"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2393
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Một tay chống lên bậc sau, tay kia đặt trên gối"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2714
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Nhìn xuống cuối cầu thang, môi thả lỏng"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Ngồi ghế, bậc thềm",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng để gối chĩa thẳng vào máy"
+      ],
+      "note": "Đùi ngắn lại, gối to ra. Xoay người sang một bên.",
+      "seconds": 2.3,
+      "holdMs": 3857
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 2 bước, giơ máy cao hơn đầu người mẫu"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,6 m.",
+      "seconds": 2,
+      "holdMs": 6536
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Để 1x"
+      ],
+      "note": "Đừng dùng 0,5x, tay chân gần mép bị kéo dài ra.",
+      "seconds": 1.4,
+      "holdMs": 2893
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Ngửa hoặc cúi máy tới khi hai chỗ chạm nhau.",
+      "seconds": 2.4,
+      "holdMs": 3607
+     },
+     {
+      "kind": "lech",
+      "part": null,
+      "lines": [
+       "Đặt người ở vạch dọc bên trái"
+      ],
+      "note": "Chừa trống phía mặt đang nhìn.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Duỗi chân thêm chút nữa\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2750
+     }
+    ],
+    "facts": {
+     "compositionId": "ngoi",
+     "framing": "toan_than",
+     "orientation": "doc",
+     "zoom": "1x",
+     "cameraHeight": "ngang_mat",
+     "side": "trai",
+     "move": "tien",
+     "steps": 2,
+     "meters": 1.613,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 430.17,
+      "y": 880.058,
+      "width": 848.066,
+      "height": 1130.755
+     }
+    }
+   }
+  },
+  "buoc-di-nhin-sang-ben": {
+   "tuLat": "phai",
+   "baiDang": {
+    "title": "Bước đi, nhìn sang bên",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng thẳng đơ, hai chân đều nhau"
+      ],
+      "note": "Người trông cứng và to ngang.",
+      "seconds": 2.3,
+      "holdMs": 3393
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Lùi ra xa hai bước rồi đi chậm về phía máy"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2536
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Bước dài hơn bình thường, gót chạm đất trước"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2607
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Lưng thẳng, vai đánh nhẹ theo bước"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2250
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Hai tay vung tự nhiên theo bước"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2143
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Nhìn sang bên đường, cười nhẹ"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Bước đi, nhìn sang bên",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng để mặt sát mép đang nhìn tới"
+      ],
+      "note": "Ánh mắt bị chặn ngay ở mép ảnh.",
+      "seconds": 2.3,
+      "holdMs": 3321
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Lùi 1 bước, hạ máy ngang hông"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 3,9 m.",
+      "seconds": 2,
+      "holdMs": 5750
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "chan",
+      "part": null,
+      "lines": [
+       "Ngửa máy tới khi chân sát mép dưới"
+      ],
+      "note": "Chỉ chừa một dải sàn mỏng. Trống nhiều dưới chân thì người trông thấp.",
+      "seconds": 2.4,
+      "holdMs": 4750
+     },
+     {
+      "kind": "lech",
+      "part": null,
+      "lines": [
+       "Đặt người ở vạch dọc bên trái"
+      ],
+      "note": "Chừa trống phía mặt đang nhìn.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Đi chậm thôi, đi lại lần nữa nhé\""
+      ],
+      "note": "Bấm liên tục từ lúc bắt đầu bước.",
+      "seconds": 1.6,
+      "holdMs": 3571
+     }
+    ],
+    "facts": {
+     "compositionId": "nhin_ngang",
+     "framing": "toan_than",
+     "orientation": "doc",
+     "zoom": "2x",
+     "cameraHeight": "ngang_hong",
+     "side": "trai",
+     "move": "lui",
+     "steps": 1,
+     "meters": 3.865,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 412.575,
+      "y": 658.668,
+      "width": 1044.813,
+      "height": 1393.084
+     }
+    }
+   }
+  },
+  "dung-canh-cua-so": {
+   "tuLat": "trai",
+   "baiDang": {
+    "title": "Đứng cạnh cửa sổ, tay chạm khung",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng thẳng đơ, hai chân đều nhau"
+      ],
+      "note": "Người trông cứng và to ngang.",
+      "seconds": 2.3,
+      "holdMs": 3393
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Đứng cách cửa sổ nửa bước"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 1929
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Dồn trọng tâm vào chân sau, gối trước chùng"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2571
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Xoay chéo 45 độ về phía cửa sổ"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2107
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Một tay chạm khung cửa, tay kia buông lỏng"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2536
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Mặt hướng ra ngoài, cằm hạ nhẹ"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Bước đi, nhìn sang bên",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng để mặt sát mép đang nhìn tới"
+      ],
+      "note": "Ánh mắt bị chặn ngay ở mép ảnh.",
+      "seconds": 2.3,
+      "holdMs": 3321
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 2 bước, hạ máy ngang hông"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 2,0 m.",
+      "seconds": 2,
+      "holdMs": 5786
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Để 1x"
+      ],
+      "note": "Đừng dùng 0,5x, tay chân gần mép bị kéo dài ra.",
+      "seconds": 1.4,
+      "holdMs": 2893
+     },
+     {
+      "kind": "chan",
+      "part": null,
+      "lines": [
+       "Ngửa máy tới khi chân sát mép dưới"
+      ],
+      "note": "Chỉ chừa một dải sàn mỏng. Trống nhiều dưới chân thì người trông thấp.",
+      "seconds": 2.4,
+      "holdMs": 4750
+     },
+     {
+      "kind": "lech",
+      "part": null,
+      "lines": [
+       "Đặt người ở vạch dọc bên phải"
+      ],
+      "note": "Chừa trống phía mặt đang nhìn.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Nhìn ra ngoài, thở ra một hơi\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2964
+     }
+    ],
+    "facts": {
+     "compositionId": "nhin_ngang",
+     "framing": "toan_than",
+     "orientation": "doc",
+     "zoom": "1x",
+     "cameraHeight": "ngang_hong",
+     "side": "phai",
+     "move": "tien",
+     "steps": 2,
+     "meters": 1.95,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 47.772,
+      "y": 623.358,
+      "width": 1044.468,
+      "height": 1392.625
+     }
+    }
+   }
+  },
+  "vin-lan-can-nhin-xa": {
+   "tuLat": "phai",
+   "baiDang": {
+    "title": "Vịn lan can, nhìn ra xa",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng quay hẳn lưng về máy"
+      ],
+      "note": "Không thấy mặt thì không biết là ai.",
+      "seconds": 2.3,
+      "holdMs": 3214
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Đứng cách lan can nửa bước"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 1964
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Một chân trước, một chân sau, gối trước chùng"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2643
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Quay lưng chéo về phía máy, thả vai"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2286
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Hai tay đặt hờ trên lan can"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Nhìn theo cảnh phía xa, lộ nửa mặt"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Bước đi, nhìn sang bên",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng để mặt sát mép đang nhìn tới"
+      ],
+      "note": "Ánh mắt bị chặn ngay ở mép ảnh.",
+      "seconds": 2.3,
+      "holdMs": 3321
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 2 bước, hạ máy ngang hông"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 1,9 m.",
+      "seconds": 2,
+      "holdMs": 5786
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Để 1x"
+      ],
+      "note": "Đừng dùng 0,5x, tay chân gần mép bị kéo dài ra.",
+      "seconds": 1.4,
+      "holdMs": 2893
+     },
+     {
+      "kind": "chan",
+      "part": null,
+      "lines": [
+       "Ngửa máy tới khi chân sát mép dưới"
+      ],
+      "note": "Chỉ chừa một dải sàn mỏng. Trống nhiều dưới chân thì người trông thấp.",
+      "seconds": 2.4,
+      "holdMs": 4750
+     },
+     {
+      "kind": "lech",
+      "part": null,
+      "lines": [
+       "Đặt người ở vạch dọc bên trái"
+      ],
+      "note": "Chừa trống phía mặt đang nhìn.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Nhìn xa ra kia, giữ yên\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2750
+     }
+    ],
+    "facts": {
+     "compositionId": "nhin_ngang",
+     "framing": "toan_than",
+     "orientation": "doc",
+     "zoom": "1x",
+     "cameraHeight": "ngang_hong",
+     "side": "trai",
+     "move": "tien",
+     "steps": 2,
+     "meters": 1.931,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 433.493,
+      "y": 641.629,
+      "width": 1021.614,
+      "height": 1362.152
+     }
+    }
+   }
+  },
+  "dung-tay-dut-tui": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Đứng thả lỏng, tay đút túi",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng thẳng đơ, hai chân đều nhau"
+      ],
+      "note": "Người trông cứng và to ngang.",
+      "seconds": 2.3,
+      "holdMs": 3393
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Đứng cách nền phía sau vài bước"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2143
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Dồn trọng tâm vào chân sau, mũi chân trước mở ra"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2750
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Xoay chéo 45 độ, thả vai"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Một tay đút túi chừa ngón cái, tay kia buông lỏng"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2786
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Cằm hơi đưa ra và hạ xuống, nhìn vào máy"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Toàn thân cao hơn",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng ngồi thụp xuống rồi chĩa máy lên"
+      ],
+      "note": "Chân phình to, đầu nhỏ lại.",
+      "seconds": 2.3,
+      "holdMs": 3321
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 2 bước, hạ máy ngang hông"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 1,9 m.",
+      "seconds": 2,
+      "holdMs": 5786
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Để 1x"
+      ],
+      "note": "Đừng dùng 0,5x, tay chân gần mép bị kéo dài ra.",
+      "seconds": 1.4,
+      "holdMs": 2893
+     },
+     {
+      "kind": "chan",
+      "part": null,
+      "lines": [
+       "Ngửa máy tới khi chân sát mép dưới"
+      ],
+      "note": "Chỉ chừa một dải sàn mỏng. Trống nhiều dưới chân thì người trông thấp.",
+      "seconds": 2.4,
+      "holdMs": 4750
+     },
+     {
+      "kind": "cot",
+      "part": null,
+      "lines": [
+       "Đưa người vào cột giữa"
+      ],
+      "note": "Hai bên chừa trống đều nhau.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Dồn vào chân sau, thả tay ra\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2929
+     }
+    ],
+    "facts": {
+     "compositionId": "toan_than",
+     "framing": "toan_than",
+     "orientation": "doc",
+     "zoom": "1x",
+     "cameraHeight": "ngang_hong",
+     "side": "giua",
+     "move": "tien",
+     "steps": 2,
+     "meters": 1.928,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 255.488,
+      "y": 636.159,
+      "width": 1037.144,
+      "height": 1382.859
+     }
+    }
+   }
+  },
+  "ngoi-bet-om-goi": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Ngồi bệt, ôm gối",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng ngồi quay thẳng vào máy"
+      ],
+      "note": "Hai gối dang ra che mất người.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Ngồi trên cỏ, cát hoặc bậc thềm thấp"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2321
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Co hai gối, hai bàn chân so le"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2107
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Xoay chéo với máy, lưng cong tự nhiên"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2357
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Vòng tay ôm hờ quanh gối, ngón tay thả lỏng"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2571
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Để cằm gần gối, nhìn vào máy"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Ngồi xổm, ngồi bệt",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng đứng chụp từ trên xuống"
+      ],
+      "note": "Đầu to ra, người lùn lại.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 1 bước, ngồi xuống cùng người mẫu"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Máy ngang ngực người mẫu, ngửa lên một chút. Còn cách khoảng 2,1 m.",
+      "seconds": 2,
+      "holdMs": 6179
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "chan",
+      "part": null,
+      "lines": [
+       "Ngửa máy tới khi chân sát mép dưới"
+      ],
+      "note": "Chỉ chừa một dải sàn mỏng. Trống nhiều dưới chân thì người trông thấp.",
+      "seconds": 2.4,
+      "holdMs": 4750
+     },
+     {
+      "kind": "cot",
+      "part": null,
+      "lines": [
+       "Đưa người vào cột giữa"
+      ],
+      "note": "Hai bên chừa trống đều nhau.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Thả lỏng tay, cười nhẹ thôi\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2893
+     }
+    ],
+    "facts": {
+     "compositionId": "ngoi_thap",
+     "framing": "toan_than",
+     "orientation": "doc",
+     "zoom": "2x",
+     "cameraHeight": "ngang_goi",
+     "side": "giua",
+     "move": "tien",
+     "steps": 1,
+     "meters": 2.122,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 514.063,
+      "y": 1271.601,
+      "width": 595.761,
+      "height": 794.348
+     }
+    }
+   }
+  },
+  "tua-khung-cua-so": {
+   "tuLat": "trai",
+   "baiDang": {
+    "title": "Tựa khung cửa sổ, nhìn ra ngoài",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng thẳng đơ, hai chân đều nhau"
+      ],
+      "note": "Người trông cứng và to ngang.",
+      "seconds": 2.3,
+      "holdMs": 3393
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Tựa vai vào mép cửa sổ, mặt gần chỗ sáng"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2464
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Dồn trọng tâm vào chân gần tường"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2179
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Vai gần máy hạ xuống, lưng thẳng"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2179
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Khoanh hờ hai tay trước ngực"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Nhìn ra ngoài, khép môi nhẹ"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Bước đi, nhìn sang bên",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng để mặt sát mép đang nhìn tới"
+      ],
+      "note": "Ánh mắt bị chặn ngay ở mép ảnh.",
+      "seconds": 2.3,
+      "holdMs": 3321
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 2 bước, nâng máy ngang mắt"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,0 m.",
+      "seconds": 2,
+      "holdMs": 5571
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Ngửa hoặc cúi máy tới khi hai chỗ chạm nhau.",
+      "seconds": 2.4,
+      "holdMs": 3607
+     },
+     {
+      "kind": "lech",
+      "part": null,
+      "lines": [
+       "Đặt người ở vạch dọc bên phải"
+      ],
+      "note": "Chừa trống phía mặt đang nhìn. Mép dưới cắt ngang giữa đùi, đừng cắt ở gối.",
+      "seconds": 2.4,
+      "holdMs": 4750
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Nhìn ra ngoài, kể xem thấy gì\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2964
+     }
+    ],
+    "facts": {
+     "compositionId": "nhin_ngang",
+     "framing": "nua_nguoi",
+     "orientation": "doc",
+     "zoom": "2x",
+     "cameraHeight": "ngang_mat",
+     "side": "phai",
+     "move": "tien",
+     "steps": 2,
+     "meters": 1.983,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 374.669,
+      "y": 864.797,
+      "width": 526.053,
+      "height": 701.404
+     }
+    }
+   }
+  },
+  "khoanh-tay-tua-tuong": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Khoanh tay tựa tường",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng thẳng đơ, hai chân đều nhau"
+      ],
+      "note": "Người trông cứng và to ngang.",
+      "seconds": 2.3,
+      "holdMs": 3393
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Tựa một vai vào tường, người hơi nghiêng"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2464
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Bắt chéo hai cổ chân"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Ngực hướng chéo về phía máy"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Khoanh tay lỏng, để lộ các ngón tay"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2286
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Nghiêng đầu nhẹ về phía tường, nhìn vào máy"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Nửa người",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng cắt ngang đầu gối"
+      ],
+      "note": "Cắt ngay khớp nhìn như bị cụt chân.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 2 bước, nâng máy ngang mắt"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,0 m.",
+      "seconds": 2,
+      "holdMs": 5571
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Ngửa hoặc cúi máy tới khi hai chỗ chạm nhau.",
+      "seconds": 2.4,
+      "holdMs": 3607
+     },
+     {
+      "kind": "cot",
+      "part": null,
+      "lines": [
+       "Đưa người vào cột giữa"
+      ],
+      "note": "Mép dưới cắt ngang giữa đùi, đừng cắt ở gối.",
+      "seconds": 2.4,
+      "holdMs": 3393
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Nghiêng đầu một chút, cười bằng mắt\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 3179
+     }
+    ],
+    "facts": {
+     "compositionId": "nua_nguoi",
+     "framing": "nua_nguoi",
+     "orientation": "doc",
+     "zoom": "2x",
+     "cameraHeight": "ngang_mat",
+     "side": "giua",
+     "move": "tien",
+     "steps": 2,
+     "meters": 1.983,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 528.163,
+      "y": 858.686,
+      "width": 537.19,
+      "height": 716.254
+     }
+    }
+   }
+  },
+  "ngoi-ban-om-ly": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Ngồi bàn, hai tay ôm ly",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng ngồi thẳng đơ, gối chĩa vào máy"
+      ],
+      "note": "Đùi ngắn lại, người trông cứng.",
+      "seconds": 2.3,
+      "holdMs": 3429
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Ngồi sát mép bàn, nhích lại gần chỗ sáng"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2464
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Hai chân chụm, xoay chéo dưới bàn"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2214
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Ngả nhẹ về phía bàn, lưng không tựa ghế"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2429
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Hai tay ôm ly, khuỷu tay đặt gần nhau"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2357
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Nhìn xuống ly rồi ngước lên máy"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Ngồi ghế, bậc thềm",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng để gối chĩa thẳng vào máy"
+      ],
+      "note": "Đùi ngắn lại, gối to ra. Xoay người sang một bên.",
+      "seconds": 2.3,
+      "holdMs": 3857
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 2 bước, giơ máy cao hơn đầu người mẫu"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,6 m.",
+      "seconds": 2,
+      "holdMs": 6536
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Ngửa hoặc cúi máy tới khi hai chỗ chạm nhau.",
+      "seconds": 2.4,
+      "holdMs": 3607
+     },
+     {
+      "kind": "cot",
+      "part": null,
+      "lines": [
+       "Đưa người vào cột giữa"
+      ],
+      "note": "Mép dưới cắt dưới gối một chút.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Nhìn xuống ly, giờ ngước lên\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2929
+     }
+    ],
+    "facts": {
+     "compositionId": "ngoi",
+     "framing": "nua_nguoi",
+     "orientation": "doc",
+     "zoom": "2x",
+     "cameraHeight": "ngang_mat",
+     "side": "giua",
+     "move": "tien",
+     "steps": 2,
+     "meters": 1.623,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 545.215,
+      "y": 1069.802,
+      "width": 451.763,
+      "height": 602.35
+     }
+    }
+   }
+  },
+  "di-roi-ngoai-lai": {
+   "tuLat": "phai",
+   "baiDang": {
+    "title": "Đi rồi ngoái lại",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng quay hẳn lưng về máy"
+      ],
+      "note": "Không thấy mặt thì không biết là ai.",
+      "seconds": 2.3,
+      "holdMs": 3214
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Quay lưng lại máy, đi ra xa hai bước"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2321
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Bước chậm, dừng khi chân sau còn nhón"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2357
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Vai vẫn hướng đi tới, chỉ ngoái cổ lại"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2393
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Tay vung nhẹ theo bước"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Ngoái lại nhìn máy, cười như gặp bạn"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Bước đi, nhìn sang bên",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng để mặt sát mép đang nhìn tới"
+      ],
+      "note": "Ánh mắt bị chặn ngay ở mép ảnh.",
+      "seconds": 2.3,
+      "holdMs": 3321
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 2 bước, nâng máy ngang mắt"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,0 m.",
+      "seconds": 2,
+      "holdMs": 5571
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Ngửa hoặc cúi máy tới khi hai chỗ chạm nhau.",
+      "seconds": 2.4,
+      "holdMs": 3607
+     },
+     {
+      "kind": "lech",
+      "part": null,
+      "lines": [
+       "Đặt người ở vạch dọc bên trái"
+      ],
+      "note": "Chừa trống phía mặt đang nhìn. Mép dưới cắt ngang giữa đùi, đừng cắt ở gối.",
+      "seconds": 2.4,
+      "holdMs": 4750
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Đi đi, giờ ngoái lại nhìn tôi\""
+      ],
+      "note": "Bấm liên tục lúc người mẫu ngoái lại.",
+      "seconds": 1.6,
+      "holdMs": 3607
+     }
+    ],
+    "facts": {
+     "compositionId": "nhin_ngang",
+     "framing": "nua_nguoi",
+     "orientation": "doc",
+     "zoom": "2x",
+     "cameraHeight": "ngang_mat",
+     "side": "trai",
+     "move": "tien",
+     "steps": 2,
+     "meters": 1.983,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 591.471,
+      "y": 878.144,
+      "width": 531.652,
+      "height": 708.87
+     }
+    }
+   }
+  },
+  "gac-tay-lan-can": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Gác tay lan can, quay mặt lại",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng thẳng đơ, hai chân đều nhau"
+      ],
+      "note": "Người trông cứng và to ngang.",
+      "seconds": 2.3,
+      "holdMs": 3393
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Đứng cạnh lan can, thân cách ra một gang tay"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2607
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Một chân trụ, một chân chùng gối"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2179
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Xoay chéo 45 độ, vai gần máy hạ xuống"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2357
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Một khuỷu tay gác hờ lên lan can"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2179
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Quay mặt về máy, cằm hạ nhẹ"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Nửa người",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng cắt ngang đầu gối"
+      ],
+      "note": "Cắt ngay khớp nhìn như bị cụt chân.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 2 bước, nâng máy ngang mắt"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,0 m.",
+      "seconds": 2,
+      "holdMs": 5571
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Ngửa hoặc cúi máy tới khi hai chỗ chạm nhau.",
+      "seconds": 2.4,
+      "holdMs": 3607
+     },
+     {
+      "kind": "cot",
+      "part": null,
+      "lines": [
+       "Đưa người vào cột giữa"
+      ],
+      "note": "Mép dưới cắt ngang giữa đùi, đừng cắt ở gối.",
+      "seconds": 2.4,
+      "holdMs": 3393
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Gác nhẹ thôi, thả vai xuống\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2893
+     }
+    ],
+    "facts": {
+     "compositionId": "nua_nguoi",
+     "framing": "nua_nguoi",
+     "orientation": "doc",
+     "zoom": "2x",
+     "cameraHeight": "ngang_mat",
+     "side": "giua",
+     "move": "tien",
+     "steps": 2,
+     "meters": 1.983,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 520.357,
+      "y": 856.238,
+      "width": 534.368,
+      "height": 712.491
+     }
+    }
+   }
+  },
+  "ngoi-bac-thang-chong-cam": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Ngồi bậc thang, chống cằm",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng ngồi thẳng đơ, gối chĩa vào máy"
+      ],
+      "note": "Đùi ngắn lại, người trông cứng.",
+      "seconds": 2.3,
+      "holdMs": 3429
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Ngồi mép bậc, chân đặt thấp hơn hai bậc"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2429
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Khép hai gối, xoay gối sang một bên"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2286
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Ngả người ra trước, khuỷu tay gần gối"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2357
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Một tay đỡ hờ dưới cằm, tay kia ôm khuỷu tay"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2607
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Nghiêng đầu nhẹ, nhìn vào máy"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Ngồi ghế, bậc thềm",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng để gối chĩa thẳng vào máy"
+      ],
+      "note": "Đùi ngắn lại, gối to ra. Xoay người sang một bên.",
+      "seconds": 2.3,
+      "holdMs": 3857
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 2 bước, giơ máy cao hơn đầu người mẫu"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,6 m.",
+      "seconds": 2,
+      "holdMs": 6536
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Ngửa hoặc cúi máy tới khi hai chỗ chạm nhau.",
+      "seconds": 2.4,
+      "holdMs": 3607
+     },
+     {
+      "kind": "cot",
+      "part": null,
+      "lines": [
+       "Đưa người vào cột giữa"
+      ],
+      "note": "Mép dưới cắt dưới gối một chút.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Tay đỡ hờ thôi, đừng ép má\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2857
+     }
+    ],
+    "facts": {
+     "compositionId": "ngoi",
+     "framing": "nua_nguoi",
+     "orientation": "doc",
+     "zoom": "2x",
+     "cameraHeight": "ngang_mat",
+     "side": "giua",
+     "move": "tien",
+     "steps": 2,
+     "meters": 1.623,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 599.783,
+      "y": 1092.098,
+      "width": 461.83,
+      "height": 615.774
+     }
+    }
+   }
+  },
+  "chong-cam-ben-ban": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Chống cằm bên bàn",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng ngồi thẳng đơ, gối chĩa vào máy"
+      ],
+      "note": "Đùi ngắn lại, người trông cứng.",
+      "seconds": 2.3,
+      "holdMs": 3429
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Ngồi sát bàn, mặt gần chỗ sáng"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2107
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Ngồi vững, hai chân chạm đất"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Rướn nhẹ về phía máy"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Mu bàn tay đỡ hờ dưới cằm, không ép má"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2393
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Cằm hơi đưa ra, cười bằng mắt"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Cận mặt",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng dí máy sát mặt"
+      ],
+      "note": "Cách mặt 30 cm, mũi trông rộng thêm khoảng 30%.",
+      "seconds": 2.3,
+      "holdMs": 3393
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 3 bước, nâng máy ngang mắt"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 1,0 m.",
+      "seconds": 2,
+      "holdMs": 5679
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Ngửa hoặc cúi máy tới khi hai chỗ chạm nhau.",
+      "seconds": 2.4,
+      "holdMs": 3607
+     },
+     {
+      "kind": "cot",
+      "part": null,
+      "lines": [
+       "Đưa mặt vào cột giữa"
+      ],
+      "note": "Mép dưới cắt ngang ngực, giữ trọn cằm.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Tay đừng ép má, nhìn vào đây\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2929
+     }
+    ],
+    "facts": {
+     "compositionId": "can_mat",
+     "framing": "can_mat",
+     "orientation": "doc",
+     "zoom": "2x",
+     "cameraHeight": "ngang_nguc",
+     "side": "giua",
+     "move": "tien",
+     "steps": 3,
+     "meters": 0.974,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 604.07,
+      "y": 1154.703,
+      "width": 273.669,
+      "height": 364.892
+     }
+    }
+   }
+  },
+  "nghieng-mat-phia-sang": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Nghiêng mặt về phía sáng",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng thẳng đơ, hai chân đều nhau"
+      ],
+      "note": "Người trông cứng và to ngang.",
+      "seconds": 2.3,
+      "holdMs": 3393
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Đứng cách nguồn sáng một bước"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2071
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Đứng vững, trọng tâm ở chân sau"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2143
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Xoay người tránh nguồn sáng, chỉ quay mặt lại"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2643
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Một tay chạm nhẹ cổ áo"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Mặt hướng về phía sáng, mắt nhìn vào máy"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Cận mặt",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng dí máy sát mặt"
+      ],
+      "note": "Cách mặt 30 cm, mũi trông rộng thêm khoảng 30%.",
+      "seconds": 2.3,
+      "holdMs": 3393
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 3 bước, nâng máy ngang mắt"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 1,0 m.",
+      "seconds": 2,
+      "holdMs": 5679
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Ngửa hoặc cúi máy tới khi hai chỗ chạm nhau.",
+      "seconds": 2.4,
+      "holdMs": 3607
+     },
+     {
+      "kind": "cot",
+      "part": null,
+      "lines": [
+       "Đưa mặt vào cột giữa"
+      ],
+      "note": "Mép dưới cắt ngang ngực, giữ trọn cằm.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Quay mặt từ từ, dừng ở đó\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2821
+     }
+    ],
+    "facts": {
+     "compositionId": "can_mat",
+     "framing": "can_mat",
+     "orientation": "doc",
+     "zoom": "2x",
+     "cameraHeight": "ngang_mat",
+     "side": "giua",
+     "move": "tien",
+     "steps": 3,
+     "meters": 0.974,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 621.744,
+      "y": 976.863,
+      "width": 261.58,
+      "height": 348.773
+     }
+    }
+   }
+  },
+  "gio-thoi-toc": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Gió thổi tóc",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng thẳng đơ, hai chân đều nhau"
+      ],
+      "note": "Người trông cứng và to ngang.",
+      "seconds": 2.3,
+      "holdMs": 3393
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Đứng quay mặt về hướng gió"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 1964
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Đứng vững, một chân trước"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Xoay chéo với máy, thả vai"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Một tay vén tóc, các ngón tay mở nhẹ"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2321
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Nhắm mắt một nhịp rồi mở ra nhìn máy"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Cận mặt",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng dí máy sát mặt"
+      ],
+      "note": "Cách mặt 30 cm, mũi trông rộng thêm khoảng 30%.",
+      "seconds": 2.3,
+      "holdMs": 3393
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 3 bước, nâng máy ngang mắt"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 1,0 m.",
+      "seconds": 2,
+      "holdMs": 5679
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Ngửa hoặc cúi máy tới khi hai chỗ chạm nhau.",
+      "seconds": 2.4,
+      "holdMs": 3607
+     },
+     {
+      "kind": "cot",
+      "part": null,
+      "lines": [
+       "Đưa mặt vào cột giữa"
+      ],
+      "note": "Mép dưới cắt ngang ngực, giữ trọn cằm.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Nhắm mắt, hít vào, mở ra\""
+      ],
+      "note": "Bấm ngay lúc mở mắt.",
+      "seconds": 1.6,
+      "holdMs": 2821
+     }
+    ],
+    "facts": {
+     "compositionId": "can_mat",
+     "framing": "can_mat",
+     "orientation": "doc",
+     "zoom": "2x",
+     "cameraHeight": "ngang_mat",
+     "side": "giua",
+     "move": "tien",
+     "steps": 3,
+     "meters": 0.974,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 619.625,
+      "y": 979.433,
+      "width": 259.393,
+      "height": 345.857
+     }
+    }
+   }
+  },
+  "nhin-qua-vai": {
+   "tuLat": "phai",
+   "baiDang": {
+    "title": "Nhìn qua vai",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng quay hẳn lưng về máy"
+      ],
+      "note": "Không thấy mặt thì không biết là ai.",
+      "seconds": 2.3,
+      "holdMs": 3214
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Đứng quay lưng chéo về phía máy"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2143
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Đứng vững, gối chùng nhẹ"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Vai gần máy hạ thấp, lưng thẳng"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2143
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Một tay đặt nhẹ lên vai"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Quay mặt qua vai nhìn máy, cằm gần vai"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Cận mặt",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng dí máy sát mặt"
+      ],
+      "note": "Cách mặt 30 cm, mũi trông rộng thêm khoảng 30%.",
+      "seconds": 2.3,
+      "holdMs": 3393
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 3 bước, nâng máy ngang mắt"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 1,0 m.",
+      "seconds": 2,
+      "holdMs": 5679
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Ngửa hoặc cúi máy tới khi hai chỗ chạm nhau.",
+      "seconds": 2.4,
+      "holdMs": 3607
+     },
+     {
+      "kind": "lech",
+      "part": null,
+      "lines": [
+       "Đặt người ở vạch dọc bên trái"
+      ],
+      "note": "Chừa trống phía mặt đang nhìn. Mép dưới cắt ngang ngực, giữ trọn cằm.",
+      "seconds": 2.4,
+      "holdMs": 4536
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Hạ vai xuống, nhìn tôi\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2714
+     }
+    ],
+    "facts": {
+     "compositionId": "can_mat",
+     "framing": "can_mat",
+     "orientation": "doc",
+     "zoom": "2x",
+     "cameraHeight": "ngang_mat",
+     "side": "trai",
+     "move": "tien",
+     "steps": 3,
+     "meters": 0.974,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 676.136,
+      "y": 973.57,
+      "width": 261.95,
+      "height": 349.267
+     }
+    }
+   }
+  },
+  "ngoi-xom-nghieng-nguoi": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Ngồi xổm, chống cằm",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng ngồi quay thẳng vào máy"
+      ],
+      "note": "Hai gối dang ra che mất người.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Ngồi xổm ở chỗ sàn khô, cách máy vài bước"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2500
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Xoay hai gối sang một bên, nhón một gót"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2429
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Chúi vai ra trước, lưng cong nhẹ"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2179
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Một tay chống cằm, tay kia thả xuống cạnh gối"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2643
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Ngoái mặt về phía máy, nghiêng đầu nhẹ"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Ngồi xổm, ngồi bệt",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng đứng chụp từ trên xuống"
+      ],
+      "note": "Đầu to ra, người lùn lại.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 1 bước, ngồi xuống cùng người mẫu"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Máy ngang ngực người mẫu, ngửa lên một chút. Còn cách khoảng 2,1 m.",
+      "seconds": 2,
+      "holdMs": 6179
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "chan",
+      "part": null,
+      "lines": [
+       "Ngửa máy tới khi chân sát mép dưới"
+      ],
+      "note": "Chỉ chừa một dải sàn mỏng. Trống nhiều dưới chân thì người trông thấp.",
+      "seconds": 2.4,
+      "holdMs": 4750
+     },
+     {
+      "kind": "cot",
+      "part": null,
+      "lines": [
+       "Đưa người vào cột giữa"
+      ],
+      "note": "Hai bên chừa trống đều nhau.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Nghiêng đầu qua một chút, cười nhẹ\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 3143
+     }
+    ],
+    "facts": {
+     "compositionId": "ngoi_thap",
+     "framing": "toan_than",
+     "orientation": "doc",
+     "zoom": "2x",
+     "cameraHeight": "ngang_goi",
+     "side": "giua",
+     "move": "tien",
+     "steps": 1,
+     "meters": 2.111,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 519.775,
+      "y": 1217.586,
+      "width": 594.057,
+      "height": 792.076
+     }
+    }
+   }
+  },
+  "dung-xoay-tay-dua-len": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Đứng xoay người, một tay đưa lên",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng thẳng đơ, hai chân đều nhau"
+      ],
+      "note": "Người trông cứng và to ngang.",
+      "seconds": 2.3,
+      "holdMs": 3393
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Đứng cách nền phía sau ít nhất hai bước"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2429
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Dồn trọng lượng vào chân sau"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Xoay chéo người, thả hai vai"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Một tay đưa lên ngang vai, cổ tay thả lỏng"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2536
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Quay mặt về máy, cười hở nhẹ"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Nửa người",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng cắt ngang đầu gối"
+      ],
+      "note": "Cắt ngay khớp nhìn như bị cụt chân.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 2 bước, nâng máy ngang mắt"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,0 m.",
+      "seconds": 2,
+      "holdMs": 5571
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Ngửa hoặc cúi máy tới khi hai chỗ chạm nhau.",
+      "seconds": 2.4,
+      "holdMs": 3607
+     },
+     {
+      "kind": "cot",
+      "part": null,
+      "lines": [
+       "Đưa người vào cột giữa"
+      ],
+      "note": "Mép dưới cắt ngang giữa đùi, đừng cắt ở gối.",
+      "seconds": 2.4,
+      "holdMs": 3393
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Thả lỏng cổ tay, cười lên nào\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2964
+     }
+    ],
+    "facts": {
+     "compositionId": "nua_nguoi",
+     "framing": "nua_nguoi",
+     "orientation": "doc",
+     "zoom": "2x",
+     "cameraHeight": "ngang_mat",
+     "side": "giua",
+     "move": "tien",
+     "steps": 2,
+     "meters": 1.983,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 487.156,
+      "y": 857.541,
+      "width": 532.662,
+      "height": 710.217
+     }
+    }
+   }
+  },
+  "dung-ngua-mat-don-nang": {
+   "tuLat": "trai",
+   "baiDang": {
+    "title": "Đứng ngửa mặt giữa cảnh rộng",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng thẳng đơ, hai chân đều nhau"
+      ],
+      "note": "Người trông cứng và to ngang.",
+      "seconds": 2.3,
+      "holdMs": 3393
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Đứng chỗ trống, có nhiều trời phía sau"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 2393
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Một chân bước nhẹ lên trước"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Ngả vai ra sau một chút, ưỡn ngực nhẹ"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2357
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Hai tay buông, tách khỏi người một gang"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2429
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Ngửa mặt lên nhìn trời"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Cảnh rộng, người nhỏ",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng đứng giữa ảnh che mất cảnh"
+      ],
+      "note": "Người to quá thì không biết đang đứng ở đâu.",
+      "seconds": 2.3,
+      "holdMs": 3714
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Đứng yên, cầm máy ngang ngực"
+      ],
+      "note": "Đúng chỗ đã chụp tấm 2. Giữ máy thẳng đứng, đừng ngửa đừng cúi. Còn cách khoảng 3,4 m.",
+      "seconds": 2,
+      "holdMs": 5107
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Để 1x"
+      ],
+      "note": "Đừng dùng 0,5x, tay chân gần mép bị kéo dài ra.",
+      "seconds": 1.4,
+      "holdMs": 2893
+     },
+     {
+      "kind": "ti",
+      "part": null,
+      "lines": [
+       "Lùi tới khi người cao một phần ba khung"
+      ],
+      "note": "Phần còn lại dành cho cảnh.",
+      "seconds": 2.4,
+      "holdMs": 3393
+     },
+     {
+      "kind": "lech",
+      "part": null,
+      "lines": [
+       "Đặt người ở vạch dọc bên trái"
+      ],
+      "note": "Chân ở gần mép dưới, chừa trống phía bên kia cho cảnh.",
+      "seconds": 2.4,
+      "holdMs": 4000
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Hít một hơi, ngửa mặt lên\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2821
+     }
+    ],
+    "facts": {
+     "compositionId": "canh_rong",
+     "framing": "canh_rong",
+     "orientation": "doc",
+     "zoom": "1x",
+     "cameraHeight": "ngang_nguc",
+     "side": "trai",
+     "move": "yen",
+     "steps": 0,
+     "meters": 3.415,
+     "tooClose": false,
+     "outside": true,
+     "frame": {
+      "x": 202.077,
+      "y": 0,
+      "width": 1650,
+      "height": 2200
+     }
+    }
+   }
+  },
+  "hai-nguoi-di-canh-nhau": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Hai người đi cạnh nhau",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng tách nhau ra"
+      ],
+      "note": "Khoảng trống ở giữa làm hai người trông xa lạ.",
+      "seconds": 2.3,
+      "holdMs": 3464
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Đi sát nhau về phía máy, bước cùng nhịp"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2429
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Cùng đưa một chân lên trước"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Vai gần chạm nhau, hơi xoay vào trong"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2357
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Tay trong nắm nhau, tay ngoài vung nhẹ"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2393
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Nhìn nhau cười, đừng nhìn máy"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Hai người",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng để ai chạm mép khung"
+      ],
+      "note": "Mất một bên vai là hỏng tấm ảnh.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Lùi 1 bước, hạ máy ngang hông"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 3,9 m.",
+      "seconds": 2,
+      "holdMs": 5750
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "chan",
+      "part": null,
+      "lines": [
+       "Ngửa máy tới khi chân sát mép dưới"
+      ],
+      "note": "Chỉ chừa một dải sàn mỏng. Trống nhiều dưới chân thì người trông thấp.",
+      "seconds": 2.4,
+      "holdMs": 4750
+     },
+     {
+      "kind": "nhom",
+      "part": null,
+      "lines": [
+       "Để cả hai nằm giữa khung"
+      ],
+      "note": "Hai bên chừa trống bằng nhau.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Kể nhau nghe chuyện vui đi\""
+      ],
+      "note": "Bấm liên tục khi cả hai đang bước.",
+      "seconds": 1.6,
+      "holdMs": 3393
+     }
+    ],
+    "facts": {
+     "compositionId": "hai_nguoi",
+     "framing": "toan_than",
+     "orientation": "doc",
+     "zoom": "2x",
+     "cameraHeight": "ngang_hong",
+     "side": "giua",
+     "move": "lui",
+     "steps": 1,
+     "meters": 3.868,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 234.661,
+      "y": 654.128,
+      "width": 1045.32,
+      "height": 1393.76
+     }
+    }
+   }
+  },
+  "hai-nguoi-tua-lung": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Tựa lưng vào nhau",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng tách nhau ra"
+      ],
+      "note": "Khoảng trống ở giữa làm hai người trông xa lạ.",
+      "seconds": 2.3,
+      "holdMs": 3464
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Đứng tựa lưng vào nhau, nghiêng đều hai bên"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2571
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Chân ngoài duỗi, chân trong chùng gối"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2357
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Lưng chạm lưng, thả vai"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Một người khoanh tay, người kia đút túi"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2429
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Một người nhìn máy, một người nhìn xa"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Hai người",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng để ai chạm mép khung"
+      ],
+      "note": "Mất một bên vai là hỏng tấm ảnh.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 2 bước, hạ máy ngang hông"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 1,9 m.",
+      "seconds": 2,
+      "holdMs": 5786
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Để 1x"
+      ],
+      "note": "Đừng dùng 0,5x, tay chân gần mép bị kéo dài ra.",
+      "seconds": 1.4,
+      "holdMs": 2893
+     },
+     {
+      "kind": "chan",
+      "part": null,
+      "lines": [
+       "Ngửa máy tới khi chân sát mép dưới"
+      ],
+      "note": "Chỉ chừa một dải sàn mỏng. Trống nhiều dưới chân thì người trông thấp.",
+      "seconds": 2.4,
+      "holdMs": 4750
+     },
+     {
+      "kind": "nhom",
+      "part": null,
+      "lines": [
+       "Để cả hai nằm giữa khung"
+      ],
+      "note": "Hai bên chừa trống bằng nhau.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Tựa đều vào nhau, giữ yên\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2821
+     }
+    ],
+    "facts": {
+     "compositionId": "hai_nguoi",
+     "framing": "toan_than",
+     "orientation": "doc",
+     "zoom": "1x",
+     "cameraHeight": "ngang_hong",
+     "side": "giua",
+     "move": "tien",
+     "steps": 2,
+     "meters": 1.894,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 252.884,
+      "y": 660.245,
+      "width": 1014.493,
+      "height": 1352.657
+     }
+    }
+   }
+  },
+  "hai-nguoi-ngoi-lech": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Ngồi hai đầu ghế, chân hướng vào nhau",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng ngồi thẳng đơ, gối chĩa vào máy"
+      ],
+      "note": "Đùi ngắn lại, người trông cứng.",
+      "seconds": 2.3,
+      "holdMs": 3429
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Ngồi một đầu ghế, xoay gối vào giữa",
+       "Ngồi đầu kia, xoay gối vào giữa"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 3429
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Bắt chéo chân về phía bạn",
+       "Hai chân chụm, mũi chân hướng vào giữa"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 3321
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Ngả lưng nhẹ ra sau",
+       "Ngả người ra trước"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2393
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Một tay gác lên lưng ghế",
+       "Hai tay đan lỏng trên gối"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2821
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Nhìn bạn mình, cười",
+       "Nhìn vào máy"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Hai người",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng để ai chạm mép khung"
+      ],
+      "note": "Mất một bên vai là hỏng tấm ảnh.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 1 bước, giơ máy cao hơn đầu người mẫu"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 2,4 m. Cầm máy ngang.",
+      "seconds": 2,
+      "holdMs": 7071
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Để 1x"
+      ],
+      "note": "Đừng dùng 0,5x, tay chân gần mép bị kéo dài ra.",
+      "seconds": 1.4,
+      "holdMs": 2893
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Lấy khoảng giữa các cặp mắt, trên đầu ai cũng còn chỗ trống.",
+      "seconds": 2.4,
+      "holdMs": 4179
+     },
+     {
+      "kind": "nhom",
+      "part": null,
+      "lines": [
+       "Để cả hai nằm giữa khung"
+      ],
+      "note": "Hai bên chừa trống bằng nhau.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Nói chuyện với nhau đi\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2714
+     }
+    ],
+    "facts": {
+     "compositionId": "hai_nguoi",
+     "framing": "toan_than",
+     "orientation": "ngang",
+     "zoom": "1x",
+     "cameraHeight": "ngang_mat",
+     "side": "giua",
+     "move": "tien",
+     "steps": 1,
+     "meters": 2.374,
+     "tooClose": false,
+     "outside": true,
+     "frame": {
+      "x": -130.409,
+      "y": 835.194,
+      "width": 1718.039,
+      "height": 1288.529
+     }
+    }
+   }
+  },
+  "hai-nguoi-nghieng-dau": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Ngồi cạnh, nghiêng đầu vào nhau",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng ngồi thẳng đơ, gối chĩa vào máy"
+      ],
+      "note": "Đùi ngắn lại, người trông cứng.",
+      "seconds": 2.3,
+      "holdMs": 3429
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Ngồi sát, gối hướng vào nhau"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Khép gối, xoay chéo vào giữa"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Vai chạm vai, cùng ngả nhẹ ra trước"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2286
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Tay trong đan nhau trên gối, tay ngoài thả lỏng"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2714
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Đầu chạm nhẹ, cười nhìn máy"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Hai người",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng để ai chạm mép khung"
+      ],
+      "note": "Mất một bên vai là hỏng tấm ảnh.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 1 bước, giơ máy cao hơn đầu người mẫu"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 2,2 m. Cầm máy ngang.",
+      "seconds": 2,
+      "holdMs": 7071
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Lấy khoảng giữa các cặp mắt, trên đầu ai cũng còn chỗ trống.",
+      "seconds": 2.4,
+      "holdMs": 4179
+     },
+     {
+      "kind": "nhom",
+      "part": null,
+      "lines": [
+       "Để cả hai nằm giữa khung"
+      ],
+      "note": "Hai bên chừa trống bằng nhau.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Chụm đầu vào, cười to lên\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2821
+     }
+    ],
+    "facts": {
+     "compositionId": "hai_nguoi",
+     "framing": "nua_nguoi",
+     "orientation": "ngang",
+     "zoom": "2x",
+     "cameraHeight": "ngang_mat",
+     "side": "giua",
+     "move": "tien",
+     "steps": 1,
+     "meters": 2.164,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 360.602,
+      "y": 1066.949,
+      "width": 791.4,
+      "height": 593.55
+     }
+    }
+   }
+  },
+  "hai-nguoi-khoac-vai": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Khoác vai, nhìn nhau",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng tách nhau ra"
+      ],
+      "note": "Khoảng trống ở giữa làm hai người trông xa lạ.",
+      "seconds": 2.3,
+      "holdMs": 3464
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Đứng sát, xoay chéo vào nhau"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Chân trong chùng gối"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Vai chồng nhẹ lên nhau"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Tay trong khoác vai, tay ngoài thả lỏng"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2429
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Nhìn nhau cười rồi cùng nhìn máy"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Hai người",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng để ai chạm mép khung"
+      ],
+      "note": "Mất một bên vai là hỏng tấm ảnh.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 1 bước, nâng máy ngang mắt"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,6 m. Cầm máy ngang.",
+      "seconds": 2,
+      "holdMs": 6107
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Lấy khoảng giữa các cặp mắt, trên đầu ai cũng còn chỗ trống.",
+      "seconds": 2.4,
+      "holdMs": 4179
+     },
+     {
+      "kind": "nhom",
+      "part": null,
+      "lines": [
+       "Để cả hai nằm giữa khung"
+      ],
+      "note": "Hai bên chừa trống bằng nhau.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Nhìn nhau, giờ nhìn tôi\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2750
+     }
+    ],
+    "facts": {
+     "compositionId": "hai_nguoi",
+     "framing": "nua_nguoi",
+     "orientation": "ngang",
+     "zoom": "2x",
+     "cameraHeight": "ngang_mat",
+     "side": "giua",
+     "move": "tien",
+     "steps": 1,
+     "meters": 2.644,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 282.905,
+      "y": 837.333,
+      "width": 950.951,
+      "height": 713.213
+     }
+    }
+   }
+  },
+  "hai-nguoi-cham-dau": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Chạm đầu cười",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng tách nhau ra"
+      ],
+      "note": "Khoảng trống ở giữa làm hai người trông xa lạ.",
+      "seconds": 2.3,
+      "holdMs": 3464
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Đứng sát, má gần chạm nhau"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Người cao chùng gối cho ngang mặt"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2214
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Xoay vai vào nhau"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Ôm vai nhau, bàn tay nằm ngoài khung"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2321
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Chạm đầu, nhắm mắt cười rồi mở ra"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Hai người",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng để ai chạm mép khung"
+      ],
+      "note": "Mất một bên vai là hỏng tấm ảnh.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 3 bước, nâng máy ngang mắt"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 1,3 m. Cầm máy ngang.",
+      "seconds": 2,
+      "holdMs": 6214
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Lấy khoảng giữa các cặp mắt, trên đầu ai cũng còn chỗ trống.",
+      "seconds": 2.4,
+      "holdMs": 4179
+     },
+     {
+      "kind": "nhom",
+      "part": null,
+      "lines": [
+       "Để cả hai nằm giữa khung"
+      ],
+      "note": "Hai bên chừa trống bằng nhau.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Nhắm mắt cười, giờ mở ra\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2786
+     }
+    ],
+    "facts": {
+     "compositionId": "hai_nguoi",
+     "framing": "can_mat",
+     "orientation": "ngang",
+     "zoom": "2x",
+     "cameraHeight": "ngang_mat",
+     "side": "giua",
+     "move": "tien",
+     "steps": 3,
+     "meters": 1.298,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 524.922,
+      "y": 978.565,
+      "width": 465.472,
+      "height": 349.104
+     }
+    }
+   }
+  },
+  "ba-nguoi-buoc-toi": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Ba người dàn hàng bước tới",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng dàn hàng, tay buông thõng"
+      ],
+      "note": "Trông như ảnh điểm danh.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Dàn hàng cách nhau một gang tay, đi về phía máy"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2714
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Cùng nhịp, cùng chân"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Người giữa đi nhỉnh lên nửa bước"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2179
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Tay vung tự nhiên theo bước"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Nhìn nhau cười, đừng nhìn đất"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Ba người",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng dàn hàng ngang, đầu bằng nhau"
+      ],
+      "note": "Đứng sát lại, đầu so le thành hình tam giác.",
+      "seconds": 2.3,
+      "holdMs": 3821
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 1 bước, hạ máy ngang hông"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 2,7 m. Cầm máy ngang.",
+      "seconds": 2,
+      "holdMs": 6321
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Để 1x"
+      ],
+      "note": "Đừng dùng 0,5x, tay chân gần mép bị kéo dài ra.",
+      "seconds": 1.4,
+      "holdMs": 2893
+     },
+     {
+      "kind": "chan",
+      "part": null,
+      "lines": [
+       "Ngửa máy tới khi chân sát mép dưới"
+      ],
+      "note": "Chỉ chừa một dải sàn mỏng. Trống nhiều dưới chân thì người trông thấp.",
+      "seconds": 2.4,
+      "holdMs": 4750
+     },
+     {
+      "kind": "nhom",
+      "part": null,
+      "lines": [
+       "Ba đầu so le thành tam giác"
+      ],
+      "note": "Hai bên chừa trống bằng nhau.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Một, hai, bước đều nào\""
+      ],
+      "note": "Bấm liên tục khi cả ba đang bước.",
+      "seconds": 1.6,
+      "holdMs": 3214
+     }
+    ],
+    "facts": {
+     "compositionId": "ba_nguoi",
+     "framing": "toan_than",
+     "orientation": "ngang",
+     "zoom": "1x",
+     "cameraHeight": "ngang_hong",
+     "side": "giua",
+     "move": "tien",
+     "steps": 1,
+     "meters": 2.711,
+     "tooClose": false,
+     "outside": true,
+     "frame": {
+      "x": -246.87,
+      "y": 618.494,
+      "width": 2002.6,
+      "height": 1501.95
+     }
+    }
+   }
+  },
+  "ba-nguoi-ngoi-so-le": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Ngồi so le ba độ cao",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng ngồi thẳng đơ, gối chĩa vào máy"
+      ],
+      "note": "Đùi ngắn lại, người trông cứng.",
+      "seconds": 2.3,
+      "holdMs": 3429
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Ngồi bậc thấp nhất",
+       "Ngồi cao hơn một bậc",
+       "Đứng bậc cao nhất, ở phía sau"
+      ],
+      "note": null,
+      "seconds": 0.5,
+      "holdMs": 3500
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Duỗi một chân ra trước",
+       "Hai gối khép, xoay vào giữa",
+       "Một chân trụ, một chân chùng"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 3857
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Ngả lưng nhẹ ra sau",
+       "Ngả người về phía bạn",
+       "Nghiêng nhẹ về phía hai bạn"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 3500
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Một tay chống ra sau",
+       "Một tay đặt lên vai bạn",
+       "Một tay đút túi, tay kia buông lỏng"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 3893
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Nhìn vào máy",
+       "Nhìn hai bạn, cười",
+       "Nhìn vào máy, cười"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2821
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Ba người",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng dàn hàng ngang, đầu bằng nhau"
+      ],
+      "note": "Đứng sát lại, đầu so le thành hình tam giác.",
+      "seconds": 2.3,
+      "holdMs": 3821
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Đứng yên, nâng máy ngang mắt"
+      ],
+      "note": "Đúng chỗ đã chụp tấm 2. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 3,2 m. Cầm máy ngang.",
+      "seconds": 2,
+      "holdMs": 5464
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Để 1x"
+      ],
+      "note": "Đừng dùng 0,5x, tay chân gần mép bị kéo dài ra.",
+      "seconds": 1.4,
+      "holdMs": 2893
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Lấy khoảng giữa các cặp mắt, trên đầu ai cũng còn chỗ trống.",
+      "seconds": 2.4,
+      "holdMs": 4179
+     },
+     {
+      "kind": "nhom",
+      "part": null,
+      "lines": [
+       "Ba đầu so le thành tam giác"
+      ],
+      "note": "Hai bên chừa trống bằng nhau.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Xích lại gần nhau thêm chút\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2893
+     }
+    ],
+    "facts": {
+     "compositionId": "ba_nguoi",
+     "framing": "toan_than",
+     "orientation": "ngang",
+     "zoom": "1x",
+     "cameraHeight": "ngang_mat",
+     "side": "giua",
+     "move": "yen",
+     "steps": 0,
+     "meters": 3.194,
+     "tooClose": false,
+     "outside": true,
+     "frame": {
+      "x": -443.402,
+      "y": 587.736,
+      "width": 2364.183,
+      "height": 1773.137
+     }
+    }
+   }
+  },
+  "ba-nguoi-tua-so-le": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Đứng tựa, mỗi người một hướng",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng dàn hàng, tay buông thõng"
+      ],
+      "note": "Trông như ảnh điểm danh.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Đứng tựa cách nhau một gang tay"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2143
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Mỗi người co một chân khác nhau"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2143
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Người giữa nhìn thẳng, hai người ngoài xoay vào"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2714
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Người đút túi, người khoanh tay, người thả lỏng"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2714
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Một người nhìn máy, hai người nhìn xa"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Ba người",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng dàn hàng ngang, đầu bằng nhau"
+      ],
+      "note": "Đứng sát lại, đầu so le thành hình tam giác.",
+      "seconds": 2.3,
+      "holdMs": 3821
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 1 bước, hạ máy ngang hông"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 2,7 m. Cầm máy ngang.",
+      "seconds": 2,
+      "holdMs": 6321
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Để 1x"
+      ],
+      "note": "Đừng dùng 0,5x, tay chân gần mép bị kéo dài ra.",
+      "seconds": 1.4,
+      "holdMs": 2893
+     },
+     {
+      "kind": "chan",
+      "part": null,
+      "lines": [
+       "Ngửa máy tới khi chân sát mép dưới"
+      ],
+      "note": "Chỉ chừa một dải sàn mỏng. Trống nhiều dưới chân thì người trông thấp.",
+      "seconds": 2.4,
+      "holdMs": 4750
+     },
+     {
+      "kind": "nhom",
+      "part": null,
+      "lines": [
+       "Ba đầu so le thành tam giác"
+      ],
+      "note": "Hai bên chừa trống bằng nhau.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Mỗi người nhìn một hướng nhé\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2929
+     }
+    ],
+    "facts": {
+     "compositionId": "ba_nguoi",
+     "framing": "toan_than",
+     "orientation": "ngang",
+     "zoom": "1x",
+     "cameraHeight": "ngang_hong",
+     "side": "giua",
+     "move": "tien",
+     "steps": 1,
+     "meters": 2.678,
+     "tooClose": false,
+     "outside": true,
+     "frame": {
+      "x": -183.678,
+      "y": 634.293,
+      "width": 1886.448,
+      "height": 1414.836
+     }
+    }
+   }
+  },
+  "ba-nguoi-vai-chong-vai": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Đứng so le, vai chồng vai",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng dàn hàng, tay buông thõng"
+      ],
+      "note": "Trông như ảnh điểm danh.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Người thấp đứng trước, hai người cao lùi nửa bước"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2786
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Chân trong chùng gối"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Vai người sau nằm khuất sau vai người trước"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2571
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Tay sau khoác vai, tay trước thả lỏng"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2357
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Đầu nghiêng vào giữa, cười nhìn máy"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Ba người",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng dàn hàng ngang, đầu bằng nhau"
+      ],
+      "note": "Đứng sát lại, đầu so le thành hình tam giác.",
+      "seconds": 2.3,
+      "holdMs": 3821
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 1 bước, nâng máy ngang mắt"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,6 m. Cầm máy ngang.",
+      "seconds": 2,
+      "holdMs": 6107
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Lấy khoảng giữa các cặp mắt, trên đầu ai cũng còn chỗ trống.",
+      "seconds": 2.4,
+      "holdMs": 4179
+     },
+     {
+      "kind": "nhom",
+      "part": null,
+      "lines": [
+       "Ba đầu so le thành tam giác"
+      ],
+      "note": "Hai bên chừa trống bằng nhau.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Xích vào, nghiêng đầu vào giữa\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 3000
+     }
+    ],
+    "facts": {
+     "compositionId": "ba_nguoi",
+     "framing": "nua_nguoi",
+     "orientation": "ngang",
+     "zoom": "2x",
+     "cameraHeight": "ngang_mat",
+     "side": "giua",
+     "move": "tien",
+     "steps": 1,
+     "meters": 2.644,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 295.991,
+      "y": 849.768,
+      "width": 929.544,
+      "height": 697.158
+     }
+    }
+   }
+  },
+  "ba-nguoi-chum-dau": {
+   "tuLat": "giua",
+   "baiDang": {
+    "title": "Ba người chụm đầu",
+    "steps": [
+     {
+      "kind": "sai",
+      "part": null,
+      "lines": [
+       "Đừng đứng dàn hàng, tay buông thõng"
+      ],
+      "note": "Trông như ảnh điểm danh.",
+      "seconds": 2.3,
+      "holdMs": 3200
+     },
+     {
+      "kind": "cho",
+      "part": "Chỗ",
+      "lines": [
+       "Đứng sát thành vòng cung"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "chan",
+      "part": "Chân",
+      "lines": [
+       "Người cao chùng gối cho ngang mặt"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2214
+     },
+     {
+      "kind": "nguoi",
+      "part": "Người",
+      "lines": [
+       "Ngả nhẹ vào giữa"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2100
+     },
+     {
+      "kind": "tay",
+      "part": "Tay",
+      "lines": [
+       "Ôm vai nhau, bàn tay nằm ngoài khung"
+      ],
+      "note": null,
+      "seconds": 1.2,
+      "holdMs": 2321
+     },
+     {
+      "kind": "mat",
+      "part": "Mặt",
+      "lines": [
+       "Chụm đầu, cười to rồi nhìn máy"
+      ],
+      "note": null,
+      "seconds": 1.9,
+      "holdMs": 2800
+     }
+    ]
+   },
+   "baiChup": {
+    "title": "Ba người",
+    "steps": [
+     {
+      "kind": "dung",
+      "part": null,
+      "lines": [
+       "Đừng dàn hàng ngang, đầu bằng nhau"
+      ],
+      "note": "Đứng sát lại, đầu so le thành hình tam giác.",
+      "seconds": 2.3,
+      "holdMs": 3821
+     },
+     {
+      "kind": "may",
+      "part": null,
+      "lines": [
+       "Tiến 2 bước, nâng máy ngang mắt"
+      ],
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 1,8 m. Cầm máy ngang.",
+      "seconds": 2,
+      "holdMs": 6214
+     },
+     {
+      "kind": "zoom",
+      "part": null,
+      "lines": [
+       "Bấm 2x"
+      ],
+      "note": "Để 1x thì phải đứng sát, mặt dễ méo.",
+      "seconds": 2.2,
+      "holdMs": 3100
+     },
+     {
+      "kind": "vach",
+      "part": null,
+      "lines": [
+       "Đưa vạch trên ngang chân mày"
+      ],
+      "note": "Lấy khoảng giữa các cặp mắt, trên đầu ai cũng còn chỗ trống.",
+      "seconds": 2.4,
+      "holdMs": 4179
+     },
+     {
+      "kind": "nhom",
+      "part": null,
+      "lines": [
+       "Ba đầu so le thành tam giác"
+      ],
+      "note": "Hai bên chừa trống bằng nhau.",
+      "seconds": 2.4,
+      "holdMs": 3300
+     },
+     {
+      "kind": "bam",
+      "part": null,
+      "lines": [
+       "Nói \"Chụm vào, cười to lên\""
+      ],
+      "note": "Rồi bấm liền 5 tấm.",
+      "seconds": 1.6,
+      "holdMs": 2679
+     }
+    ],
+    "facts": {
+     "compositionId": "ba_nguoi",
+     "framing": "can_mat",
+     "orientation": "ngang",
+     "zoom": "2x",
+     "cameraHeight": "ngang_mat",
+     "side": "giua",
+     "move": "tien",
+     "steps": 2,
+     "meters": 1.834,
+     "tooClose": false,
+     "outside": false,
+     "frame": {
+      "x": 429.153,
+      "y": 930.353,
+      "width": 657.137,
+      "height": 492.853
+     }
+    }
+   }
+  }
+ }
+}
