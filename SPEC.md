@@ -1,6 +1,6 @@
 # SPEC: Sổ Dáng (tên tạm)
 
-Bản 4, ngày 23/12/2026, thay bản 3: thêm chỉnh dáng và chỉnh cách chụp ngay trên hình. Người quyết định: Long.
+Bản 5, ngày 23/12/2026, thay bản 4: ba lớp dự phòng khi AI không trả lời (mục 7, 9), chạm sàn để đặt người (mục 5), chiều sâu và góc máy (mục 15, chờ Long duyệt hình). Người quyết định: Long.
 
 **[L]** Long đã chốt. **[C]** Claude chọn giúp, Long đổi được.
 
@@ -31,7 +31,11 @@ Hình: `mau/man-hinh/quy-trinh-1.jpg` và `quy-trinh-2.jpg`.
 6. **Bấm máy.** Người chụp mở app Camera của iPhone, bật lưới, canh giống khung mẫu, bấm liền 5 tấm. App không có khung ngắm riêng (lý do ở mục 11).
 7. **So với mẫu.** Quay lại app, vẫn đúng màn đang xem. Bấm "Tôi chụp xong rồi", chọn ảnh vừa chụp để xem chồng lên mẫu, rồi "Đạt rồi" hoặc "Chụp lại".
 
-Không có mạng, chưa có khóa AI, AI lỗi hoặc hết lượt thì bước 3 dùng gợi ý không cần AI (mục 7), nói rõ lý do bằng một câu. Luồng không bao giờ cụt.
+Không có mạng, chưa có khóa AI, AI lỗi hoặc hết lượt thì bước 3 dùng gợi ý không cần AI (mục 7), nói rõ lý do bằng một câu. Luồng không bao giờ cụt. Ba lớp dự phòng, lớp trước hỏng mới tới lớp sau **[C]**:
+
+1. Chín model AI, cùng một khóa (mục 9). Model này bận thì app tự hỏi model kia.
+2. Gợi ý ngay trong máy: người mẫu đứng sẵn trên từng tấm, người dùng chạm vào sàn để đổi chỗ. Hai bài dạy vẫn đủ.
+3. Chọn nhanh ba câu hỏi, không cần ảnh, không cần mạng.
 
 ## 4. Các màn
 
@@ -78,6 +82,7 @@ Phần này Long đã duyệt trên trang mẫu `mau/trang-mau/` (mở bằng `n
 - Dưới dải thẻ: hai nút chính "Chỉnh dáng", "Chỉnh cách chụp"; rồi tên dáng, câu `why`; rồi "Đổi dáng", "Lật người". "Đổi dáng" mở dải hình nhỏ các dáng cùng số người. Chỗ đã chỉnh dáng thì sau tên dáng có chữ ", đã chỉnh", và có thêm nút "Lưu dáng này" (mục 10).
 - Người dùng tự đặt một dáng cần đồ để dựa (`stand` là `null` và `props` có đồ) thì món đồ được vẽ mờ trong ảnh, kèm câu "Dáng này cần ghế. Kéo người tới đúng chỗ có ghế." Tên đồ: ghế, bức tường, bậc thềm, cửa sổ, lan can.
 - Chỗ có `doubtful` thì hiện "Cỡ người chỗ này có thể chưa đúng, chụm hai ngón để chỉnh". Người dùng đã chỉnh thì bỏ dấu này.
+- Cảnh không có AI (`source` là `quy_tac`): chạm vào sàn thì người đang chọn tới đứng ở đó, to nhỏ theo xa gần (`tapFloor`). Dòng nhắc đổi thành "Chạm vào sàn, chỗ muốn người mẫu đứng". Cảnh có AI thì chạm sàn không làm gì, để lỡ tay khỏi mất chỗ AI đã chọn.
 
 **Tạo dáng và Cách chụp** dùng chung một trình chạy từng bước:
 
@@ -95,6 +100,8 @@ Phần này Long đã duyệt trên trang mẫu `mau/trang-mau/` (mở bằng `n
 **Cuối bài Tạo dáng** có nút "Đưa máy cho người chụp", mở Cách chụp.
 
 **Dưới danh sách bước của Cách chụp:** bảng Đứng (`camera`), Sáng, Dọn; với 1 người thêm "Đặt người ở" Trái, Giữa, Phải (`setSide`), đổi thì bài soạn lại và nhảy tới bước canh cột; dòng nhỏ "Máy chưa hiện lưới? Vào Cài đặt, mục Camera, bật Lưới và thước cân bằng."; nút chính "Tôi chụp xong rồi". Cảnh báo màu đỏ khi cần: `tooClose` "Đứng quá gần, mặt dễ méo, tăng zoom lên."; `outside` "Ảnh cảnh chưa đủ rộng, lùi lại chụp thêm một tấm sẽ canh chuẩn hơn."; dáng tựa lan can hiện `safety`. Chọn Trái, Phải mà tay hay chân thò ra ngoài khung thì khung tự lùi thêm cho đủ, người vẫn nằm đúng cột. `camera` chỉ nói chỗ đứng theo đồ vật, không nói lùi, tiến, số bước.
+
+Cảnh không có AI thì app không biết nắng ở đâu, dòng Sáng là: "Giơ bàn tay ra rồi xoay người một vòng. Phía nào lòng bàn tay sáng đều thì quay mặt về phía đó" (`LIGHT_UNKNOWN`).
 
 Chữ hướng sáng: `trai` "Nguồn sáng bên trái màn hình"; `phai` "Nguồn sáng bên phải màn hình"; `truoc` "Nguồn sáng sau lưng người chụp"; `sau` "Nguồn sáng sau lưng người mẫu, chạm vào mặt trên màn hình để lấy sáng"; `deu` "Sáng đều, đứng hướng nào cũng được".
 
@@ -147,7 +154,11 @@ const { editing, open, close } = useEditing()   // đọc ?chinh= trên đườn
 
 **Chọn dáng** (`pickPoses`): chỉ xét dáng đúng số người, chưa xóa. Điểm: khớp đồ để dựa +3; khớp nơi chốn hoặc dáng ghi `moi_noi` +2; yêu thích +1; đã chụp trong 24 giờ qua −3. Xếp điểm giảm dần, bằng điểm thì theo `id`. Lấy dáng cao điểm nhất của từng cỡ khung theo thứ tự toàn thân, nửa người, cận mặt. Thiếu cỡ nào thì bù bằng dáng cao điểm kế tiếp.
 
-**Đặt vào ảnh:** ba dáng đó đứng trên tấm số 1 bằng `defaultSpots`. AI trả về dưới 3 chỗ dùng được thì bù bằng cách này, ưu tiên tấm chưa có chỗ nào.
+**Đặt vào ảnh** (`fillShots`): mỗi tấm một dáng, đứng giữa tấm. Cảnh một tấm thì cả ba đứng trên tấm đó. AI trả về dưới 3 chỗ dùng được thì bù bằng cách này, tấm ít chỗ nhất trước, lấy hướng sáng AI đã thấy trên chính tấm đó.
+
+**Trong cảnh không có AI**, màn Chọn chỗ có thêm: lý do không có AI kèm nút "Hỏi AI lại"; hàng "Ở đây có gì để dựa?" (Ghế, Tường, Bậc thềm, Cửa sổ, Lan can, Không có gì), chọn thì đổi dáng cho hợp, chỗ người dùng đã dời hoặc đã chỉnh thì giữ. Mất mạng lúc hỏi thì khi có mạng lại, trong 2 giờ, app tự hỏi lại đúng một lần.
+
+Đã thử tìm chỗ nền gọn bằng cách đo độ rối của ảnh ngay trong máy, trên 6 ảnh mẫu: không hơn chỗ đứng mặc định, có tấm đặt người lên bậc thềm. Không dùng.
 
 **Chọn nhanh** (`/chon-nhanh`), không cần ảnh: ba câu, mỗi câu một màn chữ to, chạm là qua câu sau, có "Bỏ qua": "Đang ở đâu?" (Quán cà phê, Đường phố, Thiên nhiên, Biển, Công trình đẹp, Trong nhà); "Có gì để dựa vào?" (Ghế, Tường, Bậc thềm, Cửa sổ, Lan can, Lối đi, Không có gì); "Mấy người?". Ra 3 dáng, chạm vào mở màn một dáng. Nút "Đổi 3 dáng khác".
 
@@ -172,11 +183,20 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 - Gọi thẳng Gemini từ trình duyệt bằng khóa người dùng tự dán trong Cài đặt. Khóa chỉ nằm trong máy đó, không vào kho mã, không vào file sao lưu, che bằng `***` trong mọi thông báo lỗi. **[C]**
 - `@google/genai` hàm `ai.interactions.create`: `model`, `system_instruction`, `input` gồm một đoạn chữ rồi các ảnh `{type:'image', data, mime_type:'image/jpeg'}`, `response_format: {type:'text', mime_type:'application/json', schema}`, `generation_config: {thinking_level:'low'}`, `store: false`. Đọc kết quả ở `interaction.output_text`. Tra tài liệu hiện hành trước khi viết, chỗ nào khác thì theo tài liệu và ghi lại vào đây.
 - Không gắn thêm header ngoài những gì thư viện tự gắn: trình duyệt từng chặn vì header lạ (googleapis/js-genai, issue 1723, đóng ngày 08/07/2026).
-- Danh sách model và thứ tự hỏi nằm ở `src/ai/models.ts`: `gemini-helium`, `gemini-robotics-er-2-preview`, `gemini-4-hydrogen`, `gemini-3.5-flash-lite`, `gemini-3.8-flash`. Ngày 23/12/2026 cả năm đều có mức miễn phí, nhận ảnh và trả JSON theo khuôn. Google không bảo đảm chỗ cho gói miễn phí, từng model có thể báo 503 cả ngày.
-- Mặc định là "Tự chọn": model đang hỏi báo 429, 5xx, 404 hoặc im quá 40 giây thì hỏi model kế tiếp, mỗi model một lần. Model vừa bận xếp cuối trong 10 phút (`askOrder`, `noteBusy`). Trong Cài đặt vẫn chọn riêng được một model.
+- Danh sách model và thứ tự hỏi nằm ở `src/ai/models.ts`, cả chín gọi được bằng một khóa. Lượt miễn phí một ngày trong tài khoản của Long, xem ở aistudio.google.com/rate-limit ngày 23/12/2026:
+
+| Model | Lượt một phút | Lượt một ngày |
+| --- | --- | --- |
+| `gemini-helium`, `gemini-robotics-er-2-preview`, `gemini-4-hydrogen`, `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3-flash-preview` | 5 mỗi model | 20 mỗi model |
+| `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` | 15 mỗi model | 500 mỗi model |
+| `gemma-4-31b-it` | 30 | 14.400 |
+
+- Google đếm lại lượt lúc nửa đêm giờ California: 15 giờ ở Việt Nam vào mùa đông, 14 giờ vào mùa hè. Google không bảo đảm chỗ cho gói miễn phí, từng model có thể báo 503 cả ngày. Bốn model thêm ngày 23/12 (`3.6-flash`, `3-flash-preview`, `3.1-flash-lite`, `gemma-4-31b-it`) chưa thử trên ảnh thật.
+- Mặc định là "Tự chọn": model đang hỏi báo 429, 5xx, 404, im quá 40 giây, không nhận khuôn, hoặc trả lời hai lần đều không đọc được thì hỏi model kế tiếp. Model vừa bận xếp sau trong 10 phút, model hết lượt trong ngày xếp cuối tới lúc Google đếm lại (`askOrder`, `noteBusy`, `noteEmpty`). Trong Cài đặt vẫn chọn riêng được một model.
+- App tự đếm số lần đã hỏi trong ngày, tính cả lần hỏng (`usageToday` ở `src/ai/quota.ts`), Cài đặt hiện con số này.
 - Không hỏi lại chính model vừa báo bận: nhiều người dùng báo trên diễn đàn Google rằng lần 503 vẫn trừ vào số lượt trong ngày, Google chưa trả lời.
 - Ảnh gửi đi: cạnh dài 1024, JPEG 0,8, không EXIF. Gửi theo thứ tự tấm 1, 2, 3.
-- Kết quả sai khuôn thì gọi lại model đó một lần. Khóa sai, mất mạng, tài khoản hết tiền thì dừng luôn, không hỏi model khác. Tất cả gói trong 90 giây.
+- Kết quả sai khuôn thì gọi lại model đó một lần, vẫn sai thì sang model khác. Khóa sai, mất mạng, tài khoản hết tiền thì dừng luôn, không hỏi model khác. Tất cả gói trong 90 giây.
 - `horizons` của AI lưu vào `ScenePhoto.horizon`. Mỗi chỗ đi qua `placeShot`, làm từng chỗ một để màn hình không đứng.
 
 | Tình huống | Câu hiện ra |
@@ -186,11 +206,11 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 | Mọi model đều hết lượt hoặc quá tải (429, 500, 503) | AI đang bận hoặc hết lượt miễn phí. Đang gợi ý từ thư viện. |
 | Quá 90 giây | AI trả lời quá lâu. Đang gợi ý từ thư viện. |
 | Mất mạng | Đang mất mạng. Đang gợi ý từ thư viện. |
-| Sai khuôn hai lần | AI trả lời chưa dùng được. Đang gợi ý từ thư viện. |
+| Model nào trả lời cũng sai khuôn | AI trả lời chưa dùng được. Đang gợi ý từ thư viện. |
 
 **Riêng tư:** gói miễn phí cho Google dùng nội dung gửi lên để cải thiện sản phẩm. Lần đầu bấm "Gợi ý cho tôi", app hỏi: "Ảnh cảnh sẽ được gửi cho Google và có thể được dùng để cải thiện sản phẩm của họ. Chỉ gửi ảnh không có mặt người." Bấm đồng ý mới gửi, nhớ lựa chọn này.
 
-**Phần chưa ai chứng minh:** AI đặt người đúng chỗ tới đâu trên ảnh thật. Vì vậy trang chấm `/thu/ai` làm ở đợt 1, và Long chấm 10 cảnh thật trước khi qua đợt 2.
+**Phần chưa đo xong:** AI đặt người đúng chỗ tới đâu trên ảnh thật. Long đã thử trên iPhone ngày 23/12/2026 và ưng, nên đợt 2 bắt đầu luôn; trang chấm `/thu/ai` vẫn để đó, chấm tiếp trong lúc dùng thật.
 
 ## 10. Phần còn lại của bản 1
 
@@ -201,8 +221,8 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 - **So với mẫu:** kéo vạch giữa để xem chồng, không chấm điểm.
 - **Tờ hướng dẫn:** một ảnh JPEG gồm các bước của bài Cách chụp xếp lưới 2 cột, kèm câu chữ, gửi qua bảng chia sẻ cho người chụp dùng máy khác.
 - **Sao lưu:** xuất một file .zip gồm `data.json` và thư mục `images`; nhập thì gộp theo `id`, bản có `updatedAt` mới hơn thắng. Nhắc khi quá 30 ngày chưa xuất.
-- **Cài đặt:** khóa AI (ô che chữ, nút Xóa khóa), model (mặc định "Tự chọn"), tự chạy bài hay không, sao lưu, phiên bản, Kiểm tra máy.
-- **Kiểm tra máy:** phiên bản iOS, đang mở từ màn hình chính hay Safari, chạy được khi mất mạng chưa, dung lượng đã dùng, thời gian dựng một dáng, thử camera trong app 5 giây, 20 lỗi gần nhất, nút "Chép báo cáo". Long dùng Windows nên không soi được lỗi Safari từ máy tính, màn này thay cho việc đó.
+- **Cài đặt:** khóa AI (ô che chữ, nút Xóa khóa), hôm nay đã hỏi AI mấy lần, model (mặc định "Tự chọn"), tự chạy bài hay không, sao lưu, phiên bản, Kiểm tra máy.
+- **Kiểm tra máy:** nút "Kiểm tra trước khi đi" (khóa AI trả lời được, app mở được khi mất mạng, máy còn chỗ trống); phiên bản iOS, đang mở từ màn hình chính hay Safari, chạy được khi mất mạng chưa, dung lượng đã dùng, thời gian dựng một dáng, thử camera trong app 5 giây, 20 lỗi gần nhất, nút "Chép báo cáo". Long dùng Windows nên không soi được lỗi Safari từ máy tính, màn này thay cho việc đó.
 
 ## 11. Bẫy trên iPhone
 
@@ -236,8 +256,46 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 
 ## 14. Để sau và không làm
 
-**Để sau:** khung ngắm trong app; đồng bộ nhóm; chiều cao người mẫu khác 1,6 m; chỉnh từng ngón tay và nét mặt; chỉnh màu ảnh; AI vẽ thử người thật vào cảnh.
+**Để sau:** đo độ sâu của ảnh ngay trong máy bằng một model nhỏ, để không có AI vẫn biết đâu là sàn, đâu là vật che (cần thử tốc độ trên iPhone và hỏi Long trước khi thêm thư viện); khung ngắm trong app; đồng bộ nhóm; chiều cao người mẫu khác 1,6 m; chỉnh từng ngón tay và nét mặt; chỉnh màu ảnh; AI vẽ thử người thật vào cảnh.
 
 **Không làm:** làm mịn da, chỉnh mặt, ghép người thật; app trên App Store; quảng cáo; chia sẻ công khai; chấm điểm người mẫu.
 
 **Chờ Long:** tên app. "Sổ Dáng" là tên tạm, nằm ở `index.html` và `vite.config.ts`.
+
+## 15. Chiều sâu và góc máy (chờ Long duyệt hình, chưa giao code)
+
+Hình minh họa: `mau/goc-may/*.jpg`, dựng 3D cùng một người, cùng một con phố, chỉ đổi đúng một thứ mỗi lần. Phần hình và phép tính do khung chat làm trong bộ máy vẽ. Phần hỏi AI và màn hình giao Claude Code ở phiếu 2-5.
+
+**Sáu cách tạo chiều sâu.** Mỗi chỗ chụp dùng nhiều nhất một cách. AI chỉ chọn khi thấy vật đó trong ảnh, và phải khoanh được nó. Không thấy thì ghi `khong`, bài chụp giữ như cũ.
+
+| Mã | Cách | AI chọn khi thấy | Người mẫu | Người chụp |
+| --- | --- | --- | --- | --- |
+| `tach_nen` | Rời khỏi tường | nền là tường, cửa, hàng rào | đứng cách tường từ ba bước | bấm 2x, muốn mờ nền thì bật Chân dung |
+| `tien_canh` | Vật ở gần che một góc | lá, hoa, mép cửa, thành ghế ngang tầm máy | đứng sau vật đó, cách từ ba bước | đưa máy sát vật, cho nó chiếm một góc, dưới một phần tư khung |
+| `duong_dan` | Đường chạy về phía người | lối đi, hàng gạch, lan can, dãy cột | đứng ngay trên đường đó | để 1x, hạ máy ngang hông hoặc thấp hơn, đặt người giữa khung |
+| `khung_trong_khung` | Khung cửa, vòm cổng, vòm cây | vật bao được quanh người | đứng qua khỏi khung một hai bước, ngay giữa lòng khung | lùi tới khi thấy trọn khung, giữ máy thẳng |
+| `nen_xa` | Kéo nền lại gần | tháp, núi, tòa nhà đẹp ở xa | đứng yên | lùi xa rồi bấm 3x |
+| `phan_chieu` | Soi bóng | vũng nước, mặt hồ, kính | đứng sát mép bên kia | hạ máy sát mặt nước, để mép nước giữa khung |
+
+**Độ cao máy.** Bài chụp giữ cách chọn hiện có, thêm hai mức và một điều cấm:
+
+- Ngang gối: chỉ cho dáng đứng toàn thân, khi muốn chân dài hoặc muốn lấy trời, mái, tháp. Không dùng cho cận mặt và nửa người. Bài nào chọn mức này thì thay bước "Đừng ngồi thụp xuống rồi chĩa máy lên" bằng "Hạ máy ngang gối, lùi đủ 2 mét, chỉ ngửa máy nhẹ": đứng sát rồi chĩa lên thì chân phình, đứng xa thì chân dài.
+- Ngang hông: mặc định cho toàn thân. Ngang mắt: nửa người, cận mặt.
+- Cao hơn đầu: dáng ngồi, nằm, nhóm đông, nền là sàn gạch đẹp. Không dùng cho dáng đứng toàn thân, vì đầu to, chân ngắn.
+
+**Ống kính.** Tiêu cự lấy theo máy thật: iPhone 14 Pro Max là 13, 24, 48, 77 mm cho 0,5x, 1x, 2x, 3x (trang thông số của Apple). Cùng một người cao bằng nhau trong khung dọc, máy đứng cách khoảng 0,9 m, 1,7 m, 3,5 m, 5,6 m. Càng xa rồi zoom thì nền phía sau càng to so với người.
+
+**Đặt giữa hay đặt lệch.** Đặt giữa khi nền đối xứng, có đường chạy vào giữa, hoặc có khung bao quanh người. Còn lại đặt lệch, chừa trống phía mặt đang nhìn (`benHop` đang làm việc này).
+
+**Ánh sáng.** Nắng xiên gắt một bên mặt hoặc nắng trên đỉnh đầu thì bài tạo dáng thêm câu xoay mặt về phía sáng tới khi hai má đều sáng, hoặc vào chỗ râm. Ngược sáng thì bài chụp thêm bước chạm giữ vào mặt rồi kéo hình mặt trời lên một chút.
+
+**Dữ liệu dự kiến.** AI trả thêm `depth: { kind, box_2d, text }` cho mỗi chỗ, `text` tối đa 60 ký tự. `Spot` thêm `depth`. Bài Cách chụp thêm một bước `sau` ngay sau bước zoom: vẽ viền quanh vật đó, mũi tên chỉ máy đưa về đâu. Thư viện có thêm tab "Chiều sâu" và "Góc máy" cạnh "9 bố cục".
+
+**Căn cứ**
+
+- Đặt giữa hay lệch: Wang, Lee và Lee, PLOS ONE 2022, xem hơn 200 ảnh điểm cao đặt chủ thể chính giữa, lý do hay gặp nhất là đối xứng; khung trong khung và đường dẫn cũng nằm trong danh sách (PMC9249203). Chừa trống phía đang nhìn: Palmer, Gardner và Wickens, Spatial Vision 2008 (PMID 18534113).
+- Đường dẫn: Chuang và cộng sự, đo mắt 34 người xem, mắt đi theo đường tới người; có người trong ảnh thì được chấm đẹp hơn (PMC11763225).
+- Đứng xa rồi zoom: Bryan, Perona và Adolphs, PLOS ONE 2012, ảnh mặt chụp quá gần bị chấm kém tin cậy và kém hấp dẫn hơn ảnh chụp từ xa (PMC3448657). Ward và cộng sự 2018 về mũi to khi chụp cách 30 cm.
+- Góc máy với khuôn mặt: Schneider và Carbon 2017, 172 người chấm mặt dựng 3D. Mặt xoay 15 đến 30 độ được chấm cao hơn nhìn thẳng; máy cao cộng xoay mặt cao hơn nữa; máy thấp hất lên thì thấp điểm và trông nặng cân hơn (PMC5465279).
+- Ánh sáng: 51 người chụp với đèn lệch 0, 30 và 60 độ, 27 người chấm; ở 60 độ mặt bị chấm kém hấp dẫn hơn (PMC8677634).
+- Sáu cách tạo chiều sâu, độ cao ngang gối và trên đầu cho toàn thân: kinh nghiệm chung của người chụp ảnh và phép chiếu phối cảnh, chưa có nghiên cứu đo cho ảnh điện thoại.
