@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { SAMPLE_ID } from '../data/db'
+import { LoadGuard } from './LoadGuard'
 
 const SceneScreen = lazy(() => import('./screens/SceneScreen').then((m) => ({ default: m.SceneScreen })))
 const AiLab = lazy(() => import('../dev/AiLab').then((m) => ({ default: m.AiLab })))
@@ -36,14 +37,16 @@ function Start() {
 }
 export function App() {
   return (
-    <Suspense>
-      <Routes>
-        <Route path="/" element={<Start />} />
-        <Route path="/canh/:id" element={<SceneScreen />} />
-        <Route path="/thu/ai" element={<AiLab />} />
-        <Route path="/thu/chinh" element={<TryScreen />} />
-        <Route path="/thu/ve" element={<EngineLab />} />
-      </Routes>
-    </Suspense>
+    <LoadGuard at={useLocation().pathname}>
+      <Suspense>
+        <Routes>
+          <Route path="/" element={<Start />} />
+          <Route path="/canh/:id" element={<SceneScreen />} />
+          <Route path="/thu/ai" element={<AiLab />} />
+          <Route path="/thu/chinh" element={<TryScreen />} />
+          <Route path="/thu/ve" element={<EngineLab />} />
+        </Routes>
+      </Suspense>
+    </LoadGuard>
   )
 }

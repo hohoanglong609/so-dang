@@ -229,6 +229,11 @@ test.describe('mất mạng lúc mở màn', () => {
     await page.goto('/')
     await page.getByRole('link', { name: 'Xem thử với cảnh mẫu' }).click()
     await expect(page.locator('h1')).toHaveText('Không mở được màn này. Kiểm tra mạng rồi tải lại.')
+    // Lùi ra thì trang trước vẫn dùng được
+    await page.goBack()
+    await expect(page.getByRole('link', { name: 'Chấm thử AI' })).toBeVisible()
+    await page.goForward()
+    await expect(page.locator('h1')).toHaveText('Không mở được màn này. Kiểm tra mạng rồi tải lại.')
     await page.unroute(/SceneScreen/)
     await button(page, 'Tải lại').click()
     await expect(cards(page)).toHaveCount(5)

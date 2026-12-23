@@ -46,7 +46,7 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 - [x] C4, vừa. `SceneScreen.tsx` `save`: chỗ 1 lưu hỏng, chỗ 2 lưu được thì câu báo "Chưa lưu được" biến mất dù chỗ 1 vẫn chưa lưu.
 - [x] C5, vừa. `app.css` `.stage` dùng `100dvh`: trong Safari thanh công cụ co lại thì hình đổi cỡ và vẽ lại. Sửa: `100svh`.
 - [x] C6, vừa. `EditFrame.tsx`: chạm đúp "Hủy" thì lần thứ hai trúng nút lùi phía sau, văng ra khỏi cảnh.
-- [ ] C7, nhẹ. `App.tsx`: file mã của một màn không tải được thì trắng cả app.
+- [x] C7, nhẹ. `App.tsx`: file mã của một màn không tải được thì trắng cả app.
 - [ ] C8, nhẹ. `SceneScreen.tsx`: xóa cảnh hỏng mà không báo.
 - [ ] C9, nhẹ. `SceneScreen.tsx`: máy hết chỗ lúc mở lần đầu mà lại bảo kiểm tra mạng.
 - [ ] C10, nhẹ. `AiLab.tsx`: hình lớn chưa chặn vuốt mép như màn cảnh.
