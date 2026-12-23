@@ -111,6 +111,8 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     const p = at(e),
       r = canvas.current!.getBoundingClientRect()
     d.points.set(e.pointerId, p)
+    // Chụm xong thì hai ngón không bao giờ rời hình cùng lúc: ngón còn lại không tính nữa, nếu không người co về cỡ nhỏ nhất
+    if (d.gap && d.points.size < 2) return
     if (d.gap) live.current = scaleSpot(d.from, gap(d.points) / d.gap)
     else {
       d.far = Math.max(d.far, Math.hypot(p.x - d.at.x, p.y - d.at.y))
@@ -147,7 +149,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     cancelAnimationFrame(frame.current)
     frame.current = 0
     if (live.current) onMove(live.current)
-    else if (e.type === 'pointerup') onOpenPose()
+    else if (e.type === 'pointerup' && d.far < SLOP) onOpenPose()
   }
   const key = (e: KeyboardEvent) => {
     const d = ({ ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.012], ArrowDown: [0, 0.012] } as Record<string, [number, number]>)[e.key]
