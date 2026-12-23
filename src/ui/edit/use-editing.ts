@@ -1,4 +1,5 @@
 // Mở màn chỉnh bằng đường dẫn (?chinh=dang hoặc ?chinh=chup): vuốt lùi trên iPhone, nút lùi trên Android thì đóng màn chỉnh, không rời khỏi cảnh.
+import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 export type Editing = 'dang' | 'chup'
@@ -9,16 +10,24 @@ export function useEditing(): { editing: Editing | null; open: (what: Editing) =
     navigate = useNavigate(),
     location = useLocation(),
     value = params.get(KEY),
-    editing = value === 'dang' || value === 'chup' ? value : null
+    editing = value === 'dang' || value === 'chup' ? value : null,
+    // Đang chuyển mà màn chưa kịp vẽ lại: chạm đúp thì lần thứ hai bỏ qua, nếu không thành hai bước lùi và Xong không đóng được
+    moving = useRef(false)
+  useEffect(() => {
+    moving.current = false
+  }, [location])
   return {
     editing,
     open(what) {
+      if (editing || moving.current) return
+      moving.current = true
       const next = new URLSearchParams(params)
       next.set(KEY, what)
       setParams(next, { state: { fromHere: true } })
     },
     close() {
-      if (!editing) return
+      if (!editing || moving.current) return
+      moving.current = true
       // Mở từ trong app thì lùi một bước. Mở thẳng bằng đường dẫn thì chỉ bỏ phần đuôi, lùi là ra khỏi app
       if ((location.state as { fromHere?: boolean } | null)?.fromHere) return navigate(-1)
       const next = new URLSearchParams(params)

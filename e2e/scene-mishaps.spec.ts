@@ -64,7 +64,7 @@ test('chạm hai ngón mà không nhúc nhích thì không mở gì', async ({ p
 
 test('chạm đúp nút Chỉnh dáng: chỉ mở một lần, Xong là đóng, chỉnh lần sau vẫn được lưu', async ({ page }) => {
   await open(page)
-  await button(page, 'Chỉnh dáng').evaluate((b: HTMLElement) => (b.click(), b.click()))
+  await button(page, 'Chỉnh dáng').evaluate(async (b: HTMLElement) => (b.click(), await new Promise((r) => setTimeout(r, 100)), b.click()))
   await still(page)
   await button(page, 'Xong').evaluate((b: HTMLElement) => (b.click(), b.click()))
   await expect(dialog(page)).toHaveCount(0)
