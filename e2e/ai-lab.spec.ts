@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test as base, type Page, type Route } from '@playwright/test'
 import { holdsSwipe } from './scene-page'
+import { MODELS } from '../src/ai/models'
 
 const KEY = 'khoa-gia+e2e/123'
 const ANSWER = readFileSync('mau/ket-qua-ai-mau.json', 'utf8')
@@ -206,10 +207,10 @@ test.describe('lần gọi hỏng', () => {
     const calls = await google(page, (r) => json(r, 503, { error: { code: 'service_unavailable', message: 'high demand' } }))
     await open(page)
     await askAi(page)
-    await expect(page.getByRole('alert')).toContainText('AI đang bận hoặc hết lượt miễn phí. Đã hỏi cả 5 model đều vậy. Đợi chừng 10 phút rồi hỏi lại.')
+    await expect(page.getByRole('alert')).toContainText(`AI đang bận hoặc hết lượt miễn phí. Đã hỏi cả ${MODELS.length} model đều vậy. Đợi chừng 10 phút rồi hỏi lại.`)
     await expect(page.getByRole('alert')).toContainText('gemini-helium 503, gemini-robotics-er-2-preview 503')
-    expect(new Set(calls.map((c) => c.body.model)).size).toBe(5)
-    expect(calls).toHaveLength(5)
+    expect(new Set(calls.map((c) => c.body.model)).size).toBe(MODELS.length)
+    expect(calls).toHaveLength(MODELS.length)
   })
   test('khóa sai: không để lộ khóa', async ({ page }) => {
     const calls = await google(page, (r) => json(r, 400, { error: { code: 'invalid_request', message: `API key not valid: ${encodeURIComponent(KEY)}` } }))
