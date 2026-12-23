@@ -77,6 +77,7 @@ Agent soát thứ hai đã thử lại: D1 tới D12 đạt trên cả hai trìn
 - [x] D15, nhẹ. `SceneScreen.tsx`: một tấm ảnh hỏng làm trống mọi thẻ kết quả, kể cả thẻ của tấm lành.
 - [x] D16, nhẹ. `EditFrame.tsx`: bấm Escape ngay lúc màn chỉnh vừa mở thì phím rơi vào màn phía sau.
 - [x] D17. Test `scene-mishaps.spec.ts` "lưu hỏng thì báo" gõ mũi tên trước khi app kịp đổi sang chỗ 2.
+- [x] D18. Test `scene.spec.ts` "chụp xong thì về Chọn chỗ" đỏ 1 lần trên WebKit khi chạy trọn bộ. Nguyên nhân: dấu tích hiện sau 10 ms, ghi xong sau 80 ms, test tải lại trang đúng khe đó. Tay người không nhanh vậy nên app giữ nguyên, test chờ ghi xong rồi mới tải lại.
 
 Nằm trong phần khóa, chỉ ghi: xem "Chờ khung chat quyết định".
 

@@ -302,6 +302,8 @@ test('chụp xong thì về Chọn chỗ, thẻ có dấu tích và còn đó sa
   await button(page, 'Tôi chụp xong rồi').click()
   await expect(button(page, 'Chọn chỗ')).toHaveAttribute('aria-pressed', 'true')
   await expect(cards(page).first()).toHaveClass('shot')
+  // Dấu hiện ngay, ghi xuống máy xong sau chừng 0,1 giây: tải lại trước lúc đó là bài thử tự làm mất
+  await expect.poll(async () => (await stored(page)).done).toBe(true)
   await page.reload()
   await expect(cards(page).first()).toHaveClass('shot')
   await expect(cards(page).nth(1)).not.toHaveClass('shot')
