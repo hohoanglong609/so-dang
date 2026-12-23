@@ -4,6 +4,7 @@ import type { EditStage } from '../../ve'
 import { onLateFonts } from '../late-fonts'
 
 const FINE_AFTER = 90 // mili giây
+const TELL_EVERY = 90 // chữ và nút trên màn viết lại nhiều nhất chừng này một lần
 const MAX_WIDTH = 1300 // điểm ảnh, canvas rộng hơn nữa thì iPhone vẽ chậm mà mắt không thấy khác
 
 /** Giữ ngón tay cho canvas dù nó trượt ra ngoài. Ngón vừa nhấc mất thì trình duyệt báo lỗi, bỏ qua được */
@@ -24,6 +25,7 @@ export function runStage(canvas: HTMLCanvasElement, stage: EditStage, onChange: 
     moved = false,
     fineAt = 0,
     lastTold = 0,
+    untold = false, // ngón tay vừa làm hình đổi mà chữ chưa theo kịp
     pinch: { x: number; y: number; d: number } | null = null,
     locked = false // vừa nhả một trong hai ngón, ngón còn lại không tính cho tới khi nhấc hết
 
@@ -43,31 +45,35 @@ export function runStage(canvas: HTMLCanvasElement, stage: EditStage, onChange: 
       if (pinch && fingers.size > 1) {
         const m = middle()
         stage.pinch(m.d / pinch.d, m.x - pinch.x, m.y - pinch.y)
-        dirty = true
+        dirty = untold = true
       } else if (!locked && fingers.size === 1) {
         const [p] = fingers.values()
-        if (p && stage.drag(p.x, p.y)) dirty = true
+        if (p && stage.drag(p.x, p.y)) dirty = untold = true
       }
     }
-    if (stage.tick(ms)) dirty = true
+    if (stage.tick(ms)) dirty = untold = true
+    const drew = dirty
     if (dirty) {
       dirty = false
       stage.draw(ctx, canvas.width, canvas.height, { draft: true })
       canvas.dataset.state = 'draft'
       fineAt = now + FINE_AFTER
-      if (now - lastTold > 90) {
-        lastTold = now
-        onChange()
-      }
       ask()
     } else if (fineAt && now >= fineAt && !fingers.size) {
       fineAt = 0
       last = 0
       stage.draw(ctx, canvas.width, canvas.height, { draft: false })
       canvas.dataset.state = 'fine'
+      untold = false
       onChange()
     } else if (fineAt || fingers.size) ask()
     else last = 0
+    // Nút bấm xong cũng gọi vẽ lại, nên vẽ lại không được tính là "chữ chưa theo kịp", nếu không thành vòng lặp
+    if ((drew || untold) && now - lastTold > TELL_EVERY) {
+      lastTold = now
+      untold = false
+      onChange()
+    }
   }
   const at = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect()
