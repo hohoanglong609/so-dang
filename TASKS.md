@@ -62,14 +62,16 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Các chỗ cùng một tấm ảnh xếp cạnh nhau, tấm có chỗ tốt nhất đứng đầu. Dải thẻ tự cuộn cho thẻ đang chọn vào giữa.
 - Câu "Dáng này cần ..." chỉ hiện khi dáng thật sự cần đồ dựa. Dáng ghi `khong` hoặc `loi_di` thì không nhắc.
 - Câu an toàn chỉ hiện với dáng tựa lan can.
-- Dấu "cỡ người có thể chưa đúng" mất khi người dùng kéo, chụm hoặc dùng phím mũi tên. Đổi dáng, lật người thì vẫn giữ.
+- Dấu "cỡ người có thể chưa đúng" mất khi người dùng kéo, chụm hoặc dùng phím mũi tên. Đổi dáng, lật người, chỉnh dáng, chỉnh cách chụp thì vẫn giữ, vì không đổi cỡ người.
 - Đổi chỗ, đổi hình không thêm bước vào nút lùi. Mở màn chỉnh thì có.
 - Máy bật Giảm chuyển động mà người dùng bấm Chạy tiếp thì các bước vẫn qua, mỗi bước hiện luôn hình cuối.
 - Cảnh chỉ có một tấm thì ẩn chữ "Tấm 1". Bài đã có bước dọn thì ẩn dòng "Dọn" trong bảng.
 - "Xóa cảnh" nằm cuối hình Chọn chỗ. Xóa cảnh mẫu rồi mở lại thì app dựng cảnh mẫu mới.
 - Máy hẹp 360 thì dòng nhắc kéo người xuống hai hàng.
 - Trang đầu giữ ba liên kết nhỏ tới các trang thử, đợt 2 sẽ thay cả trang này.
-- Đang chỉnh mà ra khỏi app thì phần đang chỉnh được lưu tạm, vì iPhone có thể tự tải lại trang. Quay lại bấm "Hủy" thì vẫn về như lúc mới mở.
+- Đang chỉnh mà ra khỏi app thì phần đang chỉnh được lưu tạm, vì iPhone có thể tự tải lại trang. Quay lại bấm "Hủy" thì vẫn về như lúc mới mở. Nếu iPhone đã tải lại trang thật thì "Hủy" không còn bản cũ để trả, dùng "Về gốc".
+- Chạm vào người là chạm trúng thân, tay chân hoặc số trên đầu, nới thêm 12 điểm. Chỗ còn lại trong khung vàng thì mở Chỉnh cách chụp. Kéo thì vẫn rộng tay hơn: đặt ngón gần người cũng kéo được.
+- Hai ngón đặt đâu trên hình Chọn chỗ cũng là chụm để đổi cỡ người đang chọn.
 - Chạm đúp nút mở hoặc đóng màn chỉnh thì lần chạm thứ hai không tính (dưới 0,4 giây, cùng chỗ).
 - Chỗ nào ghi vào máy bị hỏng thì app giữ lại, lần sau ghi được là ghi bù. Câu báo chỉ mất khi mọi chỗ đã nằm trong máy.
 - Thêm ba câu SPEC chưa có: "Không mở được màn này. Kiểm tra mạng rồi tải lại." khi không tải được mã của màn; "Không lưu được cảnh mẫu. Máy có thể đã hết chỗ trống, xóa bớt rồi mở lại." khi máy đầy; "Không tải được cảnh mẫu. Kiểm tra mạng rồi mở lại." khi mất mạng.

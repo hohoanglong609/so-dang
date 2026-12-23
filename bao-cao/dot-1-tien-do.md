@@ -67,7 +67,7 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 - [x] D9, nhẹ. `stage-loop.ts`: ngón tay dừng mà chưa nhấc thì tên kiểu tay và số độ còn là của 90 ms trước.
 - [x] D10, nhẹ. `SceneScreen.tsx`: dấu đã chụp ghi hỏng thì không được ghi bù.
 - [x] D11, nhẹ. `SceneScreen.tsx`: ảnh hỏng mà bấm Chỉnh dáng thì kẹt.
-- [ ] D12, nhẹ. Chữ và test: `TASKS.md` nói Hủy vẫn trả bản cũ cả khi iOS tải lại app, không đúng; `e2e/scene.spec.ts` ghi sai tên dáng chỗ 1.
+- [x] D12, nhẹ. Chữ và test: `TASKS.md` nói Hủy vẫn trả bản cũ cả khi iOS tải lại app, không đúng; `e2e/scene.spec.ts` ghi sai tên dáng chỗ 1.
 
 Nằm trong phần khóa, chỉ ghi: xem "Chờ khung chat quyết định".
 
