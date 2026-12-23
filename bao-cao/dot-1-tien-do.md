@@ -73,7 +73,7 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 Agent soát thứ hai đã thử lại: D1 tới D12 đạt trên cả hai trình duyệt. Tìm thêm ba lỗi có từ trước và hai bài test chạy đua với giờ:
 
 - [x] D13, vừa. `stage-loop.ts`, `EditFrame.tsx`: màn chỉnh vẽ lại mãi dù không ai chạm, 18 tới 32 lần trong 1,5 giây, viền người lúc răng cưa lúc mịn.
-- [ ] D14, nhẹ. `SpotBoard.tsx`: chạm thân người chưa chọn ở phía sát người đang chọn thì không chọn sang người đó.
+- [x] D14, nhẹ. `SpotBoard.tsx`: chạm thân người chưa chọn ở phía sát người đang chọn thì không chọn sang người đó.
 - [ ] D15, nhẹ. `SceneScreen.tsx`: một tấm ảnh hỏng làm trống mọi thẻ kết quả, kể cả thẻ của tấm lành.
 - [x] D16, nhẹ. `EditFrame.tsx`: bấm Escape ngay lúc màn chỉnh vừa mở thì phím rơi vào màn phía sau.
 - [ ] D17. Test `scene-mishaps.spec.ts` "lưu hỏng thì báo" gõ mũi tên trước khi app kịp đổi sang chỗ 2.

@@ -1,7 +1,7 @@
 // Hình "Chọn chỗ": người mẫu đứng trong ảnh. Kéo để đổi chỗ, chụm hai ngón để đổi cỡ,
 // chạm người đang chọn để chỉnh dáng, chạm vào khung vàng để chỉnh cách chụp.
 import { useCallback, useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react'
-import { buildFigure, drawSpots, isBuilt, moveSpot, scaleSpot, shootLesson, spotArea, touchesFigure, visibleArea, type OverviewPhoto, type Spot } from '../../ve'
+import { buildFigure, drawSpots, isBuilt, moveSpot, poseById, scaleSpot, shootLesson, spotArea, touchesFigure, visibleArea, type OverviewPhoto, type Spot } from '../../ve'
 import { onLateFonts } from '../late-fonts'
 import { hold } from './stage-loop'
 
@@ -91,12 +91,21 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     },
     hit = (p: { x: number; y: number }) => {
       const r = canvas.current!.getBoundingClientRect(),
-        order = [selected, ...spots.map((_, i) => i).filter((i) => i !== selected)]
+        order = [selected, ...spots.map((_, i) => i).filter((i) => i !== selected)],
+        // Hộp của hai người đứng sát nhau chồng lên nhau: chạm trúng thân ai thì là người đó, không trúng ai mới xét hộp.
+        // Dáng nhóm chưa chọn chỉ hiện vòng tròn trên sàn, không có thân để chạm
+        shown = (s: Spot) => isBuilt(s) && poseById(s.poseId)?.people === 1,
+        body = order.find((i) => (i === selected || shown(spots[i]!)) && onBody(i, p))
+      if (body !== undefined) return body
       return order.find((i) => {
         const a = spotArea(photo, spots[i]!, r.width / r.height),
           pad = 10
         return p.x > a.left * r.width - pad && p.x < (a.left + a.width) * r.width + pad && p.y > a.top * r.height - 34 && p.y < (a.top + a.height) * r.height + pad
       })
+    },
+    onBody = (i: number, p: { x: number; y: number }) => {
+      const r = canvas.current!.getBoundingClientRect()
+      return touchesFigure(photo, spots[i]!, r.width / r.height, p.x / r.width, p.y / r.height, FINGER / r.width)
     },
     gap = (m: Map<number, { x: number; y: number }>) => {
       const [a, b] = [...m.values()]
@@ -147,10 +156,6 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
       pad = (16 / r.width) * (x1 - x0)
     return x > f.x - pad && x < f.x + f.width + pad && y > f.y - pad && y < f.y + f.height + pad
   }
-  const onPerson = (p: { x: number; y: number }) => {
-    const r = canvas.current!.getBoundingClientRect()
-    return touchesFigure(photo, spots[selected]!, r.width / r.height, p.x / r.width, p.y / r.height, FINGER / r.width)
-  }
   const up = (e: PointerEvent<HTMLCanvasElement>) => {
     const d = drag.current
     if (!d?.points.delete(e.pointerId)) return
@@ -161,7 +166,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     if (live.current) return onMove(live.current)
     if (e.type !== 'pointerup' || d.on === 'none' || d.far >= (d.on === 'frame' ? SLOP * 1.5 : SLOP)) return
     // Khung cận mặt nằm lọt trong vùng kéo của người: chạm trúng thân người mới là chỉnh dáng
-    if (d.on === 'frame' || (inFrame(d.at) && !onPerson(d.at))) onOpenShot()
+    if (d.on === 'frame' || (inFrame(d.at) && !onBody(selected, d.at))) onOpenShot()
     else onOpenPose()
   }
   const key = (e: KeyboardEvent) => {
