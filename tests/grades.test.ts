@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addFail, addScene, closeScene, EMPTY, exportTable, gradeSpot, loadTable, readTable, SAMPLE_ID, SAMPLE_MODEL, saveTable, summarize, type GradeTable, type SceneGrade } from '../src/dev/grades'
+import { addFail, addScene, closeScene, EMPTY, exportTable, gradeSpot, photoSet, loadTable, readTable, SAMPLE_ID, SAMPLE_MODEL, saveTable, summarize, type GradeTable, type SceneGrade } from '../src/dev/grades'
 
 const scene = (id: string, o: Partial<SceneGrade> = {}, spots = 5): SceneGrade => ({
   id,
@@ -70,6 +70,17 @@ describe('cộng dồn theo model', () => {
     t = addScene(addScene(t, scene('x')), scene('y'))
     expect(summarize(t)).toMatchObject([{ scenes: 9, waiting: 2, enough: false }])
   })
+  it('hỏi lại trên cùng bộ ảnh thì vẫn tính điểm, nhưng không thành cảnh mới', () => {
+    let t = EMPTY
+    for (let i = 0; i < 10; i++) t = graded(t, `c${i}`, 5, true, { set: 'mot-cho' })
+    expect(summarize(t)).toMatchObject([{ scenes: 1, answers: 10, spots: 50, good: 50, want: 10, enough: false }])
+    for (let i = 0; i < 9; i++) t = graded(t, `d${i}`, 5, true, { set: `cho-${i}` })
+    expect(summarize(t)).toMatchObject([{ scenes: 10, answers: 19, want: 19, enough: true }])
+  })
+  it('chỗ AI đặt hỏng phải hiện trong tổng, chỉ tính cảnh đã chấm', () => {
+    const t = addScene(graded(EMPTY, 'a', 1, true, { dropped: ['Chỗ 2: sai', 'Chỗ 3: sai'] }), scene('b'))
+    expect(summarize(t)).toMatchObject([{ dropped: 2 }])
+  })
   it('mỗi model một nhóm, kết quả mẫu nằm riêng ở cuối', () => {
     let t = graded(EMPTY, SAMPLE_ID, 5, true, { model: SAMPLE_MODEL, ms: 0 })
     t = graded(t, 'a', 1, false, { model: 'gemini-3.8-flash', ms: 10_000 })
@@ -90,6 +101,17 @@ describe('cộng dồn theo model', () => {
   })
 })
 
+describe('nhận ra bộ ảnh đã hỏi', () => {
+  const photo = (...b: number[]) => new Uint8Array(b).buffer
+  it('chọn lại đúng các ảnh đó, dù khác thứ tự, thì là một bộ', () => {
+    expect(photoSet([photo(1, 2), photo(3, 4)])).toBe(photoSet([photo(3, 4), photo(1, 2)]))
+  })
+  it('khác một ảnh, thiếu một ảnh, hay lặp ảnh thì là bộ khác', () => {
+    const all = [[photo(1, 2), photo(3, 4)], [photo(1, 2), photo(3, 5)], [photo(1, 2)], [photo(1, 2), photo(1, 2)], [photo(2, 1), photo(3, 4)]].map(photoSet)
+    expect(new Set(all).size).toBe(5)
+  })
+})
+
 describe('cất trong máy', () => {
   const memory = (first?: string) => {
     const kept = new Map(first === undefined ? [] : [['so-dang.bang-cham-ai', first]])
@@ -104,6 +126,10 @@ describe('cất trong máy', () => {
   })
   it.each([undefined, '', '{', 'null', '[]', '"a"', '{"scenes":5}', '{"scenes":[null,3,{"id":"a"}],"fails":{}}'])('nội dung hỏng %j thì coi như trống', (raw) => {
     expect(readTable(raw ?? null)).toEqual(EMPTY)
+  })
+  it('dòng cũ chưa ghi bộ ảnh vẫn đọc được, mỗi dòng là một cảnh', () => {
+    const t = readTable(JSON.stringify(graded(graded(EMPTY, 'a', 1, false), 'b', 1, false)))
+    expect(summarize(t)).toMatchObject([{ scenes: 2, answers: 2 }])
   })
   it('hỏng một cảnh thì giữ các cảnh còn lại', () => {
     const t = graded(EMPTY, 'a', 1, false),

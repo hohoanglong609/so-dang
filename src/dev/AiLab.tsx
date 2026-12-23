@@ -19,6 +19,7 @@ import {
   gradeSpot,
   loadTable,
   NEED_SCENES,
+  photoSet,
   SAMPLE_ID,
   SAMPLE_MODEL,
   saveTable,
@@ -183,7 +184,7 @@ export function AiLab() {
     return () => run.current === mine
   }
   const stop = () => {
-    // Đang hỏi thì để analyzeScene tự báo đã dừng. Đang đọc ảnh hay đang đặt người thì bỏ dở
+    // Đang hỏi AI thì ask() tự báo đã dừng. Đang đọc ảnh hay đang mở kết quả mẫu thì bỏ dở
     if (asking.current) return asking.current.abort()
     run.current++
     setWork(null)
@@ -214,7 +215,7 @@ export function AiLab() {
   }
 
   /** Mở ảnh, đặt từng người vào chỗ, rồi mới hiện cả cảnh */
-  const show = async (alive: () => boolean, scene: AiScene, sources: { id: string; blob: Blob; focal35: number }[], info: { id: string; model: string; people: People; ms: number }) => {
+  const show = async (alive: () => boolean, scene: AiScene, sources: { id: string; blob: Blob; focal35: number }[], info: { id: string; set?: string; model: string; people: People; ms: number }) => {
     const opened: Decoded[] = [],
       byIndex = new Map<number, OverviewPhoto>(),
       ordered = groupByPhoto(scene.shots),
@@ -251,10 +252,10 @@ export function AiLab() {
     setResult({ scene, photos: byIndex, images: opened, shots, blank })
     setWork(null)
   }
-  const broken = (alive: () => boolean) => () => {
+  const broken = (alive: () => boolean, text: string) => {
     if (!alive()) return
     setWork(null)
-    setTrouble({ text: 'Không vẽ được cảnh này. Chọn lại ảnh rồi thử lần nữa.' })
+    setTrouble({ text })
   }
 
   const ask = async () => {
@@ -266,22 +267,26 @@ export function AiLab() {
       remember(AGREED_PLACE, 'co', () => localStorage)
     }
     const alive = start('Đang hỏi AI', Date.now()),
-      control = (asking.current = new AbortController())
+      control = (asking.current = new AbortController()),
+      failed = (reason: FailReason, detail: string) => {
+        update((t) => addFail(t, { at: new Date().toISOString(), model, reason, detail }))
+        setWork(null)
+        setTrouble({ text: tell(reason), detail })
+      }
     setResult(null)
     try {
       const sent = await Promise.all(photos.map(async (p) => ({ base64: await toBase64(p.small) }))),
         r = await analyzeScene({ apiKey: key, model, photos: sent, people, note, poses }, { signal: control.signal })
-      asking.current = null
       if (!alive()) return
-      if (!r.ok) {
-        update((t) => addFail(t, { at: new Date().toISOString(), model, reason: r.reason, detail: r.detail }))
-        setWork(null)
-        return setTrouble({ text: tell(r.reason), detail: r.detail })
-      }
-      await show(alive, r.scene, photos, { id: newId(), model, people, ms: r.ms })
+      if (!r.ok) return failed(r.reason, r.detail)
+      const set = photoSet(await Promise.all(photos.map((p) => p.small.arrayBuffer())))
+      await show(() => alive() && !control.signal.aborted, r.scene, photos, { id: newId(), set, model, people, ms: r.ms })
+      // AI đã trả lời nhưng người chấm dừng lúc đang đặt người: không có gì để chấm, phải nói ra
+      if (alive() && control.signal.aborted) failed('cancelled', '')
     } catch {
-      asking.current = null
-      broken(alive)()
+      broken(alive, 'Không vẽ được cảnh này. Chọn lại ảnh rồi thử lần nữa.')
+    } finally {
+      if (asking.current === control) asking.current = null
     }
   }
   const trySample = async () => {
@@ -289,13 +294,17 @@ export function AiLab() {
     setResult(null)
     try {
       const sources = await Promise.all(
-          sampleScene.photos.map(async (src) => ({ id: src, blob: await (await fetch(import.meta.env.BASE_URL + src)).blob(), focal35: sampleScene.focal35 })),
+          sampleScene.photos.map(async (src) => {
+            const answer = await fetch(import.meta.env.BASE_URL + src)
+            if (!answer.ok) throw new Error(`${src}: ${answer.status}`)
+            return { id: src, blob: await answer.blob(), focal35: sampleScene.focal35 }
+          }),
         ),
         r = readResult(JSON.stringify(sampleAnswer), { photoCount: sources.length, people: sampleScene.people, poses })
       if (!r.ok) throw new Error(r.errors.join('; '))
       await show(alive, r.scene, sources, { id: SAMPLE_ID, model: SAMPLE_MODEL, people: sampleScene.people, ms: 0 })
     } catch {
-      broken(alive)()
+      broken(alive, 'Chưa tải được cảnh mẫu, kiểm tra mạng rồi thử lại.')
     }
   }
 
@@ -609,14 +618,15 @@ function Totals({ table, stored, onDelete }: { table: GradeTable; stored: boolea
 }
 function ModelView({ m }: { m: ModelTotal }) {
   const fails = (Object.entries(m.fails) as [FailReason, number][]).map(([r, n]) => `${FAIL_NAMES[r]} ${n}`),
-    lines: [string, string][] = [['Đã chấm', `${m.scenes} cảnh${m.waiting ? `, còn ${m.waiting} cảnh chưa chấm` : ''}`]]
+    lines: [string, string][] = [['Đã chấm', `${m.scenes} cảnh${m.answers > m.scenes ? `, ${m.answers} lần hỏi` : ''}${m.waiting ? `, còn ${m.waiting} cảnh chưa chấm` : ''}`]]
   if (m.scenes)
     lines.push(
       ['Đúng chỗ, đúng cỡ', `${m.good} trong ${m.spots} chỗ${m.spots && !m.sample ? (m.spotsPass ? ', đạt mốc' : ', chưa đạt mốc') : ''}`],
-      ['Muốn chụp theo', `${m.want} trong ${m.scenes} cảnh${!m.sample ? (m.scenesPass ? ', đạt mốc' : ', chưa đạt mốc') : ''}`],
+      ['Muốn chụp theo', `${m.want} trong ${m.answers} ${m.answers > m.scenes ? 'lần hỏi' : 'cảnh'}${!m.sample ? (m.scenesPass ? ', đạt mốc' : ', chưa đạt mốc') : ''}`],
       ['Phải kéo lại', `${m.moved} chỗ`],
       ['Cỡ đáng ngờ', `${m.doubtful} chỗ`],
     )
+  if (m.dropped) lines.push(['AI đặt hỏng', `${m.dropped} chỗ, app đã bỏ`])
   if (m.averageMs !== null && !m.sample) lines.push(['Chờ trung bình', `${seconds(m.averageMs)} giây`])
   if (fails.length) lines.push(['Lần hỏi hỏng', fails.join(', ')])
   return (

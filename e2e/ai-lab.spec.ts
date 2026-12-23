@@ -119,6 +119,55 @@ test('gửi ảnh thật: nói trước một lần, gọi đúng một lần, k
   await expect(page.getByText('Ảnh cảnh sẽ được gửi cho Google')).toHaveCount(0)
 })
 
+test('hỏi lại cùng bộ ảnh: bảng ghi một cảnh, hai lần hỏi', async ({ page }) => {
+  const calls = await google(page, done)
+  await open(page)
+  await askAi(page)
+  const title = page.getByRole('heading', { name: 'Phố tường vàng' })
+  await expect(title).toBeVisible({ timeout: 60_000 })
+  await mark(page, 1, 'Đúng chỗ').click()
+  await expect(page.getByText('1 cảnh', { exact: true })).toBeVisible()
+  // Tải lại trang rồi chọn lại đúng các ảnh đó, khác thứ tự
+  await page.reload()
+  await page.locator('input[type=file]').setInputFiles([...PHOTOS].reverse())
+  await expect(button(page, 'Chọn lại ảnh')).toBeEnabled()
+  await button(page, 'Hỏi AI').click()
+  await expect(title).toBeVisible({ timeout: 60_000 })
+  expect(calls).toHaveLength(2)
+  await mark(page, 1, 'Đúng chỗ').click()
+  await expect(page.getByText('1 cảnh, 2 lần hỏi')).toBeVisible()
+  await expect(page.getByText('Chấm thêm 9 cảnh nữa mới kết luận được.')).toBeVisible()
+})
+
+test('bấm Dừng lúc đang đặt người: nói rõ và ghi vào bảng', async ({ page }) => {
+  await google(page, done)
+  await open(page)
+  // Phần đặt người chỉ dài vài trăm mili giây, nên để trang tự bấm ngay khi nó bắt đầu
+  await page.evaluate(() => {
+    new MutationObserver((_, o) => {
+      if (!document.querySelector('[role=status]')?.textContent?.includes('Đang đặt người')) return
+      o.disconnect()
+      ;[...document.querySelectorAll('button')].find((b) => b.textContent === 'Dừng')!.click()
+    }).observe(document.body, { childList: true, subtree: true, characterData: true })
+  })
+  await askAi(page)
+  await expect(page.getByRole('alert')).toContainText('Đã dừng hỏi AI.')
+  await expect(page.getByText('tự dừng 1')).toBeVisible()
+  await expect(button(page, 'Hỏi AI')).toBeVisible()
+  await expect(page.getByRole('article')).toHaveCount(0)
+})
+
+test.describe('ảnh mẫu không tải được', () => {
+  test.use({ allowed: [/Failed to load resource/] })
+  for (const [name, reply] of [['mất mạng', (r: Route) => r.abort()], ['máy chủ báo không có', (r: Route) => r.fulfill({ status: 404, body: '' })]] as const)
+    test(name, async ({ page }) => {
+      await page.route(/canh-mau/, reply)
+      await open(page)
+      await button(page, 'Dùng kết quả mẫu').click()
+      await expect(page.getByRole('alert')).toHaveText('Chưa tải được cảnh mẫu, kiểm tra mạng rồi thử lại.')
+    })
+})
+
 test.describe('lần gọi hỏng', () => {
   test.use({ allowed: [/Failed to load resource/] })
   test('hết lượt: đúng một lần gọi, nói phải làm gì, ghi vào bảng', async ({ page }) => {

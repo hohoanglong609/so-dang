@@ -28,11 +28,11 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 
 **Phần A và B.** Không có lỗi nặng, không lộ khóa, không mất dữ liệu.
 
-- [ ] B1, vừa. Trang chấm: hỏi lại cùng một bộ ảnh bị tính là cảnh mới, nên 10 lần hỏi trên một bộ ảnh cũng ra "Đủ mốc". `AiLab.tsx` chỗ `newId()`, `grades.ts`.
-- [ ] B2, nhẹ. Chỗ AI đặt hỏng bị app bỏ thì không hiện trong bảng cộng dồn.
-- [ ] B3, nhẹ. Không tải được ảnh mẫu thì câu báo lại bảo "Chọn lại ảnh".
-- [ ] B4, nhẹ. Bấm Dừng lúc đang đặt người thì mất câu trả lời mà không báo gì. Chỉ đọc mã, chưa gặp lại.
-- [ ] B5, nhẹ. Ảnh `man/17-cham-ai-ket-qua-6.jpg` và `-7.jpg` trùng nhau.
+- [x] B1, vừa. Trang chấm: hỏi lại cùng một bộ ảnh bị tính là cảnh mới, nên 10 lần hỏi trên một bộ ảnh cũng ra "Đủ mốc". `AiLab.tsx` chỗ `newId()`, `grades.ts`. Cách sửa: hỏi lại vẫn cộng vào điểm, nhưng mốc 10 cảnh đếm theo số bộ ảnh khác nhau. Khung chat có thể đổi luật này.
+- [x] B2, nhẹ. Chỗ AI đặt hỏng bị app bỏ thì không hiện trong bảng cộng dồn.
+- [x] B3, nhẹ. Không tải được ảnh mẫu thì câu báo lại bảo "Chọn lại ảnh".
+- [x] B4, nhẹ. Bấm Dừng lúc đang đặt người thì mất câu trả lời mà không báo gì. Chỉ đọc mã, chưa gặp lại.
+- [x] B5, nhẹ. Ảnh `man/17-cham-ai-ket-qua-6.jpg` và `-7.jpg` trùng nhau.
 - [x] T1. Test còn hở, phá mã mà test vẫn xanh: mốc 90 giây mặc định; điểm cộng của dáng thích và của đồ dựa; ngưỡng tiêu cự 0,5x; "có một chỗ muốn chụp theo" chỉ xét chỗ đầu; đếm cả cảnh chưa chấm.
 
 ## Test

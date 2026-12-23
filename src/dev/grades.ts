@@ -24,6 +24,8 @@ const Spot = z.object({
 })
 const Scene = z.object({
   id: z.string(),
+  /** Bộ ảnh đã hỏi. Hỏi lại cùng bộ ảnh thì cùng giá trị. Không có thì dòng này là một cảnh riêng */
+  set: z.string().optional(),
   at: z.string(),
   model: z.string(),
   people: z.number(),
@@ -50,6 +52,17 @@ export interface GradeTable {
 }
 export const EMPTY: GradeTable = { version: 1, scenes: [], fails: [] }
 
+/** Nhận ra một bộ ảnh, kể cả khi chọn lại hoặc chọn khác thứ tự. Tính bằng tay vì crypto.subtle không có khi mở app qua Wi-Fi trong nhà */
+export const photoSet = (photos: ArrayBuffer[]): string =>
+  photos
+    .map((p) => {
+      let h = 0x811c9dc5
+      for (const b of new Uint8Array(p)) h = Math.imul(h ^ b, 0x01000193)
+      return (h >>> 0).toString(16)
+    })
+    .sort()
+    .join('-')
+
 /* ---------- Chấm ---------- */
 /** Cảnh đã có trong bảng thì giữ nguyên dấu đã chấm */
 export const addScene = (t: GradeTable, s: SceneGrade): GradeTable => (t.scenes.some((q) => q.id === s.id) ? t : { ...t, scenes: [...t.scenes, s] })
@@ -69,17 +82,21 @@ export const closeScene = (t: GradeTable, id: string): GradeTable => change(t, i
 export interface ModelTotal {
   model: string
   sample: boolean
-  /** Số cảnh đã chấm */
+  /** Số cảnh đã chấm. Hỏi lại cùng bộ ảnh vẫn là một cảnh */
   scenes: number
+  /** Số câu trả lời đã chấm. Hai mốc tính trên số này, nên hỏi lại cho tới khi đẹp cũng không giấu được lần xấu */
+  answers: number
   /** Số cảnh AI đã trả lời mà chưa chấm */
   waiting: number
   spots: number
   /** Vừa đúng chỗ vừa đúng cỡ */
   good: number
-  /** Số cảnh có ít nhất một chỗ muốn chụp theo */
+  /** Số câu trả lời có ít nhất một chỗ muốn chụp theo */
   want: number
   moved: number
   doubtful: number
+  /** Số chỗ AI đặt hỏng, app phải bỏ */
+  dropped: number
   averageMs: number | null
   fails: Partial<Record<FailReason, number>>
   spotsPass: boolean
@@ -93,6 +110,7 @@ export function summarize(t: GradeTable): ModelTotal[] {
       const all = t.scenes.filter((s) => s.model === model),
         done = all.filter((s) => s.graded),
         spots = done.flatMap((s) => s.spots),
+        scenes = new Set(done.map((s) => s.set ?? s.id)).size,
         good = spots.filter((s) => s.place && s.size).length,
         want = done.filter((s) => s.spots.some((q) => q.want)).length,
         fails: ModelTotal['fails'] = {}
@@ -100,18 +118,20 @@ export function summarize(t: GradeTable): ModelTotal[] {
       return {
         model,
         sample: model === SAMPLE_MODEL,
-        scenes: done.length,
+        scenes,
+        answers: done.length,
         waiting: all.length - done.length,
         spots: spots.length,
         good,
         want,
         moved: spots.filter((s) => s.moved).length,
         doubtful: spots.filter((s) => s.doubtful).length,
+        dropped: done.reduce((n, s) => n + s.dropped.length, 0),
         averageMs: all.length ? Math.round(all.reduce((n, s) => n + s.ms, 0) / all.length) : null,
         fails,
         spotsPass: passes(good, spots.length),
         scenesPass: passes(want, done.length),
-        enough: done.length >= NEED_SCENES,
+        enough: scenes >= NEED_SCENES,
       }
     })
     .sort((a, b) => +a.sample - +b.sample || b.scenes - a.scenes || a.model.localeCompare(b.model))

@@ -109,6 +109,6 @@ test('ai', async ({ page }) => {
   await page.locator('input[type=file]').setInputFiles([1, 2, 3].map((n) => ({ name: `${n}.jpg`, mimeType: 'image/jpeg', buffer: readFileSync(`public/canh-mau/pho-${n}.jpg`) })))
   await expect(page.locator('.cell')).toHaveCount(3); await page.waitForTimeout(400); await shot(page, '16-cham-ai-co-anh')
   await button(page, 'Dùng kết quả mẫu').click(); await expect(page.getByText(/Đúng chỗ/).first()).toBeVisible({ timeout: 30000 }); await page.waitForTimeout(2500); await shot(page, '17-cham-ai-ket-qua')
-  const h = await page.evaluate(() => document.documentElement.scrollHeight)
-  for (let y = 700, i = 2; y < h; y += 700, i++) { await page.evaluate((y) => scrollTo(0, y), y); await page.waitForTimeout(500); await shot(page, `17-cham-ai-ket-qua-${i}`) }
+  const h = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
+  for (let y = 700, i = 2; y < h + 700; y += 700, i++) { await page.evaluate((y) => scrollTo(0, y), y); await page.waitForTimeout(500); await shot(page, `17-cham-ai-ket-qua-${i}`) }
 })
