@@ -223,7 +223,12 @@ test('vạch tiến độ dễ chạm: vùng bấm cao ít nhất 44, không l�
 })
 
 test.describe('mất mạng lúc mở màn', () => {
-  test.use({ allowed: [/SceneScreen|dynamically imported module|Failed to load resource|Importing a module|error occurred in/i] })
+  test.use({ allowed: [/SceneScreen|canh-mau|dynamically imported module|Failed to load resource|Importing a module|error occurred in/i] })
+  test('không tải được ảnh mẫu thì nói là do mạng', async ({ page }) => {
+    await page.route(/canh-mau.*\.jpg/, (r) => r.abort())
+    await page.goto('/#/canh/mau?cho=1&hinh=canh')
+    await expect(page.locator('h1')).toHaveText('Không tải được cảnh mẫu. Kiểm tra mạng rồi mở lại.')
+  })
   test('không trắng trang: nói chuyện gì và có nút tải lại', async ({ page }) => {
     await page.route(/SceneScreen/, (r) => r.abort())
     await page.goto('/')

@@ -48,7 +48,7 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 - [x] C6, vừa. `EditFrame.tsx`: chạm đúp "Hủy" thì lần thứ hai trúng nút lùi phía sau, văng ra khỏi cảnh.
 - [x] C7, nhẹ. `App.tsx`: file mã của một màn không tải được thì trắng cả app.
 - [x] C8, nhẹ. `SceneScreen.tsx`: xóa cảnh hỏng mà không báo.
-- [ ] C9, nhẹ. `SceneScreen.tsx`: máy hết chỗ lúc mở lần đầu mà lại bảo kiểm tra mạng.
+- [x] C9, nhẹ. `SceneScreen.tsx`: máy hết chỗ lúc mở lần đầu mà lại bảo kiểm tra mạng.
 - [ ] C10, nhẹ. `AiLab.tsx`: hình lớn chưa chặn vuốt mép như màn cảnh.
 - [ ] C11, nhẹ. `SceneScreen.tsx`: bấm "Tôi chụp xong rồi" rồi bấm lùi ngay thì bị kéo lại vào cảnh.
 - [x] C12, nhẹ. `SpotBoard.tsx`: chạm hai ngón không nhúc nhích thì mở Chỉnh dáng.

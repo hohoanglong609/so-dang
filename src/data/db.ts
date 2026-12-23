@@ -150,11 +150,13 @@ export async function getImage(id: string): Promise<StoredImage | undefined> {
 }
 
 /* ---------- Cảnh mẫu ---------- */
+/** Câu lỗi khi hỏng ở khúc tải ảnh mẫu. Lỗi khác là hỏng ở khúc cất vào máy */
+export const NO_SAMPLE_PHOTOS = 'Chưa tải được cảnh mẫu, kiểm tra mạng rồi thử lại'
 /** Dựng cảnh mẫu nếu chưa có hoặc đã xóa. Gọi bao nhiêu lần cũng một cảnh, chỗ đã kéo giữ nguyên */
 export async function ensureSampleScene(): Promise<string> {
   if (await liveScene(SAMPLE_ID)) return SAMPLE_ID
   const photos = await Promise.all(sampleScene.photos.map(loadSample)).catch((cause) => {
-      throw new Error('Chưa tải được cảnh mẫu, kiểm tra mạng rồi thử lại', { cause })
+      throw new Error(NO_SAMPLE_PHOTOS, { cause })
     }),
     at = now(),
     { title, people, place, shots } = sampleScene

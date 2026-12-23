@@ -4,7 +4,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { buildFigure, changePose, isBuilt, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type OverviewPhoto, type Side, type Spot } from '../../ve'
 import { saveQueue } from '../../core/save-queue'
 import { leansOnRailing, neededProp, shootFacts } from '../../core/scene-text'
-import { SAMPLE_ID, deleteScene, ensureSampleScene, getScene, markDone, updateShot } from '../../data/db'
+import { NO_SAMPLE_PHOTOS, SAMPLE_ID, deleteScene, ensureSampleScene, getScene, markDone, updateShot } from '../../data/db'
 import { openPhoto } from '../../data/overview'
 import type { Scene, SceneShot } from '../../data/types'
 import { EditPose } from '../../ui/edit/EditPose'
@@ -69,8 +69,11 @@ export function SceneScreen() {
         if (!on) return
         if (found?.shots.length) setScene(found)
         else setProblem(found ? 'Cảnh này chưa có chỗ chụp nào.' : 'Không thấy cảnh này trong máy.')
-      } catch {
-        if (on) setProblem(id === SAMPLE_ID ? 'Không tải được cảnh mẫu. Kiểm tra mạng rồi mở lại.' : 'Không mở được cảnh này. Đóng app rồi mở lại.')
+      } catch (e) {
+        if (!on) return
+        if (id !== SAMPLE_ID) setProblem('Không mở được cảnh này. Đóng app rồi mở lại.')
+        else if (e instanceof Error && e.message === NO_SAMPLE_PHOTOS) setProblem('Không tải được cảnh mẫu. Kiểm tra mạng rồi mở lại.')
+        else setProblem('Không lưu được cảnh mẫu. Máy có thể đã hết chỗ trống, xóa bớt rồi mở lại.')
       }
     })()
     return () => {
