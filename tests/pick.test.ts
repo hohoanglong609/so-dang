@@ -105,13 +105,26 @@ describe('bù cho đủ ba chỗ', () => {
       for (const [i, a] of list.entries()) for (const b of list.slice(i + 1)) if (a.photo === b.photo) expect(Math.abs(a.spot.x - b.spot.x)).toBeGreaterThan(0.13)
     }
 
-  it('chưa có chỗ nào thì ba chỗ đứng trên tấm 1, kể cả cảnh ba tấm', () => {
-    for (const photos of [one, three]) {
-      const got = fillShots([], picks, photos, 1)
-      expect(got.map((g) => g.photo)).toEqual([0, 0, 0])
-      expect(got.map((g) => g.spot)).toEqual(defaultSpots(1, photos[0]!, ids(picks)))
-      expect(got.every((g) => !g.doubtful)).toBe(true)
-    }
+  it('chưa có chỗ nào: cảnh một tấm thì ba chỗ trên tấm đó', () => {
+    const got = fillShots([], picks, one, 1)
+    expect(got.map((g) => g.photo)).toEqual([0, 0, 0])
+    expect(got.map((g) => g.spot)).toEqual(defaultSpots(1, one[0]!, ids(picks)))
+    expect(got.every((g) => !g.doubtful)).toBe(true)
+  })
+  it('chưa có chỗ nào: cảnh ba tấm thì mỗi tấm một chỗ, đứng giữa', () => {
+    const got = fillShots([], picks, three, 1)
+    expect(got.map((g) => g.photo)).toEqual([0, 1, 2])
+    expect(got.map((g) => g.spot.x)).toEqual([0.5, 0.5, 0.5])
+    expect(got.map((g) => g.spot.poseId)).toEqual(ids(picks))
+    expect(fillShots([], picks, three.slice(0, 2), 1).map((g) => g.photo)).toEqual([0, 1, 0])
+  })
+  it('chỗ bù lấy hướng sáng AI thấy trên cùng tấm, tấm khác chụp từ góc khác nên không lấy', () => {
+    const got = fillShots([placed(0)], picks, three.slice(0, 2), 1)
+    expect(got.map((g) => [g.photo, g.spot.light])).toEqual([
+      [0, 'trai'],
+      [1, 'deu'],
+      [0, 'trai'],
+    ])
   })
   it('có 1 chỗ ở tấm 1 của cảnh ba tấm thì bù ở tấm 2 và 3, chỗ cũ giữ nguyên', () => {
     const v = placed(0),

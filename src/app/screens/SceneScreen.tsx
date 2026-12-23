@@ -235,6 +235,7 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
           photo={onStage}
           start={sided === shot}
           covered={editing !== null && !photoLost}
+          lightKnown={scene.source !== 'quy_tac'}
           tabs={tabs}
           trouble={trouble}
           onLeave={leave}
@@ -312,9 +313,10 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
             onOpenPose={() => onOpen('dang')}
             onOpenShot={() => onOpen('chup')}
             onMove={onMove}
+            tapFloor={scene.source === 'quy_tac'}
           />
         )}
-        {photo && hint && <div className="hint">Kéo người để đổi chỗ, chạm người để chỉnh dáng</div>}
+        {photo && hint && <div className="hint">{scene.source === 'quy_tac' ? 'Chạm vào sàn, chỗ muốn người mẫu đứng' : 'Kéo người để đổi chỗ, chạm người để chỉnh dáng'}</div>}
       </Stage>
       {tabs}
       <ResultStrip shots={shots} selected={index} photoCount={scene.photos.length} load={load} onSelect={onSelect} />
@@ -380,6 +382,8 @@ interface LessonViewProps {
   /** Vào thẳng bước canh cột vì vừa đổi chỗ đặt người trong khung */
   start: boolean
   covered: boolean
+  /** AI đã xem ảnh nên biết nguồn sáng ở đâu */
+  lightKnown: boolean
   tabs: ReactNode
   trouble: ReactNode
   link: ReactNode
@@ -388,7 +392,7 @@ interface LessonViewProps {
   onSide: (side: Side) => void
   onLeave: () => void
 }
-function LessonView({ kind, shot, photo, start, covered, tabs, trouble, link, children, onSide, onLeave }: LessonViewProps) {
+function LessonView({ kind, shot, photo, start, covered, lightKnown, tabs, trouble, link, children, onSide, onLeave }: LessonViewProps) {
   // Dựng người mẫu mất 0,1 đến 0,4 giây: cho hiện nút vừa bấm trước đã rồi mới dựng
   const [built, setBuilt] = useState(() => isBuilt(shot)),
     ready = built && (kind === 'dang' || photo !== null)
@@ -432,7 +436,7 @@ function LessonView({ kind, shot, photo, start, covered, tabs, trouble, link, ch
       {shoot && (
         <>
           <dl className="facts" style={{ marginTop: 12 }}>
-            {shootFacts(shot, shoot.steps).map(([name, line]) => (
+            {shootFacts(shot, shoot.steps, lightKnown).map(([name, line]) => (
               <div key={name} style={{ display: 'contents' }}>
                 <dt>{name}</dt>
                 <dd>{line}</dd>
