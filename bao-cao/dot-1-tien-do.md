@@ -53,7 +53,7 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 - [x] C11, nhẹ. `SceneScreen.tsx`: bấm "Tôi chụp xong rồi" rồi bấm lùi ngay thì bị kéo lại vào cảnh.
 - [x] C12, nhẹ. `SpotBoard.tsx`: chạm hai ngón không nhúc nhích thì mở Chỉnh dáng.
 - [x] C13, nhẹ. `SceneScreen.tsx`: chữ tải quá 1,5 giây thì số trên hình giữ kiểu chữ dự phòng.
-- [ ] C14, nhẹ. `SceneScreen.tsx`: đổi hình thì bàn phím mất chỗ đang đứng.
+- [x] C14, nhẹ. `SceneScreen.tsx`: đổi hình thì bàn phím mất chỗ đang đứng.
 - [x] C15, nhẹ. `app.css`: thanh tiến độ cao 28 px, SPEC mục 12 ghi nút cao ít nhất 44 px.
 - [ ] C16. Ảnh 48 triệu điểm ảnh bị mở ra ở cỡ gốc trước khi thu nhỏ (`src/data/images.ts`), chừng 195 MB. SPEC mục 11 ghi "Thu nhỏ ảnh khi giải mã". Chỉ iPhone thật mới biết có hỏng không.
 

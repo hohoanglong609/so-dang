@@ -1,7 +1,16 @@
+import type { Ref } from 'react'
+
+interface Props<T> {
+  label: string
+  options: readonly (readonly [T, string])[]
+  value: T | null
+  onPick: (value: T) => void
+  ref?: Ref<HTMLDivElement>
+}
 /** Nhóm nút chọn một: ba hình, số người, trái giữa phải */
-export function Pick<T extends string | number>({ label, options, value, onPick }: { label: string; options: readonly (readonly [T, string])[]; value: T | null; onPick: (value: T) => void }) {
+export function Pick<T extends string | number>({ label, options, value, onPick, ref }: Props<T>) {
   return (
-    <div className="pick" role="group" aria-label={label}>
+    <div className="pick" role="group" aria-label={label} ref={ref}>
       {options.map(([id, name]) => (
         <button key={id} aria-pressed={id === value} onClick={() => onPick(id)}>
           {name}

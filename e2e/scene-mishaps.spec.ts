@@ -202,6 +202,13 @@ test('đổi hình bằng bàn phím thì vẫn đứng ở nút vừa bấm', a
     if (name !== 'Chọn chỗ') await expect(steps(page).first()).toBeVisible()
     await expect(button(page, name)).toBeFocused()
   }
+  // Bấm bằng chuột hay ngón tay thì không hiện viền bàn phím
+  for (const name of ['Tạo dáng', 'Chọn chỗ']) {
+    await button(page, name).click()
+    await expect(button(page, name)).toHaveAttribute('aria-pressed', 'true')
+    if (name !== 'Chọn chỗ') await expect(steps(page).first()).toBeVisible()
+    expect(await page.locator('.pick button:focus-visible').count()).toBe(0)
+  }
 })
 
 test('vạch tiến độ dễ chạm: vùng bấm cao ít nhất 44, không lấn sang nút phía trên', async ({ page }) => {

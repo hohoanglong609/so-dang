@@ -136,6 +136,11 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
     onStage = photo?.index === shot.photo ? photo.photo : null
 
   /* ---------- Đi lại ---------- */
+  // Đổi hình là dựng lại cả nhóm nút, nút đang đứng bị gỡ mất. Đi bằng bàn phím thì đứng tiếp ở nút vừa chọn
+  const focused = useRef(false),
+    keepFocus = useCallback((group: HTMLDivElement | null) => {
+      if (focused.current && document.activeElement === document.body) group?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true })
+    }, [])
   const goTo = (to: { cho?: number; hinh?: View }) => {
     setParams(
       (now) => {
@@ -147,6 +152,7 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
       { replace: true },
     )
     if (to.hinh && to.hinh !== view) {
+      focused.current = document.activeElement !== document.body
       setSided(null)
       scrollTo({ top: 0 })
     }
@@ -172,7 +178,7 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
     save(spot)
   }
 
-  const tabs = <Pick label="Hình" options={VIEWS} value={view} onPick={(hinh) => goTo({ hinh })} />,
+  const tabs = <Pick label="Hình" options={VIEWS} value={view} onPick={(hinh) => goTo({ hinh })} ref={keepFocus} />,
     trouble = (
       <>
         {unsaved && <p className="warn">Chưa lưu được thay đổi vừa rồi. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại.</p>}
