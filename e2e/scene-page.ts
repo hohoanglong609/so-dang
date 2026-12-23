@@ -1,0 +1,79 @@
+// Đồ nghề chung của các bài thử màn cảnh.
+import { expect, test as base, type Page } from '@playwright/test'
+
+/** Mọi bài đều kiểm bảng điều khiển của trình duyệt: có lỗi là đỏ. Bài nào cố ý làm hỏng thì ghi lỗi đó vào allowed */
+export const test = base.extend<{ allowed: RegExp[]; quietConsole: void }>({
+  allowed: async ({}, use) => use([]),
+  quietConsole: [
+    async ({ page, allowed }, use) => {
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+      await use()
+      expect(errors.filter((e) => !allowed.some((a) => a.test(e))), 'lỗi trong bảng điều khiển').toEqual([])
+    },
+    { auto: true },
+  ],
+})
+
+export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true }),
+  stage = (page: Page) => page.locator('.stage canvas'),
+  steps = (page: Page) => page.locator('.steps button'),
+  say = (page: Page) => page.locator('.say'),
+  cards = (page: Page) => page.locator('.results button'),
+  dialog = (page: Page) => page.getByRole('dialog'),
+  still = (page: Page) => page.waitForSelector('.board canvas[data-state="fine"]'),
+  atStep = (page: Page, step: string) => expect(stage(page)).toHaveAttribute('data-step', step)
+export const open = async (page: Page, cho = 1) => {
+  await page.goto(`/#/canh/mau?cho=${cho}&hinh=canh`)
+  await expect(stage(page)).toHaveAttribute('data-ready', cho === 5 ? '1' : '2')
+}
+/** Mở một bài và cho đứng yên ở bước 0 để thử tay */
+export const lesson = async (page: Page, name: 'Tạo dáng' | 'Cách chụp') => {
+  await button(page, name).click()
+  await atStep(page, name === 'Tạo dáng' ? 'pose-0' : 'shoot-0')
+  await button(page, 'Tạm dừng').click()
+}
+export const drag = async (page: Page, from: [number, number], to: [number, number], release = true) => {
+  await page.mouse.move(...from)
+  await page.mouse.down()
+  for (let i = 1; i <= 12; i++) {
+    await page.mouse.move(from[0] + ((to[0] - from[0]) * i) / 12, from[1] + ((to[1] - from[1]) * i) / 12)
+    await page.waitForTimeout(16)
+  }
+  if (release) await page.mouse.up()
+}
+export const onStage = async (page: Page, x: number, y: number): Promise<[number, number]> => {
+  const b = (await stage(page).boundingBox())!
+  return [b.x + b.width * x, b.y + b.height * y]
+}
+/** Chỗ đứng đang lưu trong máy */
+export const stored = (page: Page, index = 0) =>
+  page.evaluate(async (i) => {
+    const db = '/src/data/db.ts',
+      { getScene } = await import(/* @vite-ignore */ db),
+      { x, y, scale, mirrored, side, poseId, edit, shot, doneAt } = (await getScene('mau')).shots[i]
+    return { x, y, scale, mirrored, side, poseId, edited: !!edit, framed: !!shot, done: !!doneAt }
+  }, index)
+/** Giữa người và một điểm trống trong khung vàng, theo điểm ảnh màn hình */
+export const places = async (page: Page, index = 0) => {
+  const box = (await stage(page).boundingBox())!,
+    at = await page.evaluate(
+      async ({ i, ratio }) => {
+        const [engine, db] = ['/src/ve/index.ts', '/src/data/db.ts'],
+          ve = await import(/* @vite-ignore */ engine!),
+          { getScene } = await import(/* @vite-ignore */ db!),
+          scene = await getScene('mau'),
+          spot = scene.shots[i],
+          { width, height } = scene.photos[spot.photo],
+          photo = { id: 'e2e', image: null, width, height, focal35: 26, horizon: 0.5, number: spot.photo + 1 },
+          a = ve.spotArea(photo, spot, ratio),
+          [x0, y0, x1, y1] = ve.visibleArea(photo, ratio),
+          f = ve.shootLesson(photo, spot).facts.frame
+        return { person: [a.left + a.width / 2, a.top + a.height * 0.45], corner: [(f.x + f.width * 0.9 - x0) / (x1 - x0), (f.y + f.height * 0.12 - y0) / (y1 - y0)] }
+      },
+      { i: index, ratio: box.width / box.height },
+    ),
+    px = ([x, y]: number[]): [number, number] => [box.x + x! * box.width, box.y + y! * box.height]
+  return { person: px(at.person), corner: px(at.corner) }
+}
