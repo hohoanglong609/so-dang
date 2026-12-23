@@ -56,12 +56,12 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 
 **Soát SPEC mục 5.** Hai bản soát: `dot-1/soat-spec5-a.md` (51 dòng, 44 đúng), `dot-1/soat-spec5-b.md` (31 dòng, 24 đúng).
 
-- [ ] D1, **nặng**. `src/ve/index.ts`: kéo khuỷu, xoay bàn tay, xoay nhẹ đầu hay thân rồi bấm Xong thì mất, vì `changed` hỏi "câu chữ có đổi không" chứ không hỏi "hình có đổi không".
+- [x] D1, **nặng**. `src/ve/index.ts`: kéo khuỷu, xoay bàn tay, xoay nhẹ đầu hay thân rồi bấm Xong thì mất, vì `changed` hỏi "câu chữ có đổi không" chứ không hỏi "hình có đổi không".
 - [ ] D2, vừa. `SpotBoard.tsx`: chỗ 2, 3, 4 chạm khung vàng không mở được Chỉnh cách chụp, vì vùng chạm người là cả hộp bao.
 - [ ] D3, vừa. `SpotBoard.tsx`: chụm hai ngón mà ngón đầu đặt ngoài người thì người bị kéo đi và lưu. Đặt yên hai ngón kiểu đó thì mở Chỉnh dáng.
 - [ ] D4, vừa. `use-lesson.ts`: máy chậm thì mỗi bước của bài dài hơn `holdMs`, vì khung hình nào cũng chỉ tính tối đa 120 ms.
 - [ ] D5, vừa. `SceneScreen.tsx`: bấm "Đổi dáng" thì dải hình mở ở dưới mép màn hình.
-- [ ] D6, nhẹ. `src/ve/index.ts`: Chỉnh cách chụp, nút "Về gốc" không hiện khi chỉ đổi cột từ hôm trước, và không tắt sau khi bấm.
+- [x] D6, nhẹ. `src/ve/index.ts`: Chỉnh cách chụp, nút "Về gốc" không hiện khi chỉ đổi cột từ hôm trước, và không tắt sau khi bấm.
 - [ ] D7, nhẹ. `SpotBoard.tsx`: mở thẳng chỗ 2 hoặc 4 thì số trên đầu sai trong 0,2 tới 0,4 giây.
 - [ ] D8, nhẹ. `SceneScreen.tsx`: mở thẳng một bài thì nút cuối bài hiện sớm ở giữa màn rồi nhảy xuống.
 - [ ] D9, nhẹ. `stage-loop.ts`: ngón tay dừng mà chưa nhấc thì tên kiểu tay và số độ còn là của 90 ms trước.

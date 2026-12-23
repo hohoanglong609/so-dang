@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { applyPoseEdit, applyShotEdit, autoSide, editPose, editShot, setSide, type OverviewPhoto, type PoseEditor, type Spot } from '../src/ve'
 import { sampleScene } from '../src/data/sample-scene'
+import { moChinh } from '../src/ve/may/ve-chinh.js'
 
 const photo: OverviewPhoto = { id: 'doc', image: null as never, width: 1650, height: 2200, focal35: 26, horizon: 0.5, number: 1 }
 const spots = sampleScene.shots.map((s, i) => [i + 1, s.spot] as const)
@@ -26,6 +27,21 @@ describe('chỉnh dáng', () => {
     expect(saved.edit?.figure).toEqual(e.result().figure)
     expect(open(JSON.parse(JSON.stringify(saved)) as Spot).changed).toBe(true)
   })
+  it.each(spots)('chỗ %i: kéo một khuỷu tay rồi Xong thì hình đó được lưu', (_, s) => {
+    // Sân thứ hai chỉ để biết khuỷu tay đang nằm đâu trên hình
+    const E = moChinh({ anh: { id: 'a', hinh: null as never, w: 1650, h: 2200, focal35: 26 }, cho: { id: s.poseId, x: s.x, y: s.y, s: s.scale, lat: s.mirrored, ben: null } })
+    E.doCo(390, 590)
+    E.nhayToi()
+    const e = open(s),
+      [x, y] = E.cho().find((n: { phan: string }) => n.phan === 'khuyu')!.px as [number, number]
+    for (let i = 0; i < 200 && e.tick(16); i++);
+    e.grab(x, y)
+    expect(e.part).toBe('tay')
+    for (let i = 1; i <= 10; i++) e.drag(x - 4 * i, y)
+    expect(e.release()).toBe('drag')
+    expect(e.changed).toBe(true)
+    expect(applyPoseEdit(s, e).edit?.figure).toEqual(e.result().figure)
+  })
   it('xoay đầu một chút, chưa tới mức đổi câu, vẫn được lưu và câu giữ nguyên', () => {
     const s = spots[0]![1],
       e = open(s),
@@ -39,9 +55,10 @@ describe('chỉnh dáng', () => {
   it('chạm mà không đổi gì, hoàn tác hết, hoặc Về gốc thì không coi là đã chỉnh', () => {
     const s = spots[3]![1],
       e = open(s)
-    e.pick('tay')
+    e.pick('dau')
     turn(e, 0)
     expect(e.changed).toBe(false)
+    e.pick('tay')
     turn(e, 40)
     e.undo()
     expect(e.changed).toBe(false)

@@ -172,13 +172,16 @@ test('ngón tay dừng mà chưa nhấc: chữ trên màn chỉnh theo kịp ch�
       send = (kind: string, x: number) => canvas.dispatchEvent(new PointerEvent(kind, { pointerId: 1, isPrimary: true, clientX: r.left + x, clientY: r.top + 9, bubbles: true, cancelable: true })),
       wait = (ms: number) => new Promise((f) => setTimeout(f, ms))
     send('pointerdown', 10)
-    for (let x = 11; x <= 40; x++) {
-      send('pointermove', x)
-      await wait(16)
-    }
+    // Chờ đúng lúc chữ vừa được viết lại rồi nhích thêm một lần và dừng
+    let x = 10
+    do {
+      send('pointermove', ++x)
+      await wait(20)
+    } while (shown !== at || x < 20)
+    send('pointermove', ++x)
     await wait(500)
     const seen = shown
-    send('pointerup', 40)
+    send('pointerup', x)
     run.stop()
     canvas.remove()
     return [seen, at]

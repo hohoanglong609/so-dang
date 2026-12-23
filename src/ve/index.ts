@@ -335,10 +335,19 @@ export function autoSide(spot: Spot): Side {
 
 /* ---------- Chỉnh ngay trên hình ---------- */
 const lifted = (v: 'cham' | 'keo' | null) => (v === 'cham' ? 'tap' : v === 'keo' ? 'drag' : null)
+/** Hai khung xương có cùng một hình không. Lật qua lật lại hay lưu rồi đọc lại thì số lẻ phía sau có thể lệch */
+function sameShape(a: unknown, b: unknown): boolean {
+  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) < 1e-6
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return (a ?? null) === (b ?? null)
+  const [p, q] = [a as Record<string, unknown>, b as Record<string, unknown>]
+  return [...new Set([...Object.keys(p), ...Object.keys(q)])].every((k) => sameShape(p[k], q[k]))
+}
 /** Mở sân chỉnh dáng cho một chỗ. Sân giữ trạng thái riêng, chỗ đứng gốc không đổi tới khi gọi result() */
 export function editPose(photo: OverviewPhoto, spot: Spot): PoseEditor {
   const E = moChinh({ anh: toPhoto(photo), cho: toSpot(spot) }),
-    S = E.S
+    S = E.S,
+    // Dáng app gợi ý. Bộ máy có daChinh(), nhưng hàm đó chỉ hỏi câu chữ có phải đổi không: bỏ qua khuỷu, bàn tay, xoay nhẹ
+    plain = moChinh({ anh: toPhoto(photo), cho: toSpot({ ...spot, poseId: spot.edit?.basePoseId ?? spot.poseId, mirrored: E.latGoc, edit: null }) }).ketQua().nguoi
   return {
     resize: E.doCo,
     tick: E.nhip,
@@ -373,7 +382,7 @@ export function editPose(photo: OverviewPhoto, spot: Spot): PoseEditor {
       return S.toi.length > 0
     },
     get changed() {
-      return E.daChinh()
+      return !sameShape(S.nguoi, plain)
     },
     get busy() {
       return E.dangKeo() !== null
@@ -448,7 +457,8 @@ export function editShot(photo: OverviewPhoto, spot: Spot): ShotEditor {
       return S.toi.length > 0
     },
     get changed() {
-      return E.ketQua().may !== null || E.ketQua().ben !== spot.side
+      const { may, ben } = E.ketQua()
+      return may !== null || (ben !== null && ben !== autoSide(spot))
     },
     get busy() {
       return E.dangKeo() !== null
