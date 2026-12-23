@@ -119,6 +119,7 @@ describe('bài chụp theo từng cách', () => {
   it('góc thấp: máy ngang gối, chỉ với dáng đứng toàn thân', () => {
     const s: Spot = { ...at('nen_xa'), depth: null, low: true }
     expect(facts(s).cameraHeight).toBe('ngang_goi')
+    expect(shootLesson(photo(), s).title).toBe('Góc máy thấp')
     expect(shootLesson(photo(), s).steps[1]!.lines[0]).toContain('để máy ngang gối')
     expect(facts({ ...s, poseId: 'nhin-qua-vai' }).cameraHeight).toBe('ngang_mat')
     // Gần hơn hai mét thì chân phình to

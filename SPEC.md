@@ -282,7 +282,7 @@ Long duyệt hình ngày 23/12/2026 và muốn đây là phần mạnh nhất c�
 
 **Độ cao máy**
 
-- Ngang gối (`low`): chỉ cho dáng đứng toàn thân, khi phía trên có trời, mái, tán lá đẹp. Máy phải cách người từ 2 mét. Bài thay điều đừng làm bằng "Đừng lại sát rồi chĩa máy lên".
+- Ngang gối (`low`), bài tên "Góc máy thấp": chỉ cho dáng đứng toàn thân, khi phía trên có trời, mái, tán lá đẹp. Máy phải cách người từ 2 mét. Bài thay điều đừng làm bằng "Đừng lại sát rồi chĩa máy lên".
 - Ngang hông: mặc định cho toàn thân. Ngang mắt: nửa người, cận mặt.
 - Cao hơn đầu: dáng ngồi. Không dùng cho dáng đứng toàn thân, vì đầu to, chân ngắn.
 

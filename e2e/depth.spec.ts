@@ -2,7 +2,7 @@
 import { expect, type Page } from '@playwright/test'
 import { atStep, button, cards, dialog, ready, say, stage, steps, test } from './scene-page'
 
-const LESSONS = ['Kéo nền lại gần', 'Đường dẫn vào người', 'Khung trong khung', 'Tiền cảnh che góc', 'Tách khỏi nền', 'Toàn thân cao hơn', 'Soi bóng nước']
+const LESSONS = ['Kéo nền lại gần', 'Đường dẫn vào người', 'Khung trong khung', 'Tiền cảnh che góc', 'Tách khỏi nền', 'Góc máy thấp', 'Soi bóng nước']
 const title = (page: Page) => page.getByRole('heading', { name: /^Bố cục: / }),
   called = (name: string) => `Bố cục: ${name.toLowerCase()}`
 const open = async (page: Page, cho: number, hinh: 'canh' | 'chup') => {

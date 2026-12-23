@@ -176,7 +176,7 @@ export function cacBuoc(Q, c, trong = [], tam = null) {
   if (trong.length)
     b.push({ loai: 'don', chu: `Dọn ${trong.map((q) => q.ten).join(', ')}`, phu: 'Liếc một vòng bốn mép khung trước khi bấm.', vat: trong })
   b.push({ loai: 'bam', chu: `Nói "${g.say}"`, phu: g.move ? `${g.move}.` : 'Rồi bấm liền 5 tấm.' })
-  return { ma, ten: S?.K.nhan ?? B.ten, buoc: b }
+  return { ma, ten: S?.K.nhan ?? (thap ? 'Góc máy thấp' : B.ten), buoc: b }
 }
 // Thân dài hoặc sát mép cảnh thì người không nằm đúng vạch được: nói và vẽ đúng chỗ người thật sự nằm
 function cotThat(Q, ben) {
