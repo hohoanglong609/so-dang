@@ -2,6 +2,7 @@
 import type { People, Pose } from '../ve'
 import { askGemini, type Ask } from './gemini'
 import { noteBusy } from './models'
+import { countCall, noteEmpty } from './quota'
 import { buildPrompt, buildSchema, SYSTEM_PROMPT } from './prompt'
 import { readResult, type AiScene } from './read-result'
 
@@ -10,7 +11,7 @@ export type FailReason = 'no_key' | 'bad_key' | 'quota' | 'timeout' | 'network' 
 export type Outcome = { ok: true; scene: AiScene; ms: number; model: string } | { ok: false; reason: FailReason; detail: string; model: string }
 export interface AnalyzeInput {
   apiKey: string
-  /** Hỏi lần lượt, lấy từ askOrder. Model nào bận, hết lượt hoặc đã bị Google bỏ thì hỏi model sau */
+  /** Hỏi lần lượt, lấy từ askOrder. Model nào bận, hết lượt, trả lời không đọc được hoặc đã bị Google bỏ thì hỏi model sau */
   models: readonly string[]
   photos: { base64: string }[]
   people: People
@@ -54,6 +55,7 @@ export interface AnalyzeOptions {
  * Hỏi AI. Không bao giờ ném lỗi.
  * Mỗi model gọi nhiều nhất 3 lần: khuôn bị chê quá phức tạp thì gửi lại khuôn nhẹ một lần, trả lời sai khuôn thì hỏi lại một lần.
  * Model bận thì không hỏi lại chính nó, vì lần gọi hỏng vẫn trừ vào lượt trong ngày. Tất cả chung một hạn giờ.
+ * Lỗi của riêng một model thì sang model sau. Lỗi mà model nào cũng gặp (khóa sai, mất mạng, hết tiền) thì dừng luôn.
  */
 export async function analyzeScene(input: AnalyzeInput, o: AnalyzeOptions = {}): Promise<Outcome> {
   let model = input.models[0] ?? ''
@@ -78,8 +80,8 @@ export async function analyzeScene(input: AnalyzeInput, o: AnalyzeOptions = {}):
     },
     cancel = () => end('cancelled'),
     timer = setTimeout(() => end('timeout'), o.timeoutMs ?? TIMEOUT),
-    skipped: { model: string; reason: FailReason; status: number | null }[] = [],
-    list = () => (skipped.length ? `${skipped.map((s) => `${s.model} ${s.status}`).join(', ')}.` : '')
+    skipped: { model: string; reason: FailReason; why: string }[] = [],
+    list = () => (skipped.length ? `${skipped.map((s) => `${s.model} ${s.why}`).join(', ')}.` : '')
   o.signal?.addEventListener('abort', cancel)
 
   /** Hỏi một model cho tới khi có câu trả lời đọc được. Lỗi khi gọi thì ném ra */
@@ -93,6 +95,7 @@ export async function analyzeScene(input: AnalyzeInput, o: AnalyzeOptions = {}):
       let raw: string
       try {
         const now = schema
+        countCall(model)
         raw = await race((signal) => ask({ apiKey, model, system: SYSTEM_PROMPT, prompt, schema: now, images: input.photos, signal }), stop.signal, left())
       } catch (e) {
         if (ended || light || !isRejectedRequest(e)) throw e
@@ -109,22 +112,30 @@ export async function analyzeScene(input: AnalyzeInput, o: AnalyzeOptions = {}):
   try {
     for (let i = 0; ; i++) {
       const next = input.models[i + 1]
+      let reason: FailReason, detail: string, why: string
       try {
-        return await askOne(next === undefined ? null : (o.patienceMs ?? PATIENCE))
+        const r = await askOne(next === undefined ? null : (o.patienceMs ?? PATIENCE))
+        if (r.ok) return r
+        ;({ reason, detail } = r)
+        why = 'sai khuôn'
       } catch (e) {
         if (ended) return fail(ended, ended === 'timeout' ? list() : '')
-        const { detail, status } = describe(e),
-          reason = reasonOf(e)
-        if (!isModelProblem(status)) return fail(reason, detail)
-        noteBusy(model)
-        skipped.push({ model, reason, status })
-        if (next === undefined) {
-          if (skipped.length === 1) return fail(reason, detail)
-          return fail(skipped.some((s) => s.reason === 'quota') ? 'quota' : reason, `${list()} ${detail}`)
-        }
-        o.onSkip?.({ model, reason, detail: clean(detail), next })
-        model = next
+        const { status, detail: said, text } = describe(e)
+        reason = reasonOf(e)
+        detail = said
+        why = String(status)
+        // Model này không nhận khuôn, dù đã gửi khuôn nhẹ: model khác có thể nhận
+        if (!isModelProblem(status) && !(next !== undefined && isRejectedRequest(e))) return fail(reason, detail)
+        if (status === 429 && isDailyLimit(text)) noteEmpty(model)
+        else if (isModelProblem(status)) noteBusy(model)
       }
+      skipped.push({ model, reason, why })
+      if (next === undefined) {
+        if (skipped.length === 1) return fail(reason, detail)
+        return fail(skipped.some((s) => s.reason === 'quota') ? 'quota' : reason, `${list()} ${detail}`)
+      }
+      o.onSkip?.({ model, reason, detail: clean(detail), next })
+      model = next
     }
   } finally {
     clearTimeout(timer)
@@ -226,6 +237,8 @@ function reasonOf(e: unknown): FailReason {
 }
 /** Lỗi của riêng một model: bận, hết lượt của nó, im quá lâu, hoặc Google đã bỏ nó. 402 là hết tiền của cả tài khoản nên không tính */
 const isModelProblem = (status: number | null): boolean => status !== null && (status === 404 || status === 408 || status === 429 || status >= 500)
+/** 429 có hai loại: hỏi dồn trong một phút thì lát sau hết, còn hết lượt trong ngày thì phải đợi tới lúc Google đếm lại */
+const isDailyLimit = (text: string): boolean => /per[ _-]?day|daily|retry in \d+ ?h/i.test(text)
 const isKeyProblem = (text: string): boolean => /api[ _-]?key/i.test(text)
 /** 400 vì nội dung gửi đi, không phải vì khóa. Tài liệu ghi INVALID_ARGUMENT, máy chủ của Interactions API trả mã invalid_request */
 function isRejectedRequest(e: unknown): boolean {

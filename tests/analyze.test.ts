@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { analyzeScene, failText, lighten, type FailReason, type Skipped } from '../src/ai/analyze'
 import { askGemini, type Ask, type AskInput } from '../src/ai/gemini'
-import { askOrder, AUTO, forgetBusy, MODELS, noteBusy } from '../src/ai/models'
+import { apiVersion, askOrder, AUTO, forgetBusy, MODELS, noteBusy, thinkingLevel } from '../src/ai/models'
+import { forgetUsage, isEmpty, nextReset, noteEmpty, quotaDay, usageToday } from '../src/ai/quota'
 import { buildSchema } from '../src/ai/prompt'
 import { poses } from '../src/ve'
 
@@ -148,6 +149,24 @@ describe('model bận thì hỏi model khác', () => {
   it('model đầu bận, model sau báo khóa sai thì nói khóa sai', async () => {
     expect((await ask3([failed(503, 'x'), failed(403, 'permission_denied')])).r).toMatchObject({ ok: false, reason: 'bad_key', model: 'b' })
   })
+  it('model trả lời hỏng hai lần thì hỏi model sau, không coi nó là bận', async () => {
+    const { r, asked, skipped } = await ask3(['xin chào', 'vẫn hỏng', sample])
+    expect(r).toMatchObject({ ok: true, model: 'b' })
+    expect(asked).toEqual(['a', 'a', 'b'])
+    expect(skipped).toMatchObject([{ model: 'a', reason: 'bad_result', next: 'b' }])
+  })
+  it('model chê cả khuôn nhẹ thì hỏi model sau', async () => {
+    const no = failed(400, 'Không nhận khuôn', { error: { error: { code: 'invalid_request', message: 'Không nhận khuôn' } } }),
+      { r, asked, skipped } = await ask3([no, no, sample])
+    expect(r).toMatchObject({ ok: true, model: 'b' })
+    expect(asked).toEqual(['a', 'a', 'b'])
+    expect(skipped).toMatchObject([{ model: 'a', reason: 'bad_result' }])
+  })
+  it('model bận rồi model cuối trả lời hỏng: kể đủ hai chuyện', async () => {
+    const { r } = await ask3([failed(503, 'x'), 'hỏng', 'hỏng', 'hỏng', 'hỏng'])
+    expect(r).toMatchObject({ ok: false, reason: 'quota', model: 'c' })
+    expect((r as { detail: string }).detail).toMatch(/^a 503, b sai khuôn, c sai khuôn\./)
+  })
   it('sang model mới thì gửi lại khuôn đủ, và được hỏi lại một lần nếu sai khuôn', async () => {
     const complex = failed(400, 'x', { error: { error: { code: 'invalid_request', message: 'The schema is too complex' } } }),
       { r, asked, calls } = await ask3([complex, failed(503, 'x'), 'xin chào', sample])
@@ -205,6 +224,42 @@ describe('thứ tự hỏi', () => {
     const { ask } = fake(failed(503, 'x'), sample)
     expect(await run({ ask }, { models: askOrder(AUTO) })).toBe('ok')
     expect(askOrder(AUTO)).toEqual([...MODELS.slice(1), 'gemini-helium'])
+  })
+})
+
+describe('hết lượt trong ngày', () => {
+  const now = Date.UTC(2026, 11, 23, 15, 0) // 22 giờ ở Việt Nam, 7 giờ sáng ở California
+  beforeEach(() => {
+    forgetBusy()
+    forgetUsage()
+  })
+  it('ngày của Google bắt đầu lúc 15 giờ ở Việt Nam vào mùa đông, 14 giờ vào mùa hè', () => {
+    expect(quotaDay(now)).toBe('2026-12-23')
+    expect(new Date(nextReset(now)).toISOString()).toBe('2026-12-24T08:00:00.000Z')
+    expect(new Date(nextReset(Date.UTC(2027, 6, 1, 3, 30))).toISOString()).toBe('2027-07-01T07:00:00.000Z')
+    // hai ngày đổi giờ: dài 23 tiếng và 25 tiếng
+    expect(new Date(nextReset(Date.UTC(2027, 2, 14, 8, 30))).toISOString()).toBe('2027-03-15T07:00:00.000Z')
+    expect(new Date(nextReset(Date.UTC(2027, 10, 7, 7, 30))).toISOString()).toBe('2027-11-08T08:00:00.000Z')
+  })
+  it('model hết lượt xếp sau cả model đang bận, tới lúc đếm lại thì về chỗ cũ', () => {
+    noteEmpty('gemini-helium', now)
+    noteBusy('gemini-4-hydrogen', now)
+    const order = askOrder(AUTO, now + 60_000)
+    expect(order.slice(-2)).toEqual(['gemini-4-hydrogen', 'gemini-helium'])
+    expect(order).toHaveLength(MODELS.length)
+    expect(askOrder(AUTO, nextReset(now))).toEqual([...MODELS])
+  })
+  it('đọc được câu báo hết lượt của ngày, khác với hỏi dồn trong một phút', async () => {
+    const day = failed(429, 'Quota exceeded for quota metric GenerateRequestsPerDayPerProjectPerModel-FreeTier, limit: 20'),
+      minute = failed(429, 'Quota exceeded, limit: 5. Please retry in 32s.')
+    await run({ ask: fake(day, minute, sample).ask }, { models: ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash'] })
+    expect([isEmpty('gemini-helium'), isEmpty('gemini-4-hydrogen')]).toEqual([true, false])
+    expect(askOrder(AUTO).slice(-2)).toEqual(['gemini-4-hydrogen', 'gemini-helium'])
+  })
+  it('đếm mọi lần gọi, kể cả lần hỏng, qua ngày thì đếm lại', async () => {
+    await run({ ask: fake(failed(503, 'x'), 'hỏng', sample).ask }, { models: ['a', 'b'] })
+    expect(usageToday().calls).toBe(3)
+    expect(usageToday(nextReset()).calls).toBe(0)
   })
 })
 
@@ -386,6 +441,14 @@ describe('gọi Gemini qua thư viện', () => {
     const sent = net(() => done(sample))
     expect(await run({ ask: askGemini }, { models: ['gemini-robotics-er-2-preview'] })).toBe('ok')
     expect(sent[0]!.url).toBe('https://generativelanguage.googleapis.com/v1beta/interactions')
+  })
+  it('Gemma cũng gọi v1beta, và chỉ nhận tắt suy nghĩ', async () => {
+    const sent = net(() => done(sample))
+    expect(await run({ ask: askGemini }, { models: ['gemma-4-31b-it'] })).toBe('ok')
+    expect(sent[0]!.url).toContain('/v1beta/')
+    expect((await sent[0]!.json()) as any).toMatchObject({ model: 'gemma-4-31b-it', generation_config: { thinking_level: 'minimal' } })
+    expect(MODELS.filter((m) => thinkingLevel(m) !== 'low')).toEqual(['gemma-4-31b-it'])
+    expect(MODELS.filter((m) => apiVersion(m) === 'v1beta')).toEqual(['gemini-robotics-er-2-preview', 'gemini-3-flash-preview', 'gemma-4-31b-it'])
   })
   it.each<[number, string, string, FailReason]>([
     [429, 'quota_exceeded', 'You exceeded your current quota', 'quota'],
