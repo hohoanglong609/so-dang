@@ -93,14 +93,14 @@ test('chinh', async ({ page }) => {
   await button(page, 'Xoay 3D').click(); await page.waitForTimeout(800); await still(page)
   const b = (await page.locator('.board canvas').boundingBox())!
   await shot(page, '13-chinh-dang-3d-moi-mo')
-  await page.mouse.move(b.x + 40, b.y + 200); await page.mouse.down(); for (let i = 1; i <= 10; i++) await page.mouse.move(b.x + 40 + i * 4, b.y + 200 + i * 1); await page.mouse.up()
+  await page.mouse.move(b.x + 40, b.y + 200); await page.mouse.down(); for (let i = 1; i <= 10; i++) await page.mouse.move(b.x + 40 + i * 4, b.y + 200); await page.mouse.up()
   await page.waitForTimeout(4500); await still(page); await beside(page, await shot(page, '13-chinh-dang-3d-da-xoay'), '13-chinh-dang-3d')
   await button(page, 'Hủy').click(); await page.waitForTimeout(300); await shot(page, '13-chinh-dang-hoi-huy')
   await button(page, 'Xong').click(); await expect(page.getByRole('dialog')).toHaveCount(0); await page.waitForTimeout(1500); await shot(page, '02-chon-cho-3-da-chinh')
   await button(page, 'Chỉnh cách chụp').click(); await still(page); await page.waitForTimeout(300); await shot(page, '14-chinh-khung-moi-mo')
   for (const n of ['Toàn thân', 'Trái', 'Hông', '1x']) { await button(page, n).click(); await page.waitForTimeout(300) }
   await still(page); await page.waitForTimeout(500); await beside(page, await shot(page, '14-chinh-khung-toan-than-trai'), '14-chinh-khung')
-  await button(page, 'Chỗ đứng').click(); await page.waitForTimeout(4500); await still(page); await beside(page, await shot(page, '15-chinh-cho-dung'), '15-chinh-cho-dung')
+  await button(page, 'Chỗ đứng').click(); await page.waitForTimeout(6500); await still(page); await beside(page, await shot(page, '15-chinh-cho-dung'), '15-chinh-cho-dung')
   await button(page, 'Về gốc').or(page.getByRole('button', { name: /về như app gợi ý/ })).first().click(); await page.waitForTimeout(500); await still(page); await shot(page, '15-chinh-ve-goc')
 })
 test('ai', async ({ page }) => {
