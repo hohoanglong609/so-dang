@@ -112,3 +112,18 @@ test('ai', async ({ page }) => {
   const h = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
   for (let y = 700, i = 2; y < h + 700; y += 700, i++) { await page.evaluate((y) => scrollTo(0, y), y); await page.waitForTimeout(500); await shot(page, `17-cham-ai-ket-qua-${i}`) }
 })
+/** Mọi lần ghi vào máy đều hỏng, như khi máy đầy */
+const full = (page: Page) => page.evaluate(() => { IDBObjectStore.prototype.put = () => { throw new DOMException('Hết chỗ', 'QuotaExceededError') } })
+test('su co', async ({ page }) => {
+  await page.route(/canh-mau.*\.jpg/, (r) => r.abort())
+  await start(page, '/#/canh/mau?cho=1&hinh=canh'); await expect(page.locator('h1')).toBeVisible(); await shot(page, '11-mat-mang-canh-mau')
+  await page.unroute(/canh-mau.*\.jpg/)
+  await page.route(/SceneScreen/, (r) => r.abort())
+  await start(page, '/#/canh/mau?cho=1&hinh=canh'); await expect(page.locator('h1')).toBeVisible(); await shot(page, '11-mat-mang-khong-mo-duoc-man')
+  await page.unroute(/SceneScreen/)
+  await start(page, '/'); await full(page); await page.getByRole('link', { name: 'Xem thử với cảnh mẫu' }).click(); await expect(page.locator('h1')).toContainText('Không lưu được'); await shot(page, '11-may-day-canh-mau')
+  await scene(page, 1); await full(page); await page.locator('.stage canvas').press('ArrowRight'); await expect(page.getByText(/Chưa lưu được/)).toBeVisible(); await page.waitForTimeout(600); await page.evaluate(() => scrollTo(0, 9999)); await page.waitForTimeout(300); await shot(page, '11-chua-luu-duoc')
+  await scene(page, 1)
+  await page.evaluate(async () => { const { db } = await import('/src/data/db.ts' as string); const s = await db.scenes.get('mau'); s.photos[1].blob = { bytes: new ArrayBuffer(9), type: 'image/jpeg' }; await db.scenes.put(s) })
+  await start(page, '/#/canh/mau?cho=3&hinh=canh'); await expect(page.getByText(/Không mở được tấm ảnh này/)).toBeVisible(); await page.waitForTimeout(1500); await page.evaluate(() => scrollTo(0, 9999)); await page.waitForTimeout(300); await shot(page, '11-anh-hong')
+})

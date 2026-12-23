@@ -1,6 +1,6 @@
 # Báo cáo đợt 1: dữ liệu, AI và màn cảnh
 
-DỞ: còn thiếu kết quả soát chéo và lần chạy `npm run check`, `npm run e2e` cuối cùng.
+DỞ: còn thiếu lần thử lại các bản sửa D và lần chạy `npm run check`, `npm run e2e` cuối cùng.
 
 Phiếu: `viec/dot-1.md`. Ngày làm: 23/12/2026.
 
@@ -11,6 +11,23 @@ Phiếu: `viec/dot-1.md`. Ngày làm: 23/12/2026.
 - **Trang chấm** `#/thu/ai`. Chọn 1 đến 5 ảnh, hỏi AI hoặc dùng kết quả mẫu, xem người đứng sẵn trong ảnh, chấm từng chỗ, cộng dồn theo model, tải bảng chấm.
 - **Màn cảnh.** Chọn chỗ, Tạo dáng, Cách chụp trên cảnh mẫu 5 chỗ. Chỉnh dáng và chỉnh cách chụp mở được từ bốn nơi, chỉnh xong thì thẻ, khung vàng và hai bài đổi theo.
 - **Trang đầu** tạm có hai nút "Xem thử với cảnh mẫu" và "Chấm thử AI".
+
+## Soát chéo
+
+Năm lượt soát, đều do agent chưa viết phần đó. Mọi lỗi có danh sách và cách sửa ở `../dot-1-tien-do.md`, mục "Kết quả soát chéo".
+
+- **Dữ liệu, AI:** 5 lỗi nhẹ và vừa, thêm một số test còn hở. Đã sửa. Không lộ khóa, không mất dữ liệu.
+- **Bẫy iPhone và mã màn hình:** 16 điểm, 2 nặng. Đã sửa 15. Điểm còn lại là ảnh 48 triệu điểm ảnh bị mở ở cỡ gốc trước khi thu nhỏ. Đợt 1 chưa có màn nào chọn ảnh trên iPhone, nên để đợt 2 đo trên máy thật.
+- **SPEC mục 5 từng dòng:** hai agent, 82 dòng. Lần đầu 68 dòng đúng. Đã sửa hết phần nằm ngoài `src/ve/may`. Bảng từng dòng ở `soat-spec5-a.md` và `soat-spec5-b.md`.
+
+Các lỗi đáng kể nhất đã sửa:
+
+- Kéo khuỷu tay hoặc xoay bàn tay rồi bấm Xong thì mất phần vừa chỉnh.
+- Chụm hai ngón rồi nhấc một ngón thì người co về cỡ nhỏ nhất và bị lưu.
+- Chạm đúp "Chỉnh dáng" làm phần chỉnh sau đó bị mất.
+- Đang chỉnh mà iPhone tải lại app thì mất phần đang chỉnh.
+- Chỗ 2, 3, 4 không chạm được vào khung vàng để chỉnh cách chụp.
+- Máy chậm thì bài chạy lê thê, có bước dài gấp rưỡi.
 
 ## So với mẫu
 
@@ -35,14 +52,41 @@ Hai chỗ chưa đạt nằm trong `src/ve/may`, phần đã khóa, nên chỉ g
 
 ## Chỗ thấy trong phần đã khóa, không sửa
 
+- Chỉnh cách chụp: thả tay thì có lúc không mốc nào nằm đúng vạch mà câu vẫn nói như đúng, lệch tới 9 phần trăm khung (`chinh-chup.js:202`). Trái với SPEC mục 5.
+- Chỉnh cách chụp: kéo khung lệch cột rồi đổi cỡ thì người nhảy về cột của lần bấm trước (`chinh-chup.js:240`). Trái với SPEC mục 5.
+- Dáng hai người đứng xa hẳn mà câu vẫn nói "Vai gần chạm nhau" (`loiMoi` trong `chinh-dang.js`).
+- Dáng "Nghiêng mặt về phía sáng" cần cửa sổ mà không có cửa sổ vẽ mờ (`dang.js:210`).
 - Chỗ 3, bấm "Đặt người ở: Trái" thì bài nói "Đưa người vào chính giữa", trong khi nút Trái vẫn sáng (`cotThat` trong `src/ve/may/bo-cuc.js`). Bốn chỗ kia ra đúng câu "vạch dọc bên trái".
 
 ## File có sẵn đã sửa
 
-- `src/ui/edit/SpotBoard.tsx`: không dựng lại hình người giữa lúc kéo. Có test trong `e2e/scene.spec.ts`. Kéo theo một thay đổi nhỏ: dáng cần ghế, bậc hay tường bị kéo xa chỗ cũ thì hình mờ của món đồ hiện lúc nhả tay, không hiện giữa lúc kéo.
-- `src/ve/index.ts`: thêm phần dựng sẵn bước sau, dùng `src/ve/warm.ts`.
+Trong `src/ui/edit/`, đều vì lỗi thật và đều có test:
+
+- `SpotBoard.tsx`: không dựng lại hình người giữa lúc kéo; chạm trúng thân người mới mở Chỉnh dáng, chỗ còn lại trong khung vàng mở Chỉnh cách chụp; chụm hai ngón đặt đâu cũng được; số trên đầu đúng ngay từ lần vẽ đầu. Kéo theo một thay đổi nhỏ: dáng cần ghế, bậc hay tường bị kéo xa chỗ cũ thì hình mờ của món đồ hiện lúc nhả tay, không hiện giữa lúc kéo.
+- `EditFrame.tsx`, `EditPose.tsx`, `EditShot.tsx`: lưu tạm khi ra khỏi app, bấm Hủy thì trả bản cũ.
+- `use-editing.ts`, `second-tap.ts` (mới): chạm đúp không mở, đóng hai lần và không bấm trúng nút phía sau.
+- `stage-loop.ts`: ngón tay dừng thì tên kiểu tay và số độ theo kịp; chữ tới trễ thì vẽ lại.
+
+Ngoài thư mục đó:
+
+- `src/ve/index.ts`: dựng sẵn bước sau (`src/ve/warm.ts`); quyết "đã chỉnh hay chưa" bằng chính hình, không bằng câu chữ; cho biết điểm chạm có trúng người không.
 - `e2e/edit.spec.ts`: quãng kéo tính theo cỡ khung, vì màn thử của WebKit thấp hơn làm cú kéo cũ vượt quá một nấc.
-- `src/app/App.tsx`, `src/ui/app.css`: thêm đường dẫn và vài luật ở cuối file.
+- `playwright.config.ts`: chờ tối đa 15 giây cho một hình hiện ra, vì máy bận thì 5 giây không đủ.
+- `src/app/App.tsx`, `src/ui/app.css`: thêm đường dẫn và vài luật.
+
+Không đụng: `src/ve/may/`, `mau/`, `SPEC.md`, ba file test khóa, danh sách thư viện.
+
+## Chỗ tự quyết
+
+Ghi đủ trong `TASKS.md`, mục "Đã tự quyết". Ba chỗ khung chat nên xem:
+
+- Mốc 10 cảnh của trang chấm đếm theo số bộ ảnh khác nhau, không theo số lần hỏi.
+- "Tôi chụp xong rồi" chỉ đánh dấu rồi về Chọn chỗ, vì So với mẫu thuộc đợt 3.
+- Cảnh mẫu, chỗ 5: bài nói "Tiến 2 bước", bảng ngay dưới nói "Lùi ra hết sân". Hai câu lấy từ hai nguồn, câu sau nằm ở `src/data/sample-scene.ts:44`. App giữ nguyên.
+
+## Ô chưa đánh dấu trong phiếu
+
+"Soát chéo theo ba góc": đã soát đủ ba góc, nhưng mốc 100 ms chưa đạt khi kéo tay chân và khi xoay sân 3D. Muốn đạt phải sửa trong `src/ve/may`.
 
 ## Thư viện Gemini khác SPEC mục 9 chỗ nào
 
