@@ -78,7 +78,8 @@ export function EditFrame({ title, stage, refresh, onSave, onRestore, onClose, v
   }, [stage, refresh])
   // Nút nào bấm xong cũng có thể đổi hình
   useEffect(() => loop.current?.redraw())
-  useEffect(() => {
+  // Trước khi trình duyệt vẽ: phím bấm ngay lúc màn vừa hiện không được rơi vào màn phía sau
+  useLayoutEffect(() => {
     const before = document.activeElement as HTMLElement | null
     dialog.current?.focus()
     // Màn phía sau đứng yên và không bấm được trong lúc chỉnh

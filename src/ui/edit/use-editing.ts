@@ -1,5 +1,5 @@
 // Mở màn chỉnh bằng đường dẫn (?chinh=dang hoặc ?chinh=chup): vuốt lùi trên iPhone, nút lùi trên Android thì đóng màn chỉnh, không rời khỏi cảnh.
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 export type Editing = 'dang' | 'chup'
@@ -13,7 +13,8 @@ export function useEditing(): { editing: Editing | null; open: (what: Editing) =
     editing = value === 'dang' || value === 'chup' ? value : null,
     // Đang chuyển mà màn chưa kịp vẽ lại: chạm đúp thì lần thứ hai bỏ qua, nếu không thành hai bước lùi và Xong không đóng được
     moving = useRef(false)
-  useEffect(() => {
+  // Cùng nhịp với lúc màn chỉnh hiện ra và nhận phím: chậm hơn thì Escape bấm ngay lúc đó bị bỏ qua
+  useLayoutEffect(() => {
     moving.current = false
   }, [location])
   return {
