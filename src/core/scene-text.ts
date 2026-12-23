@@ -9,6 +9,8 @@ export const LIGHT_TEXT: Record<Light, string> = {
   sau: 'Nguồn sáng sau lưng người mẫu, chạm vào mặt trên màn hình để lấy sáng',
   deu: 'Sáng đều, đứng hướng nào cũng được',
 }
+/** Không có AI thì app không biết nắng ở đâu. Cách thử này ai cũng làm được ngay tại chỗ */
+export const LIGHT_UNKNOWN = 'Giơ bàn tay ra rồi xoay người một vòng. Phía nào lòng bàn tay sáng đều thì quay mặt về phía đó'
 const PROP_TEXT: Partial<Record<Prop, string>> = { ghe: 'ghế', tuong: 'bức tường', cau_thang: 'bậc thềm', cua_so: 'cửa sổ', lan_can: 'lan can' }
 
 /** Món đồ dáng này phải có. Dáng ghi "khong" hoặc "loi_di" thì đứng tự do được, đồ còn lại chỉ là gợi ý thêm (SPEC mục 7) */
@@ -25,12 +27,12 @@ export const leansOnRailing = (pose: Pose): boolean => mustHave(pose) === 'lan_c
 export const isLandscape = (spot: Spot): boolean => (spot.shot?.orientation ?? poseById(spot.poseId)?.photo.orientation) === 'ngang'
 
 const upper = (t: string) => t.replace(/^./u, (c) => c.toUpperCase())
-/** Bảng dưới bài Cách chụp: [tên dòng, câu] */
-export function shootFacts(spot: Spot, steps: readonly LessonStep[]): [string, string][] {
+/** Bảng dưới bài Cách chụp: [tên dòng, câu]. lightKnown: có AI xem ảnh nên biết nguồn sáng */
+export function shootFacts(spot: Spot, steps: readonly LessonStep[], lightKnown = true): [string, string][] {
   const clean = poseById(spot.poseId)?.photo.clean,
     rows: [string, string | null | undefined][] = [
       ['Đứng', spot.camera && upper(spot.camera.replace(/^Đứng /, ''))],
-      ['Sáng', LIGHT_TEXT[spot.light]],
+      ['Sáng', lightKnown ? LIGHT_TEXT[spot.light] : LIGHT_UNKNOWN],
       // Bài đã có bước dọn đồ của chính cảnh này thì không nhắc câu chung
       ['Dọn', steps.some((s) => s.kind === 'don') ? null : clean && upper(clean.replace(/^Dọn /, ''))],
     ]

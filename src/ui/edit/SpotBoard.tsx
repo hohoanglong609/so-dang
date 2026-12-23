@@ -1,15 +1,17 @@
 // Hình "Chọn chỗ": người mẫu đứng trong ảnh. Kéo để đổi chỗ, chụm hai ngón để đổi cỡ,
 // chạm người đang chọn để chỉnh dáng, chạm vào khung vàng để chỉnh cách chụp.
+// Cảnh chưa có AI đặt người thì chạm vào sàn là người đang chọn tới đứng ở đó.
 import { useCallback, useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { buildFigure, drawSpots, isBuilt, moveSpot, poseById, scaleSpot, shootLesson, spotArea, touchesFigure, touchesRing, visibleArea, type OverviewPhoto, type Spot } from '../../ve'
 import { onLateFonts } from '../late-fonts'
 import { hold } from './stage-loop'
 
 const SLOP = 6, // đi quá chừng này điểm ảnh mới tính là kéo
-  FINGER = 12 // chạm cách thân người chừng này vẫn là chạm người
-/** Các ngón đang đặt trên hình. on: ngón đầu đặt vào người đang chọn, vào khung vàng, hay chỗ khác */
+  FINGER = 12, // chạm cách thân người chừng này vẫn là chạm người
+  FAR_FLOOR = 0.12 // sàn tính từ chừng này dưới đường chân trời, tức cách máy khoảng 9 mét trở vào
+/** Các ngón đang đặt trên hình. on: ngón đầu đặt vào người đang chọn, vào khung vàng, vào sàn, hay chỗ khác */
 interface Touch {
-  on: 'person' | 'frame' | 'none'
+  on: 'person' | 'frame' | 'floor' | 'none'
   from: Spot
   points: Map<number, { x: number; y: number }>
   at: { x: number; y: number }
@@ -28,8 +30,10 @@ interface Props {
   /** Chạm vào khung vàng, chỗ không có người */
   onOpenShot: () => void
   onMove: (spot: Spot) => void
+  /** Chạm vào sàn thì người đang chọn tới đứng ở đó. Chỉ bật khi chỗ đứng do app đoán: cảnh có AI mà lỡ tay chạm thì mất chỗ AI đã chọn */
+  tapFloor?: boolean
 }
-export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpenPose, onOpenShot, onMove }: Props) {
+export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpenPose, onOpenShot, onMove, tapFloor = false }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null),
     live = useRef<Spot | null>(null),
     drag = useRef<Touch | null>(null),
@@ -129,7 +133,8 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     hold(e.currentTarget, e.pointerId)
     const i = hit(p)
     // Ghi cả ngón đặt ngoài người: người nhỏ hơn hai đầu ngón tay nên lúc chụm thường có một ngón ở ngoài
-    drag.current = { on: i === selected ? 'person' : i === undefined && inFrame(p) ? 'frame' : 'none', from: spots[selected]!, points: new Map([[e.pointerId, p]]), at: p, gap: 0, far: 0 }
+    const on = i === selected ? 'person' : i !== undefined ? 'none' : tapFloor && onFloor(p) ? 'floor' : inFrame(p) ? 'frame' : 'none'
+    drag.current = { on, from: spots[selected]!, points: new Map([[e.pointerId, p]]), at: p, gap: 0, far: 0 }
     if (i !== undefined && i !== selected) onSelect(i)
   }
   const move = (e: PointerEvent<HTMLCanvasElement>) => {
@@ -152,13 +157,21 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
       paint(true)
     })
   }
-  const inFrame = (p: { x: number; y: number }) => {
+  /** Điểm chạm tính theo điểm ảnh của tấm ảnh. px: một điểm màn hình bằng mấy điểm ảnh */
+  const inPhoto = (p: { x: number; y: number }) => {
     const r = canvas.current!.getBoundingClientRect(),
-      [x0, y0, x1, y1] = visibleArea(photo, r.width / r.height),
-      f = shootLesson(photo, spots[selected]!).facts.frame,
-      x = x0 + (p.x / r.width) * (x1 - x0),
-      y = y0 + (p.y / r.height) * (y1 - y0),
-      pad = (16 / r.width) * (x1 - x0)
+      [x0, y0, x1, y1] = visibleArea(photo, r.width / r.height)
+    return { x: x0 + (p.x / r.width) * (x1 - x0), y: y0 + (p.y / r.height) * (y1 - y0), px: (x1 - x0) / r.width }
+  }
+  /** Từ chân người đứng xa nhất trở xuống: cao hơn nữa thì là tường, là trời, chạm vào không có nghĩa là muốn đứng ở đó */
+  const onFloor = (p: { x: number; y: number }) => {
+    const { x, y } = inPhoto(p)
+    return x >= 0 && x <= photo.width && y <= photo.height && y / photo.height > photo.horizon + FAR_FLOOR
+  }
+  const inFrame = (p: { x: number; y: number }) => {
+    const f = shootLesson(photo, spots[selected]!).facts.frame,
+      { x, y, px } = inPhoto(p),
+      pad = 16 * px
     return x > f.x - pad && x < f.x + f.width + pad && y > f.y - pad && y < f.y + f.height + pad
   }
   const up = (e: PointerEvent<HTMLCanvasElement>) => {
@@ -170,6 +183,11 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     frame.current = 0
     if (live.current) return onMove(live.current)
     if (e.type !== 'pointerup' || d.on === 'none' || d.far >= (d.on === 'frame' ? SLOP * 1.5 : SLOP)) return
+    if (d.on === 'floor') {
+      const { x, y } = inPhoto(d.at),
+        s = spots[selected]!
+      return onMove(moveSpot(photo, s, x / photo.width - s.x, y / photo.height - s.y))
+    }
     // Khung cận mặt nằm lọt trong vùng kéo của người: chạm trúng thân người mới là chỉnh dáng
     if (d.on === 'frame' || (inFrame(d.at) && !onBody(selected, d.at))) onOpenShot()
     else onOpenPose()

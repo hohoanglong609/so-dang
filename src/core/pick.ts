@@ -37,7 +37,7 @@ export function pickPoses(poses: readonly Pose[], q: PickQuery, states: PoseStat
   return [...best, ...ranked.filter((p) => !best.includes(p))].slice(0, ENOUGH)
 }
 
-/** Giữ nguyên các chỗ đã có, bù cho đủ ba. Chưa có chỗ nào thì cả ba đứng trên tấm 1 */
+/** Giữ nguyên các chỗ đã có, bù cho đủ ba, tấm nào ít chỗ nhất thì bù trước. Chỗ bù lấy hướng sáng AI đã thấy trên chính tấm đó */
 export function fillShots(valid: PlacedSpot[], picks: Pose[], photos: OverviewPhoto[], people: People): PlacedSpot[] {
   const out = [...valid],
     used = valid.map((v) => v.spot.poseId),
@@ -47,11 +47,11 @@ export function fillShots(valid: PlacedSpot[], picks: Pose[], photos: OverviewPh
   for (const id of ids) {
     if (out.length >= ENOUGH) break
     // Tấm ít chỗ nhất trước, nên cảnh nhiều tấm không tấm nào quá hai chỗ
-    const photo = valid.length ? photos.reduce((best, _, i) => (on(i).length < on(best).length ? i : best), 0) : 0,
+    const photo = photos.reduce((best, _, i) => (on(i).length < on(best).length ? i : best), 0),
       // Bộ máy có ba vị trí cố định: giữa, trái, phải. Lấy vị trí cách xa người đã đứng sẵn nhất, bằng nhau thì theo thứ tự đó
       room = (s: Spot) => Math.round(100 * Math.min(1, ...on(photo).map((v) => Math.abs(v.spot.x - s.x)))),
       spot = defaultSpots(people, photos[photo]!, [id, id, id]).reduce((best, s) => (room(s) > room(best) ? s : best))
-    out.push({ spot, photo, doubtful: false })
+    out.push({ spot: { ...spot, light: valid.find((v) => v.photo === photo)?.spot.light ?? spot.light }, photo, doubtful: false })
   }
   return out
 }

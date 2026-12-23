@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { changePose, poseById, poses, shootLesson, type OverviewPhoto, type Spot } from '../src/ve'
-import { LIGHT_TEXT, isLandscape, leansOnRailing, neededProp, shootFacts } from '../src/core/scene-text'
+import { LIGHT_TEXT, LIGHT_UNKNOWN, isLandscape, leansOnRailing, neededProp, shootFacts } from '../src/core/scene-text'
 import { sampleScene } from '../src/data/sample-scene'
 
 const photo: OverviewPhoto = { id: 'chu', image: null as never, width: 1650, height: 2200, focal35: 26, horizon: 0.5, number: 1 }
@@ -43,6 +43,10 @@ describe('bảng Đứng, Sáng, Dọn', () => {
     expect(f[2]![0]).toBe('Dọn')
     expect(f[2]![1]).not.toMatch(/^Dọn /)
     expect(f[2]![1]).toMatch(/^\p{Lu}/u)
+  })
+  it('không có AI thì không đoán nguồn sáng, chỉ cách thử bằng bàn tay', () => {
+    const s = own('dung-tay-dut-tui')
+    expect(shootFacts(s, shootLesson(photo, s).steps, false)).toContainEqual(['Sáng', LIGHT_UNKNOWN])
   })
   it('câu không bắt đầu bằng chữ Đứng thì giữ nguyên', () => {
     expect(facts(sampleScene.shots[4]!.spot)[0]).toEqual(['Đứng', 'Ngoài sân, quay thẳng vào nhà'])
