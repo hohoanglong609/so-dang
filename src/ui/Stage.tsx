@@ -1,6 +1,7 @@
 // Khung hình lớn trên cùng của màn cảnh, và canvas tự theo cỡ khung.
 import { useEffect, useLayoutEffect, useRef, type ComponentProps, type ReactNode, type RefObject } from 'react'
 import { Icon } from './Icon'
+import { onLateFonts } from './late-fonts'
 
 const MAX_WIDTH = 1300, // điểm ảnh. Rộng hơn thì iPhone vẽ chậm mà mắt không thấy khác
   EDGE = 24 // iPhone coi vuốt từ mép vào chừng này là lùi trang
@@ -49,7 +50,11 @@ export function StageCanvas({ canvas, paint, ...rest }: { canvas: RefObject<HTML
       watch = new ResizeObserver(fit)
     fit()
     watch.observe(c)
-    return () => watch.disconnect()
+    const forget = onLateFonts(() => c.width && latest.current())
+    return () => {
+      watch.disconnect()
+      forget()
+    }
   }, [canvas])
   return <canvas ref={canvas} {...rest} />
 }

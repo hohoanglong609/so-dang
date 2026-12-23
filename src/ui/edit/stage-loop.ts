@@ -1,6 +1,7 @@
 // Nối ngón tay và nhịp vẽ của trình duyệt với một sân chỉnh. Không dính tới React.
 // Đang kéo thì mỗi khung hình vẽ nháp một lần, tay dừng một chút thì vẽ kỹ.
 import type { EditStage } from '../../ve'
+import { onLateFonts } from '../late-fonts'
 
 const FINE_AFTER = 90 // mili giây
 const MAX_WIDTH = 1300 // điểm ảnh, canvas rộng hơn nữa thì iPhone vẽ chậm mà mắt không thấy khác
@@ -138,14 +139,17 @@ export function runStage(canvas: HTMLCanvasElement, stage: EditStage, onChange: 
   canvas.addEventListener('pointerup', lift)
   canvas.addEventListener('pointercancel', lift)
   size()
-  return {
-    redraw() {
+  const redraw = () => {
       dirty = true
       ask()
     },
+    forget = onLateFonts(redraw)
+  return {
+    redraw,
     stop() {
       cancelAnimationFrame(frame)
       watch.disconnect()
+      forget()
       canvas.removeEventListener('touchstart', own)
       canvas.removeEventListener('pointerdown', down)
       canvas.removeEventListener('pointermove', move)

@@ -2,6 +2,7 @@
 // chạm người đang chọn để chỉnh dáng, chạm vào khung vàng để chỉnh cách chụp.
 import { useCallback, useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { buildFigure, drawSpots, isBuilt, moveSpot, scaleSpot, shootLesson, spotArea, visibleArea, type OverviewPhoto, type Spot } from '../../ve'
+import { onLateFonts } from '../late-fonts'
 import { hold } from './stage-loop'
 
 const SLOP = 6 // đi quá chừng này điểm ảnh mới tính là kéo
@@ -51,6 +52,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
       },
       watch = new ResizeObserver(size)
     watch.observe(c)
+    const forget = onLateFonts(() => paint(false))
     // Dáng còn thiếu thì dựng dần, giữa hai dáng nhường cho màn hình vẽ
     void (async () => {
       for (const s of [spots[selected]!, ...spots]) {
@@ -64,6 +66,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     return () => {
       on = false
       watch.disconnect()
+      forget()
       cancelAnimationFrame(frame.current)
       frame.current = 0
     }
