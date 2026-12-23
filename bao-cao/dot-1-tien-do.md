@@ -1,0 +1,83 @@
+# Đợt 1: tiến độ và bàn giao
+
+Cập nhật: 23/12/2026. Phiếu: `viec/dot-1.md`. File này là chỗ đọc đầu tiên khi làm tiếp. Đọc theo thứ tự: phiếu, file này, `git log`, `git status`, rồi làm từ mục "Bước tiếp theo". Không làm lại việc đã xong.
+
+Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file này rồi commit ngay. Trước việc dài thì commit trước. Phần chưa chạy đúng vẫn commit, ghi "DỞ:" ở đầu và nói còn thiếu gì. Không push. Không commit khóa AI hay ảnh thật.
+
+## Đã xong
+
+- [x] Dựng máy, commit bản đầu (`ee02da0`).
+- [x] Phần A, dữ liệu: `src/data/`, `src/core/pick.ts`.
+- [x] Phần B, AI và trang chấm `#/thu/ai`: `src/ai/`, `src/dev/AiLab.tsx`, `src/dev/grades.ts`.
+- [x] Phần C, màn cảnh ba hình: `src/ui/`, `src/app/screens/SceneScreen.tsx`, `src/core/{group-shots,lesson-player,scene-text}.ts`.
+- [x] Nối đường dẫn trong `src/app/App.tsx`, trang `/` có hai nút.
+- [x] Đo khựng với CPU chậm 4 lần và sửa phần nằm ngoài `src/ve/may` (xem dưới).
+- [x] Chụp 57 ảnh màn vào `bao-cao/dot-1/man/`, 8 ảnh ghép vào `bao-cao/dot-1/ghep/`.
+
+## Đang dở
+
+- Ảnh ghép chụp lại lần hai vừa xong, **chưa nhìn lại**. Lần một: `05`, `07` khớp mẫu; `06`, `08` chụp sai nhịp; `12` tới `15` chỉnh nhầm tay kia, `13` và `15` còn dính dòng nhắc. Đã sửa công cụ chụp cho sáu ảnh đó.
+- Không có file mã nào đang sửa dở.
+
+## Test
+
+| Bộ | Lần chạy gần nhất | Kết quả |
+| --- | --- | --- |
+| `npx tsc --noEmit` | sau lần sửa mã cuối | xanh |
+| `npx vite build` | sau lần sửa mã cuối | xanh |
+| `npx vitest run` cả bộ | **trước** khi thêm `src/ve/warm.ts` | 328 test xanh. Sau đó chỉ chạy lại `warm` và `may-ve`: xanh |
+| `e2e/edit`, `e2e/ai-lab`, `e2e/engine-lab`, hai trình duyệt | trước khi thêm `src/ve/warm.ts` | 30 trên 30 xanh |
+| `e2e/scene` Chromium | trước khi thêm `src/ve/warm.ts` | 15 trên 15 xanh |
+| `e2e/scene` WebKit | trước khi thêm `src/ve/warm.ts` | 14 trên 15. Đỏ: "mở hai màn chỉnh từ đủ bốn nơi", do test bấm Esc trước khi màn chỉnh nhận phím. Đã sửa test, **chưa có kết quả chạy lại đọc được trên WebKit** |
+| Hai test mới về khựng trong `e2e/scene` | mới nhất | xanh trên cả hai trình duyệt |
+| `npm run check` và `npm run e2e` trọn bộ | chưa chạy | chưa biết |
+
+Tắt `npm run dev` trước khi chạy `npm run e2e`: Vite 8 chỉ cho mỗi thư mục mở một máy chủ.
+
+## Đo khựng
+
+Cách đo: bản đã đóng gói, Chromium 390 × 844 không có card đồ họa, CPU ghìm chậm 4 lần. Số là khoảng hở giữa hai khung hình. Số thô: `bao-cao/dot-1/do-khung.txt`. Đo lại: chép `bao-cao/dot-1/cong-cu/speed.spec.ts` vào `e2e/`, chép `pw.preview.config.ts` ra thư mục gốc, chạy `npx vite build` rồi `npx playwright test -c pw.preview.config.ts e2e/speed.spec.ts --project=chromium`. Xong thì xóa hai bản chép.
+
+**Đã sửa, ngoài `src/ve/may`**
+
+| Thao tác | Trước | Sau | Cách sửa |
+| --- | --- | --- | --- |
+| Kéo người đi xa trên ảnh | một nhịp 183 ms giữa lúc kéo | trong lúc kéo không nhịp nào quá 100 ms | `SpotBoard.tsx`: đi quá 0,7 m thì lời chỉ bị bỏ, bộ máy tưởng là hình khác và dựng lại. Giờ để tới lúc nhả tay |
+| Qua bước trong bài tạo dáng | 177 tới 197 ms ở đầu mỗi bước | 0, lúc hình đang chạy | `src/ve/warm.ts`: vẽ thử hình đầu của bước sau lúc hình đứng yên |
+| Qua bước trong bài cách chụp | 650, 274, 515 ms | 0, lúc hình đang chạy | như trên |
+
+**Còn lại, đều nằm trong `src/ve/may`, không sửa**
+
+| Thao tác | Số đo | Hàm nặng nhất | Đã thử |
+| --- | --- | --- | --- |
+| Kéo tay | giữa 16 ms, có nhịp 106 tới 136 ms | `dungNguoi` (47 tới 66 ms), `tem` (22 tới 42 ms), gọi từ `ve` ở `ve-chinh.js` | chưa thử gì |
+| Kéo chân | giữa 17 ms, một nhịp 203 ms lúc mới kéo | `dungNguoi` 143 ms, trong đó `bocNho` 118 ms | chưa thử gì |
+| Kéo nền xoay người | giữa 17 ms, có nhịp 107 tới 175 ms | `dungNguoi` 116 ms, `bocNho` 94 ms | chưa thử gì |
+| Xoay sân 3D | **giữa 108 ms**, dài nhất 159 ms, tức là lúc nào cũng khựng | `veLuoi` 60 tới 75 ms, `bongChan` rồi `bongDat` 35 tới 51 ms mỗi khung hình | chưa thử gì |
+| Kéo người chụp trong sa bàn | giữa 48 ms, dài nhất 106 ms | chưa tách hàm | chưa thử gì |
+| Nhả tay ở màn chỉnh dáng, vẽ kỹ | 546 tới 748 ms một nhịp. Kéo tiếp ngay thì phải chờ nhịp này | `drawImage` 300 ms, `tachNet` 170 ms, `veLuoi` 60 ms | chưa thử gì |
+| Bài tạo dáng, lúc hình đứng yên | 107 tới 389 ms mỗi việc. Hình không giật, chỉ vạch tiến độ nhảy | `layGiua` và `dungNguoi` trong `chuan` ở `chi-dang.js` | mỗi khung hình đã chỉ làm một việc, việc nhỏ nhất vẫn chừng đó |
+| Mở bài tạo dáng, mở bài cách chụp | 663 ms, 568 ms | lần vẽ đầu tiên | chưa thử gì |
+| Mở chỉnh dáng, mở chỉnh cách chụp | 773 ms, 909 ms | `ve`: `drawImage`, `tachNet` | chưa thử gì |
+| Vẽ dải đổi dáng | 180 tới 330 ms mỗi hình nhỏ, 21 hình | `dungNguoi` | đã vẽ từng hình một, và chờ khi tay rời màn hình |
+
+`dungNguoi`, `bocNho`, `bocLuoi`, `veLuoi`, `tachNet` ở `nguoi-mau.js`; `tem`, `bongDat`, `bongChan` ở `hinh.js`.
+
+## Chờ khung chat quyết định
+
+1. **Mốc 100 ms khi kéo tay chân chưa đạt** với CPU chậm 4 lần. Muốn đạt phải sửa trong `src/ve/may` theo bảng trên. Xoay sân 3D nặng nhất. iPhone thật chưa đo.
+2. **Chỗ 3, bấm "Đặt người ở: Trái" thì bài lại nói "Đưa người vào chính giữa"**, trong khi nút Trái vẫn sáng. Do `cotThat` trong `src/ve/may/bo-cuc.js`: người ở chỗ này không nằm được đúng vạch trái nên bộ máy đổi câu. Bốn chỗ kia ra đúng "vạch dọc bên trái". Bên Phải thì cả năm chỗ đều đúng.
+3. **Kéo dáng cần ghế, bậc hay tường đi xa hơn 0,7 m**: hình mờ của món đồ giờ hiện lúc nhả tay, trước đây hiện giữa lúc kéo. Đổi lấy việc không khựng.
+4. **"Tôi chụp xong rồi"** ở đợt 1 chỉ đánh dấu và quay về Chọn chỗ, vì So với mẫu thuộc đợt 3. "Lưu dáng này" cũng để đợt 3.
+5. **Ảnh lưu dạng dãy byte**, không lưu Blob: WebKit của Playwright từ chối ghi Blob vào máy. Phần ngoài vẫn nhận Blob như phiếu ghi.
+6. **`recentScenes` trả về cả cảnh mẫu** và đọc hết ảnh của các cảnh. Đợt 2 dùng thì nên quyết có ẩn cảnh mẫu không và có cần bản đọc nhẹ không.
+7. **Tên và email của git đang là chữ mẫu** (`email-cua-anh@gmail.com`). Long nên đặt lại trước khi đưa kho ra công khai.
+
+## Bước tiếp theo
+
+1. Mở tám ảnh trong `bao-cao/dot-1/ghep/`, so từng cặp Mẫu và App. Lệch vì chụp sai nhịp thì sửa `bao-cao/dot-1/cong-cu/capture.spec.ts` (chép vào `e2e/`, chạy `npx playwright test e2e/capture.spec.ts --project=chromium`, chừng 3 phút, rồi xóa bản chép). Lệch vì app thì sửa app. Commit.
+2. Nhìn các màn ở bề rộng 360 và 430.
+3. Soát chéo bằng ba agent chưa viết phần đó, theo mục "Nối và soát": SPEC mục 5 từng dòng; bẫy iPhone ở mục 11; mã phần A và B. Các agent chỉ đọc và bấm thử, không sửa. Sau đó sửa từng lỗi, mỗi lỗi một commit, có test.
+4. `npm run check`, rồi `npm run e2e` trọn bộ hai trình duyệt.
+5. Viết `bao-cao/dot-1/bao-cao.md` theo AGENTS mục 18, đánh dấu ô trong `viec/dot-1.md`, cập nhật `TASKS.md`: trạng thái `chờ kiểm thử`, "Đã tự quyết", "Ý để sau", một dòng nhật ký. Commit.
+6. Báo Long: làm được gì, mở thế nào, phần nào phải thử trên iPhone thật và với khóa AI thật.
