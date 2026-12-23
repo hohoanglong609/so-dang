@@ -158,6 +158,32 @@ export function spotArea(photo: OverviewPhoto, spot: Spot, ratio: number): { lef
     h = V[3] - V[1]
   return { left: (b[0] - V[0]) / w, top: (b[1] - V[1]) / h, width: (b[2] - b[0]) / w, height: (b[3] - b[1]) / h }
 }
+/**
+ * Điểm (x, y) trên hình, 0..1, có chạm trúng thân người hay số trên đầu không. Hộp của spotArea rộng hơn người nhiều:
+ * khung cận mặt nằm lọt trong hộp đó. reach: đầu ngón tay to chừng nào, tính theo chiều rộng hình
+ */
+export function touchesFigure(photo: OverviewPhoto, spot: Spot, ratio: number, x: number, y: number, reach: number): boolean {
+  const anh = toPhoto(photo),
+    c = toSpot(spot),
+    [x0, y0, x1, y1] = vungCaCanh(anh, ratio),
+    w = x1 - x0,
+    px = x0 + x * w,
+    py = y0 + y * (y1 - y0),
+    { may } = mayCuaAnh(anh, c),
+    D = layDang(c.id, c.lat) as { nguoi: { L: { P: ArrayLike<number> }[] }[]; mat: { x: number; z: number }; hop: number[] },
+    near = (X: number, Y: number, Z: number, up: number, r: number) => {
+      const q = may(X, Y, Z)
+      return Math.hypot(q[0] - px, q[1] - up - py) < r
+    }
+  // Số nằm trên đỉnh đầu, cách 22 và to 15 điểm trên hình rộng 390
+  if (near(D.mat.x, D.hop[4]!, D.mat.z, (22 / 390) * w, (18 / 390) * w)) return true
+  return D.nguoi.some((n) =>
+    n.L.some(({ P }) => {
+      for (let i = 0; i < P.length; i += 9) if (near(P[i]!, P[i + 1]!, P[i + 2]!, 0, reach * w)) return true
+      return false
+    }),
+  )
+}
 
 /* ---------- Đặt người vào ảnh ---------- */
 /** Dời chỗ đứng trên mặt sàn: đi xa thì nhỏ lại, tới gần thì to ra. dx, dy là phần chiều rộng, chiều cao ảnh */

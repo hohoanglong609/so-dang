@@ -60,21 +60,31 @@ test('bấm Đổi dáng thì thấy trọn dải hình, ở cả ba cỡ máy',
   }
 })
 
-test('mở thẳng chỗ 2, chỗ 4: số trên đầu đúng ngay từ hình đầu tiên', async ({ page }) => {
+test('mở thẳng chỗ 2, chỗ 4: lần vẽ nào người đang chọn cũng mang đúng số của mình', async ({ page }) => {
   await page.addInitScript(() => {
-    const w = window as unknown as { numbers: string[] },
+    // Mỗi lần vẽ là một mạch liền, gom số của từng lần
+    const w = window as unknown as { paints: string[][] },
       p = CanvasRenderingContext2D.prototype,
       write = p.fillText
-    w.numbers = []
+    let now: string[] | null = null
+    w.paints = []
     p.fillText = function (this: CanvasRenderingContext2D, ...a: Parameters<typeof write>) {
-      if (this.canvas.dataset.ready !== undefined || this.canvas.closest('.stage')) w.numbers.push(a[0])
+      if (this.canvas.closest('.stage')) {
+        if (!now) {
+          w.paints.push((now = []))
+          queueMicrotask(() => (now = null))
+        }
+        now.push(a[0])
+      }
       return write.apply(this, a)
     }
   })
   for (const cho of [2, 4]) {
     await page.goto('about:blank')
     await open(page, cho)
-    expect(await page.evaluate(() => (window as unknown as { numbers: string[] }).numbers[0])).toBe(String(cho))
+    const paints = await page.evaluate(() => (window as unknown as { paints: string[][] }).paints)
+    expect(paints.length).toBeGreaterThan(0)
+    for (const numbers of paints) expect(numbers, `mở chỗ ${cho}`).toContain(String(cho))
   }
 })
 

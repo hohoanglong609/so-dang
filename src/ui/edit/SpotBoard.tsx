@@ -1,11 +1,21 @@
 // Hình "Chọn chỗ": người mẫu đứng trong ảnh. Kéo để đổi chỗ, chụm hai ngón để đổi cỡ,
 // chạm người đang chọn để chỉnh dáng, chạm vào khung vàng để chỉnh cách chụp.
 import { useCallback, useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react'
-import { buildFigure, drawSpots, isBuilt, moveSpot, scaleSpot, shootLesson, spotArea, visibleArea, type OverviewPhoto, type Spot } from '../../ve'
+import { buildFigure, drawSpots, isBuilt, moveSpot, scaleSpot, shootLesson, spotArea, touchesFigure, visibleArea, type OverviewPhoto, type Spot } from '../../ve'
 import { onLateFonts } from '../late-fonts'
 import { hold } from './stage-loop'
 
-const SLOP = 6 // đi quá chừng này điểm ảnh mới tính là kéo
+const SLOP = 6, // đi quá chừng này điểm ảnh mới tính là kéo
+  FINGER = 12 // chạm cách thân người chừng này vẫn là chạm người
+/** Các ngón đang đặt trên hình. on: ngón đầu đặt vào người đang chọn, vào khung vàng, hay chỗ khác */
+interface Touch {
+  on: 'person' | 'frame' | 'none'
+  from: Spot
+  points: Map<number, { x: number; y: number }>
+  at: { x: number; y: number }
+  gap: number
+  far: number
+}
 interface Props {
   photo: OverviewPhoto
   /** Các chỗ nằm trên tấm này */
@@ -22,8 +32,7 @@ interface Props {
 export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpenPose, onOpenShot, onMove }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null),
     live = useRef<Spot | null>(null),
-    drag = useRef<{ from: Spot; points: Map<number, { x: number; y: number }>; at: { x: number; y: number }; gap: number; far: number } | null>(null),
-    tap = useRef<{ x: number; y: number } | null>(null), // vừa chạm vào khung vàng
+    drag = useRef<Touch | null>(null),
     frame = useRef(0)
   const paint = useCallback(
     (draft: boolean) => {
@@ -32,10 +41,14 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
       if (!c || !x || !c.width) return
       // Đi xa thì lời chỉ chỗ cũ bị bỏ và bộ máy dựng lại hình, khựng một nhịp. Để tới lúc nhả tay mới làm
       const now = live.current && (draft ? { ...live.current, stand: spots[selected]!.stand } : live.current),
-        all = now ? spots.map((s, i) => (i === selected ? now : s)) : spots,
-        ready = all.map((s, i) => ({ s, i })).filter(({ s, i }) => i === selected || isBuilt(s))
-      drawSpots(x, c.width, c.height, { photo, spots: ready.map((r) => r.s), selected: ready.findIndex((r) => r.i === selected), firstNumber, draft })
-      c.dataset.ready = String(ready.length)
+        all = now ? spots.map((s, i) => (i === selected ? now : s)) : spots
+      // Người chưa dựng xong thì chưa vẽ. Bộ máy đánh số liền nhau, nên chỉ lấy một dải liền quanh người đang chọn
+      let start = selected,
+        end = selected + 1
+      while (start > 0 && isBuilt(all[start - 1]!)) start--
+      while (end < all.length && isBuilt(all[end]!)) end++
+      drawSpots(x, c.width, c.height, { photo, spots: all.slice(start, end), selected: selected - start, firstNumber: firstNumber + start, draft })
+      c.dataset.ready = String(end - start)
     },
     [photo, spots, selected, firstNumber],
   )
@@ -99,14 +112,11 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
       drag.current.far = 99
       return
     }
-    const i = hit(p)
-    if (i === undefined) {
-      tap.current = inFrame(p) ? p : null
-      return
-    }
     hold(e.currentTarget, e.pointerId)
-    if (i !== selected) return onSelect(i)
-    drag.current = { from: spots[i]!, points: new Map([[e.pointerId, p]]), at: p, gap: 0, far: 0 }
+    const i = hit(p)
+    // Ghi cả ngón đặt ngoài người: người nhỏ hơn hai đầu ngón tay nên lúc chụm thường có một ngón ở ngoài
+    drag.current = { on: i === selected ? 'person' : i === undefined && inFrame(p) ? 'frame' : 'none', from: spots[selected]!, points: new Map([[e.pointerId, p]]), at: p, gap: 0, far: 0 }
+    if (i !== undefined && i !== selected) onSelect(i)
   }
   const move = (e: PointerEvent<HTMLCanvasElement>) => {
     const d = drag.current
@@ -119,7 +129,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     if (d.gap) live.current = scaleSpot(d.from, gap(d.points) / d.gap)
     else {
       d.far = Math.max(d.far, Math.hypot(p.x - d.at.x, p.y - d.at.y))
-      if (d.far < SLOP) return
+      if (d.on !== 'person' || d.far < SLOP) return
       const [x0, y0, x1, y1] = visibleArea(photo, r.width / r.height)
       live.current = moveSpot(photo, d.from, ((p.x - d.at.x) / r.width) * ((x1 - x0) / photo.width), ((p.y - d.at.y) / r.height) * ((y1 - y0) / photo.height))
     }
@@ -137,22 +147,22 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
       pad = (16 / r.width) * (x1 - x0)
     return x > f.x - pad && x < f.x + f.width + pad && y > f.y - pad && y < f.y + f.height + pad
   }
+  const onPerson = (p: { x: number; y: number }) => {
+    const r = canvas.current!.getBoundingClientRect()
+    return touchesFigure(photo, spots[selected]!, r.width / r.height, p.x / r.width, p.y / r.height, FINGER / r.width)
+  }
   const up = (e: PointerEvent<HTMLCanvasElement>) => {
-    const t = tap.current,
-      d = drag.current
-    tap.current = null
-    if (t && !d && e.type === 'pointerup') {
-      const p = at(e)
-      if (Math.hypot(p.x - t.x, p.y - t.y) < SLOP * 1.5) onOpenShot()
-      return
-    }
+    const d = drag.current
     if (!d?.points.delete(e.pointerId)) return
     if (d.points.size) return
     drag.current = null
     cancelAnimationFrame(frame.current)
     frame.current = 0
-    if (live.current) onMove(live.current)
-    else if (e.type === 'pointerup' && d.far < SLOP) onOpenPose()
+    if (live.current) return onMove(live.current)
+    if (e.type !== 'pointerup' || d.on === 'none' || d.far >= (d.on === 'frame' ? SLOP * 1.5 : SLOP)) return
+    // Khung cận mặt nằm lọt trong vùng kéo của người: chạm trúng thân người mới là chỉnh dáng
+    if (d.on === 'frame' || (inFrame(d.at) && !onPerson(d.at))) onOpenShot()
+    else onOpenPose()
   }
   const key = (e: KeyboardEvent) => {
     const d = ({ ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.012], ArrowDown: [0, 0.012] } as Record<string, [number, number]>)[e.key]
