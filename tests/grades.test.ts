@@ -61,6 +61,15 @@ describe('cộng dồn theo model', () => {
     expect(summarize(gradeSpot(t, 'c0', 0, { size: false }))).toMatchObject([{ good: 39, spotsPass: false, scenesPass: true }])
     expect(summarize({ ...t, scenes: t.scenes.slice(0, 9) })).toMatchObject([{ enough: false }])
   })
+  it('muốn chụp theo chỗ nào cũng tính, không riêng chỗ đầu', () => {
+    expect(summarize(gradeSpot(addScene(EMPTY, scene('a')), 'a', 3, { want: true }))).toMatchObject([{ want: 1, scenesPass: true }])
+  })
+  it('cảnh chưa chấm không giúp cho đủ 10 cảnh', () => {
+    let t = EMPTY
+    for (let i = 0; i < 9; i++) t = graded(t, `c${i}`, 5, true)
+    t = addScene(addScene(t, scene('x')), scene('y'))
+    expect(summarize(t)).toMatchObject([{ scenes: 9, waiting: 2, enough: false }])
+  })
   it('mỗi model một nhóm, kết quả mẫu nằm riêng ở cuối', () => {
     let t = graded(EMPTY, SAMPLE_ID, 5, true, { model: SAMPLE_MODEL, ms: 0 })
     t = graded(t, 'a', 1, false, { model: 'gemini-3.8-flash', ms: 10_000 })

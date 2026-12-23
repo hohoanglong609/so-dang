@@ -540,6 +540,10 @@ describe('đọc ảnh vừa chọn', () => {
     expect([13, 10, 200, 77].map(focalFrom)).toEqual([13, 10, 200, 77])
     expect([undefined, null, 0, 9, 201, NaN, '24', Infinity].map(focalFrom)).toEqual(Array(8).fill(26))
   })
+  it('tiêu cự dưới 20 mới là chụp 0,5x', async () => {
+    stub(3024, 4032)
+    for (const [focal, wide] of [[13, true], [19, true], [20, false], [24, false]] as const) expect((await readPhoto(await withFocal(focal))).wide, String(focal)).toBe(wide)
+  })
   it('đọc cỡ từ đầu file JPEG', async () => {
     for (const name of ['pho-1.jpg', 'pho-2.jpg', 'pho-3.jpg', 'quan-1.jpg']) {
       const size = jpegSize(new Uint8Array(await file(name)))!

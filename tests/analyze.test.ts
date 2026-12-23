@@ -157,6 +157,19 @@ describe('dừng và quá giờ', () => {
     expect(calls).toHaveLength(1)
     expect(calls[0]!.signal.aborted).toBe(true)
   })
+  it('không dặn gì thì chờ 90 giây', async () => {
+    vi.useFakeTimers()
+    try {
+      let ended = ''
+      void run({ ask: fake(never).ask }).then((r) => (ended = r))
+      await vi.advanceTimersByTimeAsync(89_900)
+      expect(ended).toBe('')
+      await vi.advanceTimersByTimeAsync(200)
+      expect(ended).toBe('timeout')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
   it('giờ tính chung cho cả lần hỏi lại', async () => {
     const slow = (text: string, ms: number) => () => new Promise<string>((r) => setTimeout(() => r(text), ms)),
       { ask, calls } = fake(slow('xin chào', 60), slow(sample, 60))

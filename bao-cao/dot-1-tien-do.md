@@ -33,7 +33,7 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 - [ ] B3, nhẹ. Không tải được ảnh mẫu thì câu báo lại bảo "Chọn lại ảnh".
 - [ ] B4, nhẹ. Bấm Dừng lúc đang đặt người thì mất câu trả lời mà không báo gì. Chỉ đọc mã, chưa gặp lại.
 - [ ] B5, nhẹ. Ảnh `man/17-cham-ai-ket-qua-6.jpg` và `-7.jpg` trùng nhau.
-- [ ] T1. Test còn hở, phá mã mà test vẫn xanh: mốc 90 giây mặc định; điểm cộng của dáng thích và của đồ dựa; ngưỡng tiêu cự 0,5x; "có một chỗ muốn chụp theo" chỉ xét chỗ đầu; đếm cả cảnh chưa chấm.
+- [x] T1. Test còn hở, phá mã mà test vẫn xanh: mốc 90 giây mặc định; điểm cộng của dáng thích và của đồ dựa; ngưỡng tiêu cự 0,5x; "có một chỗ muốn chụp theo" chỉ xét chỗ đầu; đếm cả cảnh chưa chấm.
 
 ## Test
 

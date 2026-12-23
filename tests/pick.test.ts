@@ -38,6 +38,22 @@ describe('chọn dáng', () => {
     const q = { people: 1, place: 'bien', prop: 'lan_can' } as const
     expect(pick(q, [state('nhin-qua-vai', { favorite: true })])[2]).toBe('nhin-qua-vai')
   })
+  it('đúng từng mức điểm: đồ dựa 3, nơi chốn 2, yêu thích 1, vừa chụp trừ 3', () => {
+    // Bốn dáng cùng cỡ khung nên thứ tự trả về là thứ tự điểm, bằng điểm thì id nhỏ đứng trước
+    const make = (id: string, scenes: Pose['scenes'], props: Pose['props']): Pose => ({ ...poses.find((p) => p.people === 1)!, id, scenes, props }),
+      order = (list: Pose[], states: PoseState[] = []) => ids(pickPoses(list, { people: 1, place: 'bien', prop: 'ghe' }, states, NOW)),
+      prop = (id: string) => make(id, ['cafe'], ['ghe']),
+      place = (id: string) => make(id, ['bien'], ['tuong']),
+      none = (id: string) => make(id, ['cafe'], ['tuong']),
+      liked = [state('a', { favorite: true })],
+      shot = [state('a', { shotAt: hoursAgo(1) })]
+    expect(order([place('a'), prop('b')])).toEqual(['b', 'a'])
+    expect(order([none('a'), place('b')], liked)).toEqual(['b', 'a'])
+    expect(order([place('a'), prop('b')], liked)).toEqual(['a', 'b'])
+    expect(order([prop('a'), none('b')], shot)).toEqual(['a', 'b'])
+    expect(order([none('a'), prop('b')], [state('b', { shotAt: hoursAgo(1) })])).toEqual(['a', 'b'])
+    expect(order([prop('b'), place('c')], [state('c', { favorite: true })])).toEqual(['b', 'c'])
+  })
   it('đã chụp trong 24 giờ thì bị trừ, quá 24 giờ thì thôi', () => {
     const q = { people: 1, place: 'bien', prop: 'lan_can' } as const
     expect(pick(q, [state('gio-thoi-toc', { shotAt: hoursAgo(23) })])[2]).toBe('nhin-qua-vai')
