@@ -1,0 +1,426 @@
+// Màn cảnh: Chọn chỗ, Tạo dáng, Cách chụp trên cùng một cảnh. Đường dẫn giữ chỗ và hình đang xem.
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { buildFigure, changePose, isBuilt, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type OverviewPhoto, type Side, type Spot } from '../../ve'
+import { leansOnRailing, neededProp, shootFacts } from '../../core/scene-text'
+import { SAMPLE_ID, deleteScene, ensureSampleScene, getScene, markDone, updateShot } from '../../data/db'
+import { openPhoto } from '../../data/overview'
+import type { Scene, SceneShot } from '../../data/types'
+import { EditPose } from '../../ui/edit/EditPose'
+import { EditShot } from '../../ui/edit/EditShot'
+import { SpotBoard } from '../../ui/edit/SpotBoard'
+import { useEditing } from '../../ui/edit/use-editing'
+import { LessonPlayer } from '../../ui/LessonPlayer'
+import { Pick } from '../../ui/Pick'
+import { PoseStrip } from '../../ui/PoseStrip'
+import { ResultStrip } from '../../ui/ResultStrip'
+import { Stage } from '../../ui/Stage'
+import type { LessonStart } from '../../ui/use-lesson'
+
+type View = 'canh' | 'dang' | 'chup'
+const VIEWS = [
+    ['canh', 'Chọn chỗ'],
+    ['dang', 'Tạo dáng'],
+    ['chup', 'Cách chụp'],
+  ] as const satisfies readonly (readonly [View, string])[],
+  SIDES = [
+    ['trai', 'Trái'],
+    ['giua', 'Giữa'],
+    ['phai', 'Phải'],
+  ] as const satisfies readonly (readonly [Side, string])[]
+
+/* Dòng nhắc kéo người: làm được một lần là biết, không hiện lại nữa */
+const HINT_KEY = 'so-dang:da-biet-keo-nguoi'
+const knowsDrag = () => {
+  try {
+    return localStorage.getItem(HINT_KEY) !== null
+  } catch {
+    return false
+  }
+}
+const rememberDrag = () => {
+  try {
+    localStorage.setItem(HINT_KEY, '1')
+  } catch {
+    // máy chặn lưu trữ thì lần sau nhắc lại, không sao
+  }
+}
+/** Phông chữ trên canvas phải có trước lần vẽ đầu tiên. Quá lâu thì vẽ bằng phông của máy */
+const fonts = () =>
+  Promise.race([
+    Promise.all(['600', '700'].map((w) => document.fonts.load(`${w} 16px 'Be Vietnam Pro'`, 'Đứng'))).catch(() => undefined),
+    new Promise((r) => setTimeout(r, 1500)),
+  ])
+
+export function SceneScreen() {
+  const { id = '' } = useParams(),
+    [scene, setScene] = useState<Scene | null>(null),
+    [problem, setProblem] = useState<string | null>(null),
+    navigate = useNavigate()
+  useEffect(() => {
+    let on = true
+    setScene(null)
+    setProblem(null)
+    void (async () => {
+      try {
+        if (id === SAMPLE_ID) await ensureSampleScene()
+        const [found] = await Promise.all([getScene(id), fonts()])
+        if (!on) return
+        if (found?.shots.length) setScene(found)
+        else setProblem(found ? 'Cảnh này chưa có chỗ chụp nào.' : 'Không thấy cảnh này trong máy.')
+      } catch {
+        if (on) setProblem(id === SAMPLE_ID ? 'Không tải được cảnh mẫu. Kiểm tra mạng rồi mở lại.' : 'Không mở được cảnh này. Đóng app rồi mở lại.')
+      }
+    })()
+    return () => {
+      on = false
+    }
+  }, [id])
+  if (scene?.id === id) return <SceneView key={id} scene={scene} onChange={setScene} />
+  if (!problem)
+    return (
+      <main className="screen full" aria-busy="true">
+        <Stage>{null}</Stage>
+      </main>
+    )
+  return (
+    <main className="screen">
+      <h1>{problem}</h1>
+      <button className="btn main big" style={{ marginTop: 16 }} onClick={() => navigate('/')}>
+        Về trang Cảnh
+      </button>
+    </main>
+  )
+}
+
+function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now: Scene | null) => Scene | null) => void }) {
+  const [params, setParams] = useSearchParams(),
+    navigate = useNavigate(),
+    { editing, open, close } = useEditing(),
+    [photo, setPhoto] = useState<{ index: number; photo: OverviewPhoto } | null>(null),
+    [unsaved, setUnsaved] = useState(false),
+    [photoLost, setPhotoLost] = useState(false),
+    [knows, setKnows] = useState(knowsDrag),
+    [changingPose, setChangingPose] = useState(false),
+    // Vừa đổi Trái, Giữa, Phải: chỗ này vào thẳng bước canh cột
+    [sided, setSided] = useState<SceneShot | null>(null)
+  const { shots } = scene,
+    index = Math.max(0, Math.min(shots.length - 1, (Number.parseInt(params.get('cho') ?? '1', 10) || 1) - 1)),
+    shot = shots[index]!,
+    view = VIEWS.find(([v]) => v === params.get('hinh'))?.[0] ?? 'canh'
+
+  /* ---------- Ảnh ---------- */
+  const latest = useRef({ scene, at: shot.photo })
+  latest.current = { scene, at: shot.photo }
+  useEffect(() => {
+    let on = true
+    setPhotoLost(false)
+    openPhoto(latest.current.scene, shot.photo).then(
+      (p) => on && setPhoto({ index: shot.photo, photo: p }),
+      () => on && setPhotoLost(true),
+    )
+    return () => {
+      on = false
+    }
+  }, [shot.photo])
+  // Mở tấm khác để vẽ thẻ thì tấm đang xem phải được giữ lại: chạm vào nó trước, vì chỉ có ba tấm gần nhất còn mở
+  const load = useCallback(async (i: number) => {
+      const { scene, at } = latest.current
+      if (i !== at) await openPhoto(scene, at)
+      return openPhoto(scene, i)
+    }, []),
+    onStage = photo?.index === shot.photo ? photo.photo : null
+
+  /* ---------- Đi lại ---------- */
+  const goTo = (to: { cho?: number; hinh?: View }) => {
+    setParams(
+      (now) => {
+        const next = new URLSearchParams(now)
+        next.set('cho', String((to.cho ?? index) + 1))
+        next.set('hinh', to.hinh ?? view)
+        return next
+      },
+      { replace: true },
+    )
+    if (to.hinh && to.hinh !== view) {
+      setSided(null)
+      scrollTo({ top: 0 })
+    }
+  }
+  const leave = () => navigate('/')
+
+  /* ---------- Sửa chỗ đang chọn, lưu ngay ---------- */
+  const save = (spot: Spot, more: Partial<SceneShot> = {}): SceneShot => {
+    const next: SceneShot = { ...shot, ...spot, ...more },
+      { id, ...patch } = next
+    onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === id ? next : s)) })
+    updateShot(scene.id, id, patch).then(
+      () => setUnsaved(false),
+      () => setUnsaved(true),
+    )
+    return next
+  }
+  const learned = () => {
+    if (knows) return
+    rememberDrag()
+    setKnows(true)
+  }
+  const saveEdit = (spot: Spot) => {
+    learned()
+    save(spot)
+  }
+
+  const tabs = <Pick label="Hình" options={VIEWS} value={view} onPick={(hinh) => goTo({ hinh })} />,
+    trouble = (
+      <>
+        {unsaved && <p className="warn">Chưa lưu được thay đổi vừa rồi. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại.</p>}
+        {photoLost && <p className="warn">Không mở được tấm ảnh này. Chọn chỗ ở tấm khác.</p>}
+      </>
+    )
+  return (
+    <main className="screen full" style={{ paddingBottom: 'calc(var(--bottom) + 24px)' }}>
+      {view === 'canh' ? (
+        <SpotView
+          {...{ scene, index, photo: onStage, tabs, trouble, load }}
+          hint={!knows}
+          changingPose={changingPose}
+          onChangingPose={setChangingPose}
+          onSelect={(cho) => goTo({ cho })}
+          onLeave={leave}
+          onOpen={open}
+          // Vừa tự tay đặt chỗ, đặt cỡ thì cỡ này là của người dùng, không còn đáng ngờ
+          onMove={(s) => {
+            learned()
+            save(s, { doubtful: false })
+          }}
+          onSave={save}
+          onDelete={async () => {
+            await deleteScene(scene.id)
+            navigate('/', { replace: true })
+          }}
+        />
+      ) : (
+        <LessonView
+          key={`${shot.id} ${view}`}
+          kind={view}
+          shot={shot}
+          photo={onStage}
+          start={sided === shot}
+          covered={editing !== null}
+          tabs={tabs}
+          onLeave={leave}
+          link={
+            <button className="link" onClick={() => open(view)}>
+              {view === 'dang' ? 'Chỉnh dáng' : 'Chỉnh cách chụp'}
+            </button>
+          }
+          onSide={(side) => setSided(save(setSide(shot, side)))}
+        >
+          {trouble}
+          {view === 'dang' ? (
+            <button className="btn main big" style={{ marginTop: 16 }} onClick={() => goTo({ hinh: 'chup' })}>
+              Đưa máy cho người chụp
+            </button>
+          ) : (
+            <button
+              className="btn main big"
+              style={{ marginTop: 16 }}
+              onClick={async () => {
+                const doneAt = new Date().toISOString()
+                try {
+                  await markDone(scene.id, shot.id)
+                  onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === shot.id ? { ...s, doneAt } : s)) })
+                } catch {
+                  setUnsaved(true)
+                }
+                goTo({ hinh: 'canh' })
+              }}
+            >
+              Tôi chụp xong rồi
+            </button>
+          )}
+        </LessonView>
+      )}
+      {onStage && editing === 'dang' && <EditPose key={shot.id} photo={onStage} spot={shot} onSave={saveEdit} onClose={close} />}
+      {onStage && editing === 'chup' && <EditShot key={shot.id} photo={onStage} spot={shot} onSave={saveEdit} onClose={close} />}
+    </main>
+  )
+}
+
+/* ---------- Chọn chỗ ---------- */
+interface SpotViewProps {
+  scene: Scene
+  index: number
+  photo: OverviewPhoto | null
+  tabs: ReactNode
+  trouble: ReactNode
+  hint: boolean
+  changingPose: boolean
+  onChangingPose: (open: boolean) => void
+  load: (photo: number) => Promise<OverviewPhoto>
+  onSelect: (index: number) => void
+  onLeave: () => void
+  onOpen: (what: 'dang' | 'chup') => void
+  onMove: (spot: Spot) => void
+  onSave: (spot: Spot) => void
+  onDelete: () => void
+}
+function SpotView({ scene, index, photo, tabs, trouble, hint, changingPose, onChangingPose, load, onSelect, onLeave, onOpen, onMove, onSave, onDelete }: SpotViewProps) {
+  const { shots } = scene,
+    shot = shots[index]!,
+    pose = poseById(shot.poseId)!,
+    need = neededProp(shot),
+    // Các chỗ cùng tấm nằm liền nhau (setShots xếp sẵn), nên số trên hình đếm tiếp từ chỗ đầu
+    here = useMemo(() => shots.map((s, i) => ({ s, i })).filter(({ s }) => s.photo === shot.photo), [shots, shot.photo]),
+    spots = useMemo(() => here.map(({ s }) => s), [here]),
+    choices = useMemo(() => poses.filter((p) => p.people === scene.people), [scene.people]),
+    [asking, setAsking] = useState(false)
+  return (
+    <>
+      <Stage onLeave={onLeave}>
+        {photo && (
+          <SpotBoard
+            photo={photo}
+            spots={spots}
+            selected={here.findIndex(({ i }) => i === index)}
+            firstNumber={here[0]!.i + 1}
+            onSelect={(i) => onSelect(here[i]!.i)}
+            onOpenPose={() => onOpen('dang')}
+            onOpenShot={() => onOpen('chup')}
+            onMove={onMove}
+          />
+        )}
+        {photo && hint && <div className="hint">Kéo người để đổi chỗ, chạm người để chỉnh dáng</div>}
+      </Stage>
+      {tabs}
+      <ResultStrip shots={shots} selected={index} photoCount={scene.photos.length} load={load} onSelect={onSelect} />
+      <div className="row" style={{ marginTop: 4 }}>
+        <button className="btn main" onClick={() => onOpen('dang')}>
+          Chỉnh dáng
+        </button>
+        <button className="btn main" onClick={() => onOpen('chup')}>
+          Chỉnh cách chụp
+        </button>
+      </div>
+      <h2 style={{ marginTop: 10 }}>
+        {pose.title}
+        {shot.edit ? ', đã chỉnh' : ''}
+      </h2>
+      {shot.why && <p>{shot.why}</p>}
+      {need && (
+        <p>
+          Dáng này cần {need}. Kéo người tới đúng chỗ có {need}.
+        </p>
+      )}
+      {shot.doubtful && <p className="warn">Cỡ người chỗ này có thể chưa đúng, chụm hai ngón để chỉnh</p>}
+      {trouble}
+      <div className="row" style={{ marginTop: 12 }}>
+        <button className="btn" aria-expanded={changingPose} onClick={() => onChangingPose(!changingPose)}>
+          Đổi dáng
+        </button>
+        <button className="btn" onClick={() => onSave(mirrorSpot(shot))}>
+          Lật người
+        </button>
+      </div>
+      {changingPose && <PoseStrip poses={choices} selected={shot.poseId} onPick={(id) => onSave(changePose(shot, id))} />}
+      {asking ? (
+        <div style={{ marginTop: 20 }}>
+          <p>Xóa cảnh này cùng các chỗ đã chỉnh?</p>
+          <div className="row" style={{ marginTop: 8 }}>
+            <button className="btn" onClick={() => setAsking(false)}>
+              Giữ lại
+            </button>
+            <button className="btn main" onClick={onDelete}>
+              Xóa cảnh
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button className="link" style={{ marginTop: 12, alignSelf: 'start' }} onClick={() => setAsking(true)}>
+          Xóa cảnh
+        </button>
+      )}
+    </>
+  )
+}
+
+/* ---------- Tạo dáng và Cách chụp ---------- */
+interface LessonViewProps {
+  kind: 'dang' | 'chup'
+  shot: SceneShot
+  photo: OverviewPhoto | null
+  /** Vào thẳng bước canh cột vì vừa đổi chỗ đặt người trong khung */
+  start: boolean
+  covered: boolean
+  tabs: ReactNode
+  link: ReactNode
+  children: ReactNode
+  onSide: (side: Side) => void
+  onLeave: () => void
+}
+function LessonView({ kind, shot, photo, start, covered, tabs, link, children, onSide, onLeave }: LessonViewProps) {
+  // Dựng người mẫu mất 0,1 đến 0,4 giây: cho hiện nút vừa bấm trước đã rồi mới dựng
+  const [built, setBuilt] = useState(() => isBuilt(shot)),
+    ready = built && (kind === 'dang' || photo !== null)
+  useEffect(() => {
+    if (built) return
+    const t = setTimeout(() => {
+      buildFigure(shot)
+      setBuilt(true)
+    }, 20)
+    return () => clearTimeout(t)
+  }, [built, shot])
+  const pose = poseById(shot.poseId)!,
+    shoot = useMemo(() => (ready && kind === 'chup' && photo ? shootLesson(photo, shot) : null), [ready, kind, photo, shot]),
+    lesson = useMemo(() => shoot ?? (ready && kind === 'dang' ? poseLesson(shot) : null), [shoot, ready, kind, shot]),
+    column = lesson?.steps.findIndex((s) => s.kind === 'cot' || s.kind === 'lech') ?? -1,
+    from: LessonStart | null = start && column >= 0 ? { step: column, autoPlay: false } : null
+  if (!lesson)
+    return (
+      <>
+        <Stage onLeave={onLeave}>{null}</Stage>
+        {tabs}
+        {children}
+      </>
+    )
+  const warnings = [
+    leansOnRailing(pose) && pose.safety,
+    shoot?.facts.tooClose && 'Đứng quá gần, mặt dễ méo, tăng zoom lên.',
+    shoot?.facts.outside && 'Ảnh cảnh chưa đủ rộng, lùi lại chụp thêm một tấm sẽ canh chuẩn hơn.',
+  ].filter((w): w is string => !!w)
+  return (
+    <LessonPlayer
+      lesson={lesson}
+      start={from}
+      covered={covered}
+      heading={shoot ? `Bố cục: ${shoot.title.toLowerCase()}` : lesson.title}
+      link={link}
+      warnings={warnings}
+      between={tabs}
+      onLeave={onLeave}
+    >
+      {shoot && (
+        <>
+          <dl className="facts" style={{ marginTop: 12 }}>
+            {shootFacts(shot, shoot.steps).map(([name, line]) => (
+              <div key={name} style={{ display: 'contents' }}>
+                <dt>{name}</dt>
+                <dd>{line}</dd>
+              </div>
+            ))}
+          </dl>
+          {pose.people === 1 && (
+            <div style={{ marginTop: 14 }}>
+              <h3>Đặt người ở</h3>
+              <Pick label="Đặt người ở" options={SIDES} value={shoot.facts.side} onPick={onSide} />
+            </div>
+          )}
+          <p className="small" style={{ marginTop: 14 }}>
+            Máy chưa hiện lưới? Vào Cài đặt, mục Camera, bật Lưới và thước cân bằng.
+          </p>
+        </>
+      )}
+      {children}
+    </LessonPlayer>
+  )
+}

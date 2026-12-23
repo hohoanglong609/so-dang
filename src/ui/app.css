@@ -1131,3 +1131,10 @@ button {
     animation: leave 5s forwards !important;
   }
 }
+
+/* ---------- Màn cảnh ---------- */
+/* Tính theo phần còn lại dưới thanh trạng thái, nên app đã cài và Safari ra cùng một cỡ hình như màn mẫu */
+.stage {
+  height: min(118vw, (100dvh - var(--top)) * 0.54);
+  -webkit-touch-callout: none;
+}

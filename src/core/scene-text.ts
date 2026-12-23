@@ -1,0 +1,38 @@
+// Chữ và quy tắc nhỏ của màn cảnh, tách khỏi phần vẽ để test được. Câu chữ lấy nguyên văn SPEC mục 5.
+import { poseById, type Framing, type LessonStep, type Light, type Pose, type Prop, type Spot } from '../ve'
+
+export const FRAMING_TEXT: Record<Framing, string> = { canh_rong: 'Cảnh rộng', toan_than: 'Toàn thân', nua_nguoi: 'Nửa người', can_mat: 'Cận mặt' }
+export const LIGHT_TEXT: Record<Light, string> = {
+  trai: 'Nguồn sáng bên trái màn hình',
+  phai: 'Nguồn sáng bên phải màn hình',
+  truoc: 'Nguồn sáng sau lưng người chụp',
+  sau: 'Nguồn sáng sau lưng người mẫu, chạm vào mặt trên màn hình để lấy sáng',
+  deu: 'Sáng đều, đứng hướng nào cũng được',
+}
+const PROP_TEXT: Partial<Record<Prop, string>> = { ghe: 'ghế', tuong: 'bức tường', cau_thang: 'bậc thềm', cua_so: 'cửa sổ', lan_can: 'lan can' }
+
+/** Món đồ dáng này phải có. Dáng ghi "khong" hoặc "loi_di" thì đứng tự do được, đồ còn lại chỉ là gợi ý thêm (SPEC mục 7) */
+const mustHave = (pose: Pose): Prop | undefined => (pose.props.includes('khong') || pose.props.includes('loi_di') ? undefined : pose.props[0])
+
+/** Tên món đồ phải kéo người tới, khi dáng cần đồ mà chỗ này do người dùng tự đặt */
+export function neededProp(spot: Spot): string | null {
+  const pose = poseById(spot.poseId),
+    prop = spot.stand === null && pose ? mustHave(pose) : undefined
+  return (prop && PROP_TEXT[prop]) ?? null
+}
+export const leansOnRailing = (pose: Pose): boolean => mustHave(pose) === 'lan_can'
+
+export const isLandscape = (spot: Spot): boolean => (spot.shot?.orientation ?? poseById(spot.poseId)?.photo.orientation) === 'ngang'
+
+const upper = (t: string) => t.replace(/^./u, (c) => c.toUpperCase())
+/** Bảng dưới bài Cách chụp: [tên dòng, câu] */
+export function shootFacts(spot: Spot, steps: readonly LessonStep[]): [string, string][] {
+  const clean = poseById(spot.poseId)?.photo.clean,
+    rows: [string, string | null | undefined][] = [
+      ['Đứng', spot.camera && upper(spot.camera.replace(/^Đứng /, ''))],
+      ['Sáng', LIGHT_TEXT[spot.light]],
+      // Bài đã có bước dọn đồ của chính cảnh này thì không nhắc câu chung
+      ['Dọn', steps.some((s) => s.kind === 'don') ? null : clean && upper(clean.replace(/^Dọn /, ''))],
+    ]
+  return rows.filter((r): r is [string, string] => !!r[1])
+}

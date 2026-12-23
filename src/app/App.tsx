@@ -1,26 +1,34 @@
 import { lazy, Suspense } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
+import { SAMPLE_ID } from '../data/db'
 
+const SceneScreen = lazy(() => import('./screens/SceneScreen').then((m) => ({ default: m.SceneScreen })))
+const AiLab = lazy(() => import('../dev/AiLab').then((m) => ({ default: m.AiLab })))
 const EngineLab = lazy(() => import('../dev/EngineLab').then((m) => ({ default: m.EngineLab })))
 const TryScreen = lazy(() => import('../dev/TryScreen').then((m) => ({ default: m.TryScreen })))
 
-/** Trang tạm của khung dự án. Đợt 1 và 2 thay bằng các màn thật theo SPEC mục 4 */
-const link = { marginTop: 10, display: 'grid', placeItems: 'center', textDecoration: 'none' } as const
+/** Trang tạm của đợt 1. Đợt 2 thay bằng Trang Cảnh theo SPEC mục 4 */
+const button = { marginTop: 10, display: 'grid', placeItems: 'center', textDecoration: 'none' } as const,
+  link = { display: 'grid', alignItems: 'center', textDecoration: 'none' } as const
 function Start() {
   return (
     <main className="screen">
-      <h1>Khung dự án đã chạy</h1>
-      <p style={{ marginTop: 8 }}>Các màn của app chưa làm. Những trang dưới đây chạy bằng đúng phần hình sẽ dùng trong app.</p>
-      <p className="small" style={{ marginBottom: 6 }}>
-        Bản thử ngày 23/12/2026, lần 3
-      </p>
-      <Link className="btn main big" style={link} to="/thu/chinh">
+      <h1>Sổ Dáng</h1>
+      <p style={{ margin: '8px 0 6px' }}>Bản đợt 1: màn cảnh chạy trên cảnh mẫu, và trang chấm xem AI đặt người đúng tới đâu.</p>
+      <Link className="btn main big" style={button} to={`/canh/${SAMPLE_ID}?cho=1&hinh=canh`}>
+        Xem thử với cảnh mẫu
+      </Link>
+      <Link className="btn big" style={button} to="/thu/ai">
+        Chấm thử AI
+      </Link>
+      <h3 style={{ marginTop: 28 }}>Để đối chiếu</h3>
+      <Link className="link" style={link} to="/thu/chinh">
         Thử chỉnh ngay trên hình
       </Link>
-      <a className="btn big" style={link} href="/mau/trang-mau/index.html">
+      <a className="link" style={link} href="/mau/trang-mau/index.html">
         Trang mẫu đã duyệt
       </a>
-      <Link className="btn big" style={link} to="/thu/ve">
+      <Link className="link" style={link} to="/thu/ve">
         Xem từng dáng, từng bước
       </Link>
     </main>
@@ -31,6 +39,8 @@ export function App() {
     <Suspense>
       <Routes>
         <Route path="/" element={<Start />} />
+        <Route path="/canh/:id" element={<SceneScreen />} />
+        <Route path="/thu/ai" element={<AiLab />} />
         <Route path="/thu/chinh" element={<TryScreen />} />
         <Route path="/thu/ve" element={<EngineLab />} />
       </Routes>
