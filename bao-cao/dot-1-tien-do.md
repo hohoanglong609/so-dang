@@ -21,7 +21,11 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 
 Mọi lỗi soát ra ở mục dưới đã sửa, trừ C16 (đo trên iPhone ở đợt 2). Các chỗ trong `src/ve/may` khung chat đã sửa, xem `dot-1/soat.md`. C5 không có test vì trình duyệt trên máy tính không có thanh công cụ co lại. D19 mới có test, chưa có agent khác xem.
 
-- [ ] E1, nhẹ, hiếm. Phông chữ về trễ thì có lúc số trên hình giữ phông tạm, mới thấy trên WebKit. Bài `phông chữ tới trễ thì vẽ lại số trên hình` đỏ 1 lần lúc Antigravity chạy trọn bộ. Dấu vết của lần đó: đủ 12 file phông về, chữ trên trang đổi phông, số trên canvas thì không. Vậy là lỗi của app (`src/ui/late-fonts.ts`), không phải của bài thử. Nguyên nhân chưa rõ. Đã loại trừ: `document.fonts.ready` chốt sớm lúc trang tải xong (WebKit 27.2 vẫn tạo lời hẹn mới, ép đúng thứ tự đó 5 lần vẫn xanh). Chưa sửa, chờ Long.
+- [ ] E1, nhẹ, hiếm, chỉ trên WebKit. Phông chữ về trễ hơn 1,5 giây thì có lúc số trên hình giữ phông tạm cho tới lần vẽ sau. Bài `phông chữ tới trễ thì vẽ lại số trên hình` đỏ 1 lần lúc Antigravity chạy trọn bộ. Dấu vết của lần đó: đủ 12 file phông về, chữ trên trang đổi phông, số trên canvas thì không. Vậy là lỗi của app, không phải của bài thử. **Chưa sửa, chờ Long.**
+  - Nguyên nhân: `src/ui/late-fonts.ts` nghe `document.fonts.ready`. Bảng kiểu chữ bị trình duyệt dựng lại lúc phông còn đang tải thì WebKit báo xong ngay, app vẽ lại bằng phông tạm rồi thôi chờ. Chromium không bị.
+  - Gặp lại: trong bài đó, sau khi hình đứng yên và trước khi thả phông, chèn một thẻ `<style>` lên đầu `<head>`. WebKit đỏ 3 trên 3. Không ép thì 60 lần lúc máy bận vẫn xanh.
+  - Chưa chứng minh được: ở đúng lần đỏ đó việc gì làm trình duyệt dựng lại. Nghi do thiếu bộ nhớ, chạy trọn bộ thì máy chỉ còn trống 0,87 GB.
+  - Cách sửa đã thử trong bản chép tạm, xanh 3 trên 3 ở cả hai trình duyệt: hỏi phông đã có chưa bằng `document.fonts.check`, đợi bằng `document.fonts.load` của hai nét 600 và 700, không nghe `ready`. Khi sửa thì đưa cách gặp lại ở trên thành một bài thử.
 
 ## Kết quả soát chéo
 
