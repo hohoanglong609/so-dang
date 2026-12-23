@@ -130,7 +130,8 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
   // Mở tấm khác để vẽ thẻ thì tấm đang xem phải được giữ lại: chạm vào nó trước, vì chỉ có ba tấm gần nhất còn mở
   const load = useCallback(async (i: number) => {
       const { scene, at } = latest.current
-      if (i !== at) await openPhoto(scene, at)
+      // Tấm đang xem hỏng thì thôi, thẻ của tấm khác vẫn phải có hình
+      if (i !== at) await openPhoto(scene, at).catch(() => null)
       return openPhoto(scene, i)
     }, []),
     onStage = photo?.index === shot.photo ? photo.photo : null
