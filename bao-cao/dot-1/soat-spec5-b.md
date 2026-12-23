@@ -130,3 +130,68 @@ Trạng thái: xong ngày 23/12/2026. Các lỗi đánh số đều đã gặp l
 Tổng: 31 dòng, 24 đúng, 7 sai (có dòng chỉ sai một phần). Không dòng nào bỏ thử, nhưng chưa dòng nào thử trên iPhone thật.
 
 Cách thử: Chromium 390 x 844 cho mọi dòng. WebKit chạy lại: bốn nơi mở, chỉnh và Về gốc ở 5 chỗ, lỗi 1 (phần bàn tay), 2, 3, 6 tới 11, dáng hai người.
+
+## Soát lại bản sửa D
+
+Mã soát: `git diff 02b9c5b..f93d14e`. Chỉ đọc và bấm thử, không sửa gì. Mỗi phép thử chạy trên Chromium và WebKit, trừ chỗ ghi khác.
+
+### Lỗi cũ
+
+| Bản sửa | Lỗi | Kết quả |
+| --- | --- | --- |
+| D1 | b1, Về gốc của Chỉnh dáng | Hết. Khuỷu (chỗ 2, 4), bàn tay (chỗ 1), xoay nhẹ (chỗ 5). Lưu, vuốt lùi, tải lại, mở lại vẫn có Về gốc, bấm xong thì hình và dữ liệu y như cũ |
+| D2 | b2, chạm khung vàng | Hết. Còn một góc nhỏ, xem lỗi 14 |
+| D3 | b3, b9, chụm ngón đầu ngoài người | Hết |
+| D4 | a1, nhịp bài khi máy chậm | Hết (chỉ đo được trên Chromium). Chậm 4 lần, chỗ 4, Tạo dáng: 3963, 2192, 2611, 2748, 3099 mili giây, đáng ra 3429, 2179, 2286, 2357, 2607. Cách chụp lệch dưới 0,1 giây |
+| D5 | a2, dải Đổi dáng | Hết ở 360, 390, 430, cả khung thấp 664 |
+| D6 | b6, Về gốc của Chỉnh cách chụp | Hết ở cả 5 chỗ |
+| D7 | a3, số trên đầu | Hết ở cả 5 chỗ |
+| D8 | a4, nút cuối bài | Hết |
+| D9 | b7, nhãn cũ | Hết, thử 5 quãng kéo |
+| D10 | b8, dấu đã chụp | Hết, thử ghi hỏng 1 lần và 2 lần liền |
+| D11 | b11, ảnh hỏng | Hết. Màn chỉnh không tự bật, mở thẳng bằng đường dẫn cũng không |
+| D12 | b10, câu trong TASKS.md | Khớp với app |
+
+### Lỗi mới thấy
+
+Cả ba đều có từ trước, không do các bản sửa D gây ra.
+
+**13. Vừa. Màn chỉnh vẽ lại mãi dù không ai chạm.** `src/ui/edit/EditFrame.tsx:80` và `src/ui/edit/stage-loop.ts:68`, `:75`. Gặp lại thật.
+Các bước: chỗ 1, bấm Chỉnh dáng hoặc Chỉnh cách chụp, để yên.
+Thấy: vẽ kỹ xong thì báo màn viết lại, màn viết lại thì gọi vẽ lại, thành vòng không dừng. Trong 1,5 giây đứng yên Chromium vẽ 18 lần (Chỉnh dáng), 32 lần (Chỉnh cách chụp). Bản nháp và bản kỹ thay nhau khoảng 4 lần mỗi giây, nên viền người ở Chỉnh dáng lúc răng cưa lúc mịn. Máy nào vẽ một khung hình lâu hơn 90 mili giây thì gần như không ra bản kỹ, và vẽ cả lúc giữ yên ngón tay. Một lần chạy WebKit, bài thử chờ hơn một phút mà không bắt được bản kỹ.
+Đáng ra: tay dừng thì vẽ kỹ một lần rồi nghỉ. Trên iPhone thì tốn pin và nóng máy (suy ra, chưa đo).
+Bản 02b9c5b đo cùng cách cũng ra 18 và 31 lần. D9 không làm nặng thêm.
+
+**14. Nhẹ. Chạm người chưa chọn đứng sát người đang chọn thì mở Chỉnh cách chụp.** `src/ui/edit/SpotBoard.tsx`, hàm `hit`: hộp của người đang chọn được xét trước. Gặp lại thật.
+Các bước: chọn chỗ 1, chạm vào thân người 2 ở phía sát người 1 (Chromium 390: điểm 77,200; WebKit: 113,173).
+Thấy: mở Chỉnh cách chụp của chỗ 1. Đáng ra: chọn chỗ 2 (SPEC dòng 75). Khoảng 6 tới 9 phần trăm thân người 2 bị vậy. Trước D2 chỗ này mở Chỉnh dáng của chỗ 1 (đọc mã), cũng sai.
+
+**15. Nhẹ. Đang ở chỗ có ảnh hỏng thì mọi thẻ kết quả đều trống.** `src/app/screens/SceneScreen.tsx:133`. Gặp lại thật.
+Các bước: làm hỏng tấm 2, mở thẳng chỗ 3, chờ 6 giây, rồi bấm sang chỗ 1.
+Thấy: cả 5 thẻ trống, kể cả thẻ của tấm lành, sang chỗ 1 vẫn trống cho tới khi mở lại cảnh. Đáng ra: chỉ thẻ của tấm hỏng trống. Lý do: muốn mở tấm khác thì mở lại tấm đang xem trước, tấm đó hỏng nên hỏng theo.
+
+### Đã thử thêm, không thấy lỗi
+
+- Chạm người: so với điểm có người thật trên hình ở 360, 390, 430 (Chromium), mọi điểm trên thân người đang chọn của cả 5 chỗ đều ra Chỉnh dáng. Chạm thật vào tóc, hai rìa tay, bàn chân, giữa thân, giữa hai chân: đều ra Chỉnh dáng.
+- Chỗ trống trong khung vàng ra Chỉnh cách chụp: chỗ 1 80, chỗ 2 25 tới 33, chỗ 3 57 tới 63, chỗ 4 49 tới 55, chỗ 5 91 phần trăm. Phần còn lại nằm trong 12 điểm nới quanh người.
+- Người chưa chọn rồi đặt ngón hai, ngón thứ ba, nhấc rồi đặt lại, bị hủy giữa chừng, đang kéo thì đặt thêm ngón, chuột nhả ngoài hình: đúng, không kẹt.
+- Bài đứng khi giữ tay, bị màn chỉnh phủ, cuộn khuất (mỗi thứ 4 giây), ẩn app, tạm dừng: tiếp đúng chỗ đã dừng. Máy khựng 5 giây thì qua đúng một bước.
+- Về gốc khi chưa chỉnh gì: không hiện ở cả 5 chỗ, thẳng và lật, cả hai màn. Chạy bộ máy với 32 dáng, thẳng và lật: mới mở, chỉ chạm, chọn phần, đổi cách nhìn đều không hiện, chỗ đã lưu rồi lật thì hiện và trả đúng. Hoàn tác hết thì Về gốc tắt.
+- Mở Chỉnh dáng không chậm thêm: 1 tới 2 mili giây.
+
+### Nghi ngờ, không tính là lỗi
+
+- Xoay thước 5 độ rồi xoay lại 5 độ: Về gốc vẫn hiện và chỗ đó vẫn ghi "đã chỉnh". Bàn tay thì cả 32 dáng, chân 26, thân 18, đầu không bị. Bấm Hoàn tác hoặc Về gốc thì sạch.
+
+### Chưa thử
+
+- iPhone thật: chụm tay, độ nóng máy, pin.
+- WebKit với CPU chậm, và ngón tay thật trên WebKit (chỉ bắn sự kiện ngón tay).
+
+### Bài thử có sẵn
+
+- `npx vitest run`: 304 bài đạt, và `may-ve.test.ts` chạy riêng: 66 bài đạt.
+- `scene-review`, `scene-mishaps`, `edit`, `scene` (Chromium và WebKit): đạt hết, trừ hai bài lúc đỏ lúc xanh dưới đây. `ai-lab`, `engine-lab` chưa chạy.
+- **Bài đỏ 1.** `e2e/scene-mishaps.spec.ts:167` trên Chromium: đỏ 13 trên 20 lần. Bài bấm thẻ 2 rồi gõ mũi tên liền. Từ lúc bấm thẻ tới lúc chỗ 2 thành chỗ đang chọn mất 4 tới 30 mili giây, phím gõ trong lúc đó dời chỗ 1. Tay người không bấm kịp như vậy. Sửa ở bài thử: chờ canvas ghi "Chỗ 2" rồi mới gõ.
+- **Bài đỏ 2.** `e2e/edit.spec.ts:137` trên WebKit: đỏ 1 lần khi chạy cả bộ, chạy lặp thì đỏ 4 trên 5 lần chạy xong. Bài gõ Escape ngay khi màn chỉnh vừa hiện, lúc bàn phím còn ở canvas phía sau, nên Escape không tới. Chờ 50 mili giây thì 4 trên 4 lần đều đóng. iPhone không có phím này. Sửa ở `EditFrame.tsx` (đưa bàn phím vào màn chỉnh trước khi vẽ) hoặc ở bài thử.
+- Hai bài và `EditFrame.tsx` không đổi trong các bản sửa D. Chưa chạy hai bài trên bản 02b9c5b nên không biết trước đó có đỏ không.

@@ -21,7 +21,7 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 
 - C1 tới C15 đã sửa, mỗi lỗi một commit, có test trong `e2e/scene-mishaps.spec.ts` (riêng C5 không có test vì trình duyệt trên máy tính không có thanh công cụ co lại).
 - Hai agent chưa viết mã đã soát xong SPEC mục 5: `bao-cao/dot-1/soat-spec5-a.md`, `bao-cao/dot-1/soat-spec5-b.md`. D1 tới D12 đã sửa, test ở `tests/edit-saved.test.ts` và `e2e/scene-review.spec.ts`. `npm run check` xanh sau D12.
-- Agent soát thứ hai đang thử lại D1 tới D12, ghi vào mục "Soát lại bản sửa D" cuối `soat-spec5-b.md`. File tạm của agent là `e2e/tmp-spec5b-*`: còn sót thì xóa.
+- Còn D13 tới D17, xem bên dưới.
 
 ## Kết quả soát chéo
 
@@ -69,6 +69,14 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 - [x] D10, nhẹ. `SceneScreen.tsx`: dấu đã chụp ghi hỏng thì không được ghi bù.
 - [x] D11, nhẹ. `SceneScreen.tsx`: ảnh hỏng mà bấm Chỉnh dáng thì kẹt.
 - [x] D12, nhẹ. Chữ và test: `TASKS.md` nói Hủy vẫn trả bản cũ cả khi iOS tải lại app, không đúng; `e2e/scene.spec.ts` ghi sai tên dáng chỗ 1.
+
+Agent soát thứ hai đã thử lại: D1 tới D12 đạt trên cả hai trình duyệt. Tìm thêm ba lỗi có từ trước và hai bài test chạy đua với giờ:
+
+- [ ] D13, vừa. `stage-loop.ts`, `EditFrame.tsx`: màn chỉnh vẽ lại mãi dù không ai chạm, 18 tới 32 lần trong 1,5 giây, viền người lúc răng cưa lúc mịn.
+- [ ] D14, nhẹ. `SpotBoard.tsx`: chạm thân người chưa chọn ở phía sát người đang chọn thì không chọn sang người đó.
+- [ ] D15, nhẹ. `SceneScreen.tsx`: một tấm ảnh hỏng làm trống mọi thẻ kết quả, kể cả thẻ của tấm lành.
+- [ ] D16, nhẹ. `EditFrame.tsx`: bấm Escape ngay lúc màn chỉnh vừa mở thì phím rơi vào màn phía sau.
+- [ ] D17. Test `scene-mishaps.spec.ts` "lưu hỏng thì báo" gõ mũi tên trước khi app kịp đổi sang chỗ 2.
 
 Nằm trong phần khóa, chỉ ghi: xem "Chờ khung chat quyết định".
 
@@ -142,7 +150,7 @@ Cách đo: bản đã đóng gói, Chromium 390 × 844 không có card đồ h�
 
 ## Bước tiếp theo
 
-1. Đọc mục "Soát lại bản sửa D" trong `dot-1/soat-spec5-b.md`. Có lỗi thì viết test đỏ trước rồi sửa, mỗi lỗi một commit.
+1. Sửa D13 tới D17: viết test đỏ trước rồi sửa, mỗi lỗi một commit.
 2. `npm run check`, rồi `npm run e2e` trọn bộ hai trình duyệt, không chạy gì khác cùng lúc.
 3. Chụp lại ảnh trong `dot-1/man/` cho màn nào đổi, bằng `dot-1/cong-cu/capture.spec.ts`.
 4. Viết nốt `dot-1/bao-cao.md` theo AGENTS mục 18, đánh dấu ô trong `viec/dot-1.md`, cập nhật `TASKS.md`: trạng thái `chờ kiểm thử`, một dòng nhật ký. Commit.
