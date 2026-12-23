@@ -3,6 +3,7 @@ import { dungNguoi, doTua, MAU } from './nguoi-mau.js'
 import { SAI } from './dang.js'
 import { cacBuoc } from './bo-cuc.js'
 import { phanKhung } from './khung-rieng.js'
+import { doBong, mepNuoc, nenMoi, tienCanh, veBongNuoc, veMo, vePhong, veTienCanh } from './chieu-sau.js'
 import { tiLe, ZOOM_MM, caoCamBien } from './tinh-khung.js'
 import { CHU, M, giay, kep, pha, layDang, tem, bongDat, veBong, temAnh, datTem, nhan, doChup, veChoDung, veCanh, veDuoi } from './hinh.js'
 const { max, min, abs, sin, cos, PI, round } = Math,
@@ -13,7 +14,7 @@ const { max, min, abs, sin, cos, PI, round } = Math,
     return t * t * (3 - 2 * t)
   }
 export const doan = (s, a, b) => em((s - a) / (b - a)) // 0 trước giây a, 1 sau giây b
-const DAI = { dung: 2.3, may: 2, zoom: 2.2, vach: 2.4, chan: 2.4, ti: 2.4, cot: 2.4, lech: 2.4, nhom: 2.4, don: 1, bam: 1.6 } // mỗi bước chạy mấy giây rồi đứng yên
+const DAI = { dung: 2.3, may: 2, zoom: 2.2, vach: 2.4, chan: 2.4, ti: 2.4, cot: 2.4, lech: 2.4, nhom: 2.4, sau: 2.8, sang: 2.8, don: 1, bam: 1.6 } // mỗi bước chạy mấy giây rồi đứng yên
 export const docLau = (dai, ...chu) => round(1000 * max(dai + 0.9, 1 + chu.join(' ').length / 28)) // đủ lâu để đọc xong chữ
 
 /* ---------- Soạn bài từ dáng và chỗ đứng ---------- */
@@ -38,7 +39,7 @@ export function soanChup(anh, c) {
       .map((q) => ({ ten: q.ten, o: hop(q.hop) }))
       .filter(({ o }) => o[2] > dich[0] && o[0] < dich[2] && o[3] > dich[1] && o[1] < dich[3]),
     bai = cacBuoc(Q, c, trong, anh.tam),
-    z = ZOOM_MM[Q.d.photo.zoom] / 26,
+    z = ZOOM_MM[Q.d.photo.zoom] / ZOOM_MM['1x'],
     V = (cx, cy, w = k.w, h = k.h) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
   // Mỗi bước đi từ khung còn lệch tới khung đúng: lúc đầu người nằm lệch, mặt ở giữa ảnh hoặc thừa nhiều sàn, là lỗi hay gặp nhất
   const cx = k.x + k.w / 2,
@@ -62,31 +63,140 @@ export function soanChup(anh, c) {
       nhom: [giuaDuong, dich],
       don: [dich, dich],
       bam: [dich, dich],
+      sang: [dich, dich],
+      sau: [gan, gan],
     }
-  const gop = [gan, giuaDuong, dich].reduce((a, v) => [min(a[0], v[0]), min(a[1], v[1]), max(a[2], v[2]), max(a[3], v[3])])
+  // Cách tạo chiều sâu tự quyết khung: đi từ khung còn thiếu tới khung đủ, rồi mới canh người vào giữa
+  const S = Q.sau
+  if (S?.K.rieng) {
+    const lech = S.loai === 'khung_trong_khung' ? dich : V(cx - xe * 0.55, cy),
+      thieu =
+        S.loai === 'khung_trong_khung'
+          ? V(cx, pha(cy, (Q.bao[1] + Q.bao[3]) / 2, 0.7), k.w * 0.6, k.h * 0.6)
+          : S.loai === 'duong_dan'
+            ? V(lech[0] + k.w / 2, cy - 0.17 * k.h)
+            : V(lech[0] + k.w / 2, cy - 0.26 * k.h)
+    di.zoom = [thieu, thieu]
+    di.sau = [thieu, lech]
+    di.cot = [lech, dich]
+  } else if (S?.loai === 'nen_xa') {
+    di.zoom = [gan, gan]
+    di.sau = [giuaDuong, dich]
+  }
+  const gop = [gan, giuaDuong, dich, ...Object.values(di).flat()].reduce((a, v) => [min(a[0], v[0]), min(a[1], v[1]), max(a[2], v[2]), max(a[3], v[3])])
   const buoc = bai.buoc
-    .map((b) => ({ ...b, dai: b.loai === 'zoom' && z === 1 ? 1.4 : DAI[b.loai], di: di[b.loai] }))
+    .map((b) => ({ ...b, dai: b.loai === 'zoom' && z === 1 ? 1.4 : b.loai === 'zoom' && S?.loai === 'nen_xa' ? 3 : DAI[b.loai], di: di[b.loai] }))
     .map((b) => ({ ...b, ms: docLau(b.dai, b.chu, b.phu) }))
   return { Q, anh, c, ma: bai.ma, ten: bai.ten, buoc, dich, rong, gop }
 }
 
 /* ---------- Ảnh thấy trong máy ---------- */
-function veAnhMay(x, bai, V, P, o, kvTem, vung, kieu) {
-  const { anh, c } = bai,
+// sau: chiều sâu đã tới đâu, 0..1. sang: đã lấy sáng tới đâu, 0..1. tuong: người mẫu còn đứng dính vào nền tới đâu, 0..1
+// phong: ép nền to nhỏ theo số này, cho hình "đừng làm". sai: máy còn ở độ cao cũ, chưa hạ xuống
+function veAnhMay(x0, bai, V, P, o, kvTem, vung, kieu, { sau = 0, sang = 0, tuong = 0, phong = null, sai = false } = {}) {
+  const { anh, c, Q } = bai,
+    S = Q.sau,
     kv = P.w / (V[2] - V[0]),
-    T = temAnh(anh, { ...c, o }, kvTem, vung, kieu, false)
-  x.save()
-  x.translate(P.x, P.y)
-  x.imageSmoothingEnabled = true
-  x.imageSmoothingQuality = 'high'
-  veCanh(x, anh, V, kv)
+    B = Q.bao,
+    // Người sẽ lùi về sát nền thì phải vẽ trọn cả người, kể cả phần đang nằm ngoài khung
+    vungDu = S?.loai === 'tach_nen' ? [min(vung[0], B[0]), min(vung[1], B[1]), max(vung[2], B[2]), max(vung[3], B[3] + 0.05 * anh.h)] : vung,
+    ha = sai ? 1 : Q.ha,
+    T = temAnh(anh, { ...c, o, tam: (sai ? null : Q.tam) ?? undefined }, kvTem, vungDu, kieu, false),
+    chan = c.y * anh.h,
+    m = phong ?? (S?.loai === 'nen_xa' ? pha(1, S.phong, sau) : 1),
+    neo = [Q.mat.x, (anh.chanTroi ?? 0.5) * anh.h, chan],
+    N = nenMoi(neo, m, ha),
+    // Soi bóng nước thì phải có sẵn nửa trên mới lật xuống được. du: vẽ dư lên trên mấy hàng, vì bóng lật quanh chân người mà chân nằm cao hơn mép nước
+    nuoc = S?.loai === 'phan_chieu',
+    du = nuoc ? round(max(0, P.h - 2 * (chan - V[1]) * kv)) : 0,
+    U = du ? [V[0], V[1] - du / kv, V[2], V[3]] : V,
+    g = nuoc ? giay(P.w, P.h + du) : null,
+    x = g ? g.getContext('2d') : x0,
+    nen = (z) => {
+      z.imageSmoothingEnabled = true
+      z.imageSmoothingQuality = 'high'
+      if (abs(m - 1) > 0.01 || abs(ha - 1) > 0.02) vePhong(z, anh, U, kv, m, neo, ha)
+      else veCanh(z, anh, U, kv)
+    }
+  x0.save()
+  x0.translate(P.x, P.y)
+  x0.imageSmoothingEnabled = true
+  x0.imageSmoothingQuality = 'high'
+  nen(x)
+  const mo = { tach_nen: 1, tien_canh: 0.7, nen_xa: 0.55 }[S?.loai]
+  if (mo && sau > 0)
+    veMo(x, `${anh.id}|${V.map((v) => round(v)).join()}|${m.toFixed(2)}|${ha.toFixed(2)}`, P.w, P.h, nen, (chan - V[1]) * kv, (N.ch - V[1]) * kv, sau * mo)
   if (T) {
-    veDuoi(x, anh, T, c, V, kv)
-    const q = datTem(x, anh, T, c, V, kv, T.t)
+    let c2 = c
+    if (tuong > 0) {
+      // Còn dính vào nền: chân ở sát mép tường, bóng in ngay sau lưng
+      c2 = satNen(bai, tuong)
+      const q = datTem(x, anh, T, c2, U, kv, T.t),
+        l = doBong({ ...c, nang: 'gat' }) ?? [0.4, -0.4],
+        d = 0.2 * c2.s * anh.h * kv,
+        b = bongTuong(T.t)
+      x.globalAlpha = 0.5 * tuong
+      x.drawImage(b, q[0] + (l[0] >= 0 ? d : -d), q[1] + d * 0.3, q[2], q[3])
+      x.globalAlpha = 1
+    }
+    if (tuong < 0.5) {
+      x.globalAlpha = 1
+      veDuoi(x, anh, T, c2, U, kv)
+    }
+    const q = datTem(x, anh, T, c2, U, kv, T.t)
     x.drawImage(T.t.c, q[0], q[1], q[2], q[3])
   }
-  x.restore()
+  if (g) {
+    x0.drawImage(g, 0, -du)
+    veBongNuoc(x0, g, P.w, P.h, du, (mepNuoc(S, Q) - V[1]) * kv, (chan - V[1]) * kv)
+  }
+  if (S?.loai === 'tien_canh' && sau > 0) {
+    const h = S.hop
+    veTienCanh(x0, P.w, P.h, tienCanh(anh, S), S, sau, [(h[0] - V[0]) * kv, (h[1] - V[1]) * kv, (h[2] - h[0]) * kv, (h[3] - h[1]) * kv])
+  }
+  if (sang > 0 && c.sang === 'sau') {
+    x0.globalCompositeOperation = 'screen'
+    x0.fillStyle = `rgba(255,236,210,${0.2 * sang})`
+    x0.fillRect(0, 0, P.w, P.h)
+    x0.globalCompositeOperation = 'source-over'
+  }
+  x0.restore()
   return (a, b) => [P.x + (a - V[0]) * kv, P.y + (b - V[1]) * kv]
+}
+// Chỗ đứng sát nền: chân ở mép dưới của hộp nền, nhỏ lại đúng theo mặt sàn
+function satNen(bai, t) {
+  const { anh, c, Q } = bai,
+    ch = anh.chanTroi ?? 0.5,
+    h = Q.sau?.hop,
+    y = h ? h[3] / anh.h + 0.012 : c.y - 0.04
+  if (y >= c.y - 0.012 || y <= ch + 0.05) return c
+  const k0 = 1 / (c.y - ch),
+    k1 = 1 / (y - ch),
+    e = 1 / pha(k0, k1, t)
+  return { ...c, y: ch + e, s: (c.s * e) / (c.y - ch) }
+}
+const khoBongTuong = new WeakMap()
+function bongTuong(t) {
+  let b = khoBongTuong.get(t)
+  if (!b) {
+    b = giay(t.c.width / 3, t.c.height / 3)
+    const y = b.getContext('2d')
+    y.drawImage(t.c, 0, 0, b.width, b.height)
+    y.globalCompositeOperation = 'source-in'
+    y.fillStyle = '#2a1c22'
+    y.fillRect(0, 0, b.width, b.height)
+    khoBongTuong.set(t, b)
+  }
+  return b
+}
+// Bước nào làm ra chiều sâu, bước nào lấy sáng: trước đó thì chưa có, sau đó thì giữ nguyên
+function hieuUng(bai, i, s) {
+  const S = bai.Q.sau,
+    tim = (l) => bai.buoc.findIndex((b) => b.loai === l),
+    di = (j, a, b) => (j < 0 || i < j ? 0 : i > j ? 1 : doan(s, a, b)),
+    j = S ? tim(S.loai === 'nen_xa' ? 'zoom' : 'sau') : -1,
+    sau = di(j, S?.loai === 'nen_xa' ? 1.1 : 1, S?.loai === 'nen_xa' ? 2.7 : 2.1)
+  return { sau, sang: di(tim('sang'), 1.1, 2.1), tuong: S?.loai === 'tach_nen' && i === j ? 1 - sau : 0 }
 }
 
 /* ---------- Hình "đừng làm": cùng người mẫu, máy đặt sai chỗ ---------- */
@@ -338,6 +448,243 @@ function thanhZoom(x, P, chon, u, s, khoanh) {
   x.fill()
 }
 
+/* ---------- Dấu của bước chiều sâu và bước lấy sáng ---------- */
+// Khoanh vật tạo chiều sâu bằng viền vàng, khác với vòng đỏ là chỗ sai
+function khoanhVat(x, [a, b, c, d], u, p, { vom = false, mo = 1 } = {}) {
+  if (p <= 0 || mo <= 0) return
+  const w = c - a,
+    h = d - b,
+    r = vom ? min(w / 2, h * 0.6) : min(14 * u, w / 3, h / 3)
+  x.save()
+  x.globalAlpha = mo
+  x.lineCap = 'round'
+  x.lineJoin = 'round'
+  const dai = 2 * (w + h)
+  x.setLineDash([dai * p, dai])
+  for (const [day, m] of [
+    [8, 'rgba(16,32,47,.6)'],
+    [4.5, M.khung],
+  ]) {
+    x.lineWidth = day * u
+    x.strokeStyle = m
+    x.beginPath()
+    x.roundRect(a, b, w, h, vom ? [r, r, 4 * u, 4 * u] : r)
+    x.stroke()
+  }
+  x.restore()
+}
+function mui(x, a, b, u, p, mau = M.khung) {
+  if (p <= 0) return
+  const c = [pha(a[0], b[0], p), pha(a[1], b[1], p)],
+    g = Math.atan2(b[1] - a[1], b[0] - a[0])
+  x.save()
+  x.lineCap = 'round'
+  x.lineJoin = 'round'
+  for (const [day, m] of [
+    [11, 'rgba(16,32,47,.6)'],
+    [6, mau],
+  ]) {
+    x.lineWidth = day * u
+    x.strokeStyle = m
+    x.beginPath()
+    x.moveTo(...a)
+    x.lineTo(...c)
+    for (const l of [-1, 1]) {
+      x.moveTo(...c)
+      x.lineTo(c[0] - cos(g + l * 0.6) * 17 * u, c[1] - sin(g + l * 0.6) * 17 * u)
+    }
+    x.stroke()
+  }
+  x.restore()
+}
+const Hoa = (t) => t.charAt(0).toUpperCase() + t.slice(1)
+function dauSau(x, bai, b, P, pt, V, E, { u, s, chu, dat, mau, bi }) {
+  const { Q, anh } = bai,
+    S = Q.sau,
+    h = S.hop,
+    kv = P.w / (V[2] - V[0]),
+    p = doan(s, 0.1, 0.8),
+    // Vật ở xa thì to lên quanh điểm ngang tầm máy ngay sau người, và dời theo đường chân trời
+    N = nenMoi([Q.mat.x, (anh.chanTroi ?? 0.5) * anh.h, bai.c.y * anh.h], S.loai === 'nen_xa' ? pha(1, S.phong, E.sau) : 1, Q.ha),
+    o = h && [...pt(...N.xa(h[0], h[1])), ...pt(...N.xa(h[2], h[3]))],
+    ten = (a, d, mo = 1) => {
+      if (!chu || mo <= 0) return
+      x.globalAlpha = mo
+      nhan(x, Hoa(S.ten), a, d, u, { nen: M.khung, mau: M.muc, bien: bi, co: 13.5 })
+      x.globalAlpha = 1
+    },
+    chan = pt(Q.mat.x, Q.bao[3])
+  if (S.loai === 'khung_trong_khung') {
+    khoanhVat(x, o, u, p, { vom: h[3] - h[1] > (h[2] - h[0]) * 0.8 })
+    if (dat) ten((o[0] + o[2]) / 2, o[1] + 22 * u)
+  } else if (S.loai === 'nen_xa') {
+    khoanhVat(x, o, u, p)
+    if (dat) ten((max(o[0], P.x) + min(o[2], P.x + P.w)) / 2, max(o[1], P.y) + 22 * u)
+  } else if (S.loai === 'tien_canh') {
+    khoanhVat(x, o, u, p, { mo: 1 - E.sau })
+    const den = [P.x + P.w * (S.trai ? 0.2 : 0.8), P.y + P.h * (S.tren ? 0.14 : 0.86)],
+      tu = [kep((o[0] + o[2]) / 2, P.x + 20 * u, P.x + P.w - 20 * u), kep((o[1] + o[3]) / 2, P.y + 20 * u, P.y + P.h - 60 * u)]
+    if (Math.hypot(den[0] - tu[0], den[1] - tu[1]) > 60 * u && !dat) mui(x, tu, den, u, doan(s, 0.7, 1.3))
+    if (dat) ten(den[0], P.y + P.h * (S.tren ? 0.3 : 0.72))
+  } else if (S.loai === 'duong_dan') {
+    // Hai mép đường chụm về chân người, mũi tên nối nhau chạy dọc đường
+    const day = P.y + P.h,
+      tu = pt((h[0] + h[2]) / 2, N.ch),
+      // Mép đường là hai đường từ góc dưới của vật chạy tới điểm tụ, vẽ từ mép dưới khung tới ngang chân
+      mep = (l, y) => {
+        const g = pt(...N.san(l < 0 ? h[0] : h[2], h[3]))
+        return tu[0] + ((g[0] - tu[0]) * (y - tu[1])) / max(1, g[1] - tu[1])
+      },
+      gx = tu[0]
+    x.save()
+    x.lineCap = 'round'
+    for (const [r, m] of [
+      [9, 'rgba(16,32,47,.55)'],
+      [5, M.khung],
+    ])
+      for (const l of [-1, 1]) {
+        x.lineWidth = r * u
+        x.strokeStyle = m
+        x.beginPath()
+        x.moveTo(mep(l, day), day)
+        x.lineTo(mep(l, pha(day, chan[1], p)), pha(day, chan[1], p))
+        x.stroke()
+      }
+    x.restore()
+    for (let i = 0; i < 3; i++) {
+      const t = ((s < 4 ? s * 0.9 : 0) + i / 3) % 1,
+        q = 1 - (1 - t) ** 1.6,
+        c = [pha(gx, chan[0], q), pha(day - 8 * u, chan[1] + 14 * u, q)],
+        r = pha(17, 6, q) * u
+      x.globalAlpha = p * min(1, t * 5, (1 - t) * 5 + (s >= 4 ? 1 : 0))
+      x.lineWidth = pha(6, 3, q) * u
+      x.strokeStyle = '#fff'
+      x.lineJoin = 'round'
+      x.beginPath()
+      x.moveTo(c[0] - r, c[1] + r * 0.6)
+      x.lineTo(c[0], c[1])
+      x.lineTo(c[0] + r, c[1] + r * 0.6)
+      x.stroke()
+    }
+    x.globalAlpha = 1
+    if (dat) ten(chan[0] + 0.26 * P.w, pha(day, chan[1], 0.45))
+  } else if (S.loai === 'phan_chieu') {
+    const y = P.y + P.h / 2,
+      my = pt(0, mepNuoc(S, Q))[1]
+    vien(
+      x,
+      () => {
+        x.beginPath()
+        x.moveTo(P.x + 10 * u, y)
+        x.lineTo(P.x + P.w - 10 * u, y)
+      },
+      u,
+      5.5,
+      mau,
+    )
+    if (!dat) {
+      x.setLineDash([6 * u, 6 * u])
+      x.lineWidth = 3.4 * u
+      x.strokeStyle = '#fff'
+      x.beginPath()
+      x.moveTo(P.x, my)
+      x.lineTo(P.x + P.w, my)
+      x.stroke()
+      x.setLineDash([])
+      if (abs(my - y) > 16 * u) ten(P.x + 60 * u, my)
+    }
+    banTay(x, P.x + P.w * 0.84, y + 5 * u + (dat ? 0 : sin(s * 7) * 3 * u), u)
+  } else if (S.loai === 'tach_nen') {
+    // Dấu chân từ sát nền bước ra
+    const c0 = satNen(bai, 1),
+      a = pt(c0.x * anh.w, c0.y * anh.h),
+      d = pt(bai.c.x * anh.w, bai.c.y * anh.h)
+    if (d[1] - a[1] > 14 * u && s < 2.6) {
+      const q = 1 - doan(s, 2.1, 2.6)
+      x.globalAlpha = q
+      mui(x, [a[0] + 0.17 * P.w, a[1]], [d[0] + 0.17 * P.w, d[1]], u, doan(s, 0.4, 1.4))
+      x.globalAlpha = 1
+    }
+    if (dat && chu) nhan(x, 'Cách ba bước', d[0], min(d[1] + 20 * u, P.y + P.h - 20 * u), u, { nen: M.khung, mau: M.muc, bien: bi, co: 13.5 })
+  }
+}
+// Ô lấy nét vàng quanh mặt và hình mặt trời kéo lên, kéo xuống, giống app Camera của iPhone
+function dauSang(x, bai, b, P, pt, { u, s, chu, bi }) {
+  const { Q } = bai,
+    [a, d] = pt(Q.mat.x, Q.mat.y),
+    r = kep((0.17 * Q.mat.km * P.w) / Q.khung.w, 24 * u, 70 * u),
+    p = doan(s, 0.15, 0.5),
+    t = doan(s, 1.1, 2.1),
+    co = pha(1.35, 1, p)
+  if (b.kieu === 'toi') {
+    // Chế độ ban đêm: vòng đếm quanh nút chụp
+    const [cx, cy] = [P.x + P.w / 2, P.y + P.h - 40 * u]
+    x.save()
+    x.lineWidth = 4 * u
+    x.strokeStyle = 'rgba(255,255,255,.35)'
+    x.beginPath()
+    x.arc(cx, cy, 22 * u, 0, 7)
+    x.stroke()
+    x.strokeStyle = M.khung
+    x.beginPath()
+    x.arc(cx, cy, 22 * u, -PI / 2, -PI / 2 + 2 * PI * (s > 4 ? 1 : (s / 3) % 1.0001))
+    x.stroke()
+    x.fillStyle = '#fff'
+    x.font = `700 ${15 * u}px ${CHU}`
+    x.textAlign = 'center'
+    x.textBaseline = 'middle'
+    x.fillText(s > 4 ? '3s' : `${max(1, 3 - Math.floor(s))}s`, cx, cy + 0.5 * u)
+    x.restore()
+    if (chu) nhan(x, 'Đợi vòng này chạy hết', cx, cy - 42 * u, u, { nen: M.khung, mau: M.muc, bien: bi, co: 13.5 })
+    return
+  }
+  const sx = a + r + 17 * u,
+    phai = sx + 14 * u < P.x + P.w,
+    X = phai ? sx : a - r - 17 * u,
+    sy = d + pha(0, -r * 0.72, t)
+  x.save()
+  x.globalAlpha = p
+  x.lineWidth = 2.4 * u
+  x.strokeStyle = M.khung
+  x.strokeRect(a - r * co, d - r * co, 2 * r * co, 2 * r * co)
+  for (const [i, j] of [
+    [0, -1],
+    [0, 1],
+    [-1, 0],
+    [1, 0],
+  ]) {
+    x.beginPath()
+    x.moveTo(a + i * r * co, d + j * r * co)
+    x.lineTo(a + i * r * co * 0.86, d + j * r * co * 0.86)
+    x.stroke()
+  }
+  x.globalAlpha = p * 0.75
+  x.lineWidth = 1.6 * u
+  x.beginPath()
+  x.moveTo(X, d - r * 1.1)
+  x.lineTo(X, sy - 13 * u)
+  x.moveTo(X, sy + 13 * u)
+  x.lineTo(X, d + r * 1.1)
+  x.stroke()
+  x.globalAlpha = p
+  x.fillStyle = M.khung
+  x.beginPath()
+  x.arc(X, sy, 4.6 * u, 0, 7)
+  x.fill()
+  x.lineWidth = 2 * u
+  x.lineCap = 'round'
+  for (let i = 0; i < 8; i++) {
+    const g = (i * PI) / 4
+    x.beginPath()
+    x.moveTo(X + cos(g) * 7.4 * u, sy + sin(g) * 7.4 * u)
+    x.lineTo(X + cos(g) * 10.4 * u, sy + sin(g) * 10.4 * u)
+    x.stroke()
+  }
+  x.restore()
+  if (chu && p > 0.9) nhan(x, 'Khóa AE/AF', a, max(d - r - 24 * u, P.y + 20 * u), u, { nen: M.khung, mau: M.muc, bien: bi, co: 13 })
+  if (s < 2.6) banTay(x, X + 2 * u, sy + 8 * u, u * 0.9)
+}
+
 /* ---------- Vẽ một bước ---------- */
 // Khung ngắm và nút chụp, xếp giống màn hình Camera
 export function manHinh(cw, ch, ti, u, gon = false, tren = 10) {
@@ -466,7 +813,25 @@ export function veBuoc(
         const h = k.h * 0.4
         V = [Q.mat.x - (h * a) / 2, Q.mat.y - h * 0.3, Q.mat.x + (h * a) / 2, Q.mat.y + h * 0.7]
       }
-      const pt = veAnhMay(x, bai, V, P, 'sai', P.w / (V[2] - V[0]), V, kieu)
+      if (b.kieu === 'satnen' || b.kieu === 'nennho') V = V1
+      // Đứng gần mà để 1x thì nền nhỏ hơn cả lúc chụp tấm tổng quát
+      const gan1 = b.kieu === 'nennho' ? min(1, (Q.khungM * ZOOM_MM['1x']) / caoCamBien(true, a) / Q.C.D) : null,
+        pt = veAnhMay(x, bai, V, P, 'sai', P.w / (V[2] - V[0]), V, kieu, { tuong: b.kieu === 'satnen' ? 1 : 0, phong: gan1, sai: true })
+      if (b.kieu === 'satnen') {
+        // Khoanh cả người lẫn cái bóng in sát sau lưng
+        const c1 = satNen(bai, 1),
+          r = (c1.s * anh.h * P.w) / k.w,
+          q = pt(c1.x * anh.w, c1.y * anh.h),
+          l = (doBong({ ...c, nang: 'gat' }) ?? [0.4])[0] >= 0 ? 1 : -1
+        vongDo(x, [q[0] + 0.12 * r * l, q[1] - 0.86 * r, 0.52 * r, 1.02 * r], u, p)
+      }
+      if (b.kieu === 'nennho') {
+        const h = Q.sau.hop,
+          ch = (anh.chanTroi ?? 0.5) * anh.h,
+          q = pt(Q.mat.x + ((h[0] + h[2]) / 2 - Q.mat.x) * gan1, ch + ((h[1] + h[3]) / 2 - ch) * gan1),
+          kv = (P.w / k.w) * gan1
+        vongDo(x, [q[0], q[1], max(24 * u, (h[2] - h[0]) * kv * 0.7), max(24 * u, (h[3] - h[1]) * kv * 0.66)], u, p)
+      }
       if (b.kieu === 'cat') net(P.x, P.y + P.h - 6 * u, P.x + P.w, P.y + P.h - 6 * u)
       if (b.kieu === 'mep2') net(P.x + 6 * u, P.y, P.x + 6 * u, P.y + P.h)
       if (b.kieu === 'che') {
@@ -487,11 +852,12 @@ export function veBuoc(
   const kv0 = P.w / (V1[2] - V1[0]),
     t = l === 'zoom' ? (zoom === '1x' ? 1 : doan(s, 1.1, 1.8)) : doan(s, 0.9, 1.8),
     V = gon ? V1 : b.di[0].map((v, j) => pha(v, b.di[1][j], t)),
-    xa = l === 'zoom' && zoom !== '1x' && t < 1,
+    E = hieuUng(bai, i, s),
+    xa = l === 'zoom' && zoom !== '1x' && Q.sau?.loai !== 'nen_xa' && t < 1,
     kvXa = P.w / (bai.rong[2] - bai.rong[0])
   const pt = xa
-      ? veAnhMay(x, bai, V, P, 'xa', kvXa, bai.rong, kieu)
-      : veAnhMay(x, bai, V, P, 'gan', l === 'ti' || (l === 'zoom' && bai.buoc.some((q) => q.loai === 'ti')) ? kv0 * 1.3 : kv0, bai.gop, kieu),
+      ? veAnhMay(x, bai, V, P, 'xa', kvXa, bai.rong, kieu, E)
+      : veAnhMay(x, bai, V, P, 'gan', l === 'ti' || (l === 'zoom' && bai.buoc.some((q) => q.loai === 'ti')) ? kv0 * 1.3 : kv0, bai.gop, kieu, E),
     dat = s > 1.8,
     mau = dat ? XANH : DO
   if (luoi && (gon || !(l === 'bam' && s > 0.7))) {
@@ -637,6 +1003,8 @@ export function veBuoc(
           { neo: Q.ben === 'trai' ? 'trai' : 'phai', nen: '#fff', mau: M.muc, bien: bi },
         )
     }
+    if (l === 'sau') dauSau(x, bai, b, P, pt, V, E, { u, s, chu, dat, mau, bi })
+    if (l === 'sang') dauSang(x, bai, b, P, pt, { u, s, chu, bi })
     if (l === 'don')
       for (const q of b.vat) {
         const [a, d] = pt(q.o[0], q.o[1]),

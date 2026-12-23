@@ -1,17 +1,19 @@
 // Trang chấm AI (#/thu/ai): đưa ảnh thật của một chỗ cho AI, xem người đứng ở đâu, chấm từng chỗ, cộng dồn theo model.
 // Long chấm 10 cảnh ở đây rồi mới quyết có dùng AI đặt người hay không. Không nằm trong luồng của người dùng.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import sampleAnswer from '../../mau/ket-qua-ai-mau.json'
 import { analyzeScene, failText, type FailReason } from '../ai/analyze'
 import { askOrder, AUTO, MODELS } from '../ai/models'
 import { placeShot, readResult, type AiScene, type AiShot } from '../ai/read-result'
 import { groupByPhoto } from '../core/group-shots'
 import { newId } from '../core/id'
-import { decode, readPhoto, release, shrink, sizeOf, type Decoded } from '../data/images'
+import { createScene, setShots } from '../data/db'
+import { decode, readPhoto, release, shrink, sizeOf, type Decoded, type NewPhoto } from '../data/images'
 import { sampleScene } from '../data/sample-scene'
 import { SpotBoard } from '../ui/edit/SpotBoard'
 import { Stage } from '../ui/Stage'
-import { poseById, poses, type Light, type OverviewPhoto, type People, type Spot } from '../ve'
+import { poseById, poses, type DepthKind, type Light, type OverviewPhoto, type People, type Spot, type Sun } from '../ve'
 import {
   addFail,
   addScene,
@@ -43,6 +45,15 @@ const LIGHTS: Record<Light, string> = {
   sau: 'Nguồn sáng sau lưng người mẫu',
   deu: 'Sáng đều',
 }
+const SUNS: Record<Sun, string> = { gat: 'nắng gắt', dinh: 'nắng trên đỉnh đầu', mem: 'sáng mềm', toi: 'thiếu sáng' }
+const DEPTHS: Record<DepthKind, string> = {
+  tach_nen: 'Tách khỏi nền',
+  tien_canh: 'Tiền cảnh che góc',
+  duong_dan: 'Đường dẫn vào người',
+  khung_trong_khung: 'Khung trong khung',
+  nen_xa: 'Kéo nền lại gần',
+  phan_chieu: 'Soi bóng nước',
+}
 /** Trang này không có gợi ý từ thư viện, nên thay nửa sau của câu báo lỗi bằng việc làm tiếp ở đây */
 const NEXT: Record<FailReason, string> = {
   no_key: 'Dán khóa vào ô Khóa AI, hoặc bấm "Dùng kết quả mẫu" để thử không cần khóa.',
@@ -66,11 +77,8 @@ const seconds = (ms: number) => (ms / 1000).toLocaleString('vi-VN', { maximumFra
 const modelName = (m: string) => (m === SAMPLE_MODEL ? 'Kết quả mẫu' : m === ALL_MODELS ? 'Cộng các model' : m)
 const rest = () => new Promise<void>((r) => setTimeout(r, 20))
 
-interface LabPhoto {
+interface LabPhoto extends NewPhoto {
   id: string
-  blob: Blob
-  focal35: number
-  wide: boolean
   /** Bản gửi cho AI, cũng là hình nhỏ trên trang */
   small: Blob
   url: string
@@ -161,7 +169,8 @@ export function AiLab() {
     picker = useRef<HTMLInputElement>(null),
     top = useRef<HTMLElement>(null),
     run = useRef(0),
-    asking = useRef<AbortController | null>(null)
+    asking = useRef<AbortController | null>(null),
+    navigate = useNavigate()
   const images = result?.images,
     shown = result?.blank.id
 
@@ -204,7 +213,7 @@ export function AiLab() {
         const p = await readPhoto(file),
           small = (await shrink(p.blob, 1024, 0.8)).blob
         if (!alive()) return ready.forEach((q) => URL.revokeObjectURL(q.url))
-        ready.push({ id: newId(), blob: p.blob, focal35: p.focal35, wide: p.wide, small, url: URL.createObjectURL(small) })
+        ready.push({ ...p, id: newId(), small, url: URL.createObjectURL(small) })
       } catch {
         if (!alive()) return ready.forEach((q) => URL.revokeObjectURL(q.url))
       }
@@ -325,6 +334,18 @@ export function AiLab() {
     }
   }
 
+  /** Cất cảnh vừa hỏi vào máy rồi mở bằng màn cảnh thật, xem được bài Tạo dáng và Cách chụp ngay tại chỗ */
+  const openScene = async ({ scene, shots, blank }: Result) => {
+    const alive = start('Đang mở cảnh')
+    try {
+      const { title, summary, warning, place, horizons } = scene,
+        { id } = await createScene({ title, people: blank.people as People, note: remark.trim(), photos })
+      await setShots(id, { source: 'ai', title, summary, warning, place: place ?? undefined, horizons, shots: shots.map((s) => ({ ...s.spot, id: newId(), photo: s.ai.photo, doubtful: s.doubtful && s.spot === s.first })) })
+      if (alive()) navigate(`/canh/${id}?cho=1&hinh=chup`)
+    } catch {
+      broken(alive, 'Không cất được cảnh này vào máy. Máy có thể đã hết chỗ trống.')
+    }
+  }
   const grade = (r: Result, index: number, patch: Parameters<typeof gradeSpot>[3]) => update((t) => gradeSpot(addScene(t, r.blank), r.blank.id, index, patch))
   const move = (r: Result, index: number, spot: Spot, moved: boolean) => {
     setResult({ ...r, shots: r.shots.map((s, i) => (i === index ? { ...s, spot } : s)) })
@@ -460,6 +481,11 @@ export function AiLab() {
       {result && (
         <section ref={top} style={{ marginTop: 24 }}>
           <ResultView key={result.blank.at} result={result} marks={table.scenes.find((s) => s.id === result.blank.id) ?? result.blank} onGrade={(i, patch) => grade(result, i, patch)} onMove={(i, spot, moved) => move(result, i, spot, moved)} />
+          {result.blank.model !== SAMPLE_MODEL && (
+            <button className="btn main big" style={{ marginTop: 20 }} onClick={() => void openScene(result)}>
+              Mở cảnh này để chụp theo
+            </button>
+          )}
           <NoneGood
             graded={table.scenes.some((s) => s.id === result.blank.id && s.graded)}
             onClose={() => update((t) => closeScene(addScene(t, result.blank), result.blank.id))}
@@ -548,7 +574,8 @@ function SpotCard({ shot, number, mark, onGrade, onReset }: { shot: Placed; numb
       ['Chụp từ', ai.camera],
       ['Vì sao', ai.why],
       ['Dọn', ai.clean.map((c) => c.label).join(', ') || null],
-      ['Sáng', LIGHTS[ai.light]],
+      ['Sáng', ai.sun ? `${LIGHTS[ai.light]}, ${SUNS[ai.sun]}` : LIGHTS[ai.light]],
+      ['Chiều sâu', ai.depth ? `${DEPTHS[ai.depth.kind]}: ${ai.depth.label}` : 'Không dùng'],
     ]
   return (
     <article style={{ marginTop: 14 }}>
