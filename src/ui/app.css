@@ -1138,3 +1138,10 @@ button {
   height: min(118vw, (100dvh - var(--top)) * 0.54);
   -webkit-touch-callout: none;
 }
+/* Máy hẹp thì dòng nhắc xuống hai hàng, không cụt chữ */
+.hint {
+  max-width: calc(100% - 20px);
+  border-radius: 16px;
+  white-space: normal;
+  text-wrap: balance;
+}

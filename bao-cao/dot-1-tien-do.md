@@ -14,10 +14,12 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 - [x] Đo khựng với CPU chậm 4 lần và sửa phần nằm ngoài `src/ve/may` (xem dưới).
 - [x] Chụp 57 ảnh màn vào `bao-cao/dot-1/man/`, 8 ảnh ghép vào `bao-cao/dot-1/ghep/`.
 
+- [x] So tám cặp ảnh trong `ghep/`: thứ tự, chữ, cỡ, màu, khoảng cách khớp mẫu. Khác còn lại: `13` lệch góc xoay vài độ vì tay kéo khác nhau; `12` tới `15` viền người hơi răng cưa hơn mẫu, phần vẽ đó không bị sửa trong đợt này.
+- [x] Nhìn các màn ở bề rộng 360 và 430. Tìm ra một lỗi: ở 360 dòng nhắc "Kéo người để đổi chỗ..." bị cụt chữ. Đã sửa, có test.
+
 ## Đang dở
 
-- Ảnh ghép chụp lại lần hai vừa xong, **chưa nhìn lại**. Lần một: `05`, `07` khớp mẫu; `06`, `08` chụp sai nhịp; `12` tới `15` chỉnh nhầm tay kia, `13` và `15` còn dính dòng nhắc. Đã sửa công cụ chụp cho sáu ảnh đó.
-- Không có file mã nào đang sửa dở.
+- Soát chéo (bước 1 dưới đây). Không có file mã nào đang sửa dở.
 
 ## Test
 
@@ -75,9 +77,7 @@ Cách đo: bản đã đóng gói, Chromium 390 × 844 không có card đồ h�
 
 ## Bước tiếp theo
 
-1. Mở tám ảnh trong `bao-cao/dot-1/ghep/`, so từng cặp Mẫu và App. Lệch vì chụp sai nhịp thì sửa `bao-cao/dot-1/cong-cu/capture.spec.ts` (chép vào `e2e/`, chạy `npx playwright test e2e/capture.spec.ts --project=chromium`, chừng 3 phút, rồi xóa bản chép). Lệch vì app thì sửa app. Commit.
-2. Nhìn các màn ở bề rộng 360 và 430.
-3. Soát chéo bằng ba agent chưa viết phần đó, theo mục "Nối và soát": SPEC mục 5 từng dòng; bẫy iPhone ở mục 11; mã phần A và B. Các agent chỉ đọc và bấm thử, không sửa. Sau đó sửa từng lỗi, mỗi lỗi một commit, có test.
-4. `npm run check`, rồi `npm run e2e` trọn bộ hai trình duyệt.
-5. Viết `bao-cao/dot-1/bao-cao.md` theo AGENTS mục 18, đánh dấu ô trong `viec/dot-1.md`, cập nhật `TASKS.md`: trạng thái `chờ kiểm thử`, "Đã tự quyết", "Ý để sau", một dòng nhật ký. Commit.
-6. Báo Long: làm được gì, mở thế nào, phần nào phải thử trên iPhone thật và với khóa AI thật.
+1. Soát chéo bằng ba agent chưa viết phần đó, theo mục "Nối và soát": SPEC mục 5 từng dòng; bẫy iPhone ở mục 11; mã phần A và B. Các agent chỉ đọc và bấm thử, không sửa. Sau đó sửa từng lỗi, mỗi lỗi một commit, có test.
+2. `npm run check`, rồi `npm run e2e` trọn bộ hai trình duyệt.
+3. Viết `bao-cao/dot-1/bao-cao.md` theo AGENTS mục 18, đánh dấu ô trong `viec/dot-1.md`, cập nhật `TASKS.md`: trạng thái `chờ kiểm thử`, "Đã tự quyết", "Ý để sau", một dòng nhật ký. Commit.
+4. Báo Long: làm được gì, mở thế nào, phần nào phải thử trên iPhone thật và với khóa AI thật.

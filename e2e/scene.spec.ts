@@ -438,6 +438,11 @@ test('ba bề rộng: không tràn ngang, nút đủ cao, cả khi có thanh tr�
             .map((e) => e.textContent || e.getAttribute('aria-label')),
         )
         expect(wrong, where).toEqual([])
+        if (view === 'Chọn chỗ') {
+          // Khung hình cắt phần thừa nên trang không tràn, chữ vẫn có thể bị cụt
+          const hint = (await page.locator('.hint').boundingBox())!
+          expect(hint.x + hint.width, where).toBeLessThanOrEqual(width - 9)
+        }
       }
       if (bars) await expect.poll(async () => (await page.locator('.stage').boundingBox())?.y).toBeGreaterThanOrEqual(58)
     }
