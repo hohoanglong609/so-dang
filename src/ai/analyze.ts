@@ -1,14 +1,17 @@
 // Hỏi AI về một cảnh: ghép câu lệnh, gọi, đọc câu trả lời, đổi mọi lỗi thành một lý do nói được bằng lời.
 import type { People, Pose } from '../ve'
 import { askGemini, type Ask } from './gemini'
+import { noteBusy } from './models'
 import { buildPrompt, buildSchema, SYSTEM_PROMPT } from './prompt'
 import { readResult, type AiScene } from './read-result'
 
 export type FailReason = 'no_key' | 'bad_key' | 'quota' | 'timeout' | 'network' | 'bad_result' | 'cancelled'
-export type Outcome = { ok: true; scene: AiScene; ms: number } | { ok: false; reason: FailReason; detail: string }
+/** model: model đã trả lời, hoặc model hỏi sau cùng nếu hỏng. ms: thời gian chờ riêng model đó */
+export type Outcome = { ok: true; scene: AiScene; ms: number; model: string } | { ok: false; reason: FailReason; detail: string; model: string }
 export interface AnalyzeInput {
   apiKey: string
-  model: string
+  /** Hỏi lần lượt, lấy từ askOrder. Model nào bận, hết lượt hoặc đã bị Google bỏ thì hỏi model sau */
+  models: readonly string[]
   photos: { base64: string }[]
   people: People
   note?: string
@@ -16,6 +19,8 @@ export interface AnalyzeInput {
 }
 
 const TIMEOUT = 90_000
+/** Còn model khác để hỏi thì không chờ một model lâu hơn chừng này */
+const PATIENCE = 40_000
 const MAX_DETAIL = 400
 
 /** Câu hiện ra cho người dùng, theo bảng ở SPEC mục 9. 'cancelled' không có trong bảng */
@@ -30,21 +35,38 @@ const TEXTS: Record<FailReason, string> = {
 }
 export const failText = (reason: FailReason): string => TEXTS[reason]
 
+/** Một model không trả lời được, app sắp hỏi model next */
+export interface Skipped {
+  model: string
+  reason: FailReason
+  detail: string
+  next: string
+}
+export interface AnalyzeOptions {
+  ask?: Ask
+  timeoutMs?: number
+  patienceMs?: number
+  signal?: AbortSignal
+  onSkip?: (s: Skipped) => void
+}
+
 /**
  * Hỏi AI. Không bao giờ ném lỗi.
- * Gọi nhiều nhất 3 lần, chung một hạn giờ: khuôn bị chê quá phức tạp thì gửi lại khuôn nhẹ một lần, trả lời sai khuôn thì hỏi lại một lần.
+ * Mỗi model gọi nhiều nhất 3 lần: khuôn bị chê quá phức tạp thì gửi lại khuôn nhẹ một lần, trả lời sai khuôn thì hỏi lại một lần.
+ * Model bận thì không hỏi lại chính nó, vì lần gọi hỏng vẫn trừ vào lượt trong ngày. Tất cả chung một hạn giờ.
  */
-export async function analyzeScene(input: AnalyzeInput, o: { ask?: Ask; timeoutMs?: number; signal?: AbortSignal } = {}): Promise<Outcome> {
+export async function analyzeScene(input: AnalyzeInput, o: AnalyzeOptions = {}): Promise<Outcome> {
+  let model = input.models[0] ?? ''
   const apiKey = input.apiKey.trim(),
     hide = hider(apiKey),
-    fail = (reason: FailReason, detail = ''): Outcome => ({ ok: false, reason, detail: hide(detail).slice(0, MAX_DETAIL) })
+    clean = (detail: string) => hide(detail).slice(0, MAX_DETAIL),
+    fail = (reason: FailReason, detail = ''): Outcome => ({ ok: false, reason, detail: clean(detail), model })
   if (!apiKey) return fail('no_key')
   // Khóa nằm trong header. Có dấu tiếng Việt hay khoảng trắng thì trình duyệt ném TypeError, dễ nhầm thành mất mạng
   if (/[^\x21-\x7e]/.test(apiKey)) return fail('bad_key', 'Khóa có ký tự lạ')
   if (o.signal?.aborted) return fail('cancelled')
 
   const ask = o.ask ?? askGemini,
-    started = performance.now(),
     stop = new AbortController(),
     poses = input.poses.filter((p) => p.people === input.people),
     ctx = { photoCount: input.photos.length, people: input.people, poses },
@@ -56,19 +78,22 @@ export async function analyzeScene(input: AnalyzeInput, o: { ask?: Ask; timeoutM
     },
     cancel = () => end('cancelled'),
     timer = setTimeout(() => end('timeout'), o.timeoutMs ?? TIMEOUT),
-    // Chạy đua với tín hiệu dừng, để bấm Dừng là dừng ngay cả khi lần gọi không nghe tín hiệu
-    stopped = new Promise<never>((_, reject) => stop.signal.addEventListener('abort', () => reject(new Error('Đã dừng')), { once: true }))
-  stopped.catch(() => {})
+    skipped: { model: string; reason: FailReason; status: number | null }[] = [],
+    list = () => (skipped.length ? `${skipped.map((s) => `${s.model} ${s.status}`).join(', ')}.` : '')
   o.signal?.addEventListener('abort', cancel)
 
-  let schema = buildSchema(ctx),
-    light = false,
-    askedAgain = false
-  try {
+  /** Hỏi một model cho tới khi có câu trả lời đọc được. Lỗi khi gọi thì ném ra */
+  const askOne = async (patience: number | null): Promise<Outcome> => {
+    const started = performance.now(),
+      left = () => (patience === null ? null : Math.max(0, patience - (performance.now() - started)))
+    let schema = buildSchema(ctx),
+      light = false,
+      askedAgain = false
     for (;;) {
       let raw: string
       try {
-        raw = await Promise.race([ask({ apiKey, model: input.model, system: SYSTEM_PROMPT, prompt, schema, images: input.photos, signal: stop.signal }), stopped])
+        const now = schema
+        raw = await race((signal) => ask({ apiKey, model, system: SYSTEM_PROMPT, prompt, schema: now, images: input.photos, signal }), stop.signal, left())
       } catch (e) {
         if (ended || light || !isRejectedRequest(e)) throw e
         light = true
@@ -76,15 +101,61 @@ export async function analyzeScene(input: AnalyzeInput, o: { ask?: Ask; timeoutM
         continue
       }
       const r = readResult(raw, ctx)
-      if (r.ok) return { ok: true, scene: r.scene, ms: Math.round(performance.now() - started) }
+      if (r.ok) return { ok: true, scene: r.scene, ms: Math.round(performance.now() - started), model }
       if (askedAgain) return fail('bad_result', r.errors.join('; '))
       askedAgain = true
     }
-  } catch (e) {
-    return ended ? fail(ended) : fail(reasonOf(e), describe(e).detail)
+  }
+  try {
+    for (let i = 0; ; i++) {
+      const next = input.models[i + 1]
+      try {
+        return await askOne(next === undefined ? null : (o.patienceMs ?? PATIENCE))
+      } catch (e) {
+        if (ended) return fail(ended, ended === 'timeout' ? list() : '')
+        const { detail, status } = describe(e),
+          reason = reasonOf(e)
+        if (!isModelProblem(status)) return fail(reason, detail)
+        noteBusy(model)
+        skipped.push({ model, reason, status })
+        if (next === undefined) {
+          if (skipped.length === 1) return fail(reason, detail)
+          return fail(skipped.some((s) => s.reason === 'quota') ? 'quota' : reason, `${list()} ${detail}`)
+        }
+        o.onSkip?.({ model, reason, detail: clean(detail), next })
+        model = next
+      }
+    }
   } finally {
     clearTimeout(timer)
     o.signal?.removeEventListener('abort', cancel)
+  }
+}
+
+/** Gọi một lần, chạy đua với tín hiệu dừng và với giờ, để bấm Dừng là dừng ngay cả khi lần gọi không nghe tín hiệu */
+async function race(call: (signal: AbortSignal) => Promise<string>, outer: AbortSignal, ms: number | null): Promise<string> {
+  const mine = new AbortController()
+  let quit = () => {},
+    clock: ReturnType<typeof setTimeout> | undefined
+  const given = new Promise<never>((_, reject) => {
+    quit = () => {
+      mine.abort()
+      reject(new Error('Đã dừng'))
+    }
+    if (ms !== null)
+      clock = setTimeout(() => {
+        mine.abort()
+        reject(Object.assign(new Error('Chờ quá lâu mà chưa trả lời'), { status: 504 }))
+      }, ms)
+  })
+  given.catch(() => {})
+  if (outer.aborted) quit()
+  outer.addEventListener('abort', quit)
+  try {
+    return await Promise.race([call(mine.signal), given])
+  } finally {
+    clearTimeout(clock)
+    outer.removeEventListener('abort', quit)
   }
 }
 
@@ -153,6 +224,8 @@ function reasonOf(e: unknown): FailReason {
   // Lỗi lạ, model không có thật, dự án chưa đủ điều kiện: mạng và khóa không sai, chỉ là không có câu trả lời dùng được
   return 'bad_result'
 }
+/** Lỗi của riêng một model: bận, hết lượt của nó, im quá lâu, hoặc Google đã bỏ nó. 402 là hết tiền của cả tài khoản nên không tính */
+const isModelProblem = (status: number | null): boolean => status !== null && (status === 404 || status === 408 || status === 429 || status >= 500)
 const isKeyProblem = (text: string): boolean => /api[ _-]?key/i.test(text)
 /** 400 vì nội dung gửi đi, không phải vì khóa. Tài liệu ghi INVALID_ARGUMENT, máy chủ của Interactions API trả mã invalid_request */
 function isRejectedRequest(e: unknown): boolean {

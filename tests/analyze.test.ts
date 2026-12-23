@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { analyzeScene, failText, lighten, type FailReason } from '../src/ai/analyze'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { analyzeScene, failText, lighten, type FailReason, type Skipped } from '../src/ai/analyze'
 import { askGemini, type Ask, type AskInput } from '../src/ai/gemini'
+import { askOrder, AUTO, forgetBusy, MODELS, noteBusy } from '../src/ai/models'
 import { buildSchema } from '../src/ai/prompt'
 import { poses } from '../src/ve'
 
 const sample = readFileSync(new URL('../mau/ket-qua-ai-mau.json', import.meta.url), 'utf8')
 const KEY = 'khoa-thu+khong/that=1'
-const input = { apiKey: KEY, model: 'gemini-4-hydrogen', photos: ['a', 'b', 'c'].map((base64) => ({ base64 })), people: 1 as const, note: 'Áo trắng', poses }
+const input = { apiKey: KEY, models: ['gemini-4-hydrogen'], photos: ['a', 'b', 'c'].map((base64) => ({ base64 })), people: 1 as const, note: 'Áo trắng', poses }
 
 /** Trả lời lần lượt theo danh sách. Là Error thì ném ra, là hàm thì gọi */
 type Reply = string | Error | ((i: AskInput) => Promise<string>)
@@ -103,6 +104,107 @@ describe('lỗi khi gọi', () => {
       throw new TypeError('hỏng')
     }) as Ask
     expect(await run({ ask })).toBe('network')
+  })
+})
+
+describe('model bận thì hỏi model khác', () => {
+  beforeEach(forgetBusy)
+  const three = ['a', 'b', 'c'],
+    ask3 = async (replies: Reply[], o: Parameters<typeof analyzeScene>[1] = {}) => {
+      const { ask, calls } = fake(...replies),
+        skipped: Skipped[] = [],
+        r = await analyzeScene({ ...input, models: three }, { ask, onSkip: (s) => skipped.push(s), ...o })
+      return { r, asked: calls.map((c) => c.model), calls, skipped }
+    }
+  it.each<[string, Error, FailReason]>([
+    ['503 quá tải', failed(503, 'service_unavailable'), 'quota'],
+    ['500', failed(500, 'api_error'), 'quota'],
+    ['429 hết lượt của model đó', failed(429, 'quota_exceeded'), 'quota'],
+    ['504', failed(504, 'deadline_exceeded'), 'timeout'],
+    ['404 Google đã bỏ model', failed(404, 'model_not_found'), 'bad_result'],
+  ])('%s: sang model sau, mỗi model một lần gọi', async (_, error, reason) => {
+    const { r, asked, skipped } = await ask3([error, sample])
+    expect(r).toMatchObject({ ok: true, model: 'b' })
+    expect(asked).toEqual(['a', 'b'])
+    expect(skipped).toMatchObject([{ model: 'a', reason, next: 'b' }])
+    expect(skipped[0]!.detail).toContain(error.message)
+  })
+  it.each<[string, Error, FailReason]>([
+    ['khóa sai', failed(401, 'authentication'), 'bad_key'],
+    ['mất mạng', new TypeError('Failed to fetch'), 'network'],
+    ['tài khoản hết tiền trả trước', failed(402, 'payment_required'), 'quota'],
+    ['dự án chưa đủ điều kiện', failed(400, 'failed_precondition'), 'bad_result'],
+  ])('%s: model nào cũng vậy nên dừng luôn', async (_, error, reason) => {
+    const { r, asked, skipped } = await ask3([error])
+    expect(r).toMatchObject({ ok: false, reason, model: 'a' })
+    expect(asked).toEqual(['a'])
+    expect(skipped).toEqual([])
+  })
+  it('bận cả thì kể đủ tên và mã lỗi, không hỏi vòng hai', async () => {
+    const { r, asked } = await ask3([failed(503, 'x'), failed(429, 'y'), failed(404, 'Không có model c')])
+    expect(r).toMatchObject({ ok: false, reason: 'quota', model: 'c', detail: 'a 503, b 429, c 404. Không có model c.' })
+    expect(asked).toEqual(three)
+  })
+  it('model đầu bận, model sau báo khóa sai thì nói khóa sai', async () => {
+    expect((await ask3([failed(503, 'x'), failed(403, 'permission_denied')])).r).toMatchObject({ ok: false, reason: 'bad_key', model: 'b' })
+  })
+  it('sang model mới thì gửi lại khuôn đủ, và được hỏi lại một lần nếu sai khuôn', async () => {
+    const complex = failed(400, 'x', { error: { error: { code: 'invalid_request', message: 'The schema is too complex' } } }),
+      { r, asked, calls } = await ask3([complex, failed(503, 'x'), 'xin chào', sample])
+    expect(r).toMatchObject({ ok: true, model: 'b' })
+    expect(asked).toEqual(['a', 'a', 'b', 'b'])
+    expect(calls[1]!.schema).toEqual(lighten(calls[0]!.schema))
+    expect(calls[2]!.schema).toEqual(calls[0]!.schema)
+  })
+  it('model im quá lâu thì bỏ, model cuối được chờ tới hết giờ', async () => {
+    const late = () => new Promise<string>((r) => setTimeout(() => r(sample), 80)),
+      { r, asked, calls, skipped } = await ask3([never, never, late], { patienceMs: 20, timeoutMs: 2000 })
+    expect(r).toMatchObject({ ok: true, model: 'c' })
+    expect(asked).toEqual(three)
+    expect(calls.map((c) => c.signal.aborted)).toEqual([true, true, false])
+    expect(skipped.map((s) => s.reason)).toEqual(['timeout', 'timeout'])
+  })
+  it('chờ một model tính chung cả lần hỏi lại', async () => {
+    const slow = (text: string, ms: number) => () => new Promise<string>((r) => setTimeout(() => r(text), ms)),
+      { asked } = await ask3([slow('xin chào', 60), never, sample], { patienceMs: 100 })
+    expect(asked).toEqual(['a', 'a', 'b'])
+  })
+  it('hết giờ chung thì dừng, dù còn model chưa hỏi', async () => {
+    const { r, asked } = await ask3([failed(503, 'x'), never], { timeoutMs: 30 })
+    expect(r).toMatchObject({ ok: false, reason: 'timeout', model: 'b', detail: 'a 503.' })
+    expect(asked).toEqual(['a', 'b'])
+  })
+  it('bấm dừng giữa chừng thì không hỏi model nào nữa', async () => {
+    const user = new AbortController(),
+      { r, asked } = await ask3([failed(503, 'x'), never], { signal: (setTimeout(() => user.abort(), 20), user.signal) })
+    expect(r).toMatchObject({ ok: false, reason: 'cancelled' })
+    expect(asked).toEqual(['a', 'b'])
+  })
+  it('lời báo lúc đổi model cũng che khóa', async () => {
+    const { skipped } = await ask3([failed(503, `Bận, khóa ${KEY}`), sample])
+    expect(skipped[0]!.detail).toBe('Bận, khóa ***.')
+  })
+})
+
+describe('thứ tự hỏi', () => {
+  beforeEach(forgetBusy)
+  it('tự chọn thì hỏi đủ, chọn riêng thì chỉ hỏi model đó, tên lạ thì tự chọn', () => {
+    expect(askOrder(AUTO)).toEqual([...MODELS])
+    expect(askOrder(AUTO)[0]).toBe('gemini-helium')
+    expect(askOrder('gemini-3.8-flash')).toEqual(['gemini-3.8-flash'])
+    expect(askOrder('gemini-4-argon')).toEqual([...MODELS])
+  })
+  it('model vừa bận xếp cuối trong 10 phút, rồi về chỗ cũ', () => {
+    const now = 1_800_000_000_000
+    noteBusy('gemini-helium', now)
+    expect(askOrder(AUTO, now + 60_000)).toEqual([...MODELS.slice(1), 'gemini-helium'])
+    expect(askOrder('gemini-helium', now)).toEqual(['gemini-helium'])
+    expect(askOrder(AUTO, now + 10 * 60_000)).toEqual([...MODELS])
+  })
+  it('hỏi mà gặp model bận thì lần sau tự tránh', async () => {
+    const { ask } = fake(failed(503, 'x'), sample)
+    expect(await run({ ask }, { models: askOrder(AUTO) })).toBe('ok')
+    expect(askOrder(AUTO)).toEqual([...MODELS.slice(1), 'gemini-helium'])
   })
 })
 
@@ -282,7 +384,7 @@ describe('gọi Gemini qua thư viện', () => {
   })
   it('model bản thử chỉ có ở v1beta', async () => {
     const sent = net(() => done(sample))
-    expect(await run({ ask: askGemini }, { model: 'gemini-robotics-er-2-preview' })).toBe('ok')
+    expect(await run({ ask: askGemini }, { models: ['gemini-robotics-er-2-preview'] })).toBe('ok')
     expect(sent[0]!.url).toBe('https://generativelanguage.googleapis.com/v1beta/interactions')
   })
   it.each<[number, string, string, FailReason]>([

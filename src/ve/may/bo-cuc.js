@@ -100,15 +100,17 @@ export function cacBuoc(Q, c, trong = [], tam = null) {
     tam === 0 ? `Đứng cách ${Q.can.buoc} bước` : { tien: `Tiến ${Q.di.buoc} bước`, lui: `Lùi ${Q.di.buoc} bước`, yen: 'Đứng yên' }[Q.di.huong]
   const cat = toan
     ? 'Hai bên chừa trống đều nhau.'
-    : {
-        can_mat: 'Mép dưới cắt ngang ngực, giữ trọn cằm.',
-        nua_nguoi:
-          p === 'ngoi'
-            ? 'Mép dưới cắt dưới gối một chút.'
-            : p === 'ngoi_thap'
-              ? 'Mép dưới cắt ngang ống chân.'
-              : 'Mép dưới cắt ngang giữa đùi, đừng cắt ở gối.',
-      }[g.framing]
+    : Q.them
+      ? catDuoi(Q).chu
+      : {
+          can_mat: 'Mép dưới cắt ngang ngực, giữ trọn cằm.',
+          nua_nguoi:
+            p === 'ngoi'
+              ? 'Mép dưới cắt dưới gối một chút.'
+              : p === 'ngoi_thap'
+                ? 'Mép dưới cắt ngang ống chân.'
+                : 'Mép dưới cắt ngang giữa đùi, đừng cắt ở gối.',
+        }[g.framing]
   const b = [
     { loai: 'dung', kieu: B.dung[0], chu: B.dung[1], phu: B.dung[2] },
     {
@@ -124,7 +126,7 @@ export function cacBuoc(Q, c, trong = [], tam = null) {
     },
   ]
   if (Q.tay) b.push(...buocRieng(Q, c))
-  else if (rong) b.push({ loai: 'ti', chu: 'Lùi tới khi người cao một phần ba khung', phu: 'Phần còn lại dành cho cảnh.' })
+  else if (rong) b.push({ loai: 'ti', chu: 'Để người cao một phần ba khung', phu: 'Người to hơn thì lùi thêm. Phần còn lại dành cho cảnh.' })
   else if (toan && p !== 'ngoi')
     b.push({ loai: 'chan', chu: 'Ngửa máy tới khi chân sát mép dưới', phu: 'Chỉ chừa một dải sàn mỏng. Trống nhiều dưới chân thì người trông thấp.' })
   else
@@ -139,12 +141,12 @@ export function cacBuoc(Q, c, trong = [], tam = null) {
   else if (ben !== 'giua')
     b.push({
       loai: 'lech',
-      ...cotThat(Q, ben),
       phu: rong
         ? 'Chân ở gần mép dưới, chừa trống phía bên kia cho cảnh.'
         : huongNhin(c)
           ? `Chừa trống phía mặt đang nhìn. ${toan ? '' : cat}`.trim()
           : cat.replace('Hai bên chừa trống đều nhau.', 'Bên kia chừa trống cho cảnh.'),
+      ...cotThat(Q, ben),
     })
   else b.push({ loai: 'cot', chu: g.framing === 'can_mat' ? 'Đưa mặt vào cột giữa' : 'Đưa người vào cột giữa', phu: cat })
   if (trong.length)
@@ -158,6 +160,7 @@ function cotThat(Q, ben) {
     f = ben === 'trai' ? 1 / 3 : 2 / 3
   if (Math.abs(u - f) < 0.05) return { chu: `Đặt người ở vạch dọc bên ${ben === 'trai' ? 'trái' : 'phải'}` }
   const c = cotDung(u)
+  if (Q.them && c.loai !== 'cot') return { chu: c.chu, cot: c.u, phu: `Sang hẳn vạch dọc thì mất bàn tay. ${catDuoi(Q).chu}` }
   return c.loai === 'cot' ? { chu: 'Đưa người vào chính giữa', cot: 0.5 } : { chu: c.chu, cot: c.u }
 }
 // Khung do người dùng tự kéo: vẫn dạy bằng vạch lưới, nhưng canh vào đúng mốc của khung đó
@@ -169,7 +172,8 @@ function buocRieng(Q, c) {
     cot = cotDung(tay.u),
     b = [],
     cao = (Q.bao[3] - Q.bao[1]) / k.h
-  if (d.photo.framing === 'canh_rong') b.push({ loai: 'ti', chu: `Lùi tới khi người cao ${phanKhung(cao)}`, phu: 'Phần còn lại dành cho cảnh.' })
+  if (d.photo.framing === 'canh_rong')
+    b.push({ loai: 'ti', chu: `Để người cao ${phanKhung(cao)}`, phu: 'Người to hơn thì lùi thêm. Phần còn lại dành cho cảnh.' })
   if (v.vach.id === 'day')
     b.push({ loai: 'chan', chu: 'Ngửa máy tới khi chân sát mép dưới', phu: 'Chỉ chừa một dải sàn mỏng. Trống nhiều dưới chân thì người trông thấp.' })
   else

@@ -5,6 +5,7 @@ import type { FailReason } from '../ai/analyze'
 /** Cảnh mẫu là câu trả lời soạn sẵn: để nhóm riêng, một dòng duy nhất, không lẫn vào số của model thật */
 export const SAMPLE_ID = 'mau'
 export const SAMPLE_MODEL = 'ket-qua-mau'
+export const ALL_MODELS = 'moi-model'
 /** Mốc qua đợt 2 trong viec/dot-1.md: 8 trong 10 chỗ, 8 trong 10 cảnh, chấm đủ 10 cảnh */
 export const NEED_SCENES = 10
 const passes = (good: number, all: number) => all > 0 && good * 10 >= all * 8
@@ -103,38 +104,42 @@ export interface ModelTotal {
   scenesPass: boolean
   enough: boolean
 }
+function add(model: string, all: SceneGrade[], failed: FailGrade[]): ModelTotal {
+  const done = all.filter((s) => s.graded),
+    spots = done.flatMap((s) => s.spots),
+    scenes = new Set(done.map((s) => s.set ?? s.id)).size,
+    good = spots.filter((s) => s.place && s.size).length,
+    want = done.filter((s) => s.spots.some((q) => q.want)).length,
+    fails: ModelTotal['fails'] = {}
+  for (const f of failed) fails[f.reason] = (fails[f.reason] ?? 0) + 1
+  return {
+    model,
+    sample: model === SAMPLE_MODEL,
+    scenes,
+    answers: done.length,
+    waiting: all.length - done.length,
+    spots: spots.length,
+    good,
+    want,
+    moved: spots.filter((s) => s.moved).length,
+    doubtful: spots.filter((s) => s.doubtful).length,
+    dropped: done.reduce((n, s) => n + s.dropped.length, 0),
+    averageMs: all.length ? Math.round(all.reduce((n, s) => n + s.ms, 0) / all.length) : null,
+    fails,
+    spotsPass: passes(good, spots.length),
+    scenesPass: passes(want, done.length),
+    enough: scenes >= NEED_SCENES,
+  }
+}
 export function summarize(t: GradeTable): ModelTotal[] {
-  const models = [...new Set([...t.scenes, ...t.fails].map((q) => q.model))]
-  return models
-    .map((model): ModelTotal => {
-      const all = t.scenes.filter((s) => s.model === model),
-        done = all.filter((s) => s.graded),
-        spots = done.flatMap((s) => s.spots),
-        scenes = new Set(done.map((s) => s.set ?? s.id)).size,
-        good = spots.filter((s) => s.place && s.size).length,
-        want = done.filter((s) => s.spots.some((q) => q.want)).length,
-        fails: ModelTotal['fails'] = {}
-      for (const f of t.fails) if (f.model === model) fails[f.reason] = (fails[f.reason] ?? 0) + 1
-      return {
-        model,
-        sample: model === SAMPLE_MODEL,
-        scenes,
-        answers: done.length,
-        waiting: all.length - done.length,
-        spots: spots.length,
-        good,
-        want,
-        moved: spots.filter((s) => s.moved).length,
-        doubtful: spots.filter((s) => s.doubtful).length,
-        dropped: done.reduce((n, s) => n + s.dropped.length, 0),
-        averageMs: all.length ? Math.round(all.reduce((n, s) => n + s.ms, 0) / all.length) : null,
-        fails,
-        spotsPass: passes(good, spots.length),
-        scenesPass: passes(want, done.length),
-        enough: scenes >= NEED_SCENES,
-      }
-    })
-    .sort((a, b) => +a.sample - +b.sample || b.scenes - a.scenes || a.model.localeCompare(b.model))
+  const models = [...new Set([...t.scenes, ...t.fails].map((q) => q.model))],
+    of = <T extends { model: string }>(list: T[], model: string) => list.filter((q) => q.model === model)
+  return models.map((m) => add(m, of(t.scenes, m), of(t.fails, m))).sort((a, b) => +a.sample - +b.sample || b.scenes - a.scenes || a.model.localeCompare(b.model))
+}
+/** Cộng mọi model thật. App tự đổi model khi có model bận, nên mốc qua đợt 2 xét trên số này. Mới có một model trả lời thì không cần */
+export function overall(t: GradeTable): ModelTotal | null {
+  const real = t.scenes.filter((s) => s.model !== SAMPLE_MODEL)
+  return new Set(real.map((s) => s.model)).size > 1 ? add(ALL_MODELS, real, t.fails) : null
 }
 
 /* ---------- Cất trong máy ---------- */
@@ -177,4 +182,4 @@ export function saveTable(t: GradeTable, storage: () => Storage = () => localSto
 
 /* ---------- Tải về ---------- */
 export const exportTable = (t: GradeTable, now: Date): string =>
-  JSON.stringify({ kind: 'so-dang/bang-cham-ai', version: 1, exportedAt: now.toISOString(), totals: summarize(t), scenes: t.scenes, fails: t.fails }, null, 2)
+  JSON.stringify({ kind: 'so-dang/bang-cham-ai', version: 1, exportedAt: now.toISOString(), totals: summarize(t), overall: overall(t), scenes: t.scenes, fails: t.fails }, null, 2)

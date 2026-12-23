@@ -1,6 +1,9 @@
 // Chỉnh cách chụp ngay trên khung ngắm: khung kéo tới đâu thì bài chỉ người chụp nói đúng tới đó.
 import { describe, expect, it } from 'vitest'
-import { applyShotEdit, editShot, moveSpot, setSide, shootLesson, type OverviewPhoto, type ShotEditor, type Spot } from '../src/ve'
+import { applyShotEdit, editShot, moveSpot, poses, setSide, shootLesson, type OverviewPhoto, type ShotEditor, type Spot } from '../src/ve'
+import { doChup } from '../src/ve/may/hinh.js'
+import { mocNguoi } from '../src/ve/may/khung-rieng.js'
+import type { ChoMay } from '../src/ve/may/kieu.js'
 
 const photo: OverviewPhoto = { id: 'doc', image: null as never, width: 1650, height: 2200, focal35: 26, horizon: 0.5, number: 1 }
 const spot = (o: Partial<Spot> = {}): Spot => ({ poseId: 'dung-tay-dut-tui', x: 0.46, y: 0.86, scale: 0.24, mirrored: false, side: null, light: 'deu', stand: null, camera: null, why: null, clean: [], ...o })
@@ -195,5 +198,49 @@ describe('dời chỗ đã chỉnh', () => {
     expect([far.stand, far.camera, far.why]).toEqual([null, null, null])
     expect(far.shot).toEqual(s.shot)
     expect(shootLesson(photo, far).facts.side).toBe('trai')
+  })
+})
+
+describe('soát đợt 1', () => {
+  const IDS = ['dung-tay-dut-tui', 'nhin-qua-vai', 'dung-xoay-tay-dua-len', 'ngoi-bac-thang-chong-cam', 'dung-ngua-mat-don-nang']
+  const machine = (s: Spot): ChoMay => {
+    const f = s.shot!.frame!
+    return { id: s.poseId, x: s.x, y: s.y, s: s.scale, lat: s.mirrored, ben: s.side, may: { khung: { cao: f.height, u: f.faceX, v: f.faceY }, huong: s.shot!.orientation, zoom: s.shot!.zoom, cao: s.shot!.cameraHeight } } as ChoMay
+  }
+  /** Vạch và mốc mà câu nói tới lệch nhau bao nhiêu phần khung */
+  const off = (s: Spot): number => {
+    const step = shootLesson(photo, s).steps.find((q) => q.kind === 'vach' || q.kind === 'chan')!
+    const m = /Đưa vạch (trên|dưới) ngang (.+)$/.exec(step.lines[0]!)
+    const Q = doChup({ id: 'doc', hinh: null as never, w: 1650, h: 2200, focal35: 26, chanTroi: 0.5, tam: 1 }, machine(s)),
+      at = mocNguoi(Q).find((v: { ten: string }) => v.ten === (m ? m[2] : 'bàn chân'))!
+    return Math.abs((at.y - Q.khung.y) / Q.khung.h - (m ? (m[1] === 'trên' ? 1 / 3 : 2 / 3) : 0.94))
+  }
+  it('kéo lên xuống tới đâu, thả tay cũng có một mốc nằm đúng vạch mà câu nói', () => {
+    for (const poseId of IDS)
+      for (let dy = -150; dy <= 150; dy += 12.5) {
+        const s = spot({ poseId }),
+          e = open(s)
+        pan(e, 0, dy)
+        const after = applyShotEdit(s, e)
+        if (after.shot?.frame) expect(off(after), `${poseId} ${dy}`).toBeLessThan(0.005)
+      }
+  })
+  it('kéo lệch khỏi cột rồi đổi cỡ thì về cột gần nhất, không nhảy sang cột bấm trước', () => {
+    const e = open()
+    e.setSide('phai')
+    pan(e, -130, 0)
+    e.setFraming('nua_nguoi')
+    expect(e.now.side).toBe('trai')
+  })
+  it('bấm Trái, Phải thì người nằm về đúng phía đó và câu nói đúng phía đó, đủ 1 người, đủ cỡ khung', () => {
+    for (const p of poses.filter((v) => v.people === 1))
+      for (const framing of ['can_mat', 'nua_nguoi', 'toan_than'] as const)
+        for (const side of ['trai', 'phai'] as const) {
+          const s = setSide({ ...spot({ poseId: p.id }), shot: { framing } }, side),
+            said = lines(s).join('. '),
+            where = `${p.id} ${framing} ${side}`
+          expect(said, where).toContain(side === 'trai' ? 'trái' : 'phải')
+          expect(said, where).not.toContain('chính giữa.')
+        }
   })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addFail, addScene, closeScene, EMPTY, exportTable, gradeSpot, photoSet, loadTable, readTable, SAMPLE_ID, SAMPLE_MODEL, saveTable, summarize, type GradeTable, type SceneGrade } from '../src/dev/grades'
+import { addFail, addScene, ALL_MODELS, closeScene, EMPTY, exportTable, gradeSpot, overall, photoSet, loadTable, readTable, SAMPLE_ID, SAMPLE_MODEL, saveTable, summarize, type GradeTable, type SceneGrade } from '../src/dev/grades'
 
 const scene = (id: string, o: Partial<SceneGrade> = {}, spots = 5): SceneGrade => ({
   id,
@@ -93,6 +93,19 @@ describe('cộng dồn theo model', () => {
       [SAMPLE_MODEL, 1, 5, true],
     ])
     expect(s[0]!.averageMs).toBe(15_000)
+  })
+  it('app đổi qua lại giữa các model thì mốc tính trên tổng, không tính kết quả mẫu', () => {
+    let t = graded(EMPTY, SAMPLE_ID, 5, true, { model: SAMPLE_MODEL })
+    for (let i = 0; i < 6; i++) t = graded(t, `a${i}`, 4, true, { model: 'gemini-helium' })
+    expect(overall(t)).toBeNull()
+    for (let i = 0; i < 4; i++) t = graded(t, `b${i}`, 4, i < 2, { model: 'gemini-robotics-er-2-preview' })
+    t = addFail(t, { at: '2026-12-23T05:00:00.000Z', model: 'gemini-4-hydrogen', reason: 'quota', detail: '' })
+    expect(overall(t)).toMatchObject({ model: ALL_MODELS, sample: false, scenes: 10, spots: 50, good: 40, want: 8, spotsPass: true, scenesPass: true, enough: true, fails: { quota: 1 } })
+    expect(summarize(t).map((m) => m.enough)).toEqual([false, false, false, false])
+  })
+  it('một bộ ảnh hỏi hai model vẫn là một cảnh', () => {
+    const t = graded(graded(EMPTY, 'a', 5, true, { set: 'x' }), 'b', 5, true, { set: 'x', model: 'gemini-helium' })
+    expect(overall(t)).toMatchObject({ scenes: 1, answers: 2 })
   })
   it('lần gọi hỏng đếm theo lý do, không lẫn vào số cảnh', () => {
     let t = addFail(EMPTY, { at: '2026-12-23T05:00:00.000Z', model: 'm', reason: 'quota', detail: '' })

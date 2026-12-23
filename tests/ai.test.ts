@@ -47,6 +47,11 @@ describe('câu lệnh', () => {
 })
 
 describe('đọc câu trả lời', () => {
+  it('chỗ người chụp mà nói lùi, tiến, số bước thì bỏ, vì app tự tính', () => {
+    const at = (camera: string) => read((j) => (j.shots[0].camera = camera)).shots[0]!.camera
+    for (const t of ['Lùi ra hết sân, quay vào nhà', 'Đứng giữa sân, tiến gần cửa', 'Cách cửa 3 bước', 'Đứng xa 2 m']) expect(at(t), t).toBeNull()
+    expect(at('Đứng giữa sân, quay về tường')).toBe('Đứng giữa sân, quay về tường')
+  })
   it('nhận trọn kết quả mẫu', () => {
     const s = read()
     expect(s.shots).toHaveLength(5)

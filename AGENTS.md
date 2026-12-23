@@ -2,7 +2,7 @@
 
 Web app cài lên iPhone: chụp vài tấm tổng quát của một chỗ, app chỉ chỗ đứng, dáng cho người mẫu và cách chụp cho người chụp. Người quyết định là Long. Nói với Long bằng tiếng Việt, gọi "Anh", báo cáo ngắn, không dùng thuật ngữ khi có từ thường.
 
-Vai: Claude trong khung chat viết SPEC và phiếu rồi soát kết quả. Claude Code viết mã. Codex kiểm thử. Cách giao việc nằm trong `TASKS.md`.
+Vai: Claude trong khung chat viết SPEC và phiếu rồi soát kết quả. Claude Code viết mã. Antigravity kiểm thử. Cách giao việc nằm trong `TASKS.md`.
 
 ## Đọc trước
 
@@ -36,11 +36,17 @@ Vai: Claude trong khung chat viết SPEC và phiếu rồi soát kết quả. Cl
 19. `TASKS.md` đã cập nhật trạng thái và một dòng nhật ký. Mã đã commit.
 20. Báo Long: làm được gì, mở thế nào để xem, phần nào phải thử trên iPhone thật. Chưa thử thì nói là chưa thử.
 
+## Bàn giao, phòng khi hết lượt giữa chừng
+
+- Mỗi đợt có `bao-cao/dot-N-tien-do.md`: đã xong, đang dở, bước tiếp theo, kết quả lệnh gần nhất. Xong một việc nhỏ chạy đúng thì cập nhật file này rồi commit ngay. Trước việc dài thì commit trước, phần chưa chạy đúng ghi "DỞ:" ở đầu và nói còn thiếu gì.
+- Mở phiên mới hoặc vừa nén ngữ cảnh: đọc phiếu, file tiến độ, `git log`, `git status`, rồi làm từ "Bước tiếp theo". Không làm lại việc đã xong.
+- Mỗi lúc chỉ một agent làm trong thư mục này. `npm run dev`, `XEM-TREN-IPHONE.cmd` và `npm run e2e` không chạy cùng lúc.
+
 ## Kiểm thử
 
 Khi Long gõ "Kiểm thử viec/dot-N.md": chỉ chạy, bấm thử và ghi. Không sửa mã, không sửa test, không sửa phiếu.
 
-21. Chạy `npm run check` và `npm run e2e`, ghi lại kết quả thật.
+21. Chạy `npm run check` và `npm run e2e`, ghi lại kết quả thật. PowerShell chặn thì gọi `npm.cmd`. Báo thiếu trình duyệt thì chạy `npx.cmd playwright install chromium webkit` một lần (Long đã đồng ý).
 22. Mở app ở 390 × 844 rồi 360 × 780. Làm từng dòng của phiếu và mục "Đạt khi". Đặt từng màn cạnh `mau/man-hinh/`.
 23. Thử cách dùng sai: bấm liên tục, kéo ra ngoài màn hình, chữ thật dài, bỏ trống, tắt mạng giữa chừng, ảnh hỏng, quay lại rồi đi tới, mở hai cảnh liền nhau.
 24. Ghi `bao-cao/dot-N/kiem-thu.md`, lỗi nặng đứng trước. Mỗi lỗi: màn nào, các bước gặp lại, thấy gì, đáng ra phải sao, mức nặng, vừa hoặc nhẹ, ảnh chụp để cùng thư mục. Không có lỗi thì ghi đã thử những gì.

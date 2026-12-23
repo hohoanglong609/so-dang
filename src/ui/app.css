@@ -274,7 +274,7 @@ button {
 }
 .chips button {
   flex: none;
-  min-height: 40px;
+  min-height: 44px;
   padding: 4px 14px;
   border: 1.5px solid var(--line);
   border-radius: 99px;
@@ -941,7 +941,7 @@ button {
   pointer-events: auto;
 }
 .editor .switch button {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 12px;
   border: 0;
   border-radius: 99px;
@@ -952,7 +952,7 @@ button {
   white-space: nowrap;
 }
 .editor .switch .zoom {
-  min-width: 42px;
+  min-width: 44px;
   padding: 0 6px;
 }
 @media (max-width: 379px) {
@@ -960,8 +960,8 @@ button {
     padding: 0 9px;
   }
   .editor .switch .zoom {
-    min-width: 40px;
-    padding: 0 4px;
+    min-width: 44px;
+    padding: 0 2px;
   }
 }
 .editor .switch button[aria-pressed='true'] {

@@ -16,6 +16,7 @@ function saiDang(d) {
   if (Math.abs(p.xoay ?? 0) > 100) return ['Đừng quay hẳn lưng về máy', 'Không thấy mặt thì không biết là ai.']
   if (d.posture === 'ngoi') return ['Đừng ngồi thẳng đơ, gối chĩa vào máy', 'Đùi ngắn lại, người trông cứng.']
   if (d.posture === 'ngoi_thap') return ['Đừng ngồi quay thẳng vào máy', 'Hai gối dang ra che mất người.']
+  if (d.people === 2 && /cách nhau/.test(d.model[0].place)) return ['Đừng đứng thẳng đơ, hai chân đều nhau', 'Người trông cứng và to ngang.']
   if (d.people === 2) return ['Đừng đứng tách nhau ra', 'Khoảng trống ở giữa làm hai người trông xa lạ.']
   if (d.people === 3) return ['Đừng đứng dàn hàng, tay buông thõng', 'Trông như ảnh điểm danh.']
   return ['Đừng đứng thẳng đơ, hai chân đều nhau', 'Người trông cứng và to ngang.']

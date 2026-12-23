@@ -4,7 +4,7 @@ import { CAO_MAY } from './dang.js'
 import { BUOC, tiLe } from './tinh-khung.js'
 import { M, datTem, doChup, kep, nhan, temAnh, veCanh, veChoDung, veDuoi } from './hinh.js'
 import { manHinh, soanChup } from './chi-dan.js'
-import { cachTheo, canhVach, catBen, catDuoi, kepKhung, khungTheo, mocNguoi, zoomHop } from './khung-rieng.js'
+import { cachTheo, canhVach, catBen, catDuoi, chotKhung, kepKhung, khungTheo, mocNguoi, zoomHop } from './khung-rieng.js'
 const { abs, max, min, round, hypot } = Math
 const TREN = 60 // chừa chỗ cho hàng nút phía trên, không để nút che mép khung
 export const MUC_CAO = ['ngang_mat', 'ngang_nguc', 'ngang_hong', 'ngang_goi']
@@ -201,25 +201,24 @@ export function moChinhChup({ anh, cho }) {
   // Thả tay: khung nằm đúng một mốc dạy được bằng lời, và không cắt ngang khớp nào
   function chot(giuNhac) {
     if (!S.may.khung) return
-    hut(0.034, 0.05)
+    // Đang ở cột nào gần thì vào đúng cột đó
+    const k = S.may.khung,
+      cot = [1 / 3, 1 / 2, 2 / 3].find((f) => abs(k.u - f) < 0.034)
+    if (cot) k.u = cot
+    nho = null
     S.hit = null
-    const c = catDuoi(Q())
     S.nhac = null
-    if (c.khop) {
-      const q = Q(),
-        k = S.may.khung,
-        cao = (c.toi - q.mat.y) / (1 - k.v) / q.mat.km
-      if (cao > 0.36) {
-        S.may.khung = { ...k, cao: kep(cao, ...gioiHan()) }
-        nho = null
+    const r = chotKhung(Q(), gioiHan())
+    if (r) {
+      S.may.khung = { ...k, cao: r.cao, v: r.v }
+      if (r.tranh && !giuNhac)
         S.nhac = {
           goi: 'Đã nhích khung để không cắt ngang gối',
           co_chan: 'Đã nhích khung cho đủ bàn chân',
           co: 'Đã nhích khung để không cắt ngang cổ',
-        }[c.ten]
-      }
+        }[r.tranh]
     }
-    if (giuNhac) S.nhac = null
+    nho = null
   }
   const bo = () => {
     if (keo) [S.may, S.ben] = JSON.parse(keo.truoc)
@@ -236,11 +235,13 @@ export function moChinhChup({ anh, cho }) {
     f()
     nho = null
   }
-  // Đổi cỡ thì giữ cột người dùng đã đặt
+  // Đổi cỡ thì giữ cột người dùng đã đặt. Kéo lệch khỏi cột thì lấy cột gần nhất, không quay về cột bấm hôm trước
   const datCo = (co) =>
     lenh(() => {
-      const c = S.may.khung && cotGan(S.may.khung.u)
-      if (c) S.ben = c
+      if (S.may.khung) {
+        const u = S.may.khung.u
+        S.ben = u < 5 / 12 ? 'trai' : u > 7 / 12 ? 'phai' : 'giua'
+      }
       dat({ co, khung: undefined, zoom: undefined })
     })
   const datBen = (ben) =>

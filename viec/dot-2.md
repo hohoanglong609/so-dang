@@ -14,7 +14,7 @@
 
 **File:** `src/app/screens/HomeScreen.tsx`, `NewSceneScreen.tsx`, `WaitScreen.tsx`, `src/app/analyze-scene.ts`, `e2e/new-scene.spec.ts`, `tests/analyze-scene.test.ts`.
 
-Khóa AI, model và lựa chọn riêng tư đọc qua `src/data/settings.ts`, khuôn `Settings` ở phần F.
+Khóa AI, model và lựa chọn riêng tư đọc qua `src/data/settings.ts`, khuôn `Settings` ở phần F. Gọi `analyzeScene` với `models: askOrder(settings.aiModel)`. `onSkip` báo lúc đổi model: chữ ở màn Chờ đổi thành "AI này đang bận, đang hỏi AI khác", không hiện tên model.
 
 ```ts
 // src/app/analyze-scene.ts: nối ảnh, AI, phần bù và cơ sở dữ liệu
@@ -26,7 +26,7 @@ useRules(sceneId: string): Promise<void>
 - [ ] Cảnh mới theo mẫu `03`: mở bộ chọn ảnh của iPhone với `multiple`, tối đa 5 tấm, chạm một tấm để đổi hoặc xóa, giữ thứ tự chọn. Nhãn dưới ô: "Chính diện", "Chếch một bên", "Lùi ra xa", "Góc khác", "Góc khác". Nút chính tắt khi chưa có ảnh. Đang đọc ảnh thì ô hiện vòng quay.
 - [ ] Hỏi riêng tư ở lần gửi đầu tiên. Không đồng ý thì dùng gợi ý không cần AI.
 - [ ] Chờ AI theo mẫu `04`, đủ các nhánh ở SPEC mục 4. Rời màn thì việc vẫn chạy, quay lại thấy đúng trạng thái.
-- [ ] `e2e/new-scene.spec.ts` chặn mạng và trả lời giả bằng `mau/ket-qua-ai-mau.json` với ba ảnh `public/canh-mau/pho-*.jpg`: đi từ trang Cảnh tới bài Cách chụp của cả 5 chỗ. Lặp lại với 429, khóa sai, mất mạng, sai khuôn, quá giờ, bấm "Không chờ" rồi AI về sau.
+- [ ] `e2e/new-scene.spec.ts` chặn mạng và trả lời giả bằng `mau/ket-qua-ai-mau.json` với ba ảnh `public/canh-mau/pho-*.jpg`: đi từ trang Cảnh tới bài Cách chụp của cả 5 chỗ. Lặp lại với model đầu báo 503 rồi model sau trả lời, mọi model đều 429, khóa sai, mất mạng, sai khuôn, quá giờ, bấm "Không chờ" rồi AI về sau.
 
 ## Phần E: thư viện và chọn nhanh
 
@@ -51,7 +51,7 @@ filterPoses(poses: readonly Pose[], states: PoseState[], f: LibraryFilter): Pose
 rememberPlace(url: string, now?: number): void
 placeToRestore(now?: number): string | null          // trong 2 giờ và không phải trang Cảnh
 recordError(message: string, where: string): void     // giữ 20 lỗi mới nhất, che khóa AI bằng ***
-interface Settings { aiKey: string; aiModel: string; aiConsentAt?: string; autoPlay: boolean; lastExportAt?: string }
+interface Settings { aiKey: string; aiModel: string /* mặc định AUTO trong src/ai/models.ts */; aiConsentAt?: string; autoPlay: boolean; lastExportAt?: string }
 ```
 
 - [ ] Cài đặt, Kiểm tra máy, Cách cài app theo SPEC mục 10 và 11. Màn cách cài app chỉ hiện khi mở bằng Safari trên iPhone mà chưa cài: "Bấm nút Chia sẻ, chọn Thêm vào Màn hình chính, rồi mở app từ màn hình chính. Dữ liệu trong Safari không chuyển sang app."

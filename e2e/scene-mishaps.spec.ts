@@ -216,6 +216,8 @@ test('đổi hình bằng bàn phím thì vẫn đứng ở nút vừa bấm', a
   for (const name of ['Tạo dáng', 'Cách chụp', 'Chọn chỗ']) {
     await button(page, name).focus()
     await page.keyboard.press('Enter')
+    // Chờ hình đổi xong: sang nút kế trước lúc đó thì nút ấy bị gỡ cùng nhóm cũ, bàn phím quay về nút vừa bấm
+    await expect(button(page, name)).toHaveAttribute('aria-pressed', 'true')
     if (name !== 'Chọn chỗ') await expect(steps(page).first()).toBeVisible()
     await expect(button(page, name)).toBeFocused()
   }

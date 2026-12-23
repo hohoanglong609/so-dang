@@ -44,7 +44,7 @@ Với mỗi chỗ:
 - facing: người mẫu nên nhìn về phía nào theo ảnh, "trai", "phai" hay "may" (nhìn vào máy). Chọn phía có nguồn sáng hoặc có khoảng trống.
 - light: nguồn sáng chính ở phía nào theo ảnh: "trai", "phai", "truoc" (sau lưng người chụp), "sau" (sau lưng người mẫu), "deu" (sáng đều).
 - stand: chỉ chỗ cho người mẫu, tối đa 60 ký tự, lấy đồ vật làm mốc, không dùng chữ "trái", "phải".
-- camera: người chụp đứng đâu, tối đa 60 ký tự, lấy đồ vật làm mốc.
+- camera: người chụp đứng đâu, tối đa 60 ký tự, lấy đồ vật làm mốc. Không viết "lùi", "tiến", không ghi số bước hay số mét: app tự tính khoảng cách.
 - why: vì sao chỗ này đẹp, tối đa 90 ký tự, nói cụ thể về nền, sáng hoặc đường nét.
 - clean: tối đa 2 đồ vật nằm gần người mẫu nên dọn đi hoặc né, kèm box_2d. Không có thì để mảng rỗng.
 

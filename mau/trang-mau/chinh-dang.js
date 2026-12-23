@@ -1483,12 +1483,42 @@ const PHAN_LOI = [
   ['hands', 'tay', (p, do_) => taTay(p, do_)],
   ['face', 'mat', (p) => taMat(p)],
 ]
+// Dáng nhóm bị kéo ra xa nhau hơn dáng gốc: nói khoảng cách thật, bỏ các câu còn bảo chạm vai, khoác vai
+export function cachNhau(nguoi, goc) {
+  if (nguoi.length < 2) return null
+  const thu = goc.map((_, i) => i).sort((a, b) => (goc[a].x ?? 0) - (goc[b].x ?? 0)),
+    xa = (ds, a, b) => hypot((ds[a].x ?? 0) - (ds[b].x ?? 0), (ds[a].z ?? 0) - (ds[b].z ?? 0))
+  let tot = null
+  for (let i = 1; i < thu.length; i++) {
+    const m = xa(nguoi, thu[i - 1], thu[i]),
+      them = m - xa(goc, thu[i - 1], thu[i])
+    if (them > 0.07 && (!tot || m > tot)) tot = m
+  }
+  if (tot == null) return null
+  const ho = tot - 0.36 // trừ bề ngang hai nửa vai
+  return ho < 0.1 ? null : ho < 0.3 ? 'một gang tay' : ho < 0.6 ? 'nửa bước' : 'một bước'
+}
+const GAN_NHAU = { body: /nhau|vai người|chạm vai|chạm lưng/i, hands: /nhau|khoác|vai bạn/i, face: /chạm|chụm/i }
 export function loiMoi(nguoi, goc, loi, do_) {
-  const doi = nguoi.map((p, i) => daDoi(p, goc[i])),
-    chung = loi.length < nguoi.length
-  if (!doi.some((d) => Object.values(d).some(Boolean))) return loi.map((m) => ({ ...m }))
+  const xa = cachNhau(nguoi, goc),
+    doi = nguoi.map((p, i) => {
+      const d = daDoi(p, goc[i]),
+        m = loi[min(i, loi.length - 1)]
+      return xa ? { ...d, tay: d.tay || GAN_NHAU.hands.test(m.hands), mat: d.mat || GAN_NHAU.face.test(m.face) } : d
+    }),
+    chung = loi.length < nguoi.length,
+    raXa = (m, i) => {
+      if (!xa) return m
+      const dong = /^Đi|đi về/.test(m.place) ? 'Đi' : ngoi(nguoi[i]) ? 'Ngồi' : 'Đứng'
+      return {
+        ...m,
+        place: /bậc/.test(m.place) ? m.place : `${dong} cách nhau ${xa}`,
+        body: GAN_NHAU.body.test(m.body) ? `Giữ khoảng cách ${xa}, thả lỏng vai` : m.body,
+      }
+    }
+  if (!doi.some((d) => Object.values(d).some(Boolean))) return loi.map((m, i) => raXa({ ...m }, i))
   return nguoi.map((p, i) => {
-    const m = { ...loi[min(i, loi.length - 1)] }
+    const m = raXa({ ...loi[min(i, loi.length - 1)] }, i)
     if (chung) m.who = `Người ${i + 1}`
     for (const [cau, phan, ta] of PHAN_LOI) if (chung ? doi.some((d) => d[phan]) : doi[i][phan]) m[cau] = ta(p, do_)
     return m

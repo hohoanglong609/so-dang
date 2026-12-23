@@ -76,6 +76,43 @@ export function canhVach(moc, k, chi = null) {
     }
   return tot
 }
+// Dời khung lên xuống để một mốc trên người nằm đúng vạch, mà mép dưới không cắt ngang khớp nào. Trả về khung gần chỗ người dùng thả nhất.
+// Không cách nào vừa đúng vạch vừa tránh khớp ở cỡ này thì đổi cỡ một chút quanh đúng mốc đó
+export function chotKhung(Q, kep_) {
+  const k = Q.khung,
+    { y: my, km } = Q.mat,
+    thu = (y, h) => ({ v: (my - y) / h, cao: h / km }),
+    hop = (y, h) => {
+      const f = thu(y, h)
+      return f.v >= 0.02 && f.v <= 0.96 && h >= kep_[0] * km - 1e-6 && h <= kep_[1] * km + 1e-6
+    },
+    cat = (y, h) => catDuoi({ ...Q, khung: { ...k, y, h } })
+  let tot = null
+  for (const m of mocNguoi(Q))
+    for (const v of VACH) {
+      if (v.id === 'day' && m.id !== 'chan') continue
+      const uu =
+        (m.id === 'may_' && v.id === 'tren') || (m.id === 'chan' && v.id === 'day')
+          ? 0
+          : m.id === 'may_' || m.id === 'vai' || m.id === 'chan'
+            ? 0.012
+            : 0.02
+      let h = k.h,
+        y = m.y - v.f * h,
+        c = cat(y, h)
+      const dau = c.khop ? c.ten : null
+      for (let i = 0; i < 3 && c.khop; i++) {
+        h = (c.toi - m.y) / (1 - v.f) + 0.004 * km
+        y = m.y - v.f * h
+        if (!(h > 0)) break
+        c = cat(y, h)
+      }
+      if (c.khop || !hop(y, h)) continue
+      const gia = abs(y - k.y) / k.h + abs(y + h - k.y - k.h) / k.h + uu
+      if (!tot || gia < tot.gia) tot = { ...thu(y, h), gia, tranh: dau }
+    }
+  return tot
+}
 // Mép dưới của khung cắt ngang chỗ nào. khop: cắt đúng khớp, nhìn như bị cụt
 export function catDuoi(Q) {
   const k = Q.khung,

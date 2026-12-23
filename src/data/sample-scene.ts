@@ -41,7 +41,7 @@ export const sampleScene = {
     }),
     shot(2, 'dung-ngua-mat-don-nang', 0.379, 0.82, {
       stand: 'Đứng giữa sân lát đá, cách tường ba bước',
-      camera: 'Lùi ra hết sân, quay thẳng vào nhà',
+      camera: 'Đứng ngoài sân, quay thẳng vào nhà',
       why: 'Thấy trọn giàn hoa, đèn lồng và cửa gỗ trong một tấm.',
     }),
   ],

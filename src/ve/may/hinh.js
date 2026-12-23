@@ -4,7 +4,7 @@ import { DANG, CHUP, CAO_MAY } from './dang.js'
 import { THU_VIEN } from './du-lieu.js'
 import { benHop } from './bo-cuc.js'
 import { tiLe, caoCamBien, caoMay, khungCaoM, cachDung, diMayBuoc, BUOC } from './tinh-khung.js'
-import { dangRieng } from './khung-rieng.js'
+import { catDuoi, dangRieng } from './khung-rieng.js'
 
 export const CHU = "'Be Vietnam Pro', system-ui, sans-serif"
 export const M = { nen: '#10202F', khung: '#FFD34D', nhan: '#A63D60', nhat: '#FBE6EC', muc: '#2B2328', don: '#FF6B5E', sang: '#FFF3C4' }
@@ -69,7 +69,12 @@ export function layDang(id, lat = false, tho = 1) {
 export const daCo = (id, lat = false, tho = 1) => kho.has(id + (lat ? '|lat' : '') + '|' + tho)
 
 /* ---------- Tem: người mẫu đã vẽ sẵn thành một miếng ảnh trong suốt ---------- */
-export function tem(D, may, bien, { kieu = 'mau', do_ = false, phan = null, net = 2.2, them = [], net2 = 1.6, gioiHan = 2.6e6, nhe = false } = {}) {
+export function tem(
+  D,
+  may,
+  bien,
+  { kieu = 'mau', do_ = false, phan = null, net = 2.2, them = [], net2 = 1.6, gioiHan = 2.6e6, nhe = false, vien = null } = {},
+) {
   // nhe: đang kéo, vẽ ít điểm ảnh cho kịp tay
   let x0 = 1e9,
     y0 = 1e9,
@@ -111,11 +116,40 @@ export function tem(D, may, bien, { kieu = 'mau', do_ = false, phan = null, net 
     b = m2(0, 1, 0),
     pm = abs(a[1] - b[1])
   tachNet(R, max(2, pm * 0.02), 0.5, nhe)
+  if (vien) toVien(R, vien.r * S, vien.mau)
   const c = giay(W, H),
     x = c.getContext('2d')
   x.putImageData(new ImageData(R.C, W, H), 0, 0)
   for (const n of nhom) if (n.M) veMat(x, R, n.M, m2, phan && phan !== 'mat' ? TUONG : n.mau)
   return { c, x: x0, y: y0, w, h, S }
+}
+// Viền vẽ thẳng vào điểm ảnh: đang kéo thì đỡ phải in chồng tám lần
+function toVien({ Z, C, W, H }, r, mau) {
+  const c = [1, 3, 5].map((i) => parseInt((mau.length < 7 ? mau.replace(/[0-9a-f]/gi, '$&$&') : mau).slice(i, i + 2), 16)),
+    n = ceil(r + 0.5),
+    ds = []
+  for (let j = -n; j <= n; j++)
+    for (let i = -n; i <= n; i++) {
+      const a = kep(r + 0.5 - Math.hypot(i, j), 0, 1)
+      if (a > 0 && (i || j)) ds.push([i, j, round(a * 255)])
+    }
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const o = y * W + x
+      if (Z[o] > 1e8) continue
+      if (x && x < W - 1 && y && y < H - 1 && Z[o - 1] < 1e8 && Z[o + 1] < 1e8 && Z[o - W] < 1e8 && Z[o + W] < 1e8) continue
+      for (const [i, j, a] of ds) {
+        const p = x + i,
+          q = y + j
+        if (p < 0 || q < 0 || p >= W || q >= H) continue
+        const k = q * W + p
+        if (Z[k] < 1e8 || C[k * 4 + 3] >= a) continue
+        C[k * 4] = c[0]
+        C[k * 4 + 1] = c[1]
+        C[k * 4 + 2] = c[2]
+        C[k * 4 + 3] = a
+      }
+    }
 }
 // Viền trắng quanh người cho nổi trên mọi nền
 export function vienTrang(t, r, mau = '#fff', nhe = false) {
@@ -147,30 +181,54 @@ export function vienTrang(t, r, mau = '#fff', nhe = false) {
   y.fillRect(0, 0, w, h)
   const x = g.getContext('2d')
   x.imageSmoothingQuality = 'high'
-  for (let i = 0; i < 20; i++) x.drawImage(a, cos((i * PI) / 10) * r, sin((i * PI) / 10) * r)
+  const v = r < 6 ? 12 : 20
+  for (let i = 0; i < v; i++) x.drawImage(a, cos((i * 2 * PI) / v) * r, sin((i * 2 * PI) / v) * r)
   x.drawImage(t.c, 0, 0, w, h)
   return { ...t, c: g, S: 1 }
 }
 // Bóng áp đất: ép phần thấp của người xuống mặt sàn (hoặc mặt ghế) rồi làm mờ
+const khoThap = new WeakMap(),
+  khoDay = new WeakMap()
+function phanThap(m, cao, day) {
+  let k = khoThap.get(m)
+  if (!k) khoThap.set(m, (k = new Map()))
+  const ma = cao + '|' + day
+  if (k.has(ma)) return k.get(ma)
+  const n = m.P.length / 3,
+    so = new Int32Array(n).fill(-1),
+    P = [],
+    T = [],
+    thap = (i) => m.P[i * 3 + 1] < cao + day,
+    lay = (i) => {
+      if (so[i] < 0) {
+        so[i] = P.length / 3
+        P.push(m.P[i * 3], cao, m.P[i * 3 + 2])
+      }
+      return so[i]
+    }
+  for (let i = 0; i < m.T.length; i += 3)
+    if (thap(m.T[i]) && thap(m.T[i + 1]) && thap(m.T[i + 2])) T.push(lay(m.T[i]), lay(m.T[i + 1]), lay(m.T[i + 2]))
+  const kq = T.length
+    ? { ...m, P: new Float32Array(P), N: new Float32Array(P.length), A: new Float32Array(P.length / 3).fill(1), T: new Uint32Array(T) }
+    : null
+  k.set(ma, kq)
+  return kq
+}
 export function bongDat(D, may, cao = 0, day = 0.24, loc = null) {
   const L = []
   for (const n of D.nguoi)
     for (const m of n.L) {
       if (loc && !loc(m)) continue
-      const P = m.P.slice()
-      for (let i = 1; i < P.length; i += 3) P[i] = P[i] < cao + day ? cao : -99
-      const T = []
-      for (let i = 0; i < m.T.length; i += 3)
-        if (P[m.T[i] * 3 + 1] > -9 && P[m.T[i + 1] * 3 + 1] > -9 && P[m.T[i + 2] * 3 + 1] > -9) T.push(m.T[i], m.T[i + 1], m.T[i + 2])
-      if (T.length) L.push({ ...m, P, T: new Uint32Array(T) })
+      const p = phanThap(m, cao, day)
+      if (p) L.push(p)
     }
   let x0 = 1e9,
     y0 = 1e9,
     x1 = -1e9,
     y1 = -1e9
   for (const m of L)
-    for (const i of m.T) {
-      const q = may(m.P[i * 3], cao, m.P[i * 3 + 2])
+    for (let i = 0; i < m.P.length; i += 3) {
+      const q = may(m.P[i], cao, m.P[i + 2])
       x0 = min(x0, q[0])
       x1 = max(x1, q[0])
       y0 = min(y0, q[1])
@@ -226,6 +284,11 @@ function lamMo(A, W, H, r) {
 }
 // Ngồi bậc thềm: mỗi bàn chân một bóng, nằm đúng trên bậc nó đang đặt. Hai chân cùng một mặt sàn thì chung một bóng
 const thapNhat = (n, s = null) => {
+  let k = khoDay.get(n)
+  if (!k) khoDay.set(n, (k = {}))
+  return (k[s ?? 'ca'] ??= timDay(n, s))
+}
+const timDay = (n, s) => {
   let y = 9
   for (const m of n.L) if (!s || (m.ben === s && (m.mau === 'de' || m.mau === 'giay'))) for (let i = 1; i < m.P.length; i += 3) y = min(y, m.P[i])
   return max(0, y)
@@ -309,30 +372,51 @@ export function doChup(anh, chup) {
     }
   }
   if (g.framing === 'toan_than') cao = max(cao, ((b[3] - my) / (2 / 3)) * 1.05, (my - b[1]) * 3 * 1.05, (b[2] - b[0]) / 0.9 / a)
-  const caoDung = cao
-  if (g.framing === 'canh_rong') cao = min(cao, anh.h, anh.w / a) // rộng nhất là cả tấm ảnh cảnh, còn khoảng cách vẫn tính theo khung đúng
-  const ben = chup.ben ?? benHop(d, chup),
-    rong = cao * a,
-    cot = { giua: 0.5, trai: 1 / 3, phai: 2 / 3 }[ben]
-  let x = mx - rong * cot,
-    y = g.framing === 'canh_rong' ? b[3] - cao * 0.88 : my - cao / 3
-  if (g.framing === 'toan_than') {
-    x = min(x, b[0] - rong * 0.04)
-    x = max(x, b[2] + rong * 0.04 - rong)
-  }
-  // nửa người mà tay đưa ra thì nhích khung cho đủ bàn tay, không để mép ảnh cắt ngang cổ tay
+  const cot = { giua: 0.5, trai: 1 / 3, phai: 2 / 3 }[chup.ben ?? benHop(d, chup)]
+  let rongThem = false
+  // Đứng đúng cột đã chọn mà bàn tay hay một bên người thò ra ngoài khung thì lùi thêm cho đủ, không dời người khỏi cột. Phải lùi quá xa mới chịu dời
+  const canRong = (a0, a1, le) => max((mx - a0) / (cot - le), (a1 - mx) / (1 - cot - le)) / a
+  let tay = null
   if (g.framing === 'nua_nguoi' && d.people === 1) {
     const t = ['L', 'R']
         .map((s) => D.nguoi[0].J['tay' + s])
         .filter((v) => v[1] > D.mat.y - 0.62)
         .map((v) => C.may(...v)[0]),
       l = 0.12 * km
-    if (t.length) {
-      const a0 = min(...t) - l,
-        a1 = max(...t) + l
-      if (a1 - a0 < rong) x = kep(x, a1 - rong, a0)
+    if (t.length) tay = [min(...t) - l, max(...t) + l]
+  }
+  if (tay || g.framing === 'toan_than') {
+    const can = (tay ? canRong(tay[0], tay[1], 0) : canRong(b[0], b[2], 0.04)) * 1.001,
+      cu = cao,
+      tran = cu * (d.posture === 'ngoi_thap' ? 2 : 1.5)
+    if (can > cu) {
+      const cat = (h) => tay && catDuoi({ d, D, C, khung: { x: 0, y: my - h / 3, w: h * a, h }, mat: { x: mx, y: my, km }, bao: b }).khop,
+        vua = min(can, tay ? tran : cu * 1.35)
+      let h = vua
+      while (h <= tran && cat(h)) h += cu * 0.02
+      if (h > tran) {
+        h = vua
+        while (h > cu && cat(h)) h -= cu * 0.02
+      }
+      if (h > cu) {
+        cao = h
+        rongThem = true
+      }
     }
   }
+  const caoDung = cao
+  if (g.framing === 'canh_rong') cao = min(cao, anh.h, anh.w / a) // rộng nhất là cả tấm ảnh cảnh, còn khoảng cách vẫn tính theo khung đúng
+  const ben = chup.ben ?? benHop(d, chup),
+    rong = cao * a
+  let x = mx - rong * cot,
+    y = g.framing === 'canh_rong' ? b[3] - cao * 0.88 : my - cao / 3
+  if (rongThem && !tay) y = min(y, b[3] - 0.94 * cao) // lùi thêm thì chân vẫn sát mép dưới như bài nói
+  if (g.framing === 'toan_than') {
+    x = min(x, b[0] - rong * 0.04)
+    x = max(x, b[2] + rong * 0.04 - rong)
+  }
+  // nửa người mà tay đưa ra thì nhích khung cho đủ bàn tay, không để mép ảnh cắt ngang cổ tay
+  if (tay && tay[1] - tay[0] < rong) x = kep(x, tay[1] - rong, tay[0])
   // Lấn ra ngoài tấm ảnh cảnh chưa tới một phần mười khung thì thôi, vì ngoài đời cảnh vẫn còn đó; giữ khung đúng vạch mà bài sẽ nói. Cảnh rộng thì dời vào cho thấy trọn cảnh thật
   const lan = (v, c, m) => max(-v, v + c - m, 0),
     nhe = (v, c, m) => c <= m && lan(v, c, m) <= 0.1 * c
@@ -354,6 +438,7 @@ export function doChup(anh, chup) {
     mat: { x: mx, y: my, km },
     bao: b,
     khungM,
+    them: rongThem,
     can,
     di,
     cao: chup.may?.cao ?? caoMay(d),
@@ -897,7 +982,11 @@ export function veChoDung(
   veBong(x, bongDat(D, may), 0.45)
   const nc = layChup(Q.cao),
     dich = { ...nc, L: nc.L.map((m) => ({ ...m, P: m.P.map((v, i) => (i % 3 === 2 ? v + zP : v)) })), M: null }
-  veBong(x, bongDat({ nguoi: [dich] }, may), 0.45)
+  veBong(
+    x,
+    bongDat({ nguoi: [nc] }, (X, Y, Z) => may(X, Y, Z + zP)),
+    0.45,
+  )
   da([mP, G[0], G[3]], 'rgba(255,211,77,.20)')
   da([mP, G[0], G[1]], 'rgba(255,211,77,.12)')
   const dt = hopKhoi([0, yM, zM], doc ? [0.078, 0.158, 0.012] : [0.158, 0.078, 0.012], 'may'),

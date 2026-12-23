@@ -748,10 +748,19 @@ function rieng(G) {
   }
   return kq
 }
-function bocNho(G) {
+// suat: { con, thieu, cu }. Đang kéo mà phần này chưa có lưới đúng, lại đã hết suất của hình này, thì mượn lưới gần nhất của chính nó
+function bocNho(G, suat = null, cho = 0) {
   const L0 = rieng(G),
     khoa = JSON.stringify(L0, (_, v) => (typeof v === 'number' ? Math.round(v * 5e3) : v))
   let L = khoLuoi.get(khoa)
+  if (suat && !L) {
+    const cu = suat.cu.get(cho)
+    if (cu && suat.con <= 0) {
+      suat.thieu = true
+      return dat3(G, cu)
+    }
+    if (cu) suat.con--
+  }
   if (!L) {
     L = bocLuoi(L0)
     const n = L.P.length / 3,
@@ -765,6 +774,10 @@ function bocNho(G) {
     if (khoLuoi.size > 240) khoLuoi.delete(khoLuoi.keys().next().value)
   } else khoLuoi.delete(khoa)
   khoLuoi.set(khoa, L)
+  suat?.cu.set(cho, L)
+  return dat3(G, L)
+}
+function dat3(G, L) {
   const { o, s, u, f } = G.kh,
     m = L.P.length,
     P = new Float32Array(m),
@@ -811,6 +824,15 @@ function khuat(L, Gs, nhap) {
       if (g !== m && l[0] < x1 + e && u[0] > x0 - e && l[1] < y1 + e && u[1] > y0 - e && l[2] < z1 + e && u[2] > z0 - e) gan.push([G, l, u])
     })
     for (let i = 0; i < n; i++) {
+      if (
+        nhap &&
+        i & 1 &&
+        abs(P[i * 3] - P[i * 3 - 3]) + abs(P[i * 3 + 1] - P[i * 3 - 2]) + abs(P[i * 3 + 2] - P[i * 3 - 1]) < 0.022 &&
+        N[i * 3] * N[i * 3 - 3] + N[i * 3 + 1] * N[i * 3 - 2] + N[i * 3 + 2] * N[i * 3 - 1] > 0.9
+      ) {
+        M.A[i] = M.A[i - 1]
+        continue
+      }
       let o = 0
       for (let k = 0; k < 3; k++) {
         const s = TAM[k]
@@ -833,11 +855,11 @@ function khuat(L, Gs, nhap) {
     }
   })
 }
-export function dungNguoi(p, { bodyM = 1.6, toc = 'dai', min_: tho = 1, khop = null, nhap = false } = {}) {
+export function dungNguoi(p, { bodyM = 1.6, toc = 'dai', min_: tho = 1, khop = null, nhap = false, suat = null } = {}) {
   const J = khop ?? dungKhop(p, bodyM),
     Gs = thanhKhoi(J, toc, p, nhap)
   if (tho !== 1) for (const g of Gs) g.h *= tho
-  const L = Gs.map(bocNho)
+  const L = Gs.map((G) => bocNho(G, suat, G.mau + G.bo + (G.ben ?? '')))
   khuat(L, Gs, nhap)
   return { J, L, M: netMat(J) }
 }
@@ -1013,28 +1035,39 @@ export function veLuoi(nhom, may, W, H, { sang = [-0.55, 0.72, 0.62], haiMat = f
         const xa = max(0, Math.ceil(min(x0, x1, x2) - 0.5)),
           xb = min(W - 1, Math.floor(max(x0, x1, x2) - 0.5)),
           ya = max(0, Math.ceil(min(y0, y1, y2) - 0.5)),
-          yb = min(H - 1, Math.floor(max(y0, y1, y2) - 0.5)),
-          iS = 1 / S2
-        for (let y = ya; y <= yb; y++)
-          for (let x = xa; x <= xb; x++) {
-            const px = x + 0.5,
-              py = y + 0.5,
-              w1 = ((px - x0) * (y2 - y0) - (x2 - x0) * (py - y0)) * iS,
-              w2 = ((x1 - x0) * (py - y0) - (px - x0) * (y1 - y0)) * iS,
-              w0 = 1 - w1 - w2
-            if (w0 < -1e-5 || w1 < -1e-5 || w2 < -1e-5) continue
-            const d = w0 * D[a] + w1 * D[b] + w2 * D[c],
-              o = y * W + x
+          yb = min(H - 1, Math.floor(max(y0, y1, y2) - 0.5))
+        if (xa > xb || ya > yb) continue
+        const iS = 1 / S2,
+          ax = (y2 - y0) * iS,
+          ay = (x0 - x2) * iS,
+          bx = (y0 - y1) * iS,
+          by = (x1 - x0) * iS,
+          da = D[a],
+          db = D[b] - da,
+          dc = D[c] - da,
+          sa = S[a],
+          sb = S[b] - sa,
+          sc = S[c] - sa
+        for (let y = ya; y <= yb; y++) {
+          const py = y + 0.5 - y0,
+            dx = xa + 0.5 - x0
+          let w1 = dx * ax + py * ay,
+            w2 = dx * bx + py * by,
+            o = y * W + xa
+          for (let x = xa; x <= xb; x++, o++, w1 += ax, w2 += bx) {
+            if (w1 < -1e-5 || w2 < -1e-5 || w1 + w2 > 1.00001) continue
+            const d = da + w1 * db + w2 * dc
             if (d >= Z[o]) continue
             Z[o] = d
             I[o] = ma
-            const s = (w0 * S[a] + w1 * S[b] + w2 * S[c]) | 0,
+            const s = (sa + w1 * sb + w2 * sc) | 0,
               q = o * 4
             C[q] = lut[s * 3]
             C[q + 1] = lut[s * 3 + 1]
             C[q + 2] = lut[s * 3 + 2]
             C[q + 3] = 255
           }
+        }
       }
     }
   return { Z, C, I, W, H }
@@ -1044,6 +1077,38 @@ export function veLuoi(nhom, may, W, H, { sang = [-0.55, 0.72, 0.62], haiMat = f
 export function tachNet(R, rong, manh = 0.5, nhe = false) {
   const { Z, C, W, H } = R,
     v = []
+  // Ô nào mà cả vùng quanh nó gần như phẳng thì không có mép để tô, bỏ qua cả ô
+  const O = 8,
+    ox = Math.ceil(W / O),
+    oy = Math.ceil(H / O),
+    gan = new Float32Array(ox * oy).fill(1e9),
+    xa = new Float32Array(ox * oy).fill(-1),
+    tam = Math.ceil((rong * 0.8 + 1) / O),
+    bo = new Uint8Array(ox * oy)
+  if (!nhe)
+    for (let y = 0; y < H; y++) {
+      const r = (y >> 3) * ox
+      for (let x = 0; x < W; x++) {
+        const z = Z[y * W + x]
+        if (z > 1e8) continue
+        const b = r + (x >> 3)
+        if (z < gan[b]) gan[b] = z
+        if (z > xa[b]) xa[b] = z
+      }
+    }
+  if (!nhe)
+    for (let j = 0; j < oy; j++)
+      for (let i = 0; i < ox; i++) {
+        const b = j * ox + i
+        if (xa[b] < 0) {
+          bo[b] = 1
+          continue
+        }
+        let g = 1e9
+        for (let q = max(0, j - tam); q <= min(oy - 1, j + tam); q++)
+          for (let p = max(0, i - tam); p <= min(ox - 1, i + tam); p++) if (gan[q * ox + p] < g) g = gan[q * ox + p]
+        if (xa[b] - g <= 0.018) bo[b] = 1
+      }
   for (const [f, w] of nhe
     ? [[0.5, 1.7]]
     : [
@@ -1057,6 +1122,10 @@ export function tachNet(R, rong, manh = 0.5, nhe = false) {
   const g = max(1, Math.round(rong * 0.5))
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
+      if (bo[(y >> 3) * ox + (x >> 3)]) {
+        x |= 7
+        continue
+      }
       const o = y * W + x,
         z = Z[o]
       if (z > 1e8) continue

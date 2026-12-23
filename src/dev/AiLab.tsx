@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import sampleAnswer from '../../mau/ket-qua-ai-mau.json'
 import { analyzeScene, failText, type FailReason } from '../ai/analyze'
+import { askOrder, AUTO, MODELS } from '../ai/models'
 import { placeShot, readResult, type AiScene, type AiShot } from '../ai/read-result'
 import { groupByPhoto } from '../core/group-shots'
 import { newId } from '../core/id'
@@ -14,12 +15,14 @@ import { poseById, poses, type Light, type OverviewPhoto, type People, type Spot
 import {
   addFail,
   addScene,
+  ALL_MODELS,
   closeScene,
   EMPTY,
   exportTable,
   gradeSpot,
   loadTable,
   NEED_SCENES,
+  overall,
   photoSet,
   SAMPLE_ID,
   SAMPLE_MODEL,
@@ -30,7 +33,6 @@ import {
   type SceneGrade,
 } from './grades'
 
-const MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-robotics-er-2-preview']
 const MAX_PHOTOS = 5
 const KEY_PLACE = 'so-dang.khoa-ai-thu'
 const AGREED_PLACE = 'so-dang.dong-y-gui-anh-thu'
@@ -45,7 +47,7 @@ const LIGHTS: Record<Light, string> = {
 const NEXT: Record<FailReason, string> = {
   no_key: 'Dán khóa vào ô Khóa AI, hoặc bấm "Dùng kết quả mẫu" để thử không cần khóa.',
   bad_key: 'Xem lại khóa trong AI Studio rồi hỏi lại.',
-  quota: 'Đợi một lát rồi hỏi lại, hoặc đổi model.',
+  quota: 'Đợi chừng 10 phút rồi hỏi lại, hoặc để Model ở "Tự chọn".',
   timeout: 'Hỏi lại, hoặc đổi model.',
   network: 'Có mạng rồi thì hỏi lại.',
   bad_result: 'Hỏi lại, hoặc đổi model.',
@@ -61,7 +63,7 @@ const FAIL_NAMES: Record<FailReason, string> = {
   cancelled: 'tự dừng',
 }
 const seconds = (ms: number) => (ms / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })
-const modelName = (m: string) => (m === SAMPLE_MODEL ? 'Kết quả mẫu' : m)
+const modelName = (m: string) => (m === SAMPLE_MODEL ? 'Kết quả mẫu' : m === ALL_MODELS ? 'Cộng các model' : m)
 const rest = () => new Promise<void>((r) => setTimeout(r, 20))
 
 interface LabPhoto {
@@ -147,8 +149,8 @@ export function AiLab() {
   const [photos, setPhotos] = useState<LabPhoto[]>([]),
     [notice, setNotice] = useState(''),
     [people, setPeople] = useState<People>(1),
-    [note, setNote] = useState(''),
-    [model, setModel] = useState(MODELS[0]!),
+    [remark, setRemark] = useState(''),
+    [model, setModel] = useState<string>(AUTO),
     [key, setKey] = useState(() => recall(KEY_PLACE, () => sessionStorage)),
     [agreed, setAgreed] = useState(() => recall(AGREED_PLACE, () => localStorage) !== ''),
     [confirming, setConfirming] = useState(false),
@@ -269,21 +271,35 @@ export function AiLab() {
     }
     const alive = start('Đang hỏi AI', Date.now()),
       control = (asking.current = new AbortController()),
-      failed = (reason: FailReason, detail: string) => {
-        update((t) => addFail(t, { at: new Date().toISOString(), model, reason, detail }))
+      note = (model: string, reason: FailReason, detail: string) => update((t) => addFail(t, { at: new Date().toISOString(), model, reason, detail })),
+      models = askOrder(model),
+      failed = (by: string, reason: FailReason, detail: string) => {
+        note(by, reason, detail)
         setWork(null)
-        setTrouble({ text: tell(reason), detail })
+        setTrouble({ text: tell(reason, models.length), detail })
       }
     setResult(null)
     try {
       const sent = await Promise.all(photos.map(async (p) => ({ base64: await toBase64(p.small) }))),
-        r = await analyzeScene({ apiKey: key, model, photos: sent, people, note, poses }, { signal: control.signal })
+        r = await analyzeScene(
+          { apiKey: key, models, photos: sent, people, note: remark, poses },
+          {
+            signal: control.signal,
+            // Ở đây cần có câu trả lời để chấm, nên chờ lâu hơn ngoài đời
+            timeoutMs: models.length > 1 ? 180_000 : undefined,
+            onSkip: (s) => {
+              if (!alive()) return
+              note(s.model, s.reason, s.detail)
+              setWork((w) => w && { ...w, text: `${s.model} chưa trả lời được. Đang hỏi ${s.next}` })
+            },
+          },
+        )
       if (!alive()) return
-      if (!r.ok) return failed(r.reason, r.detail)
+      if (!r.ok) return failed(r.model, r.reason, r.detail)
       const set = photoSet(await Promise.all(photos.map((p) => p.small.arrayBuffer())))
-      await show(() => alive() && !control.signal.aborted, r.scene, photos, { id: newId(), set, model, people, ms: r.ms })
+      await show(() => alive() && !control.signal.aborted, r.scene, photos, { id: newId(), set, model: r.model, people, ms: r.ms })
       // AI đã trả lời nhưng người chấm dừng lúc đang đặt người: không có gì để chấm, phải nói ra
-      if (alive() && control.signal.aborted) failed('cancelled', '')
+      if (alive() && control.signal.aborted) failed(r.model, 'cancelled', '')
     } catch {
       broken(alive, 'Không vẽ được cảnh này. Chọn lại ảnh rồi thử lần nữa.')
     } finally {
@@ -367,11 +383,12 @@ export function AiLab() {
       </div>
       <label style={{ marginTop: 16 }}>
         <h3>Ghi chú</h3>
-        <input className="field" style={{ marginTop: 6 }} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Không ghi cũng được" />
+        <input className="field" style={{ marginTop: 6 }} value={remark} onChange={(e) => setRemark(e.target.value)} placeholder="Không ghi cũng được" />
       </label>
       <label style={{ marginTop: 16 }}>
         <h3>Model</h3>
         <select className="field" style={{ marginTop: 6, fontFamily: 'inherit' }} value={model} onChange={(e) => setModel(e.target.value)}>
+          <option value={AUTO}>Tự chọn: model nào rảnh thì hỏi</option>
           {MODELS.map((m) => (
             <option key={m}>{m}</option>
           ))}
@@ -454,7 +471,7 @@ export function AiLab() {
   )
 }
 /** Câu lỗi trong SPEC, thay "Đang gợi ý từ thư viện" bằng việc làm tiếp ở trang này */
-const tell = (r: FailReason) => `${failText(r).replace(' Đang gợi ý từ thư viện.', '')} ${NEXT[r]}`
+const tell = (r: FailReason, asked = 1) => `${failText(r).replace(' Đang gợi ý từ thư viện.', '')} ${r === 'quota' && asked > 1 ? `Đã hỏi cả ${asked} model đều vậy. Đợi chừng 10 phút rồi hỏi lại.` : NEXT[r]}`
 
 function Elapsed({ since }: { since: number }) {
   const [now, setNow] = useState(Date.now)
@@ -583,15 +600,17 @@ function NoneGood({ graded, onClose }: { graded: boolean; onClose: () => void })
 /* ---------- Bảng chấm ---------- */
 function Totals({ table, stored, onDelete }: { table: GradeTable; stored: boolean; onDelete: () => void }) {
   const [sure, setSure] = useState(false),
-    totals = summarize(table)
+    totals = summarize(table),
+    all = overall(table)
   return (
     <section style={{ marginTop: 28 }}>
       <h2>Bảng chấm</h2>
       <p className="small">Mốc qua đợt 2: 8 trong 10 chỗ vừa đúng chỗ vừa đúng cỡ, 8 trong 10 cảnh có một chỗ muốn chụp theo, chấm đủ {NEED_SCENES} cảnh.</p>
       {!stored && <p className="warn">Máy này không cho lưu. Tải bảng chấm trước khi đóng trang.</p>}
       {totals.length === 0 && <p style={{ marginTop: 8 }}>Chưa chấm cảnh nào.</p>}
+      {all && <ModelView m={all} />}
       {totals.map((m) => (
-        <ModelView key={m.model} m={m} />
+        <ModelView key={m.model} m={m} part={all !== null && !m.sample} />
       ))}
       {totals.length > 0 &&
         (sure ? (
@@ -619,7 +638,8 @@ function Totals({ table, stored, onDelete }: { table: GradeTable; stored: boolea
     </section>
   )
 }
-function ModelView({ m }: { m: ModelTotal }) {
+/** part: đã có dòng cộng các model ở trên thì từng model không kết luận riêng */
+function ModelView({ m, part = false }: { m: ModelTotal; part?: boolean }) {
   const fails = (Object.entries(m.fails) as [FailReason, number][]).map(([r, n]) => `${FAIL_NAMES[r]} ${n}`),
     lines: [string, string][] = [['Đã chấm', `${m.scenes} cảnh${m.answers > m.scenes ? `, ${m.answers} lần hỏi` : ''}${m.waiting ? `, còn ${m.waiting} cảnh chưa chấm` : ''}`]]
   if (m.scenes)
@@ -643,15 +663,17 @@ function ModelView({ m }: { m: ModelTotal }) {
           </div>
         ))}
       </dl>
-      <p className="small" style={{ marginTop: 4 }}>
-        {m.sample
-          ? 'Để thử trang, không tính vào mốc.'
-          : !m.enough
-            ? `Chấm thêm ${NEED_SCENES - m.scenes} cảnh nữa mới kết luận được.`
-            : m.spotsPass && m.scenesPass
-              ? 'Đủ mốc để qua đợt 2.'
-              : 'Chưa đủ mốc để qua đợt 2. Thử model khác.'}
-      </p>
+      {!part && (
+        <p className="small" style={{ marginTop: 4 }}>
+          {m.sample
+            ? 'Để thử trang, không tính vào mốc.'
+            : !m.enough
+              ? `Chấm thêm ${NEED_SCENES - m.scenes} cảnh nữa mới kết luận được.`
+              : m.spotsPass && m.scenesPass
+                ? 'Đủ mốc để qua đợt 2.'
+                : 'Chưa đủ mốc để qua đợt 2. Tải bảng chấm gửi cho Claude.'}
+        </p>
+      )}
     </section>
   )
 }

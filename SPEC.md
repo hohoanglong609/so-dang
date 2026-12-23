@@ -15,7 +15,7 @@ App đạt khi hai người không chuyên làm theo ở 10 chỗ khác nhau và
 ## 2. Người dùng và máy
 
 - Long và nhóm bạn tối đa 10 người. Mỗi máy chạy riêng, chưa có tài khoản.
-- Máy thử chính là iPhone chạy iOS 18.5 **[L]**, app cài lên màn hình chính. Hỗ trợ từ iOS 18.4 và Chrome Android hiện hành.
+- Máy thử chính là iPhone 14 Pro Max chạy iOS 27.3.1 **[L]** (cập nhật 23/12/2026, trước đó 18.5), app cài lên màn hình chính. Hỗ trợ từ iOS 18.4 và Chrome Android hiện hành.
 - Hai người dùng chung một máy: người mẫu xem bài của mình, rồi đưa máy cho người chụp. **[C]**
 - Chi phí 0 đồng trong giai đoạn thử.
 
@@ -94,7 +94,7 @@ Phần này Long đã duyệt trên trang mẫu `mau/trang-mau/` (mở bằng `n
 
 **Cuối bài Tạo dáng** có nút "Đưa máy cho người chụp", mở Cách chụp.
 
-**Dưới danh sách bước của Cách chụp:** bảng Đứng (`camera`), Sáng, Dọn; với 1 người thêm "Đặt người ở" Trái, Giữa, Phải (`setSide`), đổi thì bài soạn lại và nhảy tới bước canh cột; dòng nhỏ "Máy chưa hiện lưới? Vào Cài đặt, mục Camera, bật Lưới và thước cân bằng."; nút chính "Tôi chụp xong rồi". Cảnh báo màu đỏ khi cần: `tooClose` "Đứng quá gần, mặt dễ méo, tăng zoom lên."; `outside` "Ảnh cảnh chưa đủ rộng, lùi lại chụp thêm một tấm sẽ canh chuẩn hơn."; dáng tựa lan can hiện `safety`.
+**Dưới danh sách bước của Cách chụp:** bảng Đứng (`camera`), Sáng, Dọn; với 1 người thêm "Đặt người ở" Trái, Giữa, Phải (`setSide`), đổi thì bài soạn lại và nhảy tới bước canh cột; dòng nhỏ "Máy chưa hiện lưới? Vào Cài đặt, mục Camera, bật Lưới và thước cân bằng."; nút chính "Tôi chụp xong rồi". Cảnh báo màu đỏ khi cần: `tooClose` "Đứng quá gần, mặt dễ méo, tăng zoom lên."; `outside` "Ảnh cảnh chưa đủ rộng, lùi lại chụp thêm một tấm sẽ canh chuẩn hơn."; dáng tựa lan can hiện `safety`. Chọn Trái, Phải mà tay hay chân thò ra ngoài khung thì khung tự lùi thêm cho đủ, người vẫn nằm đúng cột. `camera` chỉ nói chỗ đứng theo đồ vật, không nói lùi, tiến, số bước.
 
 Chữ hướng sáng: `trai` "Nguồn sáng bên trái màn hình"; `phai` "Nguồn sáng bên phải màn hình"; `truoc` "Nguồn sáng sau lưng người chụp"; `sau` "Nguồn sáng sau lưng người mẫu, chạm vào mặt trên màn hình để lấy sáng"; `deu` "Sáng đều, đứng hướng nào cũng được".
 
@@ -127,7 +127,7 @@ const { editing, open, close } = useEditing()   // đọc ?chinh= trên đườn
 
 - "Khung ngắm": kéo hình để dời khung, chụm để vào gần, ra xa. Khung hít vào vạch lưới; thả tay thì luôn có một mốc trên người nằm đúng vạch, để nói được bằng lời. Mép dưới rơi vào cổ, gối, cổ chân thì tự nhích và báo đã nhích.
 - "Chỗ đứng": kéo người chụp tới lui, kéo điện thoại lên xuống, kéo nền để xoay sa bàn.
-- Nút: cỡ khung, dọc ngang, cột đặt người, zoom, độ cao máy, tiến lùi một bước. Đổi cỡ khung thì giữ cột đã đặt.
+- Nút: cỡ khung, dọc ngang, cột đặt người, zoom, độ cao máy, tiến lùi một bước. Đổi cỡ khung thì giữ cột đã đặt; kéo lệch khỏi cột thì lấy cột gần nhất.
 - Dòng chữ nói luôn đứng đâu, bấm mấy x, canh vạch nào. Câu đỏ hiện khi đứng quá gần, khi mép khung cắt mất người, khi khung rộng hơn tấm ảnh cảnh.
 - Đổi độ cao máy thì chỉ người mẫu đổi góc nhìn. Nền vẫn là tấm ảnh đã chụp.
 
@@ -172,16 +172,18 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 - Gọi thẳng Gemini từ trình duyệt bằng khóa người dùng tự dán trong Cài đặt. Khóa chỉ nằm trong máy đó, không vào kho mã, không vào file sao lưu, che bằng `***` trong mọi thông báo lỗi. **[C]**
 - `@google/genai` hàm `ai.interactions.create`: `model`, `system_instruction`, `input` gồm một đoạn chữ rồi các ảnh `{type:'image', data, mime_type:'image/jpeg'}`, `response_format: {type:'text', mime_type:'application/json', schema}`, `generation_config: {thinking_level:'low'}`, `store: false`. Đọc kết quả ở `interaction.output_text`. Tra tài liệu hiện hành trước khi viết, chỗ nào khác thì theo tài liệu và ghi lại vào đây.
 - Không gắn thêm header ngoài những gì thư viện tự gắn: trình duyệt từng chặn vì header lạ (googleapis/js-genai, issue 1723, đóng ngày 08/07/2026).
-- Model đổi được trong Cài đặt: `gemini-4-hydrogen` (mặc định), `gemini-3.8-flash`, `gemini-robotics-er-2-preview`. Ngày 22/12/2026 cả ba có mức miễn phí; hạn mức thật xem trong AI Studio.
+- Danh sách model và thứ tự hỏi nằm ở `src/ai/models.ts`: `gemini-helium`, `gemini-robotics-er-2-preview`, `gemini-4-hydrogen`, `gemini-3.5-flash-lite`, `gemini-3.8-flash`. Ngày 23/12/2026 cả năm đều có mức miễn phí, nhận ảnh và trả JSON theo khuôn. Google không bảo đảm chỗ cho gói miễn phí, từng model có thể báo 503 cả ngày.
+- Mặc định là "Tự chọn": model đang hỏi báo 429, 5xx, 404 hoặc im quá 40 giây thì hỏi model kế tiếp, mỗi model một lần. Model vừa bận xếp cuối trong 10 phút (`askOrder`, `noteBusy`). Trong Cài đặt vẫn chọn riêng được một model.
+- Không hỏi lại chính model vừa báo bận: nhiều người dùng báo trên diễn đàn Google rằng lần 503 vẫn trừ vào số lượt trong ngày, Google chưa trả lời.
 - Ảnh gửi đi: cạnh dài 1024, JPEG 0,8, không EXIF. Gửi theo thứ tự tấm 1, 2, 3.
-- Kết quả sai khuôn thì gọi lại một lần. Các lỗi khác không gọi lại. Quá 90 giây thì thôi.
+- Kết quả sai khuôn thì gọi lại model đó một lần. Khóa sai, mất mạng, tài khoản hết tiền thì dừng luôn, không hỏi model khác. Tất cả gói trong 90 giây.
 - `horizons` của AI lưu vào `ScenePhoto.horizon`. Mỗi chỗ đi qua `placeShot`, làm từng chỗ một để màn hình không đứng.
 
 | Tình huống | Câu hiện ra |
 | --- | --- |
 | Chưa có khóa | Chưa có khóa AI. Đang gợi ý từ thư viện. |
 | Khóa sai (401, 403, hoặc 400 có chữ "API key") | Khóa AI chưa dùng được. Khóa mới tạo cần khoảng một phút mới chạy. |
-| Hết lượt hoặc quá tải (429, 500, 503) | AI đang bận hoặc hết lượt miễn phí. Đang gợi ý từ thư viện. |
+| Mọi model đều hết lượt hoặc quá tải (429, 500, 503) | AI đang bận hoặc hết lượt miễn phí. Đang gợi ý từ thư viện. |
 | Quá 90 giây | AI trả lời quá lâu. Đang gợi ý từ thư viện. |
 | Mất mạng | Đang mất mạng. Đang gợi ý từ thư viện. |
 | Sai khuôn hai lần | AI trả lời chưa dùng được. Đang gợi ý từ thư viện. |
@@ -199,7 +201,7 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 - **So với mẫu:** kéo vạch giữa để xem chồng, không chấm điểm.
 - **Tờ hướng dẫn:** một ảnh JPEG gồm các bước của bài Cách chụp xếp lưới 2 cột, kèm câu chữ, gửi qua bảng chia sẻ cho người chụp dùng máy khác.
 - **Sao lưu:** xuất một file .zip gồm `data.json` và thư mục `images`; nhập thì gộp theo `id`, bản có `updatedAt` mới hơn thắng. Nhắc khi quá 30 ngày chưa xuất.
-- **Cài đặt:** khóa AI (ô che chữ, nút Xóa khóa), model, tự chạy bài hay không, sao lưu, phiên bản, Kiểm tra máy.
+- **Cài đặt:** khóa AI (ô che chữ, nút Xóa khóa), model (mặc định "Tự chọn"), tự chạy bài hay không, sao lưu, phiên bản, Kiểm tra máy.
 - **Kiểm tra máy:** phiên bản iOS, đang mở từ màn hình chính hay Safari, chạy được khi mất mạng chưa, dung lượng đã dùng, thời gian dựng một dáng, thử camera trong app 5 giây, 20 lỗi gần nhất, nút "Chép báo cáo". Long dùng Windows nên không soi được lỗi Safari từ máy tính, màn này thay cho việc đó.
 
 ## 11. Bẫy trên iPhone
@@ -213,7 +215,7 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 | Dữ liệu trong app đã cài tách khỏi Safari | Mở bằng Safari trên iPhone thì hiện cách cài app trước, cài xong mới dùng |
 | Quay lại từ app Camera, iOS có thể nạp lại app | Nhớ đường dẫn đang mở và chỗ, hình, bước đang xem; mở lại trong 2 giờ thì về đúng đó |
 | Canvas quá 16.777.216 điểm ảnh thì trắng trơn | Thu nhỏ ảnh khi giải mã, không tạo canvas bằng cỡ ảnh gốc |
-| Ảnh chọn từ thư viện có thể là HEIC, có thể bị xoay | Luôn vẽ lại thành JPEG đứng đúng chiều trước khi lưu |
+| Ảnh chọn từ thư viện có thể là HEIC, có thể bị xoay. Từ Safari 27, ảnh HEIC không còn tự đổi sang JPEG khi chọn | Luôn vẽ lại thành JPEG đứng đúng chiều trước khi lưu |
 | Thanh trạng thái `black-translucent` luôn chữ trắng, không đọc được trên nền sáng | Giữ `default` như `index.html` |
 | Mở app qua Wi-Fi trong nhà (http, không phải https) thì không có `crypto.randomUUID`, `navigator.clipboard`, service worker | Tạo mã bằng `newId()` ở `src/core/id.ts`; chỗ nào cần hai thứ kia thì có đường khác, không báo lỗi |
 | Kéo trên hình thì trang cuộn theo, hiện kính lúp, bôi đen chữ; kéo từ mép màn hình thì lùi trang | Giữ `touch-action`, `user-select`, `-webkit-touch-callout` trong `app.css` và phần chặn `touchstart` trong `stage-loop.ts` |

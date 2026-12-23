@@ -45,7 +45,7 @@ describe('bảng Đứng, Sáng, Dọn', () => {
     expect(f[2]![1]).toMatch(/^\p{Lu}/u)
   })
   it('câu không bắt đầu bằng chữ Đứng thì giữ nguyên', () => {
-    expect(facts(sampleScene.shots[4]!.spot)[0]).toEqual(['Đứng', 'Lùi ra hết sân, quay thẳng vào nhà'])
+    expect(facts(sampleScene.shots[4]!.spot)[0]).toEqual(['Đứng', 'Ngoài sân, quay thẳng vào nhà'])
   })
   it('chưa có câu chỉ chỗ thì bỏ dòng Đứng; bài đã có bước dọn thì bỏ dòng Dọn', () => {
     expect(facts(own('dung-tay-dut-tui')).map((f) => f[0])).toEqual(['Sáng', 'Dọn'])

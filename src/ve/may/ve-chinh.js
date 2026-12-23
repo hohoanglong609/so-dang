@@ -81,6 +81,7 @@ export function moChinh({ anh, cho }) {
   let N = null, // phép kéo đang chạy
     keo = null,
     tho = 1.9, // lưới thưa bao nhiêu lúc đang kéo
+    cham = false, // máy không kịp tay thì vẽ nháp thưa điểm ảnh hơn
     tre = 0, // mỗi hình đang tốn bao nhiêu mili giây
     luoiDo = [],
     caoDo = 0
@@ -109,6 +110,26 @@ export function moChinh({ anh, cho }) {
       q = C.may(v[0], v[1], v[2]),
       k = S.w / (hien.V[2] - hien.V[0])
     return [(q[0] - hien.V[0]) * k, (q[1] - hien.V[1]) * k, q[2]]
+  }
+  // Cùng phép nhìn đó, góc xoay tính sẵn một lần cho cả hình. Hàng chục nghìn đỉnh đi qua đây mỗi lần vẽ
+  function mayNhanh(u) {
+    const a = (-hien.ngang * PI) / 180,
+      b = (hien.doc * PI) / 180,
+      [ca, sa, cb, sb] = [cos(a), sin(a), cos(b), sin(b)],
+      [px, py, pz] = P0,
+      k = (S.w / (hien.V[2] - hien.V[0])) * u,
+      x0 = (anh.w / 2 - hien.V[0]) * k,
+      y1 = (y0 - hien.V[1]) * k,
+      f = C.f * k
+    return (X, Y, Z) => {
+      const dx = X - px,
+        dy = Y - py,
+        dz = Z - pz,
+        z1 = dz * ca - dx * sa,
+        d = max(0.25, C.D - (dy * sb + z1 * cb + pz)),
+        t = f / d
+      return [x0 + (X0 + dx * ca + dz * sa + px) * t, y1 + (C.cao - (dy * cb - z1 * sb + py)) * t, d]
+    }
   }
   const ra = (v) => may(v[0], v[1], v[2])
   function tia(px, py) {
@@ -191,6 +212,7 @@ export function moChinh({ anh, cho }) {
         con = true
       }
     }
+    if (thieu) con = true
     const r = hien.V[2] - hien.V[0]
     for (let i = 0; i < 4; i++) {
       const e = dich.V[i] - hien.V[i]
@@ -208,6 +230,8 @@ export function moChinh({ anh, cho }) {
 
   /* ---------- Dựng người: phần nào không đổi thì lấy lại ---------- */
   const kho = new Map()
+  let thieu = false // hình vừa vẽ còn phần thân mượn lưới cũ, phải vẽ thêm
+  const luoiCu = []
   function dung(i, nhap) {
     const p = S.nguoi[i],
       khoa = i + JSON.stringify(p),
@@ -216,7 +240,12 @@ export function moChinh({ anh, cho }) {
     const t = nhap ? tho : 1,
       ma = khoa + '|' + t
     if (kho.has(ma)) return kho.get(ma)
-    const kq = { ...dungNguoi(p, { bodyM: p.cao ?? 1.6, toc: TOC[i], min_: t, nhap }), mau: BO[i] }
+    const suat = { con: nhap ? 1 : 99, thieu: false, cu: (luoiCu[i] ??= new Map()) },
+      kq = { ...dungNguoi(p, { bodyM: p.cao ?? 1.6, toc: TOC[i], min_: t, nhap, suat }), mau: BO[i] }
+    if (suat.thieu) {
+      thieu = true
+      return kq
+    }
     kq.hop = null
     if (kho.size > 14) kho.delete(kho.keys().next().value)
     kho.set(ma, kq)
@@ -251,10 +280,7 @@ export function moChinh({ anh, cho }) {
     if (!hien.V) return
     const t0 = performance.now(),
       u = cw / S.w,
-      m = (X, Y, Z) => {
-        const q = may(X, Y, Z)
-        return [q[0] * u, q[1] * u, q[2]]
-      }
+      m = mayNhanh(u)
     x.setTransform(1, 0, 0, 1, 0, 0)
     x.globalAlpha = 1
     x.imageSmoothingEnabled = true
@@ -265,6 +291,7 @@ export function moChinh({ anh, cho }) {
       veSan(x, cw, ch, u, m)
       x.globalAlpha = 1
     }
+    thieu = false
     const D = { nguoi: S.nguoi.map((_, i) => dung(i, nhap)), do: layDo() },
       bien = [-6, -6, cw + 6, ch + 6]
     // Đồ để ngồi, để tựa: trong 3D thì vẽ rõ, trong ảnh thì mờ, để biết chỗ thật cần có gì
@@ -284,16 +311,26 @@ export function moChinh({ anh, cho }) {
     for (const b of bongCu.ds) veBong(x, b, 0.52)
     if (!chiHinh && !keo) datNut()
     if (!chiHinh) veVong(x, u, m, false)
-    let t = tem({ nguoi: D.nguoi, do: [] }, m, bien, { kieu: kieuAo, net2: 1.5, gioiHan: nhap ? 1.7e5 : 2.6e6, nhe: nhap })
+    const mauVien = kieuAo === 'tuong' ? '#4A4250' : '#fff'
+    let t = tem({ nguoi: D.nguoi, do: [] }, m, bien, {
+      kieu: kieuAo,
+      net2: 1.5,
+      gioiHan: nhap ? (cham ? 1.1e5 : 1.7e5) : 2.6e6,
+      nhe: nhap,
+      vien: nhap ? { r: max(1.6, 1.7 * u), mau: mauVien } : null,
+    })
     if (t) {
-      t = vienTrang(t, max(1.6, 1.7 * u), kieuAo === 'tuong' ? '#4A4250' : '#fff', nhap)
+      if (!nhap) t = vienTrang(t, max(1.6, 1.7 * u), mauVien)
       x.drawImage(t.c, t.x, t.y, t.w, t.h)
     }
     if (!chiHinh) {
       veVong(x, u, m, true)
       veDiem(x, u, m)
     }
-    if (nhap && keo) tre = tre ? tre * 0.8 + (performance.now() - t0) * 0.2 : performance.now() - t0
+    if (nhap && keo) {
+      tre = tre ? tre * 0.8 + (performance.now() - t0) * 0.2 : performance.now() - t0
+      if (tre > 20) cham = true
+    }
   }
   // Sàn trong lúc xoay 3D: mỗi ô một bước chân, có mũi tên chỉ về phía máy ảnh
   function veSan(x, cw, ch, u, m) {
@@ -496,7 +533,10 @@ export function moChinh({ anh, cho }) {
   }
   function bat(px, py) {
     if (tre > 24) tho = min(3, tho + 0.35)
-    else if (tre && tre < 10) tho = max(1.5, tho - 0.2)
+    else if (tre && tre < 10) {
+      tho = max(1.5, tho - 0.2)
+      cham = false
+    }
     tre = 0
     const c = timCham(px, py)
     keo = { ...c, x0: px, y0: py, di: 0, truoc: JSON.stringify(S.nguoi), goc: S.nguoi.map(saoDang) }

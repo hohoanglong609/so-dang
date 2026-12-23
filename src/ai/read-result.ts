@@ -41,6 +41,9 @@ const short = (v: unknown, max: number): string | null => {
 }
 export const hasLeftRight = (t: string): boolean => /(^|[^\p{L}])(trái|phải)([^\p{L}]|$)/iu.test(t)
 
+// Khoảng cách do app tính. AI mà nói lùi, tiến hay số bước thì dễ trái với bài chỉ, nên bỏ câu đó
+const DISTANCE = /(^|[^\p{L}])(lùi|tiến)([^\p{L}]|$)|\d+\s*(bước|mét|m)([^\p{L}]|$)/iu
+
 function readBox(v: unknown, minHeight: number, minWidth: number): Box | null {
   if (!Array.isArray(v) || v.length !== 4) return null
   const n = v.map(Number)
@@ -82,6 +85,7 @@ export function readResult(raw: string, ctx: { photoCount: number; people: Peopl
     if (same.length >= perPhoto(ctx.photoCount)) return no(`tấm ${photo + 1} đã đủ chỗ`)
     if (same.some((k) => overlap(k.box, box) > 0.45)) return no('đè lên chỗ khác')
     const stand = short(s.stand, 60),
+      camera = short(s.camera, 60),
       // Dáng nhìn sang bên: người đứng cột trái là đang nhìn sang phải, và ngược lại
       looks = { trai: 'phai', phai: 'trai', giua: 'may' }[autoSide(blank(pose.id))]
     kept.push({
@@ -91,7 +95,7 @@ export function readResult(raw: string, ctx: { photoCount: number; people: Peopl
       mirrored: looks !== 'may' && (s.facing === 'trai' || s.facing === 'phai') && s.facing !== looks,
       light: LIGHTS.find((l) => l === s.light) ?? 'deu',
       stand: stand && !hasLeftRight(stand) ? stand : null,
-      camera: short(s.camera, 60),
+      camera: camera && !DISTANCE.test(camera) ? camera : null,
       why: short(s.why, 90),
       clean: (Array.isArray(s.clean) ? s.clean : []).slice(0, 2).flatMap((c: { label?: unknown; box_2d?: unknown } | null) => {
         const label = short(c?.label, 24),

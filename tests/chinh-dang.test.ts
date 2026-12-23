@@ -233,6 +233,19 @@ describe('kết quả', () => {
     again.reset()
     expect(applyPoseEdit(t, again).mirrored).toBe(true)
   })
+  it('dáng nhóm: kéo ra xa nhau thì thôi bảo chạm vai, khoác vai', () => {
+    for (const p of poses.filter((v) => v.people === 2)) {
+      const s = spot(p.id),
+        e = open(s)
+      for (let i = 0; i < 8; i++) e.spread(0.08)
+      const said = poseLesson(applyPoseEdit(s, e))
+        .steps.slice(1)
+        .flatMap((q) => q.lines)
+        .join('. ')
+      expect(said, p.id).toMatch(/cách nhau (nửa|một) bước/)
+      expect(said, p.id).not.toMatch(/chạm nhau|sát nhau|khoác vai|chồng nhẹ|chạm vai|chạm lưng|Chạm đầu|chạm nhẹ, cười|nắm nhau|Ôm vai/)
+    }
+  })
   it('dáng nhóm: đổi một người thì mỗi người một câu, phần không ai đổi giữ câu chung', () => {
     const s = spot('hai-nguoi-khoac-vai'),
       e = open(s)

@@ -405,7 +405,7 @@
       "lines": [
        "Tiến 2 bước, giơ máy cao hơn đầu người mẫu"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,6 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,8 m.",
       "seconds": 2,
       "holdMs": 6536
      },
@@ -459,14 +459,14 @@
      "side": "trai",
      "move": "tien",
      "steps": 2,
-     "meters": 1.613,
+     "meters": 1.841,
      "tooClose": false,
      "outside": false,
      "frame": {
-      "x": 430.17,
-      "y": 880.058,
-      "width": 848.066,
-      "height": 1130.755
+      "x": 425.1,
+      "y": 762.011,
+      "width": 967.744,
+      "height": 1290.325
      }
     }
    }
@@ -2987,9 +2987,9 @@
       "kind": "may",
       "part": null,
       "lines": [
-       "Tiến 2 bước, nâng máy ngang mắt"
+       "Tiến 1 bước, nâng máy ngang mắt"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,0 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,2 m.",
       "seconds": 2,
       "holdMs": 5571
      },
@@ -3042,15 +3042,15 @@
      "cameraHeight": "ngang_mat",
      "side": "giua",
      "move": "tien",
-     "steps": 2,
-     "meters": 1.983,
+     "steps": 1,
+     "meters": 2.155,
      "tooClose": false,
      "outside": false,
      "frame": {
-      "x": 487.156,
-      "y": 857.541,
-      "width": 532.662,
-      "height": 710.217
+      "x": 486.867,
+      "y": 837.079,
+      "width": 578.7,
+      "height": 771.601
      }
     }
    }
@@ -3159,11 +3159,11 @@
       "kind": "ti",
       "part": null,
       "lines": [
-       "Lùi tới khi người cao một phần ba khung"
+       "Để người cao một phần ba khung"
       ],
-      "note": "Phần còn lại dành cho cảnh.",
+      "note": "Người to hơn thì lùi thêm. Phần còn lại dành cho cảnh.",
       "seconds": 2.4,
-      "holdMs": 3393
+      "holdMs": 4036
      },
      {
       "kind": "lech",

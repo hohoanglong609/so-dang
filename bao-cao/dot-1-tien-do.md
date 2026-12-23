@@ -19,7 +19,9 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 
 ## Đang dở
 
-Không còn gì dở. Mọi lỗi soát ra ở mục dưới đã sửa, trừ C16 (đo trên iPhone ở đợt 2) và các chỗ trong `src/ve/may`. C5 không có test vì trình duyệt trên máy tính không có thanh công cụ co lại. D19 mới có test, chưa có agent khác xem.
+Mọi lỗi soát ra ở mục dưới đã sửa, trừ C16 (đo trên iPhone ở đợt 2). Các chỗ trong `src/ve/may` khung chat đã sửa, xem `dot-1/soat.md`. C5 không có test vì trình duyệt trên máy tính không có thanh công cụ co lại. D19 mới có test, chưa có agent khác xem.
+
+- [ ] E1, nhẹ, hiếm. Phông chữ về trễ thì có lúc số trên hình giữ phông tạm, mới thấy trên WebKit. Bài `phông chữ tới trễ thì vẽ lại số trên hình` đỏ 1 lần lúc Antigravity chạy trọn bộ. Dấu vết của lần đó: đủ 12 file phông về, chữ trên trang đổi phông, số trên canvas thì không. Vậy là lỗi của app (`src/ui/late-fonts.ts`), không phải của bài thử. Nguyên nhân chưa rõ. Đã loại trừ: `document.fonts.ready` chốt sớm lúc trang tải xong (WebKit 27.2 vẫn tạo lời hẹn mới, ép đúng thứ tự đó 5 lần vẫn xanh). Chưa sửa, chờ Long.
 
 ## Kết quả soát chéo
 
@@ -102,6 +104,11 @@ Chỉ iPhone thật trả lời được: vuốt mép có bị chặn thật kh�
 | `npm run e2e` trọn bộ, hai trình duyệt | sau khi sửa C1 tới C15 | 105 xanh, 3 đỏ vì máy bận lúc chạy chung với agent soát: chờ hình quá 5 giây (2), cú chạm giả tới muộn (1). Đã sửa test cho khỏi phụ thuộc tốc độ máy, ba test đó chạy lại xanh. Phải chạy lại trọn bộ sau khi sửa kết quả soát |
 | `npm run check` | sau khi sửa D1 tới D19, mã cuối | xanh, 370 test |
 | `npm run e2e` trọn bộ, hai trình duyệt | sau khi sửa D1 tới D19, mã cuối | xanh, 144 trên 144 |
+| `npm run check` | sau khi khung chat sửa phần vẽ và phần hỏi AI | xanh, 397 test |
+| `npm run e2e` trọn bộ, hai trình duyệt | như trên, thêm dòng sửa bài bàn phím | xanh, 148 trên 148. Chạy trong bản chép tạm giống hệt từng file, vì `XEM-TREN-IPHONE.cmd` đang mở |
+| Bài "phông chữ tới trễ" và bài "đổi hình bằng bàn phím", mỗi bài 10 lần mỗi trình duyệt | như trên | xanh, 40 trên 40 |
+
+Bài bàn phím từng đỏ vì sang nút kế trước khi hình đổi xong. Ép đúng khe đó thì bài cũ đỏ 6 trên 6 ở cả hai trình duyệt, bài mới xanh 6 trên 6. Bỏ phần giữ bàn phím của app thì bài mới vẫn đỏ, tức là vẫn bắt được lỗi thật.
 
 Tắt `npm run dev` trước khi chạy `npm run e2e`: Vite 8 chỉ cho mỗi thư mục mở một máy chủ.
 
@@ -136,6 +143,8 @@ Cách đo: bản đã đóng gói, Chromium 390 × 844 không có card đồ h�
 
 ## Chờ khung chat quyết định
 
+Khung chat đã xử lý điểm 2 và năm gạch đầu dòng đầu ở cuối mục này, xem `dot-1/soat.md`. Điểm 1 đã nhẹ hơn, chờ số đo trên iPhone. Số trong bảng trên là của bản cũ.
+
 1. **Mốc 100 ms khi kéo tay chân chưa đạt** với CPU chậm 4 lần. Muốn đạt phải sửa trong `src/ve/may` theo bảng trên. Xoay sân 3D nặng nhất. iPhone thật chưa đo.
 2. **Chỗ 3, bấm "Đặt người ở: Trái" thì bài lại nói "Đưa người vào chính giữa"**, trong khi nút Trái vẫn sáng. Do `cotThat` trong `src/ve/may/bo-cuc.js`: người ở chỗ này không nằm được đúng vạch trái nên bộ máy đổi câu. Bốn chỗ kia ra đúng "vạch dọc bên trái". Bên Phải thì cả năm chỗ đều đúng.
 3. **Kéo dáng cần ghế, bậc hay tường đi xa hơn 0,7 m**: hình mờ của món đồ giờ hiện lúc nhả tay, trước đây hiện giữa lúc kéo. Đổi lấy việc không khựng.
@@ -155,8 +164,8 @@ Cách đo: bản đã đóng gói, Chromium 390 × 844 không có card đồ h�
 
 ## Bước tiếp theo
 
-Phần code của đợt 1 đã xong, trạng thái `chờ kiểm thử`.
+Phần code của đợt 1 đã xong, đã kiểm thử và soát, trạng thái `chờ Long thử`.
 
-1. Codex kiểm thử `viec/dot-1.md` theo mục Kiểm thử trong `AGENTS.md`.
-2. Khung chat soát, quyết các điểm ở mục "Chờ khung chat quyết định".
-3. Long thử trên iPhone và chấm 10 cảnh thật.
+1. Long thử trên iPhone và chấm 10 cảnh thật.
+2. E1 ở mục "Đang dở": Long đồng ý thì sửa `src/ui/late-fonts.ts`, kèm test.
+3. Chưa làm sang đợt 2 khi Long chưa bảo.
