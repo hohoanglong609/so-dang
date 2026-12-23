@@ -9,6 +9,7 @@ import { newId } from '../core/id'
 import { decode, readPhoto, release, shrink, sizeOf, type Decoded } from '../data/images'
 import { sampleScene } from '../data/sample-scene'
 import { SpotBoard } from '../ui/edit/SpotBoard'
+import { Stage } from '../ui/Stage'
 import { poseById, poses, type Light, type OverviewPhoto, type People, type Spot } from '../ve'
 import {
   addFail,
@@ -502,8 +503,10 @@ function ResultView({ result, marks, onGrade, onMove }: { result: Result; marks:
         return (
           <section key={photo} style={{ marginTop: 16 }}>
             <h3>Tấm {photo + 1}</h3>
-            <div className="stage" style={{ marginTop: 6 }}>
-              <PhotoSpots photo={photos.get(photo)!} shots={mine} selected={selected} firstNumber={from + 1} onSelect={(i) => setPicked((p) => ({ ...p, [photo]: i }))} onMove={(s) => onMove(from + selected, s, true)} />
+            <div style={{ marginTop: 6 }}>
+              <Stage>
+                <PhotoSpots photo={photos.get(photo)!} shots={mine} selected={selected} firstNumber={from + 1} onSelect={(i) => setPicked((p) => ({ ...p, [photo]: i }))} onMove={(s) => onMove(from + selected, s, true)} />
+              </Stage>
             </div>
             {mine.map((s, k) => (
               <SpotCard key={k} shot={s} number={from + k + 1} mark={marks.spots[from + k] ?? blank.spots[from + k]!} onGrade={(patch) => onGrade(from + k, patch)} onReset={() => onMove(from + k, s.first, false)} />

@@ -1,6 +1,6 @@
 // Màn cảnh lúc lỡ tay hoặc gặp sự cố: chạm đúp, nhấc từng ngón, máy không cho lưu, mất mạng, iOS tải lại app.
 import { expect, type Page } from '@playwright/test'
-import { atStep, button, cards, dialog, lesson, open, places, stage, steps, still, stored, test } from './scene-page'
+import { atStep, button, cards, dialog, holdsSwipe, lesson, open, places, stage, steps, still, stored, test } from './scene-page'
 
 type Finger = [kind: 'pointerdown' | 'pointermove' | 'pointerup', id: number, x: number, y: number]
 /** Ngón tay giả trên hình: chuột của Playwright chỉ có một ngón */
@@ -243,6 +243,12 @@ test.describe('mất mạng lúc mở màn', () => {
     await button(page, 'Tải lại').click()
     await expect(cards(page)).toHaveCount(5)
   })
+})
+
+test('kéo người sát mép không thành vuốt lùi trang, chỗ khác vẫn cuộn được', async ({ page }) => {
+  await open(page)
+  expect(await holdsSwipe(stage(page), 5)).toBe(true)
+  expect(await holdsSwipe(stage(page), 200)).toBe(false)
 })
 
 test('phông chữ tới trễ thì vẽ lại số trên hình', async ({ page }) => {

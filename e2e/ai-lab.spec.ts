@@ -1,6 +1,7 @@
 // Trang chấm AI (#/thu/ai). Không bài nào gọi ra ngoài: mọi lời gọi tới Google đều được trả lời giả ngay trong trình duyệt.
 import { readFileSync } from 'node:fs'
 import { expect, test as base, type Page, type Route } from '@playwright/test'
+import { holdsSwipe } from './scene-page'
 
 const KEY = 'khoa-gia+e2e/123'
 const ANSWER = readFileSync('mau/ket-qua-ai-mau.json', 'utf8')
@@ -81,6 +82,12 @@ test('kết quả mẫu: hiện đủ chỗ, chấm, kéo, tải lại vẫn cò
   await expect(mark(page, 3, 'Đúng chỗ')).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByText('1 trong 5 chỗ')).toBeVisible()
   await expect(page.getByText('1 trong 1 cảnh')).toBeVisible()
+})
+
+test('kéo người sát mép không thành vuốt lùi trang, mất phần đang chấm', async ({ page }) => {
+  await open(page)
+  await sample(page)
+  expect(await holdsSwipe(boards(page).first(), 5)).toBe(true)
 })
 
 test('gửi ảnh thật: nói trước một lần, gọi đúng một lần, khóa không nằm lại ở đâu', async ({ page }) => {

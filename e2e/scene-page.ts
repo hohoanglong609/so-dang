@@ -1,5 +1,5 @@
 // Đồ nghề chung của các bài thử màn cảnh.
-import { expect, test as base, type Page } from '@playwright/test'
+import { expect, test as base, type Locator, type Page } from '@playwright/test'
 
 /** Mọi bài đều kiểm bảng điều khiển của trình duyệt: có lỗi là đỏ. Bài nào cố ý làm hỏng thì ghi lỗi đó vào allowed */
 export const test = base.extend<{ allowed: RegExp[]; quietConsole: void }>({
@@ -47,6 +47,9 @@ export const onStage = async (page: Page, x: number, y: number): Promise<[number
   const b = (await stage(page).boundingBox())!
   return [b.x + b.width * x, b.y + b.height * y]
 }
+/** Đặt ngón tay lên canvas cách mép trái x điểm ảnh: trang có chặn cử chỉ vuốt lùi của iPhone không */
+export const holdsSwipe = (canvas: Locator, x: number) =>
+  canvas.evaluate((c, x) => !c.dispatchEvent(Object.assign(new Event('touchstart', { bubbles: true, cancelable: true }), { touches: [{ clientX: x }] })), x)
 /** Chỗ đứng đang lưu trong máy */
 export const stored = (page: Page, index = 0) =>
   page.evaluate(async (i) => {
