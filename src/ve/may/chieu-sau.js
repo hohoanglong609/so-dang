@@ -20,7 +20,7 @@ export const CACH = {
   tach_nen: {
     nhan: 'Tách khỏi nền',
     dung: (t) => ['satnen', `Đừng đứng dính vào ${t}`, 'Bóng in ngay sau lưng, người với nền thành một mặt phẳng.'],
-    sau: () => ['Đưa người mẫu ra trước ba bước', 'Nền lùi xa thì mờ đi. Muốn mờ hẳn thì chuyển qua Chân dung.'],
+    sau: () => ['Đưa người mẫu ra trước ba bước', 'Rồi chuyển qua Chân dung. Nền có lùi xa thì mới mờ đẹp như hình này.'],
   },
   tien_canh: {
     nhan: 'Tiền cảnh che góc',
@@ -41,7 +41,7 @@ export const CACH = {
     cao: 'ngang_nguc',
     dung: (t) => ['che', `Đừng đứng sát, mất ${t}`, 'Cắt mất viền thì không còn cái khung nào.'],
     may: ['cầm máy ngang ngực', 'Giữ máy thẳng cho hai bên khỏi nghiêng.', 'Ngang ngực'],
-    sau: (t) => [`Lùi tới khi thấy trọn ${t}`, 'Bốn phía còn hở một chút. Người đứng ngay giữa, qua khỏi nó một hai bước.'],
+    sau: (t) => [`Canh cho thấy trọn ${t}`, 'Thiếu mép nào thì lùi thêm nửa bước. Người đứng ngay giữa, qua khỏi nó một hai bước.'],
   },
   nen_xa: {
     nhan: 'Kéo nền lại gần',
@@ -229,7 +229,8 @@ export function nenMoi([nx, ch, chan], m = 1, ha = 1) {
   }
 }
 export function vePhong(x, anh, V, kv, m, neo, ha = 1) {
-  const [nx, ch, chan] = neo
+  const [nx, ch, chan] = neo,
+    ti = anh.ti ?? 1 // tờ hình nhỏ hơn ảnh thật mấy lần, chỉ tờ đã làm mờ mới có
   // Thu nhỏ quá thì hết ảnh ở hai bên: dừng ở mức ảnh còn phủ kín khung
   if (m < 1) m = min(1, max(m, (nx - V[0]) / nx, (V[2] - nx) / (anh.w - nx), (ch - V[1]) / ch))
   const F = max(1, chan - ch),
@@ -243,11 +244,11 @@ export function vePhong(x, anh, V, kv, m, neo, ha = 1) {
         if (q - p < 0.5) return
         const u = (nx + (p - nx) * k - V[0]) * kv,
           w = (q - p) * k * kv
-        if (!lat) return x.drawImage(anh.hinh, p, y1, q - p, h1, u, (y2 - V[1]) * kv, w, h2 * kv + 0.7)
+        if (!lat) return x.drawImage(anh.hinh, p * ti, y1 * ti, (q - p) * ti, h1 * ti, u, (y2 - V[1]) * kv, w, h2 * kv + 0.7)
         x.save()
         x.translate(u + w, 0)
         x.scale(-1, 1)
-        x.drawImage(anh.hinh, lat < 0 ? -q : 2 * anh.w - q, y1, q - p, h1, 0, (y2 - V[1]) * kv, w, h2 * kv + 0.7)
+        x.drawImage(anh.hinh, (lat < 0 ? -q : 2 * anh.w - q) * ti, y1 * ti, (q - p) * ti, h1 * ti, 0, (y2 - V[1]) * kv, w, h2 * kv + 0.7)
         x.restore()
       }
     if (h1 <= 0) return
@@ -286,8 +287,9 @@ export function vePhong(x, anh, V, kv, m, neo, ha = 1) {
 }
 const khoMo = new Map()
 /** Làm mờ một vùng của hình đang có. Trả về một tờ nhỏ, phóng lên là mờ mịn. r: bán kính mờ, phần của chiều rộng */
-function toMo(nguon, r, W = 150) {
-  const H = max(2, round((W * nguon.height) / nguon.width)),
+function toMo(nguon, r, W = 150, co = null) {
+  // co: cỡ thật của nguồn, khi nguồn là ảnh
+  const H = max(2, round(co ? (W * co.h) / co.w : (W * nguon.height) / nguon.width)),
     c = giay(W, H),
     x = c.getContext('2d', { willReadFrequently: true })
   x.imageSmoothingQuality = 'high'
@@ -346,39 +348,56 @@ const nho = (khoa, lam) => {
   return v
 }
 const soV = (V) => V.map((v) => round(v)).join()
+// Tờ giấy dùng đi dùng lại: iPhone giữ canvas cũ rất lâu, mỗi khung hình tạo một tờ mới là hết bộ nhớ
+const khoNhap = new Map()
+export function toNhap(ten, w, h) {
+  let c = khoNhap.get(ten)
+  w = max(1, ceil(w))
+  h = max(1, ceil(h))
+  if (!c || c.width !== w || c.height !== h) khoNhap.set(ten, (c = giay(w, h)))
+  else {
+    const x = c.getContext('2d')
+    x.setTransform(1, 0, 0, 1, 0, 0)
+    x.globalCompositeOperation = 'source-over'
+    x.globalAlpha = 1
+    x.clearRect(0, 0, w, h)
+  }
+  return c
+}
+/** Cả tấm ảnh cảnh đã làm mờ, làm một lần cho mỗi khung ngắm rồi giữ lại. rong: khung ngắm rộng bao nhiêu điểm ảnh của ảnh. r: bán kính mờ, phần của chiều rộng khung */
+function anhMo(anh, rong, r) {
+  const W = kep(round((kep(5 / r, 150, 330) * anh.w) / rong), 150, 640)
+  return nho(`mo|${anh.id}|${W}|${round(rong / 20)}|${r}`, () => ({ hinh: toMo(anh.hinh, max((r * rong) / anh.w, 1 / W), W, anh), w: anh.w, h: anh.h, ti: W / anh.w }))
+}
 /**
  * Nền mờ dần theo khoảng cách: chỗ chân người vẫn nét, càng ra xa càng mờ. t: 0..1
- * ven: hàm vẽ nền nét lên một tờ khác, chan và ch: hàng chân người và đường chân trời, tính theo khung (điểm ảnh của canvas)
+ * nen(z, anh): vẽ nền lên tờ z, dùng tấm ảnh nào. chan và ch: hàng chân người và đường chân trời, tính theo khung (điểm ảnh của canvas)
  */
-export function veMo(x, khoa, w, h, ven, chan, ch, t, r = 0.034) {
+export function veMo(x, anh, rong, w, h, nen, chan, ch, r, t) {
   if (t <= 0) return
-  const L = nho(`mo|${khoa}|${round(w)}|${round(h)}`, () => {
-    const g = giay(w / 2, h / 2),
-      z = g.getContext('2d')
-    z.scale(0.5, 0.5)
-    ven(z)
-    const m = toMo(g, r),
-      k = giay(150, m.height),
-      q = k.getContext('2d')
-    q.drawImage(m, 0, 0)
-    const G = q.createLinearGradient(0, 0, 0, k.height),
-      p = (y) => kep(y / h, 0, 1),
-      xa = min(ch + (chan - ch) * 0.35, chan - 1)
-    G.addColorStop(0, '#000')
-    G.addColorStop(p(xa), '#000')
-    G.addColorStop(kep(p(chan - (chan - ch) * 0.12), p(xa), 1), 'rgba(0,0,0,.15)')
-    G.addColorStop(kep(p(chan + 0.02 * h), p(xa), 1), 'rgba(0,0,0,0)')
-    G.addColorStop(1, `rgba(0,0,0,${kep(((h - chan) / h) * 3, 0, 0.7)})`)
-    q.globalCompositeOperation = 'destination-in'
-    q.fillStyle = G
-    q.fillRect(0, 0, k.width, k.height)
-    return k
-  })
+  const g = toNhap('mo', w / 2, h / 2),
+    z = g.getContext('2d')
+  z.save()
+  z.scale(0.5, 0.5)
+  nen(z, anhMo(anh, rong, r))
+  z.restore()
+  const G = z.createLinearGradient(0, 0, 0, g.height),
+    p = (y) => kep(y / h, 0, 1),
+    xa = min(ch + (chan - ch) * 0.35, chan - 1)
+  G.addColorStop(0, '#000')
+  G.addColorStop(p(xa), '#000')
+  G.addColorStop(kep(p(chan - (chan - ch) * 0.12), p(xa), 1), 'rgba(0,0,0,.15)')
+  G.addColorStop(kep(p(chan + 0.02 * h), p(xa), 1), 'rgba(0,0,0,0)')
+  G.addColorStop(1, `rgba(0,0,0,${kep(((h - chan) / h) * 3, 0, 0.7)})`)
+  z.globalCompositeOperation = 'destination-in'
+  z.fillStyle = G
+  z.fillRect(0, 0, g.width, g.height)
+  z.globalCompositeOperation = 'source-over'
   x.save()
   x.globalAlpha = t
   x.imageSmoothingEnabled = true
   x.imageSmoothingQuality = 'high'
-  x.drawImage(L, 0, 0, w, h)
+  x.drawImage(g, 0, 0, w, h)
   x.restore()
 }
 

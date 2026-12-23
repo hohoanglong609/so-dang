@@ -28,7 +28,8 @@ Mỗi phiếu một phiên mới. Mức suy nghĩ để High là đủ cho các 
 | [2-1](viec/2-1.md) | App trên máy: cài lên iPhone, Cài đặt, Kiểm tra máy | chưa |
 | [2-2](viec/2-2.md) | Vào cảnh, chờ AI, đường dự phòng | chưa |
 | [2-3](viec/2-3.md) | Thư viện dáng, chín bố cục, chọn nhanh | chưa |
-| [2-4](viec/2-4.md) | Nối và soát | chưa |
+| [2-5](viec/2-5.md) | Chiều sâu trên màn hình: thư viện, so hai cách, tắt được | chưa |
+| [2-4](viec/2-4.md) | Nối và soát, làm sau cùng | chưa |
 
 ## Một vòng cho mỗi đợt, khi ngồi laptop
 
@@ -49,6 +50,14 @@ Mỗi phiếu một phiên mới. Mức suy nghĩ để High là đủ cho các 
 
 Chế độ Auto để Claude Code khỏi dừng lại hỏi từng lệnh. Đụng vào phần hình đã duyệt thì nó vẫn hỏi. Đẩy lên GitHub cũng hỏi, trừ khi Long đã tự xóa hai dòng `git push *` trong `.claude/settings.json`; agent không tự xóa. Hết lượt giữa chừng thì cứ để app Claude mở: nó chờ rồi chạy tiếp nếu lượt có lại trong 24 giờ, tối đa hai lần chờ. Hết lượt nhanh quá thì hạ từ Max xuống mức ngay dưới.
 
+## Nối laptop với GitHub (một lần, khi ngồi lại laptop)
+
+Lịch sử trên GitHub đã viết lại để không còn email riêng, nên không đẩy từ laptop lên được. Mở Claude Code trên laptop, thư mục `so-dang`, gõ:
+
+```text
+Nối thư mục này với https://github.com/hohoanglong609/so-dang: chép cả thư mục ra ngoài để dự phòng, thêm remote origin, fetch, rồi đưa nhánh hiện tại về đúng origin/main. Hỏi tôi trước khi xóa bất cứ thứ gì.
+```
+
 ## Các đợt
 
 Trạng thái: `chưa`, `đang làm`, `chờ kiểm thử`, `chờ soát`, `cần sửa`, `chờ Long thử`, `xong`.
@@ -66,8 +75,9 @@ Trạng thái: `chưa`, `đang làm`, `chờ kiểm thử`, `chờ soát`, `cầ
 - [ ] **Thử chỉnh ngay trên hình bằng iPhone** (làm trước đợt 1, 5 phút). Trên laptop bấm đúp `XEM-TREN-IPHONE.cmd` (lần đầu máy tự cài thư viện, khoảng một phút), đợi mã QR, lấy iPhone cùng Wi-Fi quét mã, bấm "Thử chỉnh ngay trên hình". Kéo thử tay, gối, bàn chân, đầu, hông; xoay 3D; kéo khung ngắm; kéo người chụp. Chỗ nào giật, khó nắm trúng, hay ra dáng kỳ thì chụp màn hình báo Claude.
 - [ ] **Khóa AI** (cần khi chấm ở đợt 1). Vào aistudio.google.com bằng tài khoản Google cá nhân, mở API Keys, bấm Create API key, chép khóa. Khóa giống mật khẩu: chỉ dán vào ô khóa trong app, không gửi cho agent, không để trong thư mục này. Lộ thì vào chỗ cũ xóa khóa, tạo khóa mới.
 - [ ] **Chụp 10 cảnh** (cần khi chấm ở đợt 1). Mỗi cảnh 3 tấm tổng quát, để 1x, cầm máy thẳng ngang mắt, thấy mặt sàn, không có mặt người. Để ngoài thư mục này vì kho mã sẽ công khai. Muốn thử trước ở nhà thì dùng hai cảnh dựng sẵn trong `mau/anh-thu/`.
-- [ ] **Kho GitHub** (cần trước phiếu 2-0). Kho công khai tên `so-dang`. Vào Settings của kho, mục Pages, chọn Source là "GitHub Actions". Các bước đầy đủ nằm trong tài liệu "Làm Sổ Dáng bằng điện thoại" khung chat đã gửi.
-- [ ] **Duyệt hình góc máy và chiều sâu.** Trang "Góc máy và chiều sâu" khung chat đã gửi. Ưng thì nhắn "duyệt hình", khung chat viết phiếu 2-5.
+- [x] **Kho GitHub.** Khung chat dựng xong ngày 24/12: https://github.com/hohoanglong609/so-dang (công khai), trang web https://hohoanglong609.github.io/so-dang/. Thư mục `so-dang` trên laptop chưa nối với kho này: lần tới ngồi laptop thì làm mục "Nối laptop với GitHub" bên dưới trước khi giao việc.
+- [x] **Duyệt hình góc máy và chiều sâu.** Long duyệt 23/12, đã vào app.
+- [ ] **Thử góc máy, nắng và chiều sâu trên iPhone.** Mở trang web, bấm nút cùng tên, đi hết 6 chỗ. Rồi vào "Chấm thử AI" với ảnh thật, bấm "Mở cảnh này để chụp theo".
 - [ ] **Tên app.** "Sổ Dáng" là tên tạm.
 
 ## Long báo

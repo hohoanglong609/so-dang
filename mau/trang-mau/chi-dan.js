@@ -3,7 +3,7 @@ import { dungNguoi, doTua, MAU } from './nguoi-mau.js'
 import { SAI } from './dang.js'
 import { cacBuoc } from './bo-cuc.js'
 import { phanKhung } from './khung-rieng.js'
-import { doBong, mepNuoc, nenMoi, tienCanh, veBongNuoc, veMo, vePhong, veTienCanh } from './chieu-sau.js'
+import { doBong, mepNuoc, nenMoi, tienCanh, toNhap, veBongNuoc, veMo, vePhong, veTienCanh } from './chieu-sau.js'
 import { tiLe, ZOOM_MM, caoCamBien } from './tinh-khung.js'
 import { CHU, M, giay, kep, pha, layDang, tem, bongDat, veBong, temAnh, datTem, nhan, doChup, veChoDung, veCanh, veDuoi } from './hinh.js'
 const { max, min, abs, sin, cos, PI, round } = Math,
@@ -93,7 +93,8 @@ export function soanChup(anh, c) {
 /* ---------- Ảnh thấy trong máy ---------- */
 // sau: chiều sâu đã tới đâu, 0..1. sang: đã lấy sáng tới đâu, 0..1. tuong: người mẫu còn đứng dính vào nền tới đâu, 0..1
 // phong: ép nền to nhỏ theo số này, cho hình "đừng làm". sai: máy còn ở độ cao cũ, chưa hạ xuống
-function veAnhMay(x0, bai, V, P, o, kvTem, vung, kieu, { sau = 0, sang = 0, tuong = 0, phong = null, sai = false } = {}) {
+// nhap: đang kéo ở màn chỉnh, dùng lại người mẫu đã vẽ cho kịp tay
+export function veAnhMay(x0, bai, V, P, o, kvTem, vung, kieu, { sau = 0, sang = 0, tuong = 0, phong = null, sai = false, nhap = false } = {}) {
   const { anh, c, Q } = bai,
     S = Q.sau,
     kv = P.w / (V[2] - V[0]),
@@ -101,7 +102,7 @@ function veAnhMay(x0, bai, V, P, o, kvTem, vung, kieu, { sau = 0, sang = 0, tuon
     // Người sẽ lùi về sát nền thì phải vẽ trọn cả người, kể cả phần đang nằm ngoài khung
     vungDu = S?.loai === 'tach_nen' ? [min(vung[0], B[0]), min(vung[1], B[1]), max(vung[2], B[2]), max(vung[3], B[3] + 0.05 * anh.h)] : vung,
     ha = sai ? 1 : Q.ha,
-    T = temAnh(anh, { ...c, o, tam: (sai ? null : Q.tam) ?? undefined }, kvTem, vungDu, kieu, false),
+    T = temAnh(anh, { ...c, o, tam: (sai ? null : Q.tam) ?? undefined }, kvTem, vungDu, kieu, nhap),
     chan = c.y * anh.h,
     m = phong ?? (S?.loai === 'nen_xa' ? pha(1, S.phong, sau) : 1),
     neo = [Q.mat.x, (anh.chanTroi ?? 0.5) * anh.h, chan],
@@ -110,22 +111,23 @@ function veAnhMay(x0, bai, V, P, o, kvTem, vung, kieu, { sau = 0, sang = 0, tuon
     nuoc = S?.loai === 'phan_chieu',
     du = nuoc ? round(max(0, P.h - 2 * (chan - V[1]) * kv)) : 0,
     U = du ? [V[0], V[1] - du / kv, V[2], V[3]] : V,
-    g = nuoc ? giay(P.w, P.h + du) : null,
+    g = nuoc ? toNhap('nuoc', P.w, P.h + du) : null,
     x = g ? g.getContext('2d') : x0,
-    nen = (z) => {
+    nen = (z, a = anh) => {
       z.imageSmoothingEnabled = true
-      z.imageSmoothingQuality = 'high'
-      if (abs(m - 1) > 0.01 || abs(ha - 1) > 0.02) vePhong(z, anh, U, kv, m, neo, ha)
-      else veCanh(z, anh, U, kv)
+      z.imageSmoothingQuality = nhap ? 'low' : 'high'
+      if (abs(m - 1) > 0.01 || abs(ha - 1) > 0.02) vePhong(z, a, U, kv, m, neo, ha)
+      else veCanh(z, a, U, kv)
     }
   x0.save()
   x0.translate(P.x, P.y)
   x0.imageSmoothingEnabled = true
   x0.imageSmoothingQuality = 'high'
   nen(x)
-  const mo = { tach_nen: 1, tien_canh: 0.7, nen_xa: 0.55 }[S?.loai]
+  // Mờ đúng như máy thật: chụp Chân dung thì nền mờ hẳn, chụp Ảnh thường thì vật ở xa chỉ hơi mềm đi
+  const mo = { tach_nen: 0.034, tien_canh: 0.009, nen_xa: 0.006 }[S?.loai]
   if (mo && sau > 0)
-    veMo(x, `${anh.id}|${V.map((v) => round(v)).join()}|${m.toFixed(2)}|${ha.toFixed(2)}`, P.w, P.h, nen, (chan - V[1]) * kv, (N.ch - V[1]) * kv, sau * mo)
+    veMo(x, anh, Q.khung.w, P.w, P.h, nen, (chan - V[1]) * kv, (N.ch - V[1]) * kv, mo, sau)
   if (T) {
     let c2 = c
     if (tuong > 0) {

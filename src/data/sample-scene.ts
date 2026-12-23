@@ -83,11 +83,11 @@ export const depthScene: SampleScene = {
       camera: 'Đứng giữa lối đi, quay về tòa tháp',
       why: 'Hai dãy nhà và lối đá cùng chụm về phía người.',
     }),
-    shot(1, 'di-roi-ngoai-lai', 0.5, 0.7, {
+    shot(1, 'gio-thoi-toc', 0.5, 0.7, {
       light: 'sau',
       sun: 'gat',
       depth: depth('khung_trong_khung', 'cổng vòm', [225, 245, 745, 760]),
-      stand: 'Đi qua khỏi cổng vòm hai bước rồi ngoái lại',
+      stand: 'Đứng qua khỏi cổng vòm hai bước, ngay giữa phố',
       camera: 'Đứng ngoài cổng, nhìn thẳng vào lòng vòm',
       why: 'Vòm đá ôm quanh người, phố sáng ở phía sau.',
     }),

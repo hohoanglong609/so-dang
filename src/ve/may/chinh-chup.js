@@ -2,8 +2,8 @@
 // Mỗi thay đổi ghi vào chup.may (khuôn ở đầu khung-rieng.js). Bài chỉ người chụp đọc chỗ đó nên tự soạn lại theo.
 import { CAO_MAY } from './dang.js'
 import { BUOC, tiLe } from './tinh-khung.js'
-import { M, datTem, doChup, kep, nhan, temAnh, veCanh, veChoDung, veDuoi } from './hinh.js'
-import { manHinh, soanChup } from './chi-dan.js'
+import { M, doChup, kep, nhan, veChoDung } from './hinh.js'
+import { manHinh, soanChup, veAnhMay } from './chi-dan.js'
 import { cachTheo, canhVach, catBen, catDuoi, chotKhung, kepKhung, khungTheo, mocNguoi, zoomHop } from './khung-rieng.js'
 const { abs, max, min, round, hypot } = Math
 const TREN = 60 // chừa chỗ cho hàng nút phía trên, không để nút che mép khung
@@ -302,8 +302,6 @@ export function moChinhChup({ anh, cho }) {
       k = q.khung,
       p = manHinh(cw, ch, tiLe(q.d.photo), cw / 390, false, TREN),
       V = [k.x, k.y, k.x + k.w, k.y + k.h],
-      kv = p.w / k.w,
-      c = cho2,
       r = 12 * u
     x.setTransform(1, 0, 0, 1, 0, 0)
     x.globalAlpha = 1
@@ -313,17 +311,8 @@ export function moChinhChup({ anh, cho }) {
     x.beginPath()
     x.roundRect(p.x, p.y, p.w, p.h, r)
     x.clip()
-    x.translate(p.x, p.y)
-    x.imageSmoothingEnabled = true
-    x.imageSmoothingQuality = nhap ? 'low' : 'high'
-    veCanh(x, anh, V, kv)
-    const T = temAnh(anh, { ...c, o: 'ngam' }, kv, [-anh.w * 0.1, -anh.h * 0.1, anh.w * 1.1, anh.h * 1.1], kieuAo, nhap)
-    if (T) {
-      veDuoi(x, anh, T, c, V, kv)
-      const t = datTem(x, anh, T, c, V, kv, T.t)
-      x.drawImage(T.t.c, t[0], t[1], t[2], t[3])
-    }
-    x.translate(-p.x, -p.y)
+    // Cùng một hình với bài chỉ người chụp: hạ máy, lùi xa, soi bóng nước đều thấy ngay ở đây
+    veAnhMay(x, { anh, c: cho2, Q: q }, V, p, 'ngam', p.w / k.w, [-anh.w * 0.1, -anh.h * 0.1, anh.w * 1.1, anh.h * 1.1], kieuAo, { sau: 1, nhap })
     // lưới một phần ba, vạch đang hít thì sáng vàng
     for (const f of [1 / 3, 2 / 3])
       for (const doc of [true, false]) {
