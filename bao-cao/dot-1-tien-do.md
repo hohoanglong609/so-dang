@@ -50,7 +50,7 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 - [x] C8, nhẹ. `SceneScreen.tsx`: xóa cảnh hỏng mà không báo.
 - [x] C9, nhẹ. `SceneScreen.tsx`: máy hết chỗ lúc mở lần đầu mà lại bảo kiểm tra mạng.
 - [ ] C10, nhẹ. `AiLab.tsx`: hình lớn chưa chặn vuốt mép như màn cảnh.
-- [ ] C11, nhẹ. `SceneScreen.tsx`: bấm "Tôi chụp xong rồi" rồi bấm lùi ngay thì bị kéo lại vào cảnh.
+- [x] C11, nhẹ. `SceneScreen.tsx`: bấm "Tôi chụp xong rồi" rồi bấm lùi ngay thì bị kéo lại vào cảnh.
 - [x] C12, nhẹ. `SpotBoard.tsx`: chạm hai ngón không nhúc nhích thì mở Chỉnh dáng.
 - [ ] C13, nhẹ. `SceneScreen.tsx`: chữ tải quá 1,5 giây thì số trên hình giữ kiểu chữ dự phòng.
 - [ ] C14, nhẹ. `SceneScreen.tsx`: đổi hình thì bàn phím mất chỗ đang đứng.

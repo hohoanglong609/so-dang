@@ -231,15 +231,14 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
             <button
               className="btn main big"
               style={{ marginTop: 16 }}
-              onClick={async () => {
+              onClick={() => {
                 const doneAt = new Date().toISOString()
-                try {
-                  await markDone(scene.id, shot.id)
-                  onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === shot.id ? { ...s, doneAt } : s)) })
-                } catch {
-                  setUnsaved(true)
-                }
+                // Chuyển hình trước, ghi sau: chờ ghi xong mới chuyển thì người vừa bấm lùi bị kéo lại vào cảnh
                 goTo({ hinh: 'canh' })
+                markDone(scene.id, shot.id).then(
+                  () => onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === shot.id ? { ...s, doneAt } : s)) }),
+                  () => setUnsaved(true),
+                )
               }}
             >
               Tôi chụp xong rồi
