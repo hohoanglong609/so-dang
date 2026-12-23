@@ -184,6 +184,16 @@ export function touchesFigure(photo: OverviewPhoto, spot: Spot, ratio: number, x
     }),
   )
 }
+/** Đang chọn dáng nhóm thì mỗi chỗ khác chỉ hiện một vòng tròn có số trên sàn. Điểm (x, y) có chạm vào vòng đó không */
+export function touchesRing(photo: OverviewPhoto, spot: Spot, ratio: number, x: number, y: number, reach: number): boolean {
+  const anh = toPhoto(photo),
+    [x0, y0, x1, y1] = vungCaCanh(anh, ratio),
+    w = x1 - x0,
+    C = mayCuaAnh(anh, toSpot(spot)),
+    q = C.may(0, 0, 0),
+    r = 0.27 * C.k0 // vòng vẽ rộng 0,27 mét, dẹt còn 0,42, như veTrenAnh
+  return Math.hypot((x0 + x * w - q[0]) / (r + reach * w), (y0 + y * (y1 - y0) - q[1]) / (r * 0.42 + reach * w)) < 1
+}
 
 /* ---------- Đặt người vào ảnh ---------- */
 /** Dời chỗ đứng trên mặt sàn: đi xa thì nhỏ lại, tới gần thì to ra. dx, dy là phần chiều rộng, chiều cao ảnh */

@@ -1,6 +1,6 @@
 // Những lỗi agent soát chéo tìm ra trên màn cảnh: mỗi bài giữ một lỗi không quay lại.
 import { expect, type Page } from '@playwright/test'
-import { atStep, button, cards, dialog, drag, lesson, open, places, ready, stage, steps, still, stored, test } from './scene-page'
+import { atStep, button, cards, dialog, drag, lesson, onStage, open, places, ready, stage, steps, still, stored, test } from './scene-page'
 
 type Finger = [kind: 'pointerdown' | 'pointermove' | 'pointerup', id: number, x: number, y: number]
 const fingers = (page: Page, list: Finger[]) =>
@@ -270,6 +270,39 @@ test('chạm trúng thân người chưa chọn thì chọn người đó, dù �
   await page.mouse.click(box.x + at![0], box.y + at![1])
   await expect(page).toHaveURL(/cho=2&hinh=canh$/)
   await expect(dialog(page)).toHaveCount(0)
+})
+
+for (const people of [2, 3]) test(`dáng ${people} người: chạm vòng tròn có số trên sàn thì chọn chỗ đó`, async ({ page }) => {
+  await open(page)
+  const { width, height } = (await stage(page).boundingBox())!,
+    // Ba chỗ trên cùng một tấm, và tâm vòng tròn của từng chỗ
+    rings = await page.evaluate(async ({ ratio, people }) => {
+      const [engine, data, inner] = ['/src/ve/index.ts', '/src/data/db.ts', '/src/ve/may/hinh.js'],
+        ve = await import(/* @vite-ignore */ engine!),
+        { mayCuaAnh } = await import(/* @vite-ignore */ inner!),
+        { db } = await import(/* @vite-ignore */ data!),
+        scene = await db.scenes.get('mau'),
+        p = scene.photos[0],
+        photo = { id: 'e2e', image: null, width: p.width, height: p.height, focal35: p.focal35, horizon: p.horizon, number: 1 },
+        spots = ve.defaultSpots(people, photo)
+      scene.shots = spots.map((q: object, i: number) => ({ ...scene.shots[i], ...q, photo: 0 }))
+      await db.scenes.put(scene)
+      const [x0, y0, x1, y1] = ve.visibleArea(photo, ratio)
+      return spots.map((q: { x: number; y: number; scale: number }) => {
+        const [x, y] = mayCuaAnh({ w: p.width, h: p.height, focal35: p.focal35, chanTroi: p.horizon }, { x: q.x, y: q.y, s: q.scale }).may(0, 0, 0)
+        return [(x - x0) / (x1 - x0), (y - y0) / (y1 - y0)]
+      }) as [number, number][]
+    }, { ratio: width / height, people })
+  expect(rings).toHaveLength(3)
+  for (const from of [1, 2, 3])
+    for (const to of [1, 2, 3].filter((n) => n !== from)) {
+      await page.goto('about:blank')
+      await page.goto(`/#/canh/mau?cho=${from}&hinh=canh`)
+      await ready(page, 3)
+      await page.mouse.click(...(await onStage(page, ...rings[to - 1]!)))
+      await expect(page, `đang ở chỗ ${from}, chạm số ${to}`).toHaveURL(new RegExp(`cho=${to}&hinh=canh$`), { timeout: 2000 })
+      await expect(dialog(page)).toHaveCount(0)
+    }
 })
 
 test('bấm Escape ngay khi màn chỉnh vừa hiện thì đóng được', async ({ page }) => {

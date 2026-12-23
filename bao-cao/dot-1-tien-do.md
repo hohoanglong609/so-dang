@@ -79,6 +79,10 @@ Agent soát thứ hai đã thử lại: D1 tới D12 đạt trên cả hai trìn
 - [x] D17. Test `scene-mishaps.spec.ts` "lưu hỏng thì báo" gõ mũi tên trước khi app kịp đổi sang chỗ 2.
 - [x] D18. Test `scene.spec.ts` "chụp xong thì về Chọn chỗ" đỏ 1 lần trên WebKit khi chạy trọn bộ. Nguyên nhân: dấu tích hiện sau 10 ms, ghi xong sau 80 ms, test tải lại trang đúng khe đó. Tay người không nhanh vậy nên app giữ nguyên, test chờ ghi xong rồi mới tải lại.
 
+Agent soát thứ ba xem bốn bản sửa D13 tới D16: đạt cả, không gây lỗi mới. Thấy thêm một lỗi có từ trước:
+
+- [x] D19, vừa. `SpotBoard.tsx`: đang chọn dáng nhóm, chạm vòng tròn có số trên sàn thì không chọn sang chỗ đó. Giờ xét đúng vòng tròn nhìn thấy (`touchesRing` trong `src/ve/index.ts`).
+
 Nằm trong phần khóa, chỉ ghi: xem "Chờ khung chat quyết định".
 
 Chỉ iPhone thật trả lời được: vuốt mép có bị chặn thật không; quay lại từ Camera thì hình có bị trắng không; tải bảng chấm trong app đã cài có bị kẹt không; bộ nhớ với ảnh 24 và 48 triệu điểm ảnh.
