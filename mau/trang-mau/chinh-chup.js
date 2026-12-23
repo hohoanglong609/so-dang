@@ -374,10 +374,7 @@ export function moChinhChup({ anh, cho }) {
       xa: q.can.m,
       buoc: q.can.buoc,
       zoom: q.d.photo.zoom,
-      canh: ['ti', 'vach', 'chan', 'lech', 'cot', 'nhom']
-        .map(tim)
-        .filter(Boolean)
-        .map((v) => v.chu),
+      canh: b.filter((v) => ['sau', 'ti', 'vach', 'chan', 'lech', 'cot', 'nhom'].includes(v.loai)).map((v) => v.chu),
       gan: q.can.gan,
       thieu: q.thieu,
       cat: catBen(q),

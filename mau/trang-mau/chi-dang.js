@@ -3,6 +3,7 @@ import { dungKhop, dungNguoi, tronKhop, latNguoi } from './nguoi-mau.js'
 import { DANG, chang } from './dang.js'
 import { layDang, veNguoiMau, theoId, kep, giay, TOC, BO } from './hinh.js'
 import { dauSai, dauDung, docLau } from './chi-dan.js'
+import { loiNang } from './chieu-sau.js'
 export const PHAN = [
   ['cho', 'Chỗ', 'place'],
   ['chan', 'Chân', 'legs'],
@@ -33,8 +34,9 @@ export function soanDang(c) {
       { loai: 'sai', chu, phu, dong: [chu] },
       ...PHAN.map(([loai, ten, khoa]) => {
         const cau = loai === 'cho' && c.cho ? [c.cho] : d.model.map((m) => m[khoa]),
-          dong = cau.every((t) => t === cau[0]) ? [cau[0]] : cau
-        return { loai, ten, dong }
+          dong = cau.every((t) => t === cau[0]) ? [cau[0]] : cau,
+          nang = loai === 'mat' ? loiNang(c) : null
+        return { loai, ten, dong, ...(nang ? { phu: nang } : {}) }
       }),
     ]
       .map((b, i) => ({ ...b, dai: i === 0 ? 2.3 : i === 1 && !doi ? 0.5 : i === 5 ? 1.9 : 1.2 }))

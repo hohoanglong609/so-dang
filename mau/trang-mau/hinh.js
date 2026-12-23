@@ -5,6 +5,7 @@ import { THU_VIEN } from './du-lieu.js'
 import { benHop } from './bo-cuc.js'
 import { tiLe, caoCamBien, caoMay, khungCaoM, cachDung, diMayBuoc, BUOC } from './tinh-khung.js'
 import { catDuoi, dangRieng } from './khung-rieng.js'
+import { cachTienCanh, cotNen, denCua, doBong, hoaCanh, khungSau, laySau, phongNen, zoomSau } from './chieu-sau.js'
 
 export const CHU = "'Be Vietnam Pro', system-ui, sans-serif"
 export const M = { nen: '#10202F', khung: '#FFD34D', nhan: '#A63D60', nhat: '#FBE6EC', muc: '#2B2328', don: '#FF6B5E', sang: '#FFF3C4' }
@@ -73,7 +74,7 @@ export function tem(
   D,
   may,
   bien,
-  { kieu = 'mau', do_ = false, phan = null, net = 2.2, them = [], net2 = 1.6, gioiHan = 2.6e6, nhe = false, vien = null } = {},
+  { kieu = 'mau', do_ = false, phan = null, net = 2.2, them = [], net2 = 1.6, gioiHan = 2.6e6, nhe = false, vien = null, den = {}, hoa = null } = {},
 ) {
   // nhe: đang kéo, vẽ ít điểm ảnh cho kịp tay
   let x0 = 1e9,
@@ -111,11 +112,13 @@ export function tem(
       const q = may(X, Y, Z)
       return [(q[0] - x0) * S, (q[1] - y0) * S, q[2]]
     }
-  const R = veLuoi(nhom, m2, W, H),
+  const R = veLuoi(nhom, m2, W, H, den),
     a = m2(0, 0, 0),
     b = m2(0, 1, 0),
     pm = abs(a[1] - b[1])
   tachNet(R, max(2, pm * 0.02), 0.5, nhe)
+  // hoa: nhân màu cho người mẫu ăn màu với cảnh
+  if (hoa) for (let i = 0; i < R.C.length; i += 4) if (R.C[i + 3]) for (let k = 0; k < 3; k++) R.C[i + k] *= hoa[k]
   if (vien) toVien(R, vien.r * S, vien.mau)
   const c = giay(W, H),
     x = c.getContext('2d')
@@ -266,6 +269,54 @@ export function bongDat(D, may, cao = 0, day = 0.24, loc = null) {
   c.getContext('2d').putImageData(new ImageData(R.C, W, H), 0, 0)
   return { c, x: x0 - e, y: y0 - e, w: W / S, h: H / S }
 }
+// Bóng nắng: cả người đổ xuống mặt sàn theo hướng nắng. do_: đi sang ngang, ra sau bao nhiêu trên mỗi mét chiều cao
+export function bongNang(D, may, [kx, kz]) {
+  const L = D.nguoi.flatMap((n) => n.L),
+    m = (X, Y, Z) => may(X + kx * Y, 0.004, Z + kz * Y)
+  let x0 = 1e9,
+    y0 = 1e9,
+    x1 = -1e9,
+    y1 = -1e9
+  for (const { P } of L)
+    for (let i = 0; i < P.length; i += 9) {
+      const q = m(P[i], P[i + 1], P[i + 2])
+      x0 = min(x0, q[0])
+      x1 = max(x1, q[0])
+      y0 = min(y0, q[1])
+      y1 = max(y1, q[1])
+    }
+  if (x1 - x0 < 2 || y1 - y0 < 1) return null
+  const a = may(0, 0, 0),
+    b = may(0, 1, 0),
+    pm = abs(a[1] - b[1]),
+    S = min(1, 170 / pm, 700 / (x1 - x0), 700 / (y1 - y0)),
+    r = max(1, round(0.018 * pm * S)),
+    e = (r * 3 + 3) / S,
+    W = ceil((x1 - x0 + 2 * e) * S),
+    H = ceil((y1 - y0 + 2 * e) * S),
+    R = veLuoi(
+      [{ L, mau: MAU.hong }],
+      (X, Y, Z) => {
+        const q = m(X, Y, Z)
+        return [(q[0] - x0 + e) * S, (q[1] - y0 + e) * S, q[2]]
+      },
+      W,
+      H,
+      { haiMat: true },
+    ),
+    A = new Float32Array(W * H)
+  for (let i = 0; i < W * H; i++) A[i] = R.C[i * 4 + 3]
+  lamMo(A, W, H, r)
+  for (let i = 0; i < W * H; i++) {
+    R.C[i * 4] = 26
+    R.C[i * 4 + 1] = 24
+    R.C[i * 4 + 2] = 40
+    R.C[i * 4 + 3] = A[i] * 0.72
+  }
+  const c = giay(W, H)
+  c.getContext('2d').putImageData(new ImageData(R.C, W, H), 0, 0)
+  return { c, x: x0 - e, y: y0 - e, w: W / S, h: H / S }
+}
 function lamMo(A, W, H, r) {
   const B = new Float32Array(max(W, H)),
     chay = (o, buoc, n) => {
@@ -312,32 +363,49 @@ export const veBong = (x, b, dam = 0.5) => {
 
 /* ---------- Máy ảnh của tấm tổng quát ---------- */
 // chup: { id, x, y, s, lat, ben }. x, y là chỗ người đứng trên ảnh (0..1). s là số điểm ảnh trên một mét, chia cho chiều cao ảnh.
+// tam: độ cao đặt máy khi vẽ hình trong máy ảnh của bài chụp, tính bằng mét. Bỏ trống thì là độ cao lúc chụp tấm tổng quát
+// goc 'thap': máy ngang gối cho chân dài, lấy được trời và mái. Chỉ hợp với dáng đứng toàn thân
+const gocThap = (chup, d) => chup.goc === 'thap' && d.people === 1 && d.photo.framing === 'toan_than' && (d.posture === 'dung' || d.posture === 'di_chuyen')
 export function mayCuaAnh(anh, chup) {
   const f = (anh.focal35 / caoCamBien(anh.w < anh.h, anh.w / anh.h)) * anh.h,
     k0 = chup.s * anh.h,
     D = f / k0,
     yh = (anh.chanTroi ?? 0.5) * anh.h,
     y = chup.y * anh.h,
-    cao = chup.may?.cao ? CAO_MAY[chup.may.cao] : kep((y - yh) / k0, 0.5, 2.6),
+    ep = chup.may?.cao,
+    cao0 = kep((y - yh) / k0, 0.5, 2.6),
+    cao = chup.tam ?? (ep ? CAO_MAY[ep] : cao0),
     X0 = (chup.x * anh.w - anh.w / 2) / k0
   const may = (X, Y, Z) => {
     const d = max(0.25, D - Z),
       k = f / d
     return [anh.w / 2 + (X0 + X) * k, y - cao * k0 + (cao - Y) * k, d]
   }
-  return { may, D, f, cao, k0 }
+  return { may, D, f, cao, cao0, k0 }
 }
 export const xaGan = (anh, y) => (y - (anh.chanTroi ?? 0.5)) / 1.5 // cỡ người đúng phối cảnh khi máy cao 1,5 m
 export function doChup(anh, chup) {
   const D = layDang(chup.id, chup.lat),
     kh = chup.may?.khung,
-    d = chup.may ? dangRieng(theoId[chup.id], D, chup.may) : theoId[chup.id],
+    d0 = chup.may ? dangRieng(theoId[chup.id], D, chup.may) : theoId[chup.id],
     C = mayCuaAnh(anh, chup),
+    S0 = laySau(anh, chup, d0),
+    // Khung đã tự kéo thì ba cách tự quyết khung thôi không dùng nữa
+    caoM0 = khungCaoM(d0, D.mat.y, D.rong, 1.6, D.rongDau),
+    // Tiền cảnh: máy phải đứng sau vật che góc. Vật nằm quá xa người thì khung nào cũng không với tới, bỏ cách này
+    itNhat = S0?.loai === 'tien_canh' ? cachTienCanh(S0, anh, C) : 0,
+    voi = !itNhat || kh || itNhat < cachDung({ ...d0, photo: { ...d0.photo, zoom: '3x' } }, caoM0).m * 1.7,
+    S = S0 && !(kh && S0.K.rieng) && voi ? S0 : null,
+    d = S && !kh ? { ...d0, photo: { ...d0.photo, zoom: zoomSau(S, d0, caoM0, C.D, chup.may?.zoom, itNhat) } } : d0,
+    caoCam = chup.may?.cao ?? S?.K.cao ?? (gocThap(chup, d0) ? 'ngang_goi' : caoMay(d0)),
+    // Bài có hạ máy thì hình trong máy vẽ đúng theo độ cao mới: người nhìn từ dưới lên, đường chân trời hạ xuống
+    tam = S?.K.ha || (!S && !kh && gocThap(chup, d0)) ? (chup.may?.cao ? null : S?.K.tam) ?? CAO_MAY[caoCam] : null,
+    goc = { tam, ha: tam ? kep(tam / C.cao0, 0.15, 1.35) : 1 },
     g = d.photo,
     [mx, my] = C.may(D.mat.x, D.mat.y, D.mat.z),
     km = C.f / max(0.25, C.D - D.mat.z),
     a = tiLe(g)
-  let cao = kh ? kh.cao * km : khungCaoM(d, D.mat.y, D.rong, 1.6, D.rongDau) * km
+  let cao = (kh ? kh.cao : caoM0) * km
   const b = [1e9, 1e9, -1e9, -1e9]
   for (const X of [D.hop[0], D.hop[3]])
     for (const Y of [D.hop[1], D.hop[4]])
@@ -366,13 +434,41 @@ export function doChup(anh, chup) {
       khungM: kh.cao,
       can,
       di: diMayBuoc(C.D, can.m),
-      cao: chup.may.cao ?? caoMay(d),
+      cao: caoCam,
+      ...goc,
       thieu: ho > 0.04,
       tay: { u: kh.u, v: kh.v },
+      ...them2(S, { b, mx, C, can, ben: kh.u < 0.42 ? 'trai' : kh.u > 0.58 ? 'phai' : 'giua' }),
+    }
+  }
+  if (S?.K.rieng) {
+    const k = khungSau(S, { b, m: { x: mx, y: my }, a, ha: goc.ha }),
+      khungM = k.h / km,
+      can = cachDung(d, khungM),
+      ho = max(-k.x, -k.y, k.x + k.w - anh.w, S.loai === 'phan_chieu' ? 0 : k.y + k.h - anh.h, 0) / k.h
+    return {
+      d: { ...d, photo: { ...g, framing: (b[3] - b[1]) / k.h < 0.5 ? 'canh_rong' : 'toan_than' } },
+      D,
+      C,
+      ben: 'giua',
+      khung: k,
+      mat: { x: mx, y: my, km },
+      bao: b,
+      khungM,
+      can,
+      di: diMayBuoc(C.D, can.m),
+      cao: caoCam,
+      ...goc,
+      thieu: ho > 0.04,
+      vt: { u: 0.5, v: (my - k.y) / k.h },
+      ...them2(S, { b, mx, C, can, ben: 'giua' }),
     }
   }
   if (g.framing === 'toan_than') cao = max(cao, ((b[3] - my) / (2 / 3)) * 1.05, (my - b[1]) * 3 * 1.05, (b[2] - b[0]) / 0.9 / a)
-  const cot = { giua: 0.5, trai: 1 / 3, phai: 2 / 3 }[chup.ben ?? benHop(d, chup)]
+  // Kéo nền lại gần: đặt người ở cột nào thấy được vật phía sau nhiều nhất
+  const benNen = S?.loai === 'nen_xa' ? cotNen(S, { b, m: { x: mx }, rong: cao * a, phong: phongNen(C.D, cachDung(d, cao / km).m) }) : null,
+    benChon = chup.ben ?? benNen ?? benHop(d, chup),
+    cot = { giua: 0.5, trai: 1 / 3, phai: 2 / 3 }[benChon]
   let rongThem = false
   // Đứng đúng cột đã chọn mà bàn tay hay một bên người thò ra ngoài khung thì lùi thêm cho đủ, không dời người khỏi cột. Phải lùi quá xa mới chịu dời
   const canRong = (a0, a1, le) => max((mx - a0) / (cot - le), (a1 - mx) / (1 - cot - le)) / a
@@ -404,9 +500,16 @@ export function doChup(anh, chup) {
       }
     }
   }
+  if (S && itNhat) {
+    const co = itNhat / cachDung(d, cao / km).m
+    if (co > 1.02) {
+      cao *= min(co, 1.8)
+      rongThem = true
+    }
+  }
   const caoDung = cao
   if (g.framing === 'canh_rong') cao = min(cao, anh.h, anh.w / a) // rộng nhất là cả tấm ảnh cảnh, còn khoảng cách vẫn tính theo khung đúng
-  const ben = chup.ben ?? benHop(d, chup),
+  const ben = benChon,
     rong = cao * a
   let x = mx - rong * cot,
     y = g.framing === 'canh_rong' ? b[3] - cao * 0.88 : my - cao / 3
@@ -441,8 +544,19 @@ export function doChup(anh, chup) {
     them: rongThem,
     can,
     di,
-    cao: chup.may?.cao ?? caoMay(d),
+    cao: caoCam,
+    ...goc,
     thieu: ho > 0.04 || cao < caoDung * 0.88,
+    ...them2(S, { b, mx, C, can, ben }),
+  }
+}
+// Phần chiều sâu ghi kèm vào kết quả đo: phong là nền xa to lên mấy lần, trai và tren là góc nào có tiền cảnh
+function them2(S, { b, mx, C, can, ben }) {
+  if (!S) return {}
+  const giua = S.hop ? (S.hop[0] + S.hop[2]) / 2 : (b[0] + b[2]) / 2,
+    tren = !!S.hop && S.hop[3] < b[1] + (b[3] - b[1]) * 0.45 // cành lá treo trên cao thì che góc trên
+  return {
+    sau: { ...S, phong: S.loai === 'nen_xa' ? phongNen(C.D, can.m) : 1, trai: ben === 'giua' ? giua < mx : ben === 'phai', tren },
   }
 }
 
@@ -533,7 +647,7 @@ export function muiTen(x, a, b, u, mau) {
 /* ---------- Người đứng trong ảnh cảnh ---------- */
 const khoTem = new Map()
 export function temAnh(anh, chup, kv, vung, kieu, nhap) {
-  const p = [chup.id, chup.lat ? 1 : 0, kieu, anh.id, chup.may?.cao ?? '', chup.mo ? 1 : 0].join('|'),
+  const p = [chup.id, chup.lat ? 1 : 0, kieu, anh.id, chup.may?.cao ?? '', chup.mo ? 1 : 0, chup.sang ?? '', chup.nang ?? '', chup.tam ?? ''].join('|'),
     k = [chup.x.toFixed(4), chup.y.toFixed(4), chup.s.toFixed(4), kv.toFixed(3), vung.map((v) => round(v / 8)).join()].join('|'),
     cu = khoTem.get(p + chup.o)
   if (cu && (cu.k === k || nhap)) return cu
@@ -544,7 +658,7 @@ export function temAnh(anh, chup, kv, vung, kieu, nhap) {
       return [q[0] * kv, q[1] * kv, q[2]]
     },
     bi = vung.map((v) => v * kv)
-  let t = tem(D, m, bi, { kieu })
+  let t = tem(D, m, bi, { kieu, den: denCua(chup), hoa: kieu === 'tuong' ? null : hoaCanh(anh, chup) })
   if (!t) return null
   const net = kep(kv * chup.s * anh.h * 0.0075, 1.6, 5)
   t = vienTrang(t, net, kieu === 'tuong' ? '#4A4250' : '#fff')
@@ -562,6 +676,9 @@ export function temAnh(anh, chup, kv, vung, kieu, nhap) {
   }
   const bong = D.moDuoi ? [] : D.loaiDo === 'bac' ? D.nguoi.flatMap((n) => bongChan(n, m)) : [bongDat(D, m)]
   if (D.ghe > 0.1 && !D.moDuoi) bong.push(bongDat(D, m, D.ghe + 0.01, 0.13, (v) => v.mau === 'quan'))
+  // Đứng dưới nắng thì có bóng đổ trên sàn. Ngồi ghế, ngồi bậc thì bóng gãy khúc, không vẽ
+  const do2 = !D.moDuoi && !(D.ghe > 0.1) && D.loaiDo !== 'bac' ? doBong(chup) : null
+  if (do2) bong.unshift(bongNang(D, m, do2))
   // Người dùng tự đặt dáng cần ghế, tường, lan can: vẽ mờ món đồ đó để không ai ngồi vào khoảng không
   const doMo = chup.mo && D.do.length ? doMoCua(D.do, m, bi, net) : null
   const kq = { k, t, kv, bong, doMo, goc: { x: chup.x, y: chup.y, s: chup.s } }
@@ -827,9 +944,10 @@ export function veChoDung(
     zE = max(zP, xa) + 0.55
   const kM = Q.khungM,
     wM = kM * tiLe(d.photo),
-    xM = D.mat.x + (Q.tay ? 0.5 - Q.tay.u : { giua: 0, trai: 1 / 6, phai: -1 / 6 }[Q.ben]) * wM,
+    tay = Q.tay ?? Q.vt,
+    xM = D.mat.x + (tay ? 0.5 - tay.u : { giua: 0, trai: 1 / 6, phai: -1 / 6 }[Q.ben]) * wM,
     rongCanh = d.photo.framing === 'canh_rong',
-    y1 = Q.tay ? D.mat.y + Q.tay.v * kM : rongCanh ? kM * 0.88 : D.mat.y + kM / 3,
+    y1 = tay ? D.mat.y + tay.v * kM : rongCanh ? kM * 0.88 : D.mat.y + kM / 3,
     y0 = max(0.0, y1 - kM),
     z0 = D.mat.z,
     W0 = rongCanh ? max(-xM, xM) + wM / 2 + 0.15 : max(1.05, D.rong / 2 + 0.4),

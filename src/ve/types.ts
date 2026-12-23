@@ -7,6 +7,10 @@ export type Ratio = '4:3' | '16:9' | '5:4' | '1:1'
 export type Zoom = '0.5x' | '1x' | '2x' | '3x'
 export type Side = 'trai' | 'giua' | 'phai'
 export type Light = 'trai' | 'phai' | 'truoc' | 'sau' | 'deu'
+/** Kiểu nắng. gat: nắng gắt chiếu xiên. dinh: nắng trên đỉnh đầu. mem: sáng mềm, chỗ râm. toi: chỗ tối, ban đêm */
+export type Sun = 'gat' | 'dinh' | 'mem' | 'toi'
+/** Cách tạo chiều sâu cho ảnh, SPEC mục 15 */
+export type DepthKind = 'tach_nen' | 'tien_canh' | 'duong_dan' | 'khung_trong_khung' | 'nen_xa' | 'phan_chieu'
 export type CameraHeight = 'ngang_goi' | 'ngang_hong' | 'ngang_nguc' | 'ngang_mat'
 export type Place = 'cafe' | 'duong_pho' | 'thien_nhien' | 'bien' | 'kien_truc' | 'trong_nha'
 export type Prop = 'ghe' | 'tuong' | 'cau_thang' | 'cua_so' | 'lan_can' | 'loi_di' | 'khong'
@@ -65,6 +69,13 @@ export interface OverviewPhoto {
    */
   number: number | null
 }
+export interface Depth {
+  kind: DepthKind
+  /** Tên vật tạo chiều sâu, viết thường: "cổng vòm", "khóm dương xỉ" */
+  label: string
+  /** Vật đó nằm ở đâu trên ảnh. Chỉ tach_nen được bỏ trống */
+  box: Box | null
+}
 export interface CleanItem {
   label: string
   box: Box
@@ -106,6 +117,12 @@ export interface Spot {
   camera: string | null
   why: string | null
   clean: CleanItem[]
+  /** Nắng gắt hay mềm. Bỏ trống: chưa biết, app không nói gì thêm về nắng */
+  sun?: Sun | null
+  /** Vật trong cảnh dùng để tạo chiều sâu */
+  depth?: Depth | null
+  /** Góc máy thấp: máy ngang gối cho chân dài, lấy được trời và mái. Chỉ có tác dụng với dáng đứng toàn thân */
+  low?: boolean
   /** Dáng đã chỉnh. Có thì mọi hình và bài dùng dáng này; poseId vẫn là dáng gốc */
   edit?: PoseEdit | null
   /** Cách chụp đã chỉnh */
@@ -113,7 +130,7 @@ export interface Spot {
 }
 
 export interface LessonStep {
-  /** Dạng bước. Bài dáng: sai, cho, chan, nguoi, tay, mat. Bài chụp: dung, may, zoom, vach, chan, ti, cot, lech, nhom, don, bam */
+  /** Dạng bước. Bài dáng: sai, cho, chan, nguoi, tay, mat. Bài chụp: dung, may, zoom, sau, vach, chan, ti, cot, lech, nhom, sang, don, bam */
   kind: string
   /** Tên phần, chỉ bài dáng có: Chỗ, Chân, Người, Tay, Mặt */
   part: string | null
@@ -165,6 +182,12 @@ export interface ShootFacts {
   tooClose: boolean
   /** Khung lấn ra ngoài ảnh tổng quát */
   outside: boolean
+  /** Cách tạo chiều sâu bài này đang dạy. null: không có, hoặc cách AI chọn không hợp với dáng, với khung đã tự kéo */
+  depth: DepthKind | null
+  /** Vật ở xa to lên mấy lần so với tấm tổng quát, vì người chụp đứng xa hơn */
+  background: number
+  /** Bài này luôn đặt người ở giữa (đường dẫn, khung trong khung, bóng nước), đổi Trái, Phải không có tác dụng */
+  centered: boolean
   /** Vùng ảnh nằm trong khung, tính bằng điểm ảnh của ảnh tổng quát */
   frame: { x: number; y: number; width: number; height: number }
 }

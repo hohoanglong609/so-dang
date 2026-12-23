@@ -31,6 +31,11 @@ Trước khi chọn, so các ảnh với nhau để hiểu chỗ này: tường,
 Danh sách dáng, chỉ được chọn trong danh sách này:
 ${JSON.stringify(list)}
 
+Chọn thế nào cho ra ảnh đẹp, xét theo thứ tự này:
+1. Nắng. Ưu tiên chỗ nắng xiên một bên mặt, hoặc nắng ở sau lưng người mẫu cho tóc sáng viền. Nắng gắt hay nắng trên đỉnh đầu thì chọn chỗ râm nằm sát chỗ sáng. Tránh chỗ bóng lá lốm đốm rơi lên mặt.
+2. Chiều sâu. Tìm lối đi chạy ra xa, cổng hay khung cửa, vật nổi bật ở xa, lá hay hoa ở gần máy, mặt nước. Có thứ nào thì chọn chỗ đứng để dùng được thứ đó, mỗi cách dùng nhiều nhất hai lần. Không có thì thôi, đừng bịa ra vật không thấy trong ảnh.
+3. Nền ngay sau đầu người phải gọn: không có cột, biển hiệu, cành cây mọc ra từ đầu, không có đường ngang cắt qua cổ.
+
 Trả về đúng ${shotCount(photoCount)} chỗ chụp, chỗ đẹp nhất đứng đầu.
 - Mỗi dáng chỉ dùng một lần. Mỗi ảnh tối đa ${perPhoto(photoCount)} chỗ. Có ít nhất ba khung khác nhau trong số toan_than, nua_nguoi, can_mat, canh_rong.
 - Các chỗ phải khác nhau thật sự: khác nền hoặc khác góc. Hai chỗ trong cùng một ảnh không được đè lên nhau.
@@ -43,12 +48,22 @@ Với mỗi chỗ:
 - Cỡ người phải đúng với cảnh. Đo theo đồ vật ở cùng khoảng cách: mặt ghế cao khoảng 45 cm, mặt bàn 75 cm, tay nắm cửa 1 m, cửa ra vào 2 m. Người đứng cao 1,6 m. Người ngồi ghế tính từ sàn tới đỉnh đầu là 1,25 m, ngồi bệt là 0,9 m. Bàn chân phải chạm mặt sàn đúng chỗ người đó đứng.
 - facing: người mẫu nên nhìn về phía nào theo ảnh, "trai", "phai" hay "may" (nhìn vào máy). Chọn phía có nguồn sáng hoặc có khoảng trống.
 - light: nguồn sáng chính ở phía nào theo ảnh: "trai", "phai", "truoc" (sau lưng người chụp), "sau" (sau lưng người mẫu), "deu" (sáng đều).
+- sun: kiểu nắng tại chỗ người đứng: "gat" (nắng gắt chiếu xiên, bóng đổ có mép rõ), "dinh" (nắng trưa rọi từ trên đỉnh đầu), "mem" (chỗ râm hoặc trời nhiều mây), "toi" (thiếu sáng, buổi tối, trong nhà ít đèn).
+- depth: cách làm cho tấm ảnh có chiều sâu, dựa vào một vật nhìn thấy trong chính ảnh đó. label là tên vật, viết thường, tối đa 24 ký tự. box_2d là khung bao vật đó. kind là một trong:
+  "duong_dan": lối đi, hàng gạch, hàng cột, lan can chạy từ gần ra xa. box_2d bao mặt lối đi, từ mép dưới ảnh tới chỗ nó khuất. Người đứng ngay trên lối đó, dùng dáng toan_than.
+  "khung_trong_khung": cổng vòm, khung cửa, hai thân cây đứng hai bên. box_2d bao cả viền khung. Người đứng phía sau khung một hai bước, ngay giữa lòng khung, dùng dáng toan_than.
+  "nen_xa": tòa tháp, ngọn núi, cổng chùa ở xa hơn người ít nhất 15 bước. box_2d bao trọn vật đó. Dùng dáng toan_than hoặc nua_nguoi.
+  "tien_canh": lá cây, bụi hoa, đèn lồng nằm giữa người chụp và người mẫu. box_2d bao vật đó. Người đứng sau vật đó hai ba bước, dùng dáng nua_nguoi hoặc can_mat.
+  "phan_chieu": vũng nước nông, sàn bóng, mặt đá ướt nằm ngay trước chân người. box_2d bao mặt nước. Người đứng chỗ khô, ngay sau mép nước phía xa, dùng dáng toan_than.
+  "tach_nen": tường, hàng rào, bụi cây mà người đứng cách ra được ba bước trở lên. box_2d bao phần nền sau người. Dùng khi không có cách nào ở trên.
+  "khong": chỗ này không dùng cách nào. label để trống, box_2d là [0, 0, 0, 0].
+- low: true khi nên hạ máy ngang gối cho người cao hẳn lên: phía trên có trời, mái nhà, tán lá đẹp, còn phía sau ngang hông thì rối. Chỉ dùng với dáng toan_than đang đứng hoặc bước đi. Còn lại là false.
 - stand: chỉ chỗ cho người mẫu, tối đa 60 ký tự, lấy đồ vật làm mốc, không dùng chữ "trái", "phải".
 - camera: người chụp đứng đâu, tối đa 60 ký tự, lấy đồ vật làm mốc. Không viết "lùi", "tiến", không ghi số bước hay số mét: app tự tính khoảng cách.
 - why: vì sao chỗ này đẹp, tối đa 90 ký tự, nói cụ thể về nền, sáng hoặc đường nét.
 - clean: tối đa 2 đồ vật nằm gần người mẫu nên dọn đi hoặc né, kèm box_2d. Không có thì để mảng rỗng.
 
-Không đặt người ở chỗ nguy hiểm: lòng đường có xe, mép nước, mép mái, đường ray, trên lan can. Không đặt người xuyên qua đồ vật. Ảnh có người lạ thì chọn chỗ tránh họ.
+Không đặt người ở chỗ nguy hiểm: lòng đường có xe, mép hồ, mép sông, ghềnh đá có sóng, mép mái, đường ray, trên lan can. Không đặt người xuyên qua đồ vật. Ảnh có người lạ thì chọn chỗ tránh họ.
 
 photos: với từng ảnh, horizon là đường ngang tầm mắt người chụp nằm ở đâu theo chiều dọc ảnh, số nguyên từ 0 (mép trên) đến 1000 (mép dưới). Tìm bằng cách kéo dài các đường song song với mặt đất như mép tường, hàng gạch, mép bàn tới chỗ chúng gặp nhau. Không chắc thì ghi 500.
 
@@ -79,6 +94,13 @@ export function buildSchema({ photoCount, poses }: Pick<PromptInput, 'photoCount
         box_2d: box,
         facing: { type: 'string', enum: ['trai', 'phai', 'may'] },
         light: { type: 'string', enum: ['trai', 'phai', 'truoc', 'sau', 'deu'] },
+        sun: { type: 'string', enum: ['gat', 'dinh', 'mem', 'toi'] },
+        depth: object({
+          kind: { type: 'string', enum: ['duong_dan', 'khung_trong_khung', 'nen_xa', 'tien_canh', 'phan_chieu', 'tach_nen', 'khong'] },
+          label: text('Tên vật, viết thường, tối đa 24 ký tự. Để trống khi kind là khong'),
+          box_2d: box,
+        }),
+        low: { type: 'boolean', description: 'Có nên hạ máy ngang gối không' },
         stand: text('Chỗ cho người mẫu, tối đa 60 ký tự, không dùng chữ trái, phải'),
         camera: text('Người chụp đứng đâu, tối đa 60 ký tự'),
         why: text('Tối đa 90 ký tự'),

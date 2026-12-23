@@ -50,8 +50,9 @@ export function fillShots(valid: PlacedSpot[], picks: Pose[], photos: OverviewPh
     const photo = photos.reduce((best, _, i) => (on(i).length < on(best).length ? i : best), 0),
       // Bộ máy có ba vị trí cố định: giữa, trái, phải. Lấy vị trí cách xa người đã đứng sẵn nhất, bằng nhau thì theo thứ tự đó
       room = (s: Spot) => Math.round(100 * Math.min(1, ...on(photo).map((v) => Math.abs(v.spot.x - s.x)))),
-      spot = defaultSpots(people, photos[photo]!, [id, id, id]).reduce((best, s) => (room(s) > room(best) ? s : best))
-    out.push({ spot: { ...spot, light: valid.find((v) => v.photo === photo)?.spot.light ?? spot.light }, photo, doubtful: false })
+      spot = defaultSpots(people, photos[photo]!, [id, id, id]).reduce((best, s) => (room(s) > room(best) ? s : best)),
+      seen = valid.find((v) => v.photo === photo)?.spot
+    out.push({ spot: { ...spot, light: seen?.light ?? spot.light, ...(seen?.sun ? { sun: seen.sun } : {}) }, photo, doubtful: false })
   }
   return out
 }

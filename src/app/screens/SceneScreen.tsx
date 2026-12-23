@@ -4,8 +4,9 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { buildFigure, changePose, isBuilt, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type OverviewPhoto, type Side, type Spot } from '../../ve'
 import { saveQueue } from '../../core/save-queue'
 import { leansOnRailing, neededProp, shootFacts } from '../../core/scene-text'
-import { NO_SAMPLE_PHOTOS, SAMPLE_ID, deleteScene, ensureSampleScene, getScene, markDone, updateShot } from '../../data/db'
+import { NO_SAMPLE_PHOTOS, deleteScene, ensureSampleScene, getScene, markDone, updateShot } from '../../data/db'
 import { openPhoto } from '../../data/overview'
+import { isSample } from '../../data/sample-scene'
 import type { Scene, SceneShot } from '../../data/types'
 import { EditPose } from '../../ui/edit/EditPose'
 import { EditShot } from '../../ui/edit/EditShot'
@@ -65,14 +66,14 @@ export function SceneScreen() {
     setProblem(null)
     void (async () => {
       try {
-        if (id === SAMPLE_ID) await ensureSampleScene()
+        if (isSample(id)) await ensureSampleScene(id)
         const [found] = await Promise.all([getScene(id), fonts()])
         if (!on) return
         if (found?.shots.length) setScene(found)
         else setProblem(found ? 'Cảnh này chưa có chỗ chụp nào.' : 'Không thấy cảnh này trong máy.')
       } catch (e) {
         if (!on) return
-        if (id !== SAMPLE_ID) setProblem('Không mở được cảnh này. Đóng app rồi mở lại.')
+        if (!isSample(id)) setProblem('Không mở được cảnh này. Đóng app rồi mở lại.')
         else if (e instanceof Error && e.message === NO_SAMPLE_PHOTOS) setProblem('Không tải được cảnh mẫu. Kiểm tra mạng rồi mở lại.')
         else setProblem('Không lưu được cảnh mẫu. Máy có thể đã hết chỗ trống, xóa bớt rồi mở lại.')
       }
@@ -443,7 +444,7 @@ function LessonView({ kind, shot, photo, start, covered, lightKnown, tabs, troub
               </div>
             ))}
           </dl>
-          {pose.people === 1 && (
+          {pose.people === 1 && !shoot.facts.centered && (
             <div style={{ marginTop: 14 }}>
               <h3>Đặt người ở</h3>
               <Pick label="Đặt người ở" options={SIDES} value={shoot.facts.side} onPick={onSide} />

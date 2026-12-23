@@ -3,7 +3,7 @@ import type { AnhMay, ChoMay, Kieu, KetQuaDo } from './kieu.js'
 export const theoId: Record<string, Pose>
 export function layDang(id: string, lat?: boolean, tho?: number): unknown
 export function daCo(id: string, lat?: boolean, tho?: number): boolean
-export function mayCuaAnh(anh: AnhMay, cho: ChoMay): { D: number; f: number; cao: number; k0: number; may(x: number, y: number, z: number): [number, number, number] }
+export function mayCuaAnh(anh: AnhMay, cho: ChoMay): { D: number; f: number; cao: number; cao0: number; k0: number; may(x: number, y: number, z: number): [number, number, number] }
 export function doChup(anh: AnhMay, cho: ChoMay): KetQuaDo
 export function vungCaCanh(anh: AnhMay, tiLe: number): [number, number, number, number]
 export function veTrenAnh(
