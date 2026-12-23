@@ -1,6 +1,6 @@
 # Báo cáo đợt 1: dữ liệu, AI và màn cảnh
 
-DỞ: còn thiếu lần thử lại các bản sửa D và lần chạy `npm run check`, `npm run e2e` cuối cùng.
+DỞ: còn thiếu lần chạy `npm run check`, `npm run e2e` cuối cùng và ảnh chụp lại.
 
 Phiếu: `viec/dot-1.md`. Ngày làm: 23/12/2026.
 
@@ -18,7 +18,7 @@ Phiếu: `viec/dot-1.md`. Ngày làm: 23/12/2026.
 
 - **Dữ liệu, AI:** 5 lỗi nhẹ và vừa, thêm một số test còn hở. Đã sửa. Không lộ khóa, không mất dữ liệu.
 - **Bẫy iPhone và mã màn hình:** 16 điểm, 2 nặng. Đã sửa 15. Điểm còn lại là ảnh 48 triệu điểm ảnh bị mở ở cỡ gốc trước khi thu nhỏ. Đợt 1 chưa có màn nào chọn ảnh trên iPhone, nên để đợt 2 đo trên máy thật.
-- **SPEC mục 5 từng dòng:** hai agent, 82 dòng. Lần đầu 68 dòng đúng. Đã sửa hết phần nằm ngoài `src/ve/may`. Bảng từng dòng ở `soat-spec5-a.md` và `soat-spec5-b.md`.
+- **SPEC mục 5 từng dòng:** hai agent, 82 dòng. Lần đầu 68 dòng đúng. Đã sửa hết phần nằm ngoài `src/ve/may`, rồi agent tìm ra lỗi thử lại: đạt cả. Lần thử lại thấy thêm ba lỗi có từ trước, cũng đã sửa, nhưng ba bản sửa cuối này chưa có agent khác xem, chỉ có test. Bảng từng dòng ở `soat-spec5-a.md` và `soat-spec5-b.md`.
 
 Các lỗi đáng kể nhất đã sửa:
 
@@ -28,6 +28,7 @@ Các lỗi đáng kể nhất đã sửa:
 - Đang chỉnh mà iPhone tải lại app thì mất phần đang chỉnh.
 - Chỗ 2, 3, 4 không chạm được vào khung vàng để chỉnh cách chụp.
 - Máy chậm thì bài chạy lê thê, có bước dài gấp rưỡi.
+- Màn chỉnh vẽ lại mãi dù không ai chạm, viền người lúc răng cưa lúc mịn.
 
 ## So với mẫu
 
@@ -65,7 +66,7 @@ Trong `src/ui/edit/`, đều vì lỗi thật và đều có test:
 - `SpotBoard.tsx`: không dựng lại hình người giữa lúc kéo; chạm trúng thân người mới mở Chỉnh dáng, chỗ còn lại trong khung vàng mở Chỉnh cách chụp; chụm hai ngón đặt đâu cũng được; số trên đầu đúng ngay từ lần vẽ đầu. Kéo theo một thay đổi nhỏ: dáng cần ghế, bậc hay tường bị kéo xa chỗ cũ thì hình mờ của món đồ hiện lúc nhả tay, không hiện giữa lúc kéo.
 - `EditFrame.tsx`, `EditPose.tsx`, `EditShot.tsx`: lưu tạm khi ra khỏi app, bấm Hủy thì trả bản cũ.
 - `use-editing.ts`, `second-tap.ts` (mới): chạm đúp không mở, đóng hai lần và không bấm trúng nút phía sau.
-- `stage-loop.ts`: ngón tay dừng thì tên kiểu tay và số độ theo kịp; chữ tới trễ thì vẽ lại.
+- `stage-loop.ts`: ngón tay dừng thì tên kiểu tay và số độ theo kịp; chữ tới trễ thì vẽ lại; không ai chạm thì thôi vẽ.
 
 Ngoài thư mục đó:
 
