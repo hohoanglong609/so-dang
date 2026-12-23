@@ -1,0 +1,39 @@
+import { useEffect, useState } from 'react'
+
+/**
+ * App đã mở một lần thì máy giữ nguyên bản đó. Trả về việc cần làm khi bấm "Tải bản mới", chưa có bản mới thì null.
+ * Không tự nạp lại trang: Long có thể đang chụp dở. Đang ở màn đầu (home) thì hỏi trang web thêm một lần.
+ */
+export function useNewVersion(home: boolean) {
+  const [fresh, setFresh] = useState<ServiceWorker | null>(null)
+  useEffect(() => {
+    // Mở qua Wi-Fi trong nhà (http) thì trình duyệt không có phần này
+    if (!('serviceWorker' in navigator)) return
+    const off = new AbortController(),
+      { signal } = off
+    void navigator.serviceWorker.ready.then((app) => {
+      if (signal.aborted) return
+      const coming = () => {
+          const next = app.installing
+          next?.addEventListener('statechange', () => next.state !== 'redundant' && setFresh(next), { signal })
+        },
+        ask = () => void app.update().catch(() => undefined)
+      app.addEventListener('updatefound', coming, { signal })
+      // iPhone giữ app nằm chờ cả ngày, mở lại không nạp lại trang: phải tự hỏi trang web có bản mới chưa
+      document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && ask(), { signal })
+      if (app.waiting) setFresh(app.waiting)
+      coming()
+      if (home) ask()
+    })
+    return () => off.abort()
+  }, [home])
+  return (
+    fresh &&
+    (() => {
+      // Lần mở đầu tiên chưa trang nào giữ bản cũ, bản mới tự thay luôn: chỉ cần nạp lại
+      if (fresh.state === 'activated') return location.reload()
+      fresh.addEventListener('statechange', () => fresh.state === 'activated' && location.reload())
+      fresh.postMessage({ type: 'SKIP_WAITING' })
+    })
+  )
+}

@@ -3,6 +3,7 @@ import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { SAMPLE_ID, recentScenes } from '../data/db'
 import { isSample } from '../data/sample-scene'
 import { LoadGuard } from './LoadGuard'
+import { useNewVersion } from './new-version'
 
 const SceneScreen = lazy(() => import('./screens/SceneScreen').then((m) => ({ default: m.SceneScreen })))
 const AiLab = lazy(() => import('../dev/AiLab').then((m) => ({ default: m.AiLab })))
@@ -12,7 +13,7 @@ const TryScreen = lazy(() => import('../dev/TryScreen').then((m) => ({ default: 
 /** Trang tạm của đợt 1. Đợt 2 thay bằng Trang Cảnh theo SPEC mục 4 */
 const button = { marginTop: 10, display: 'grid', placeItems: 'center', textDecoration: 'none' } as const,
   link = { display: 'grid', alignItems: 'center', textDecoration: 'none' } as const
-function Start() {
+function Start({ takeNew }: { takeNew: (() => void) | null }) {
   // Cảnh thật mở ra từ trang chấm: thoát rồi còn đường quay lại
   const [mine, setMine] = useState<{ id: string; title: string }[]>([])
   useEffect(() => {
@@ -25,6 +26,11 @@ function Start() {
     <main className="screen">
       <h1>Sổ Dáng</h1>
       <p style={{ margin: '8px 0 6px' }}>Bản đợt 1: màn cảnh chạy trên cảnh mẫu, và trang chấm xem AI đặt người đúng tới đâu.</p>
+      {takeNew && (
+        <button className="btn main big" style={{ width: '100%', margin: '10px 0 14px' }} onClick={takeNew}>
+          Tải bản mới
+        </button>
+      )}
       <Link className="btn main big" style={button} to={`/canh/${SAMPLE_ID}?cho=1&hinh=canh`}>
         Xem thử với cảnh mẫu
       </Link>
@@ -61,11 +67,13 @@ function Start() {
   )
 }
 export function App() {
+  const { pathname } = useLocation(),
+    takeNew = useNewVersion(pathname === '/')
   return (
-    <LoadGuard at={useLocation().pathname}>
+    <LoadGuard at={pathname}>
       <Suspense>
         <Routes>
-          <Route path="/" element={<Start />} />
+          <Route path="/" element={<Start takeNew={takeNew} />} />
           <Route path="/canh/:id" element={<SceneScreen />} />
           <Route path="/thu/ai" element={<AiLab />} />
           <Route path="/thu/chinh" element={<TryScreen />} />
