@@ -69,6 +69,10 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - "Xóa cảnh" nằm cuối hình Chọn chỗ. Xóa cảnh mẫu rồi mở lại thì app dựng cảnh mẫu mới.
 - Máy hẹp 360 thì dòng nhắc kéo người xuống hai hàng.
 - Trang đầu giữ ba liên kết nhỏ tới các trang thử, đợt 2 sẽ thay cả trang này.
+- Đang chỉnh mà ra khỏi app thì phần đang chỉnh được lưu tạm, vì iPhone có thể tự tải lại trang. Quay lại bấm "Hủy" thì vẫn về như lúc mới mở.
+- Chạm đúp nút mở hoặc đóng màn chỉnh thì lần chạm thứ hai không tính (dưới 0,4 giây, cùng chỗ).
+- Chỗ nào ghi vào máy bị hỏng thì app giữ lại, lần sau ghi được là ghi bù. Câu báo chỉ mất khi mọi chỗ đã nằm trong máy.
+- Thêm ba câu SPEC chưa có: "Không mở được màn này. Kiểm tra mạng rồi tải lại." khi không tải được mã của màn; "Không lưu được cảnh mẫu. Máy có thể đã hết chỗ trống, xóa bớt rồi mở lại." khi máy đầy; "Không tải được cảnh mẫu. Kiểm tra mạng rồi mở lại." khi mất mạng.
 
 **Đợt 1, dữ liệu và AI**
 
