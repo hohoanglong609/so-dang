@@ -44,5 +44,19 @@
       "Edit(/src/ve/may/**)",
       "Edit(/mau/**)"
     ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/cai-tren-cloud.mjs",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
   }
 }
