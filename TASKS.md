@@ -4,12 +4,33 @@
 
 | Ai | Vai | Việc |
 | --- | --- | --- |
-| Claude trong khung chat | Đầu não | Nghe Long, viết SPEC và phiếu, đọc kết quả, viết việc cần sửa. Không viết mã của app |
-| Claude Code | Thợ code | Làm trọn từng phiếu trong `viec/` |
-| Antigravity | Người kiểm thử | Chạy, bấm thử, ghi lỗi. Không sửa mã |
+| Claude trong khung chat | Đầu não | Nghe Long, viết SPEC và phiếu, lo bộ máy vẽ và phần gọi AI, đọc kết quả, viết việc cần sửa |
+| Claude Code | Thợ code | Làm trọn từng phiếu trong `viec/`, trên laptop hoặc trên cloud |
+| Antigravity | Người kiểm thử | Chạy, bấm thử, ghi lỗi. Không sửa mã. Chỉ có khi mở laptop |
+| GitHub | Trạm kiểm và trang web | Tự chạy mọi bài thử trên Chrome và WebKit, tự đăng bản mới |
+| Claude Duet | Người nhắc | Canh phiên Claude Code, báo Long khi xong hoặc khi cần trả lời. Không đụng vào mã |
 | Long | Người quyết định | Giao việc, thử trên iPhone, duyệt |
 
-## Một vòng cho mỗi đợt
+## Làm bằng điện thoại
+
+1. App Claude, thẻ Code, chọn kho `so-dang`, model Opus 5.6, chế độ Auto, gõ `Làm tiếp`.
+2. Claude Code làm một phiếu, GitHub kiểm, xanh thì gộp, trang web lên bản mới.
+3. Mở app trên iPhone, làm mục "Long thử" của phiếu đó. Có gì chưa ưng thì chụp màn hình gửi khung chat.
+4. Gõ `Làm tiếp` trong một phiên mới.
+
+Mỗi phiếu một phiên mới. Mức suy nghĩ để High là đủ cho các phiếu 2-0, 2-1, 2-3; phiếu 2-2, 2-4 thì xHigh. Ultracode tốn lượt nhất, để dành cho lúc ngồi laptop.
+
+## Phiếu đang làm
+
+| Phiếu | Việc | Trạng thái |
+| --- | --- | --- |
+| [2-0](viec/2-0.md) | Chạy thử đường cloud bằng hai lỗi nhỏ | chưa |
+| [2-1](viec/2-1.md) | App trên máy: cài lên iPhone, Cài đặt, Kiểm tra máy | chưa |
+| [2-2](viec/2-2.md) | Vào cảnh, chờ AI, đường dự phòng | chưa |
+| [2-3](viec/2-3.md) | Thư viện dáng, chín bố cục, chọn nhanh | chưa |
+| [2-4](viec/2-4.md) | Nối và soát | chưa |
+
+## Một vòng cho mỗi đợt, khi ngồi laptop
 
 1. **Claude Code.** Mở app Claude, vào Code, tạo phiên mới: Local, thư mục `so-dang`, model Opus 5.6, mức Max, chế độ Auto. Gõ:
 
@@ -26,7 +47,7 @@
 3. **Khung chat.** Nhắn Claude: `Soát đợt 1`. Claude đọc thẳng thư mục này, xem ảnh chụp màn và báo cáo, rồi nói đạt hoặc viết `viec/dot-1-sua.md` để Long giao lại Claude Code.
 4. Làm mục "Long thử" ở cuối phiếu. Đạt thì qua đợt sau, đổi số 1 thành 2, 3, 4.
 
-Chế độ Auto để Claude Code khỏi dừng lại hỏi từng lệnh. Đẩy lên GitHub hoặc đụng vào phần hình đã duyệt thì nó vẫn hỏi. Hết lượt giữa chừng thì cứ để app Claude mở: nó chờ rồi chạy tiếp nếu lượt có lại trong 24 giờ, tối đa hai lần chờ. Hết lượt nhanh quá thì hạ từ Max xuống mức ngay dưới.
+Chế độ Auto để Claude Code khỏi dừng lại hỏi từng lệnh. Đụng vào phần hình đã duyệt thì nó vẫn hỏi. Đẩy lên GitHub cũng hỏi, trừ khi Long đã tự xóa hai dòng `git push *` trong `.claude/settings.json`; agent không tự xóa. Hết lượt giữa chừng thì cứ để app Claude mở: nó chờ rồi chạy tiếp nếu lượt có lại trong 24 giờ, tối đa hai lần chờ. Hết lượt nhanh quá thì hạ từ Max xuống mức ngay dưới.
 
 ## Các đợt
 
@@ -45,7 +66,8 @@ Trạng thái: `chưa`, `đang làm`, `chờ kiểm thử`, `chờ soát`, `cầ
 - [ ] **Thử chỉnh ngay trên hình bằng iPhone** (làm trước đợt 1, 5 phút). Trên laptop bấm đúp `XEM-TREN-IPHONE.cmd` (lần đầu máy tự cài thư viện, khoảng một phút), đợi mã QR, lấy iPhone cùng Wi-Fi quét mã, bấm "Thử chỉnh ngay trên hình". Kéo thử tay, gối, bàn chân, đầu, hông; xoay 3D; kéo khung ngắm; kéo người chụp. Chỗ nào giật, khó nắm trúng, hay ra dáng kỳ thì chụp màn hình báo Claude.
 - [ ] **Khóa AI** (cần khi chấm ở đợt 1). Vào aistudio.google.com bằng tài khoản Google cá nhân, mở API Keys, bấm Create API key, chép khóa. Khóa giống mật khẩu: chỉ dán vào ô khóa trong app, không gửi cho agent, không để trong thư mục này. Lộ thì vào chỗ cũ xóa khóa, tạo khóa mới.
 - [ ] **Chụp 10 cảnh** (cần khi chấm ở đợt 1). Mỗi cảnh 3 tấm tổng quát, để 1x, cầm máy thẳng ngang mắt, thấy mặt sàn, không có mặt người. Để ngoài thư mục này vì kho mã sẽ công khai. Muốn thử trước ở nhà thì dùng hai cảnh dựng sẵn trong `mau/anh-thu/`.
-- [ ] **Kho GitHub** (cần ở đợt 2). Kho công khai, bật Pages với nguồn GitHub Actions.
+- [ ] **Kho GitHub** (cần trước phiếu 2-0). Kho công khai tên `so-dang`. Vào Settings của kho, mục Pages, chọn Source là "GitHub Actions". Các bước đầy đủ nằm trong tài liệu "Làm Sổ Dáng bằng điện thoại" khung chat đã gửi.
+- [ ] **Duyệt hình góc máy và chiều sâu.** Trang "Góc máy và chiều sâu" khung chat đã gửi. Ưng thì nhắn "duyệt hình", khung chat viết phiếu 2-5.
 - [ ] **Tên app.** "Sổ Dáng" là tên tạm.
 
 ## Long báo
@@ -93,6 +115,7 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 
 ## Nhật ký
 
+- 23/12/2026, 23 giờ 50: khung chat chuẩn bị cho Long làm bằng điện thoại. Chia đợt 2 thành năm phiếu nhỏ, viết luật "Làm trên cloud", trạm kiểm và đăng trên GitHub (`.github/workflows/kiem-tra-va-dang.yml`), lệnh tự cài thư viện khi mở phiên cloud (`scripts/cai-tren-cloud.mjs`). Hỏi AI: thêm bốn model dự phòng cùng một khóa, nhớ model nào đã hết lượt trong ngày, model trả lời hỏng thì hỏi model sau (`src/ai/quota.ts`, `models.ts`, `analyze.ts`). Không có AI: chạm sàn để đặt người, mỗi tấm một dáng, chỉ cách thử sáng bằng bàn tay. SPEC bản 5, thêm mục 15 chiều sâu và góc máy, chờ Long duyệt hình. Hình minh họa ở `mau/goc-may/`. Khung chat đã chạy trên một bản chép mới tinh, máy Linux giống máy cloud: `npm run check` xanh 408 test, `npm run e2e` xanh 79 bài trên Chrome, bản build mở được dưới đường dẫn con và khi mất mạng. Trên WebKitGTK mới thử tay phần chạm sàn, chạy đúng. Chưa thử: trọn bộ `npm run e2e` trên WebKit với phần mới, bốn model mới trên ảnh thật, GitHub, phiên cloud thật.
 - 23/12/2026, 22 giờ 45: Claude Code sửa xong lỗi E1, phông chữ về trễ thì số trên hình giữ phông tạm (`src/ui/late-fonts.ts`, `src/app/screens/SceneScreen.tsx`). Theo cách Long chốt: chỉ chờ bằng `document.fonts.load`. Thêm một bài thử, mã cũ đỏ 10 trên 10 trên WebKit, mã mới xanh 10 trên 10. `npm run check` xanh 397 test, `npm run e2e` xanh 150 bài trên Chromium và WebKit. Chưa thử trên iPhone thật.
 - 23/12/2026, 21 giờ 50: Claude Code chạy lại trên mã khung chat đã sửa, gồm cả phần hỏi AI. `npm run check` xanh 397 test, `npm run e2e` xanh 148 bài trên Chromium và WebKit. Sửa một dòng trong bài thử bàn phím cho khỏi sang nút kế trước khi hình đổi xong, mã app giữ nguyên. Bài "phông chữ tới trễ" từng đỏ là do app có lỗi thật, nhẹ và hiếm, chưa sửa: mục E1 trong `bao-cao/dot-1-tien-do.md`.
 - 23/12/2026, 21 giờ 30: Long hỏi AI thật trên iPhone, `gemini-4-hydrogen` báo 503 cả 4 lần. Diễn đàn Google ngày 22/12 khuyên gói miễn phí chuyển sang `gemini-helium`. Khung chat thêm model đó làm mặc định, app tự hỏi model khác khi một model bận (`src/ai/models.ts`, `src/ai/analyze.ts`), bảng chấm có thêm dòng cộng các model. Chưa thử: một lần trả lời thật của AI.

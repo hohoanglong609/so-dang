@@ -2,7 +2,7 @@
 
 Web app cài lên iPhone: chụp vài tấm tổng quát của một chỗ, app chỉ chỗ đứng, dáng cho người mẫu và cách chụp cho người chụp. Người quyết định là Long. Nói với Long bằng tiếng Việt, gọi "Anh", báo cáo ngắn, không dùng thuật ngữ khi có từ thường.
 
-Vai: Claude trong khung chat viết SPEC và phiếu rồi soát kết quả. Claude Code viết mã. Antigravity kiểm thử. Cách giao việc nằm trong `TASKS.md`.
+Vai: Claude trong khung chat viết SPEC và phiếu rồi soát kết quả. Claude Code viết mã, trên laptop hoặc trên cloud. Antigravity kiểm thử khi Long ngồi ở laptop; Long ở ngoài thì GitHub và một phiên Claude Code khác kiểm thử. Cách giao việc nằm trong `TASKS.md`.
 
 ## Đọc trước
 
@@ -14,7 +14,7 @@ Vai: Claude trong khung chat viết SPEC và phiếu rồi soát kết quả. Cl
 
 4. `src/ve/may/` và `mau/`. Thấy sai thì ghi vào báo cáo, không tự sửa. Không sửa `tests/may-ve.test.ts`, `tests/chinh-dang.test.ts`, `tests/chinh-chup.test.ts` cho qua. `src/ui/edit/` có sẵn, dùng nguyên; gặp lỗi thật thì sửa, kèm test và ghi vào báo cáo. `SPEC.md` và `viec/` do Claude trong khung chat viết, agent code chỉ đánh dấu ô đã xong trong phiếu.
 5. Không đưa vào kho mã: khóa API, ảnh có người thật, ảnh lấy từ mạng, file sao lưu. Kho sẽ công khai. Không hỏi xin khóa của Long; Long tự dán vào app.
-6. Không đẩy lên GitHub, không xóa nhánh, không cài thêm thư viện khi Long chưa đồng ý.
+6. Trên laptop: không đẩy lên GitHub khi Long chưa bảo. Trên cloud: chỉ đẩy nhánh của phiếu đang làm, rồi vào nhánh chính bằng yêu cầu gộp. Ở đâu cũng vậy: không xóa nhánh, không đổi cài đặt của kho, không cài thêm thư viện khi Long chưa đồng ý.
 7. Không dùng tên, logo, hình của app Pose Book.
 
 ## Khi viết mã
@@ -42,9 +42,32 @@ Vai: Claude trong khung chat viết SPEC và phiếu rồi soát kết quả. Cl
 - Mở phiên mới hoặc vừa nén ngữ cảnh: đọc phiếu, file tiến độ, `git log`, `git status`, rồi làm từ "Bước tiếp theo". Không làm lại việc đã xong.
 - Mỗi lúc chỉ một agent làm trong thư mục này. `npm run dev`, `XEM-TREN-IPHONE.cmd` và `npm run e2e` không chạy cùng lúc.
 
+## Làm trên cloud
+
+Áp dụng khi phiên chạy trên cloud (biến `CLAUDE_CODE_REMOTE` là `true`). Lúc này Long ở ngoài, chỉ có điện thoại, đọc lướt.
+
+**Long nhắn ngắn, hiểu thế này:**
+
+- "Làm tiếp": lấy phiếu đầu tiên chưa `xong` trong bảng "Phiếu đang làm" của `TASKS.md`. Phiếu đang dở thì làm từ "Bước tiếp theo" trong file tiến độ, trên nhánh cũ. Mỗi phiên một phiếu, xong thì dừng.
+- "Tới đâu rồi?": trả lời tối đa 4 dòng, không làm gì thêm.
+- "Kiểm thử phiếu 2-1": làm theo mục "Kiểm thử" bên dưới trên nhánh của phiếu đó, ghi vào `bao-cao/dot-2/kiem-thu-2-1.md`. Phiên này không được là phiên đã viết phiếu đó.
+- "Đừng gộp": dừng ở yêu cầu gộp, đợi Long.
+
+**Cách làm:**
+
+- Trước khi làm: `git fetch`. Có nhánh `phieu/*` vừa được đẩy trong 45 phút qua mà không phải của phiên này thì phiên khác đang làm: báo Long một dòng rồi dừng.
+- Nhánh tên `phieu/2-1`, tách từ nhánh chính mới nhất. Xong mỗi việc nhỏ chạy đúng thì commit rồi đẩy ngay. Máy cloud có thể bị thu lại bất cứ lúc nào, phần chưa đẩy là mất.
+- Trước khi hết lượt hoặc trước việc dài: ghi file tiến độ, commit, đẩy.
+- Máy cloud chỉ có Chrome. `npm run e2e` ở đó chạy một trình duyệt. GitHub chạy cả Chrome và WebKit khi có yêu cầu gộp.
+- `gh pr` không chạy được trên cloud. Dùng công cụ GitHub có sẵn của phiên, hoặc `gh api repos/<chủ>/<kho>/pulls`.
+- Đủ mục "Đạt khi" thì mở yêu cầu gộp vào nhánh chính, tên "Phiếu 2-1: app trên máy". Nội dung tiếng Việt, tối đa 15 dòng: làm được gì, Long thử gì trên iPhone, chỗ tự quyết, chưa thử gì, đường dẫn tới ba ảnh màn hình đáng xem nhất trong `bao-cao/`.
+- Đợi GitHub kiểm. Đỏ thì tìm nguyên nhân thật rồi sửa. Xanh hết thì tự đọc lại toàn bộ thay đổi một lượt như người soát, rồi gộp, trừ khi Long đã nói "Đừng gộp". Gộp xong đổi trạng thái phiếu thành `xong`, bản mới tự lên trang web sau vài phút.
+- Cần Long quyết mà Long chưa trả lời: chọn cách dễ đổi lại nhất, ghi vào "Đã tự quyết", làm tiếp. Chỉ dừng chờ với việc ở mục 3.
+- Báo xong tối đa 6 dòng: đường dẫn trang web, một việc cần Long thử, chỗ nào chưa chắc.
+
 ## Kiểm thử
 
-Khi Long gõ "Kiểm thử viec/dot-N.md": chỉ chạy, bấm thử và ghi. Không sửa mã, không sửa test, không sửa phiếu.
+Khi Long gõ "Kiểm thử viec/dot-N.md" hoặc "Kiểm thử phiếu 2-1": chỉ chạy, bấm thử và ghi. Không sửa mã, không sửa test, không sửa phiếu.
 
 21. Chạy `npm run check` và `npm run e2e`, ghi lại kết quả thật. PowerShell chặn thì gọi `npm.cmd`. Báo thiếu trình duyệt thì chạy `npx.cmd playwright install chromium webkit` một lần (Long đã đồng ý).
 22. Mở app ở 390 × 844 rồi 360 × 780. Làm từng dòng của phiếu và mục "Đạt khi". Đặt từng màn cạnh `mau/man-hinh/`.
