@@ -48,9 +48,12 @@ function Start() {
       <Link className="link" style={link} to="/thu/chinh">
         Thử chỉnh ngay trên hình
       </Link>
-      <a className="link" style={link} href="/mau/trang-mau/index.html">
-        Trang mẫu đã duyệt
-      </a>
+      {/* Thư mục mau/ không lên trang web, chỉ mở được trên laptop */}
+      {import.meta.env.DEV && (
+        <a className="link" style={link} href="/mau/trang-mau/index.html">
+          Trang mẫu đã duyệt
+        </a>
+      )}
       <Link className="link" style={link} to="/thu/ve">
         Xem từng dáng, từng bước
       </Link>
