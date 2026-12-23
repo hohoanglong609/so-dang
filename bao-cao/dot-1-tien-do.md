@@ -19,8 +19,11 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 
 ## Đang dở
 
-- Soát chéo: đã giao ba agent chạy cùng lúc, chỉ đọc và bấm thử. Phần A và B, bẫy iPhone mục 11 đã có kết quả, ghi ở mục "Kết quả soát chéo". Góc SPEC mục 5 chưa có: phiên đứt trước khi ghi vào đây thì giao lại góc đó.
-- Không có file mã nào đang sửa dở. File tạm, không commit, xong thì xóa: `pw.shared.config.ts` ở thư mục gốc, `e2e/tmp-*`, `tests/tmp-*`.
+Dừng ở đây ngày 23/12/2026 vì hết lượt.
+
+- Đang sửa các lỗi C của góc iPhone. Test tái hiện đã viết đủ ở `e2e/scene-mishaps.spec.ts`: C1, C2, C12 đã sửa và xanh; **các test còn lại trong file đó đang đỏ vì chưa sửa mã**, nên `npm run e2e` lúc này đỏ là đúng.
+- Góc soát SPEC mục 5 từng dòng **chưa có kết quả**: agent bị dừng giữa chừng khi hết lượt. Phải giao lại từ đầu.
+- Không có file mã nào sửa dở mà chưa commit. Máy chủ xem thử đã tắt.
 
 ## Kết quả soát chéo
 
@@ -37,8 +40,8 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 
 **Bẫy iPhone và mã màn hình.** Gặp lại trên cả hai trình duyệt, trừ chỗ ghi khác.
 
-- [ ] C1, **nặng**. `src/ui/edit/SpotBoard.tsx` `move`: chụm hai ngón rồi nhấc một ngón, ngón kia nhích 1 px thì người co về cỡ nhỏ nhất và bị lưu. Sửa: còn dưới hai ngón thì bỏ qua cho tới khi nhấc hết.
-- [ ] C2, **nặng**. `src/ui/edit/use-editing.ts`, `EditFrame.tsx`: chạm đúp "Chỉnh dáng" mở hai lần, "Xong" không đóng, phần chỉnh sau đó bị mất. Sửa: `open`, `close` xem địa chỉ thật, không xem `params` của lần vẽ trước.
+- [x] C1, **nặng**. `src/ui/edit/SpotBoard.tsx` `move`: chụm hai ngón rồi nhấc một ngón, ngón kia nhích 1 px thì người co về cỡ nhỏ nhất và bị lưu. Sửa: còn dưới hai ngón thì bỏ qua cho tới khi nhấc hết.
+- [x] C2, **nặng**. `src/ui/edit/use-editing.ts`, `EditFrame.tsx`: chạm đúp "Chỉnh dáng" mở hai lần, "Xong" không đóng, phần chỉnh sau đó bị mất. Sửa: `open`, `close` xem địa chỉ thật, không xem `params` của lần vẽ trước.
 - [ ] C3, vừa. `EditFrame.tsx`: đang chỉnh mà iOS tải lại app thì mất phần đang chỉnh. Sửa: lưu cả khi màn bị ẩn; "Hủy" phải trả lại bản cũ.
 - [ ] C4, vừa. `SceneScreen.tsx` `save`: chỗ 1 lưu hỏng, chỗ 2 lưu được thì câu báo "Chưa lưu được" biến mất dù chỗ 1 vẫn chưa lưu.
 - [ ] C5, vừa. `app.css` `.stage` dùng `100dvh`: trong Safari thanh công cụ co lại thì hình đổi cỡ và vẽ lại. Sửa: `100svh`.
@@ -48,7 +51,7 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 - [ ] C9, nhẹ. `SceneScreen.tsx`: máy hết chỗ lúc mở lần đầu mà lại bảo kiểm tra mạng.
 - [ ] C10, nhẹ. `AiLab.tsx`: hình lớn chưa chặn vuốt mép như màn cảnh.
 - [ ] C11, nhẹ. `SceneScreen.tsx`: bấm "Tôi chụp xong rồi" rồi bấm lùi ngay thì bị kéo lại vào cảnh.
-- [ ] C12, nhẹ. `SpotBoard.tsx`: chạm hai ngón không nhúc nhích thì mở Chỉnh dáng.
+- [x] C12, nhẹ. `SpotBoard.tsx`: chạm hai ngón không nhúc nhích thì mở Chỉnh dáng.
 - [ ] C13, nhẹ. `SceneScreen.tsx`: chữ tải quá 1,5 giây thì số trên hình giữ kiểu chữ dự phòng.
 - [ ] C14, nhẹ. `SceneScreen.tsx`: đổi hình thì bàn phím mất chỗ đang đứng.
 - [ ] C15, nhẹ. `app.css`: thanh tiến độ cao 28 px, SPEC mục 12 ghi nút cao ít nhất 44 px.
@@ -65,8 +68,10 @@ Chỉ iPhone thật trả lời được: vuốt mép có bị chặn thật kh�
 | `npx vitest run` cả bộ | sau lần sửa mã cuối | 336 test xanh |
 | `e2e/edit`, `e2e/ai-lab`, `e2e/engine-lab`, hai trình duyệt | trước khi thêm `src/ve/warm.ts` | 30 trên 30 xanh |
 | `e2e/scene` Chromium | trước khi thêm `src/ve/warm.ts` | 15 trên 15 xanh |
-| `e2e/scene` WebKit | trước khi thêm `src/ve/warm.ts` | 14 trên 15. Đỏ: "mở hai màn chỉnh từ đủ bốn nơi", do test bấm Esc trước khi màn chỉnh nhận phím. Đã sửa test, **chưa có kết quả chạy lại đọc được trên WebKit** |
+| `e2e/scene` WebKit | trước khi thêm `src/ve/warm.ts` | 14 trên 15. Đỏ: "mở hai màn chỉnh từ đủ bốn nơi", do test bấm Esc trước khi màn chỉnh nhận phím. Đã sửa test, **đã chạy lại 3 lần mỗi trình duyệt, xanh** |
 | Hai test mới về khựng trong `e2e/scene` | mới nhất | xanh trên cả hai trình duyệt |
+| `e2e/ai-lab`, hai trình duyệt | sau khi sửa B1 tới B4 | 26 trên 26 xanh |
+| `e2e/scene-mishaps` | mới nhất | C1, C2, C12 xanh trên cả hai trình duyệt. Còn lại đỏ, chưa sửa mã |
 | `npm run check` và `npm run e2e` trọn bộ | chưa chạy | chưa biết |
 
 Tắt `npm run dev` trước khi chạy `npm run e2e`: Vite 8 chỉ cho mỗi thư mục mở một máy chủ.
@@ -112,7 +117,20 @@ Cách đo: bản đã đóng gói, Chromium 390 × 844 không có card đồ h�
 
 ## Bước tiếp theo
 
-1. Soát chéo bằng ba agent chưa viết phần đó, theo mục "Nối và soát": SPEC mục 5 từng dòng; bẫy iPhone ở mục 11; mã phần A và B. Các agent chỉ đọc và bấm thử, không sửa. Sau đó sửa từng lỗi, mỗi lỗi một commit, có test.
+1. Sửa C3 tới C15, mỗi lỗi một commit. Chạy `npx playwright test e2e/scene-mishaps.spec.ts`, test nào xanh thì đánh dấu dòng đó. Hướng đã chọn:
+   - C3: `EditFrame` lưu thêm khi `visibilitychange` sang ẩn, nhớ là đã lưu. "Hủy" sau đó gọi `onSave({ ...from, edit: from.edit, shot: from.shot })`: phải ghi rõ hai phần này, vì `save` ở `SceneScreen` ghép vào bản đang có, thiếu thì bản chỉnh cũ còn nguyên. Màn đóng mà không còn gì để hoàn tác nhưng đã lưu lúc ẩn thì cũng phải lưu lại.
+   - C4: tách một hàm nhỏ không dính React, giữ bản mới nhất của từng chỗ ghi hỏng, chỗ nào ghi được thì ghi bù các chỗ kia. Có test riêng.
+   - C5: đổi `100dvh` thành `100svh` ở luật `.stage` cuối `app.css`. Chưa có test.
+   - C6: ghi lại lần chạm cuối. Màn chỉnh vừa mở hoặc vừa đóng thì bỏ qua lần chạm kế tiếp nếu cách dưới 0,4 giây và dưới 40 px. Đừng chặn mọi lần chạm, vì người dùng bấm nhanh chỗ khác vẫn phải ăn.
+   - C7: khung bắt lỗi quanh `Suspense` trong `App.tsx`, có nút "Tải lại".
+   - C8, C9: câu chữ nằm sẵn trong test. C9 phân biệt bằng lỗi "Chưa tải được cảnh mẫu" mà `ensureSampleScene` ném ra.
+   - C10: `AiLab.tsx` dùng `Stage` thay cho `div.stage`. Chưa có test.
+   - C11: gọi `goTo` trước rồi mới chờ `markDone`.
+   - C13: `document.fonts.status` còn `loading` thì chờ `document.fonts.ready` rồi vẽ lại, trong `SpotBoard` và `StageCanvas`.
+   - C14: nhóm nút ba hình gắn lại thì trả con trỏ về nút đang chọn, chỉ khi trước đó con trỏ nằm trong trang.
+   - C15: nới vùng bấm bằng `::after`, lên 4 px, xuống 12 px. Hình không đổi.
+   - C16: chưa quyết. Có thể vẽ thẳng từ thẻ `<img>` vào canvas nhỏ trong `shrink`. Phải thử trên iPhone thật.
+   Rồi giao lại một agent chưa viết mã soát SPEC mục 5 từng dòng và bấm thử đủ 5 chỗ. Chỉ đọc, không sửa. Agent dùng chung máy chủ `npm run dev` bằng `cong-cu/pw.shared.config.ts`: chép ra thư mục gốc, xong thì xóa.
 2. `npm run check`, rồi `npm run e2e` trọn bộ hai trình duyệt.
 3. Viết `bao-cao/dot-1/bao-cao.md` theo AGENTS mục 18, đánh dấu ô trong `viec/dot-1.md`, cập nhật `TASKS.md`: trạng thái `chờ kiểm thử`, "Đã tự quyết", "Ý để sau", một dòng nhật ký. Commit.
 4. Báo Long: làm được gì, mở thế nào, phần nào phải thử trên iPhone thật và với khóa AI thật.
