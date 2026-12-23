@@ -19,8 +19,21 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 
 ## Đang dở
 
-- Soát chéo: đã giao ba agent chạy cùng lúc, chỉ đọc và bấm thử (SPEC mục 5; bẫy iPhone mục 11; mã phần A và B). Chưa có kết quả. Kết quả chỉ nằm trong phiên đó: phiên đứt trước khi ghi vào đây thì giao lại.
+- Soát chéo: đã giao ba agent chạy cùng lúc, chỉ đọc và bấm thử. Phần A và B đã có kết quả, ghi ở mục "Kết quả soát chéo". Hai góc SPEC mục 5 và bẫy iPhone mục 11 chưa có: phiên đứt trước khi ghi vào đây thì giao lại hai góc đó.
 - Không có file mã nào đang sửa dở. File tạm, không commit, xong thì xóa: `pw.shared.config.ts` ở thư mục gốc, `e2e/tmp-*`, `tests/tmp-*`.
+
+## Kết quả soát chéo
+
+Làm xong dòng nào thì đánh dấu dòng đó.
+
+**Phần A và B.** Không có lỗi nặng, không lộ khóa, không mất dữ liệu.
+
+- [ ] B1, vừa. Trang chấm: hỏi lại cùng một bộ ảnh bị tính là cảnh mới, nên 10 lần hỏi trên một bộ ảnh cũng ra "Đủ mốc". `AiLab.tsx` chỗ `newId()`, `grades.ts`.
+- [ ] B2, nhẹ. Chỗ AI đặt hỏng bị app bỏ thì không hiện trong bảng cộng dồn.
+- [ ] B3, nhẹ. Không tải được ảnh mẫu thì câu báo lại bảo "Chọn lại ảnh".
+- [ ] B4, nhẹ. Bấm Dừng lúc đang đặt người thì mất câu trả lời mà không báo gì. Chỉ đọc mã, chưa gặp lại.
+- [ ] B5, nhẹ. Ảnh `man/17-cham-ai-ket-qua-6.jpg` và `-7.jpg` trùng nhau.
+- [ ] T1. Test còn hở, phá mã mà test vẫn xanh: mốc 90 giây mặc định; điểm cộng của dáng thích và của đồ dựa; ngưỡng tiêu cự 0,5x; "có một chỗ muốn chụp theo" chỉ xét chỗ đầu; đếm cả cảnh chưa chấm.
 
 ## Test
 
