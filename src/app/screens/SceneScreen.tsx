@@ -134,6 +134,11 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
       return openPhoto(scene, i)
     }, []),
     onStage = photo?.index === shot.photo ? photo.photo : null
+  // Tấm ảnh hỏng thì không có gì để chỉnh. Để nguyên thì chọn sang tấm lành là màn chỉnh tự bật lên
+  const stuck = photoLost && editing !== null
+  useEffect(() => {
+    if (stuck) close()
+  }, [stuck])
 
   /* ---------- Đi lại ---------- */
   // Đổi hình là dựng lại cả nhóm nút, nút đang đứng bị gỡ mất. Đi bằng bàn phím thì đứng tiếp ở nút vừa chọn
@@ -198,6 +203,7 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
       {view === 'canh' ? (
         <SpotView
           {...{ scene, index, photo: onStage, tabs, trouble, load }}
+          lost={photoLost}
           hint={!knows}
           changingPose={changingPose}
           onChangingPose={setChangingPose}
@@ -226,12 +232,12 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
           shot={shot}
           photo={onStage}
           start={sided === shot}
-          covered={editing !== null}
+          covered={editing !== null && !photoLost}
           tabs={tabs}
           trouble={trouble}
           onLeave={leave}
           link={
-            <button className="link" onClick={() => open(view)}>
+            <button className="link" disabled={photoLost} onClick={() => open(view)}>
               {view === 'dang' ? 'Chỉnh dáng' : 'Chỉnh cách chụp'}
             </button>
           }
@@ -261,6 +267,8 @@ interface SpotViewProps {
   photo: OverviewPhoto | null
   tabs: ReactNode
   trouble: ReactNode
+  /** Không mở được tấm ảnh của chỗ này */
+  lost: boolean
   hint: boolean
   changingPose: boolean
   onChangingPose: (open: boolean) => void
@@ -272,7 +280,7 @@ interface SpotViewProps {
   onSave: (spot: Spot) => void
   onDelete: () => void
 }
-function SpotView({ scene, index, photo, tabs, trouble, hint, changingPose, onChangingPose, load, onSelect, onLeave, onOpen, onMove, onSave, onDelete }: SpotViewProps) {
+function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose, onChangingPose, load, onSelect, onLeave, onOpen, onMove, onSave, onDelete }: SpotViewProps) {
   const { shots } = scene,
     shot = shots[index]!,
     pose = poseById(shot.poseId)!,
@@ -309,10 +317,10 @@ function SpotView({ scene, index, photo, tabs, trouble, hint, changingPose, onCh
       {tabs}
       <ResultStrip shots={shots} selected={index} photoCount={scene.photos.length} load={load} onSelect={onSelect} />
       <div className="row" style={{ marginTop: 4 }}>
-        <button className="btn main" onClick={() => onOpen('dang')}>
+        <button className="btn main" disabled={lost} onClick={() => onOpen('dang')}>
           Chỉnh dáng
         </button>
-        <button className="btn main" onClick={() => onOpen('chup')}>
+        <button className="btn main" disabled={lost} onClick={() => onOpen('chup')}>
           Chỉnh cách chụp
         </button>
       </div>

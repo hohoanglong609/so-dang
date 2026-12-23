@@ -195,7 +195,8 @@ button {
 .btn:active {
   transform: scale(0.98);
 }
-.btn:disabled {
+.btn:disabled,
+.link:disabled {
   opacity: 0.55;
 }
 .row {
