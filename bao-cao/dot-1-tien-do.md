@@ -19,7 +19,8 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 
 ## Đang dở
 
-- Soát chéo (bước 1 dưới đây). Không có file mã nào đang sửa dở.
+- Soát chéo: đã giao ba agent chạy cùng lúc, chỉ đọc và bấm thử (SPEC mục 5; bẫy iPhone mục 11; mã phần A và B). Chưa có kết quả. Kết quả chỉ nằm trong phiên đó: phiên đứt trước khi ghi vào đây thì giao lại.
+- Không có file mã nào đang sửa dở. File tạm, không commit, xong thì xóa: `pw.shared.config.ts` ở thư mục gốc, `e2e/tmp-*`, `tests/tmp-*`.
 
 ## Test
 
@@ -27,7 +28,7 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 | --- | --- | --- |
 | `npx tsc --noEmit` | sau lần sửa mã cuối | xanh |
 | `npx vite build` | sau lần sửa mã cuối | xanh |
-| `npx vitest run` cả bộ | **trước** khi thêm `src/ve/warm.ts` | 328 test xanh. Sau đó chỉ chạy lại `warm` và `may-ve`: xanh |
+| `npx vitest run` cả bộ | sau lần sửa mã cuối | 336 test xanh |
 | `e2e/edit`, `e2e/ai-lab`, `e2e/engine-lab`, hai trình duyệt | trước khi thêm `src/ve/warm.ts` | 30 trên 30 xanh |
 | `e2e/scene` Chromium | trước khi thêm `src/ve/warm.ts` | 15 trên 15 xanh |
 | `e2e/scene` WebKit | trước khi thêm `src/ve/warm.ts` | 14 trên 15. Đỏ: "mở hai màn chỉnh từ đủ bốn nơi", do test bấm Esc trước khi màn chỉnh nhận phím. Đã sửa test, **chưa có kết quả chạy lại đọc được trên WebKit** |
