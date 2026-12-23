@@ -160,13 +160,21 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
   const leave = () => navigate('/')
 
   /* ---------- Sửa chỗ đang chọn, lưu ngay ---------- */
-  const [store] = useState(() => saveQueue<Partial<SceneShot>>((id, patch) => updateShot(scene.id, id, patch), setUnsaved))
+  const [store] = useState(() => saveQueue<() => Promise<void>>((_, write) => write(), setUnsaved))
   const save = (spot: Spot, more: Partial<SceneShot> = {}): SceneShot => {
     const next: SceneShot = { ...shot, ...spot, ...more },
       { id, ...patch } = next
     onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === id ? next : s)) })
-    store(id, patch)
+    store(id, () => updateShot(scene.id, id, patch))
     return next
+  }
+  const done = () => {
+    const { id } = shot,
+      doneAt = new Date().toISOString()
+    // Chuyển hình trước, ghi sau: chờ ghi xong mới chuyển thì người vừa bấm lùi bị kéo lại vào cảnh
+    goTo({ hinh: 'canh' })
+    onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === id ? { ...s, doneAt } : s)) })
+    store(`đã chụp ${id}`, () => markDone(scene.id, id))
   }
   const learned = () => {
     if (knows) return
@@ -234,19 +242,7 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
               Đưa máy cho người chụp
             </button>
           ) : (
-            <button
-              className="btn main big"
-              style={{ marginTop: 16 }}
-              onClick={() => {
-                const doneAt = new Date().toISOString()
-                // Chuyển hình trước, ghi sau: chờ ghi xong mới chuyển thì người vừa bấm lùi bị kéo lại vào cảnh
-                goTo({ hinh: 'canh' })
-                markDone(scene.id, shot.id).then(
-                  () => onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === shot.id ? { ...s, doneAt } : s)) }),
-                  () => setUnsaved(true),
-                )
-              }}
-            >
+            <button className="btn main big" style={{ marginTop: 16 }} onClick={done}>
               Tôi chụp xong rồi
             </button>
           )}
