@@ -14,14 +14,14 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 - [x] Đo khựng với CPU chậm 4 lần và sửa phần nằm ngoài `src/ve/may` (xem dưới).
 - [x] Chụp 57 ảnh màn vào `bao-cao/dot-1/man/`, 8 ảnh ghép vào `bao-cao/dot-1/ghep/`.
 
-- [x] So tám cặp ảnh trong `ghep/`: thứ tự, chữ, cỡ, màu, khoảng cách khớp mẫu. Khác còn lại: `13` lệch góc xoay vài độ vì tay kéo khác nhau; `12` tới `15` viền người hơi răng cưa hơn mẫu, phần vẽ đó không bị sửa trong đợt này.
+- [x] So tám cặp ảnh trong `ghep/`: thứ tự, chữ, cỡ, màu, khoảng cách khớp mẫu. Khác còn lại: `13` lệch góc xoay vài độ vì tay kéo khác nhau; `14` trong app đứng đúng vạch, mẫu lệch trái một chút. Viền răng cưa ở `12` tới `15` đã hết sau khi sửa D13.
 - [x] Nhìn các màn ở bề rộng 360 và 430. Tìm ra một lỗi: ở 360 dòng nhắc "Kéo người để đổi chỗ..." bị cụt chữ. Đã sửa, có test.
 
 ## Đang dở
 
 - C1 tới C15 đã sửa, mỗi lỗi một commit, có test trong `e2e/scene-mishaps.spec.ts` (riêng C5 không có test vì trình duyệt trên máy tính không có thanh công cụ co lại).
 - Hai agent chưa viết mã đã soát xong SPEC mục 5: `bao-cao/dot-1/soat-spec5-a.md`, `bao-cao/dot-1/soat-spec5-b.md`. D1 tới D12 đã sửa, test ở `tests/edit-saved.test.ts` và `e2e/scene-review.spec.ts`. `npm run check` xanh sau D12.
-- D13 tới D17 (agent thấy thêm lúc thử lại) cũng đã sửa. `npm run check` và `npm run e2e` trọn bộ đã xanh. Đang chụp lại màn hình.
+- D13 tới D17 (agent thấy thêm lúc thử lại) cũng đã sửa. `npm run check` và `npm run e2e` trọn bộ đã xanh. Đã chụp lại màn hình. Một agent đang soát bốn bản sửa cuối (D13 tới D16), kết quả ở cuối `dot-1/soat-spec5-b.md`.
 
 ## Kết quả soát chéo
 
@@ -153,6 +153,6 @@ Cách đo: bản đã đóng gói, Chromium 390 × 844 không có card đồ h�
 
 ## Bước tiếp theo
 
-1. Chụp lại ảnh trong `dot-1/man/` cho màn nào đổi, bằng `dot-1/cong-cu/capture.spec.ts`.
-2. Viết nốt `dot-1/bao-cao.md` theo AGENTS mục 18, đánh dấu ô trong `viec/dot-1.md`, cập nhật `TASKS.md`: trạng thái `chờ kiểm thử`, một dòng nhật ký. Commit.
+1. Đọc mục "Soát bốn bản sửa cuối" ở cuối `dot-1/soat-spec5-b.md`. Có lỗi thì viết test đỏ trước rồi sửa, chạy lại `npm run check` và `npm run e2e`.
+2. Bỏ dòng "DỞ" đầu `dot-1/bao-cao.md`, đổi đợt 1 trong `TASKS.md` thành `chờ kiểm thử`, thêm một dòng nhật ký, commit.
 3. Báo Long: làm được gì, mở thế nào, phần nào phải thử trên iPhone thật và với khóa AI thật.

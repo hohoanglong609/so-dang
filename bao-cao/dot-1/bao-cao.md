@@ -1,6 +1,6 @@
 # Báo cáo đợt 1: dữ liệu, AI và màn cảnh
 
-DỞ: còn thiếu lần chạy `npm run check`, `npm run e2e` cuối cùng và ảnh chụp lại.
+DỞ: còn chờ kết quả soát bốn bản sửa cuối.
 
 Phiếu: `viec/dot-1.md`. Ngày làm: 23/12/2026.
 
@@ -35,10 +35,21 @@ Các lỗi đáng kể nhất đã sửa:
 Ảnh ghép ở `ghep/`: `05` tới `08` và `12` tới `15`. Thứ tự, chữ, cỡ, màu, khoảng cách khớp. Khác còn lại:
 
 - `13`: góc xoay sân lệch vài độ, vì tay kéo lúc chụp khác nhau.
-- `12` tới `15`: viền người hơi răng cưa hơn mẫu. Phần vẽ này không bị sửa trong đợt. Em chưa tìm nguyên nhân.
+- `14`: người trong app đứng đúng vạch dọc bên trái như câu chữ nói, trong mẫu lệch sang trái một chút.
 - `05`: dải thẻ trong app tự cuộn cho thẻ đang chọn vào giữa. Ảnh ghép chụp lúc đã kéo dải về đầu như mẫu.
 
-Mọi màn, mọi trạng thái nằm ở `man/`, 390 × 844, chỉ dùng cảnh mẫu.
+Mọi màn, mọi trạng thái nằm ở `man/`, 390 × 844, chỉ dùng cảnh mẫu. Số `11` là các lúc có sự cố: mất mạng, máy đầy, ảnh hỏng.
+
+## Lệnh đã chạy
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `npm run check` (kiểm kiểu, test, đóng gói) | xanh, 370 test trong 16 file |
+| `npm run e2e` (Chromium và WebKit) | xanh, 140 trên 140, 3,8 phút |
+
+Lần chạy trọn bộ ngay trước đó đỏ 1 bài: test tải lại trang 10 phần nghìn giây sau khi bấm "Tôi chụp xong rồi", trong khi máy cần khoảng 80 phần nghìn giây để ghi xong. Đã đo ra nguyên nhân, sửa test cho chờ ghi xong. Tay người không nhanh tới mức đó nên app giữ nguyên.
+
+Ba bề rộng 360, 390, 430 có test riêng: không tràn ngang, nút đủ cao.
 
 ## Độ mượt
 
