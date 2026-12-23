@@ -21,13 +21,15 @@ const KINDS: Record<string, string> = {
 let dir: string, server: Server, home: string
 /** Trang web đang có bản nào, và có mạng hay không */
 let site: 'cu' | 'moi' | 'mat-mang'
+/** Những file app còn phải hỏi ra mạng lúc mất mạng */
+let missed: string[]
 
 test.beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), 'so-dang-'))
   execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', dir, '--emptyOutDir', '--logLevel', 'error'])
   server = createServer((req, res) => {
-    if (site === 'mat-mang') return void req.socket.destroy()
     const name = new URL(req.url!, 'http://localhost').pathname.replace('/so-dang/', '') || 'index.html'
+    if (site === 'mat-mang') return void (missed.push(name), req.socket.destroy())
     try {
       let body: Buffer | string = readFileSync(join(dir, name))
       if (site === 'moi' && name === 'index.html') body = body.toString().replace('<title>Sổ Dáng</title>', '<title>Bản mới</title>')
@@ -45,7 +47,10 @@ test.afterAll(() => {
   server?.close()
   rmSync(dir, { recursive: true, force: true })
 })
-test.beforeEach(() => void (site = 'cu'))
+test.beforeEach(() => {
+  site = 'cu'
+  missed = []
+})
 
 /** Đợi máy giữ xong đủ file và hỏi xong bản mới. Đang hỏi dở mà hỏi nữa thì trình duyệt gộp làm một, bài thử sẽ đỏ oan */
 const settled = (page: Page) => page.evaluate(() => navigator.serviceWorker.ready.then((app) => app.update()).then(() => undefined))
@@ -96,7 +101,8 @@ test('đang xem bài thì không chen vào, về màn đầu mới mời tải',
 })
 
 test.describe('mất mạng', () => {
-  test.use({ allowed: [/Failed to load resource/, /network connection was lost/, /sw\.js/] })
+  // Một mẫu duy nhất: mảng từ hai phần tử trở lên bị Playwright hiểu là [giá trị, tùy chọn]
+  test.use({ allowed: [/Failed to load resource|network connection was lost|sw\.js/] })
   test('vẫn mở được app và xem được bài của cảnh mẫu', async ({ page }) => {
     await firstOpen(page)
     site = 'mat-mang'
@@ -105,5 +111,7 @@ test.describe('mất mạng', () => {
     await atStep(page, 'shoot-1')
     await button(page, 'Chọn chỗ').click()
     await ready(page)
+    // Chỉ còn câu hỏi "có bản mới chưa" là đi ra mạng
+    expect(missed.filter((name) => name !== 'sw.js')).toEqual([])
   })
 })
