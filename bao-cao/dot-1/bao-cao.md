@@ -14,7 +14,7 @@ Phiếu: `viec/dot-1.md`. Ngày làm: 23/12/2026.
 
 ## Soát chéo
 
-Năm lượt soát, đều do agent chưa viết phần đó. Mọi lỗi có danh sách và cách sửa ở `../dot-1-tien-do.md`, mục "Kết quả soát chéo".
+Đều do agent chưa viết phần đó soát. Mọi lỗi có danh sách và cách sửa ở `../dot-1-tien-do.md`, mục "Kết quả soát chéo".
 
 - **Dữ liệu, AI:** 5 lỗi nhẹ và vừa, thêm một số test còn hở. Đã sửa. Không lộ khóa, không mất dữ liệu.
 - **Bẫy iPhone và mã màn hình:** 16 điểm, 2 nặng. Đã sửa 15. Điểm còn lại là ảnh 48 triệu điểm ảnh bị mở ở cỡ gốc trước khi thu nhỏ. Đợt 1 chưa có màn nào chọn ảnh trên iPhone, nên để đợt 2 đo trên máy thật.
