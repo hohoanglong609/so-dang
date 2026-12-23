@@ -194,7 +194,11 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
           }}
           onSave={save}
           onDelete={async () => {
-            await deleteScene(scene.id)
+            try {
+              await deleteScene(scene.id)
+            } catch {
+              return setUnsaved(true)
+            }
             navigate('/', { replace: true })
           }}
         />
