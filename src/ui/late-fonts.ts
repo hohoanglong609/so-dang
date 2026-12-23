@@ -1,7 +1,18 @@
-/** Chữ vẽ lên canvas không tự đổi khi phông tới trễ như chữ trên trang: phông còn đang tải thì tải xong gọi repaint. Trả về hàm hủy */
+// Hai nét chữ mà canvas dùng
+const FACES = ['600', '700'].map((w) => `${w} 16px 'Be Vietnam Pro'`)
+let have = false
+/** Xong khi phông đã về thật. Không tải được thì báo lỗi, lần gọi sau thử lại.
+ * Chỉ tin load. WebKit có lúc báo ready quá sớm khi bảng kiểu bị dựng lại, và có bản báo check là "đã có" lúc phông còn đang tải */
+export const loadFonts = () => Promise.all(FACES.map((f) => document.fonts.load(f, 'Đứng 1'))).then(() => void (have = true))
+
+/** Chữ vẽ lên canvas không tự đổi khi phông tới trễ như chữ trên trang: phông tới thì gọi repaint. Trả về hàm hủy */
 export function onLateFonts(repaint: () => void): () => void {
-  let on = document.fonts.status === 'loading'
-  if (on) void document.fonts.ready.then(() => on && repaint())
+  let on = !have
+  if (on)
+    loadFonts().then(
+      () => on && repaint(),
+      () => undefined,
+    )
   return () => {
     on = false
   }

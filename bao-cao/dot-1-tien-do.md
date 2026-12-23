@@ -21,11 +21,12 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 
 Mọi lỗi soát ra ở mục dưới đã sửa, trừ C16 (đo trên iPhone ở đợt 2). Các chỗ trong `src/ve/may` khung chat đã sửa, xem `dot-1/soat.md`. C5 không có test vì trình duyệt trên máy tính không có thanh công cụ co lại. D19 mới có test, chưa có agent khác xem.
 
-- [ ] E1, nhẹ, hiếm, chỉ trên WebKit. Phông chữ về trễ hơn 1,5 giây thì có lúc số trên hình giữ phông tạm cho tới lần vẽ sau. Bài `phông chữ tới trễ thì vẽ lại số trên hình` đỏ 1 lần lúc Antigravity chạy trọn bộ. Dấu vết của lần đó: đủ 12 file phông về, chữ trên trang đổi phông, số trên canvas thì không. Vậy là lỗi của app, không phải của bài thử. **Chưa sửa, chờ Long.**
+- [x] E1, nhẹ, hiếm, chỉ trên WebKit. **Đã sửa 23/12, 22 giờ 45.** Phông chữ về trễ hơn 1,5 giây thì có lúc số trên hình giữ phông tạm cho tới lần vẽ sau. Bài `phông chữ tới trễ thì vẽ lại số trên hình` đỏ 1 lần lúc Antigravity chạy trọn bộ. Dấu vết của lần đó: đủ 12 file phông về, chữ trên trang đổi phông, số trên canvas thì không. Vậy là lỗi của app, không phải của bài thử.
   - Nguyên nhân: `src/ui/late-fonts.ts` nghe `document.fonts.ready`. Bảng kiểu chữ bị trình duyệt dựng lại lúc phông còn đang tải thì WebKit báo xong ngay, app vẽ lại bằng phông tạm rồi thôi chờ. Chromium không bị.
-  - Gặp lại: trong bài đó, sau khi hình đứng yên và trước khi thả phông, chèn một thẻ `<style>` lên đầu `<head>`. WebKit đỏ 3 trên 3. Không ép thì 60 lần lúc máy bận vẫn xanh.
-  - Chưa chứng minh được: ở đúng lần đỏ đó việc gì làm trình duyệt dựng lại. Nghi do thiếu bộ nhớ, chạy trọn bộ thì máy chỉ còn trống 0,87 GB.
-  - Cách sửa đã thử trong bản chép tạm, xanh 3 trên 3 ở cả hai trình duyệt: hỏi phông đã có chưa bằng `document.fonts.check`, đợi bằng `document.fonts.load` của hai nét 600 và 700, không nghe `ready`. Khi sửa thì đưa cách gặp lại ở trên thành một bài thử.
+  - Cách sửa Long chốt: chỉ chờ bằng `document.fonts.load` của hai nét 600 và 700. Không dùng `ready`, không dùng `check`. Màn cảnh gọi chung hàm `loadFonts`, vẫn giữ mốc 1,5 giây.
+  - Đừng đưa `check` trở lại. Đầu não thử trên WebKitGTK 2.52.6: `check` báo đã có lúc phông còn đang tải (WebKit bug 329279), hình không được vẽ lại, hỏng 10 trên 10. Chỉ dùng `load` thì đạt 13 trên 13. WebKit 27.2 của Playwright ở máy này không có lỗi đó, nên bài thử ở đây vẫn xanh nếu ai dùng lại `check`.
+  - Bài thử mới trong `e2e/scene-mishaps.spec.ts`: giữ phông, chờ hình đứng yên, chèn một thẻ `<style>` lên đầu `<head>`, rồi mới thả phông. Mã cũ đỏ 10 trên 10 trên WebKit, mã mới xanh 10 trên 10.
+  - Chưa chứng minh được: ở đúng lần đỏ của Antigravity việc gì làm trình duyệt dựng lại. Nghi do thiếu bộ nhớ, chạy trọn bộ thì máy chỉ còn trống 0,87 GB. Chưa thử trên iPhone thật.
 
 ## Kết quả soát chéo
 
@@ -111,10 +112,15 @@ Chỉ iPhone thật trả lời được: vuốt mép có bị chặn thật kh�
 | `npm run check` | sau khi khung chat sửa phần vẽ và phần hỏi AI | xanh, 397 test |
 | `npm run e2e` trọn bộ, hai trình duyệt | như trên, thêm dòng sửa bài bàn phím | xanh, 148 trên 148. Chạy trong bản chép tạm giống hệt từng file, vì `XEM-TREN-IPHONE.cmd` đang mở |
 | Bài "phông chữ tới trễ" và bài "đổi hình bằng bàn phím", mỗi bài 10 lần mỗi trình duyệt | như trên | xanh, 40 trên 40 |
+| Hai bài về phông, mỗi bài 10 lần mỗi trình duyệt | sau khi sửa E1 | xanh, 40 trên 40 |
+| `npm run check` | sau khi sửa E1, mã cuối | xanh, 397 test |
+| `npm run e2e` trọn bộ, hai trình duyệt | sau khi sửa E1, mã cuối | xanh, 150 trên 150. Cũng chạy trong bản chép tạm giống hệt từng file |
 
 Bài bàn phím từng đỏ vì sang nút kế trước khi hình đổi xong. Ép đúng khe đó thì bài cũ đỏ 6 trên 6 ở cả hai trình duyệt, bài mới xanh 6 trên 6. Bỏ phần giữ bàn phím của app thì bài mới vẫn đỏ, tức là vẫn bắt được lỗi thật.
 
 Tắt `npm run dev` trước khi chạy `npm run e2e`: Vite 8 chỉ cho mỗi thư mục mở một máy chủ.
+
+Khung trình duyệt của Claude Code, địa chỉ `localhost:5173`, còn giữ cảnh mẫu lưu lúc 12 giờ 37 ngày 23/12, trước khi đổi cách cất ảnh. Mở ra thấy vùng ảnh trống, không phải lỗi của mã hiện tại. Xem bằng `127.0.0.1:5173` thì có dữ liệu mới, bốn màn vẽ đủ.
 
 ## Đo khựng
 
@@ -166,10 +172,14 @@ Khung chat đã xử lý điểm 2 và năm gạch đầu dòng đầu ở cuố
 - Chỗ 5 của cảnh mẫu: bài nói "Tiến 2 bước", bảng bên dưới nói "Lùi ra hết sân, quay thẳng vào nhà". Hai câu lấy từ hai nguồn, chữ ở `src/data/sample-scene.ts:44`.
 - Trang mẫu có lời nhắc "Kéo ngang để xoay" ở Tạo dáng. SPEC và màn mẫu 06 không có nên app không hiện.
 
+**Thấy thêm lúc sửa E1, đều nhỏ, chưa sửa:**
+
+- Ghi chú trong `src/ui/late-fonts.ts` viết "Không tải được thì báo lỗi, lần gọi sau thử lại". Thử trên Chromium 161 và WebKit 27.2: phông đã tải hỏng một lần thì gọi `load` lần nữa vẫn báo lỗi cũ, không hỏi lại mạng. App không hỏng, chỉ dùng phông của máy cho tới khi mở lại. Mã giữ nguyên chữ Long gửi, nên sửa câu ghi chú.
+- Màn cảnh ở 390 × 844: ảnh của cảnh không mở được thì câu "Không mở được tấm ảnh này. Chọn chỗ ở tấm khác." nằm ngay dưới mép màn hình, phải cuộn mới thấy.
+
 ## Bước tiếp theo
 
 Phần code của đợt 1 đã xong, đã kiểm thử và soát, trạng thái `chờ Long thử`.
 
 1. Long thử trên iPhone và chấm 10 cảnh thật.
-2. E1 ở mục "Đang dở": Long đồng ý thì sửa `src/ui/late-fonts.ts`, kèm test.
-3. Chưa làm sang đợt 2 khi Long chưa bảo.
+2. Chưa làm sang đợt 2 khi Long chưa bảo.

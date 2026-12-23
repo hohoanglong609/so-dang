@@ -11,6 +11,7 @@ import { EditPose } from '../../ui/edit/EditPose'
 import { EditShot } from '../../ui/edit/EditShot'
 import { SpotBoard } from '../../ui/edit/SpotBoard'
 import { useEditing } from '../../ui/edit/use-editing'
+import { loadFonts } from '../../ui/late-fonts'
 import { LessonPlayer } from '../../ui/LessonPlayer'
 import { Pick } from '../../ui/Pick'
 import { PoseStrip } from '../../ui/PoseStrip'
@@ -49,7 +50,7 @@ const rememberDrag = () => {
 /** Phông chữ trên canvas phải có trước lần vẽ đầu tiên. Quá lâu thì vẽ bằng phông của máy */
 const fonts = () =>
   Promise.race([
-    Promise.all(['600', '700'].map((w) => document.fonts.load(`${w} 16px 'Be Vietnam Pro'`, 'Đứng'))).catch(() => undefined),
+    loadFonts().catch(() => undefined),
     new Promise((r) => setTimeout(r, 1500)),
   ])
 

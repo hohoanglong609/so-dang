@@ -42,6 +42,17 @@ const handOnHip = async (page: Page) => {
   await button(page, 'Tay').click()
   await button(page, 'Chống hông').click()
 }
+/** Giữ phông chữ lại, mở cảnh, chờ hình vẽ xong bằng phông tạm và đứng yên. release: thả phông. redrawn: chờ hình đổi khác lúc đó */
+const heldFonts = async (page: Page) => {
+  let release = () => {}
+  const late = new Promise<void>((r) => (release = r))
+  await page.route(/be-vietnam-pro.*\.woff2/, async (r) => (await late, r.continue()))
+  await open(page)
+  const picture = () => stage(page).evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  let before = ''
+  await expect.poll(async () => before === (before = await picture()), { intervals: [700] }).toBe(true)
+  return { release, redrawn: () => expect.poll(async () => (await picture()) !== before).toBe(true) }
+}
 const UNSAVED = /Chưa lưu được thay đổi/
 
 test('chụm hai ngón rồi nhấc từng ngón: giữ đúng cỡ vừa chụm', async ({ page }) => {
@@ -278,13 +289,20 @@ test('kéo người sát mép không thành vuốt lùi trang, chỗ khác vẫn
 })
 
 test('phông chữ tới trễ thì vẽ lại số trên hình', async ({ page }) => {
-  let release = () => {}
-  const late = new Promise<void>((r) => (release = r))
-  await page.route(/be-vietnam-pro.*\.woff2/, async (r) => (await late, r.continue()))
-  await open(page)
-  const picture = () => stage(page).evaluate((c: HTMLCanvasElement) => c.toDataURL())
-  let before = ''
-  await expect.poll(async () => before === (before = await picture()), { intervals: [700] }).toBe(true)
+  const { release, redrawn } = await heldFonts(page)
   release()
-  await expect.poll(async () => (await picture()) !== before).toBe(true)
+  await redrawn()
+})
+
+test('phông chữ tới trễ, bảng kiểu bị dựng lại giữa chừng: vẫn vẽ lại số trên hình', async ({ page }) => {
+  const { release, redrawn } = await heldFonts(page)
+  // Thêm một bảng kiểu lên đầu thì trình duyệt dựng lại cả danh sách phông, và WebKit báo document.fonts.ready ngay dù phông chưa về
+  await page.evaluate(() => {
+    const s = document.createElement('style')
+    s.textContent = '.none { color: red }'
+    document.head.prepend(s)
+    return document.body.offsetWidth // hỏi cỡ là bắt dựng lại ngay, không đợi khung hình sau
+  })
+  release()
+  await redrawn()
 })
