@@ -19,11 +19,8 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 
 ## Đang dở
 
-Dừng ở đây ngày 23/12/2026 vì hết lượt.
-
-- Đang sửa các lỗi C của góc iPhone. Test tái hiện đã viết đủ ở `e2e/scene-mishaps.spec.ts`: C1, C2, C12 đã sửa và xanh; **các test còn lại trong file đó đang đỏ vì chưa sửa mã**, nên `npm run e2e` lúc này đỏ là đúng.
-- Góc soát SPEC mục 5 từng dòng **chưa có kết quả**: agent bị dừng giữa chừng khi hết lượt. Phải giao lại từ đầu.
-- Không có file mã nào sửa dở mà chưa commit. Máy chủ xem thử đã tắt.
+- C1 tới C15 đã sửa, mỗi lỗi một commit, có test trong `e2e/scene-mishaps.spec.ts` (riêng C5 không có test vì trình duyệt trên máy tính không có thanh công cụ co lại).
+- Đang chạy trọn `npm run check` và `npm run e2e` để lấy mốc, rồi giao một agent chưa viết mã soát SPEC mục 5 từng dòng và đọc lại phần vừa sửa.
 
 ## Kết quả soát chéo
 
@@ -55,7 +52,7 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 - [x] C13, nhẹ. `SceneScreen.tsx`: chữ tải quá 1,5 giây thì số trên hình giữ kiểu chữ dự phòng.
 - [x] C14, nhẹ. `SceneScreen.tsx`: đổi hình thì bàn phím mất chỗ đang đứng.
 - [x] C15, nhẹ. `app.css`: thanh tiến độ cao 28 px, SPEC mục 12 ghi nút cao ít nhất 44 px.
-- [ ] C16. Ảnh 48 triệu điểm ảnh bị mở ra ở cỡ gốc trước khi thu nhỏ (`src/data/images.ts`), chừng 195 MB. SPEC mục 11 ghi "Thu nhỏ ảnh khi giải mã". Chỉ iPhone thật mới biết có hỏng không.
+- [ ] C16. Ảnh 48 triệu điểm ảnh bị mở ra ở cỡ gốc trước khi thu nhỏ (`src/data/images.ts`), chừng 195 MB. SPEC mục 11 ghi "Thu nhỏ ảnh khi giải mã". Chỉ iPhone thật mới biết có hỏng không. **Quyết: để nguyên.** Đợt 1 chưa có màn nào chọn ảnh trên iPhone (trang chấm mở trên laptop). Đợt 2 làm màn Cảnh mới thì đo trên iPhone thật rồi mới đổi sang vẽ thẳng từ thẻ `<img>`.
 
 Chỉ iPhone thật trả lời được: vuốt mép có bị chặn thật không; quay lại từ Camera thì hình có bị trắng không; tải bảng chấm trong app đã cài có bị kẹt không; bộ nhớ với ảnh 24 và 48 triệu điểm ảnh.
 
@@ -117,20 +114,7 @@ Cách đo: bản đã đóng gói, Chromium 390 × 844 không có card đồ h�
 
 ## Bước tiếp theo
 
-1. Sửa C3 tới C15, mỗi lỗi một commit. Chạy `npx playwright test e2e/scene-mishaps.spec.ts`, test nào xanh thì đánh dấu dòng đó. Hướng đã chọn:
-   - C3: `EditFrame` lưu thêm khi `visibilitychange` sang ẩn, nhớ là đã lưu. "Hủy" sau đó gọi `onSave({ ...from, edit: from.edit, shot: from.shot })`: phải ghi rõ hai phần này, vì `save` ở `SceneScreen` ghép vào bản đang có, thiếu thì bản chỉnh cũ còn nguyên. Màn đóng mà không còn gì để hoàn tác nhưng đã lưu lúc ẩn thì cũng phải lưu lại.
-   - C4: tách một hàm nhỏ không dính React, giữ bản mới nhất của từng chỗ ghi hỏng, chỗ nào ghi được thì ghi bù các chỗ kia. Có test riêng.
-   - C5: đổi `100dvh` thành `100svh` ở luật `.stage` cuối `app.css`. Chưa có test.
-   - C6: ghi lại lần chạm cuối. Màn chỉnh vừa mở hoặc vừa đóng thì bỏ qua lần chạm kế tiếp nếu cách dưới 0,4 giây và dưới 40 px. Đừng chặn mọi lần chạm, vì người dùng bấm nhanh chỗ khác vẫn phải ăn.
-   - C7: khung bắt lỗi quanh `Suspense` trong `App.tsx`, có nút "Tải lại".
-   - C8, C9: câu chữ nằm sẵn trong test. C9 phân biệt bằng lỗi "Chưa tải được cảnh mẫu" mà `ensureSampleScene` ném ra.
-   - C10: `AiLab.tsx` dùng `Stage` thay cho `div.stage`. Chưa có test.
-   - C11: gọi `goTo` trước rồi mới chờ `markDone`.
-   - C13: `document.fonts.status` còn `loading` thì chờ `document.fonts.ready` rồi vẽ lại, trong `SpotBoard` và `StageCanvas`.
-   - C14: nhóm nút ba hình gắn lại thì trả con trỏ về nút đang chọn, chỉ khi trước đó con trỏ nằm trong trang.
-   - C15: nới vùng bấm bằng `::after`, lên 4 px, xuống 12 px. Hình không đổi.
-   - C16: chưa quyết. Có thể vẽ thẳng từ thẻ `<img>` vào canvas nhỏ trong `shrink`. Phải thử trên iPhone thật.
-   Rồi giao lại một agent chưa viết mã soát SPEC mục 5 từng dòng và bấm thử đủ 5 chỗ. Chỉ đọc, không sửa. Agent dùng chung máy chủ `npm run dev` bằng `cong-cu/pw.shared.config.ts`: chép ra thư mục gốc, xong thì xóa.
+1. Giao một agent chưa viết mã soát SPEC mục 5 từng dòng và bấm thử đủ 5 chỗ. Chỉ đọc, không sửa. Agent dùng chung máy chủ `npm run dev` bằng `cong-cu/pw.shared.config.ts`: chép ra thư mục gốc, xong thì xóa. Có lỗi thì viết test đỏ trước rồi sửa.
 2. `npm run check`, rồi `npm run e2e` trọn bộ hai trình duyệt.
 3. Viết `bao-cao/dot-1/bao-cao.md` theo AGENTS mục 18, đánh dấu ô trong `viec/dot-1.md`, cập nhật `TASKS.md`: trạng thái `chờ kiểm thử`, "Đã tự quyết", "Ý để sau", một dòng nhật ký. Commit.
 4. Báo Long: làm được gì, mở thế nào, phần nào phải thử trên iPhone thật và với khóa AI thật.
