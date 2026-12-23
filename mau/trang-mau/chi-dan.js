@@ -816,8 +816,8 @@ export function veBuoc(
         V = [Q.mat.x - (h * a) / 2, Q.mat.y - h * 0.3, Q.mat.x + (h * a) / 2, Q.mat.y + h * 0.7]
       }
       if (b.kieu === 'satnen' || b.kieu === 'nennho') V = V1
-      // Đứng gần mà để 1x thì nền nhỏ hơn cả lúc chụp tấm tổng quát
-      const gan1 = b.kieu === 'nennho' ? min(1, (Q.khungM * ZOOM_MM['1x']) / caoCamBien(true, a) / Q.C.D) : null,
+      // Đứng gần mà để 1x thì nền nhỏ hơn cả lúc chụp tấm tổng quát. Thu nhỏ quá thì nhà hai bên cong, nên dừng ở ba phần tư
+      const gan1 = b.kieu === 'nennho' ? kep((Q.khungM * ZOOM_MM['1x']) / caoCamBien(true, a) / Q.C.D, 0.74, 1) : null,
         pt = veAnhMay(x, bai, V, P, 'sai', P.w / (V[2] - V[0]), V, kieu, { tuong: b.kieu === 'satnen' ? 1 : 0, phong: gan1, sai: true })
       if (b.kieu === 'satnen') {
         // Khoanh cả người lẫn cái bóng in sát sau lưng
