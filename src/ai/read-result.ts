@@ -1,6 +1,6 @@
 // Đọc câu trả lời của AI. Không tin ngay: chỗ nào sai thì bỏ chỗ đó, giữ lại phần dùng được.
 import { z } from 'zod'
-import { autoSide, fitToBox, snapToFloor, type Box, type CleanItem, type Light, type OverviewPhoto, type People, type Place, type Pose, type Spot } from '../ve'
+import { autoSide, fitToBox, snapToFloor, type Box, type CleanItem, type Depth, type DepthKind, type Light, type OverviewPhoto, type People, type Place, type Pose, type Spot, type Sun } from '../ve'
 import { perPhoto } from './prompt'
 
 export interface AiShot {
@@ -10,6 +10,9 @@ export interface AiShot {
   box: Box
   mirrored: boolean
   light: Light
+  sun: Sun | null
+  depth: Depth | null
+  low: boolean
   stand: string | null
   camera: string | null
   why: string | null
@@ -30,6 +33,8 @@ export type ReadResult = { ok: true; scene: AiScene } | { ok: false; errors: str
 
 const PLACES = ['cafe', 'duong_pho', 'thien_nhien', 'bien', 'kien_truc', 'trong_nha'] as const
 const LIGHTS = ['trai', 'phai', 'truoc', 'sau', 'deu'] as const
+const SUNS = ['gat', 'dinh', 'mem', 'toi'] as const
+const DEPTHS = ['tach_nen', 'tien_canh', 'duong_dan', 'khung_trong_khung', 'nen_xa', 'phan_chieu'] as const
 const Result = z.object({
   scene: z.object({ title: z.string(), summary: z.string(), place: z.string(), warning: z.string() }).partial().catch({}),
   photos: z.array(z.object({ photo: z.coerce.number(), horizon: z.coerce.number() })).catch([]),
@@ -57,6 +62,41 @@ function overlap(a: Box, b: Box): number {
     w = Math.min(a[3], b[3]) - Math.max(a[1], b[1]),
     s = (q: Box) => (q[2] - q[0]) * (q[3] - q[1])
   return h > 0 && w > 0 ? (h * w) / Math.min(s(a), s(b)) : 0
+}
+
+/** Vật AI chỉ ra có nằm đúng chỗ để làm việc đó không. Số từ 0 đến 1000 theo ảnh, càng xuống dưới càng gần máy */
+function depthWorks(kind: DepthKind, [top, left, bottom, right]: Box, person: Box): boolean {
+  const [head, , feet] = person,
+    tall = feet - head,
+    x = (person[1] + person[3]) / 2,
+    inside = (margin: number) => x > left + (right - left) * margin && x < right - (right - left) * margin
+  switch (kind) {
+    case 'duong_dan': // người đứng trên đường, còn thấy đường ở trước chân
+      return inside(-0.05) && bottom > feet + 20 && top < feet
+    case 'khung_trong_khung': // người lọt vào lòng khung, trên đầu còn hở
+      return inside(0.15) && top < head - 0.05 * tall && right - left > (person[3] - person[1]) * 1.2
+    case 'nen_xa': // chân vật ở xa hơn chân người, và là một vật riêng chứ không phải cả bức tường
+      return bottom < feet - 0.12 * tall && right - left < 700
+    case 'tien_canh': // vật ở gần máy hơn người, hoặc thò vào từ mép ảnh
+      return bottom > feet || top < 15 || ((left < 15 || right > 985) && bottom > head + 0.6 * tall)
+    case 'phan_chieu': // mặt nước nằm trước chân người
+      return inside(-0.05) && bottom > feet + 60 && top > feet - 0.25 * tall
+    case 'tach_nen':
+      return true
+  }
+}
+/** Cách tạo chiều sâu sai thì bỏ riêng phần này, chỗ chụp vẫn dùng được */
+function readDepth(v: unknown, person: Box): Depth | null {
+  const d = v as { kind?: unknown; label?: unknown; box_2d?: unknown } | null,
+    kind = DEPTHS.find((k) => k === d?.kind)
+  if (!kind) return null
+  let label = short(d?.label, 24)?.replace(/(^|\s)(ở |phía |bên |tay )*(trái|phải)(?=\s|$)/giu, '').trim() ?? ''
+  // Tên nằm giữa câu: "Canh tòa tháp vào...". Tên riêng thì giữ nguyên chữ hoa
+  if (!/[\p{Lu}\d]/u.test(label.slice(1))) label = label.replace(/^./u, (c) => c.toLowerCase())
+  if (!label) return null
+  const box = readBox(d?.box_2d, kind === 'nen_xa' ? 25 : 50, kind === 'nen_xa' ? 15 : 50)
+  if (!box) return kind === 'tach_nen' ? { kind, label, box: null } : null
+  return depthWorks(kind, box, person) ? { kind, label, box } : null
 }
 
 export function readResult(raw: string, ctx: { photoCount: number; people: People; poses: readonly Pose[] }): ReadResult {
@@ -94,6 +134,9 @@ export function readResult(raw: string, ctx: { photoCount: number; people: Peopl
       box,
       mirrored: looks !== 'may' && (s.facing === 'trai' || s.facing === 'phai') && s.facing !== looks,
       light: LIGHTS.find((l) => l === s.light) ?? 'deu',
+      sun: SUNS.find((l) => l === s.sun) ?? null,
+      depth: readDepth(s.depth, box),
+      low: s.low === true && pose.photo.framing === 'toan_than',
       stand: stand && !hasLeftRight(stand) ? stand : null,
       camera: camera && !DISTANCE.test(camera) ? camera : null,
       why: short(s.why, 90),
@@ -126,6 +169,6 @@ const blank = (poseId: string): Spot => ({ poseId, x: 0.5, y: 0.85, scale: 0.23,
 
 /** Đổi một chỗ AI trả về thành chỗ đứng 3D. Phải dựng người mẫu nên mất 0,1 đến 0,4 giây: làm từng chỗ một, giữa hai chỗ nhường cho màn hình vẽ */
 export function placeShot(shot: AiShot, photo: OverviewPhoto): { spot: Spot; doubtful: boolean } {
-  const { poseId, mirrored, light, stand, camera, why, clean } = shot
-  return snapToFloor(photo, fitToBox(photo, { ...blank(poseId), mirrored, light, stand, camera, why, clean }, shot.box))
+  const { poseId, photo: _photo, box, ...said } = shot
+  return snapToFloor(photo, fitToBox(photo, { ...blank(poseId), ...said }, box))
 }

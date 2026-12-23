@@ -8,6 +8,7 @@
 import { DANG } from './dang.js'
 import { canhVach, catDuoi, cotDung, MAY_CAO, mocNguoi, phanKhung } from './khung-rieng.js'
 import { caoMay } from './tinh-khung.js'
+import { buocSang } from './chieu-sau.js'
 export const BO_CUC = {
   toan_than: {
     ten: 'Toàn thân cao hơn',
@@ -89,10 +90,14 @@ export function cacBuoc(Q, c, trong = [], tam = null) {
     g = d.photo,
     ma = chonBoCuc(d, c),
     B = BO_CUC[ma],
+    S = Q.sau ?? null, // cách tạo chiều sâu, nếu có
+    rieng = !!S?.K.rieng,
+    thap = !c.may?.cao && !S?.K.cao && Q.cao === 'ngang_goi' && caoMay(d) !== 'ngang_goi', // góc máy thấp do AI chọn
+    sai = S?.K.dung?.(S.ten) ?? (thap ? ['thap', 'Đừng lại sát rồi chĩa máy lên', 'Chân phình to, đầu nhỏ lại. Máy để thấp thì phải đứng xa.'] : B.dung),
     may =
       c.may?.cao && c.may.cao !== caoMay(d)
         ? MAY_CAO[c.may.cao]
-        : (B.may ?? BO_CUC[goc(d) === 'ngoi' && Q.D.hop[4] > 1.5 ? 'nua_nguoi' : goc(d)].may),
+        : (S?.K.may ?? (thap ? MAY_CAO.ngang_goi : null) ?? B.may ?? BO_CUC[goc(d) === 'ngoi' && Q.D.hop[4] > 1.5 ? 'nua_nguoi' : goc(d)].may),
     toan = g.framing === 'toan_than',
     rong = g.framing === 'canh_rong',
     p = d.posture
@@ -112,7 +117,7 @@ export function cacBuoc(Q, c, trong = [], tam = null) {
                 : 'Mép dưới cắt ngang giữa đùi, đừng cắt ở gối.',
         }[g.framing]
   const b = [
-    { loai: 'dung', kieu: B.dung[0], chu: B.dung[1], phu: B.dung[2] },
+    { loai: 'dung', kieu: sai[0], chu: sai[1], phu: sai[2] },
     {
       loai: 'may',
       chu: `${di}, ${may[0]}`,
@@ -122,10 +127,22 @@ export function cacBuoc(Q, c, trong = [], tam = null) {
     {
       loai: 'zoom',
       chu: g.zoom === '1x' ? 'Để 1x' : `Bấm ${g.zoom}`,
-      phu: g.zoom === '1x' ? 'Đừng dùng 0,5x, tay chân gần mép bị kéo dài ra.' : 'Để 1x thì phải đứng sát, mặt dễ méo.',
+      phu:
+        g.zoom === '1x'
+          ? 'Đừng dùng 0,5x, tay chân gần mép bị kéo dài ra.'
+          : S?.K.zoom
+            ? S.K.zoom(S.ten)
+            : 'Để 1x thì phải đứng sát, mặt dễ méo.',
     },
   ]
-  if (Q.tay) b.push(...buocRieng(Q, c))
+  // Bước chiều sâu. Kéo nền lại gần thì bước này thay cho bước đặt người vào cột, nên nằm sau bước canh chân mày
+  const kia = S?.loai === 'tien_canh' ? `${S.tren ? 'trên' : 'dưới'} bên ${S.trai ? 'trái' : 'phải'}` : ben === 'giua' ? null : ben === 'trai' ? 'phải' : 'trái',
+    sau = S ? S.K.sau(S.ten, kia) : null,
+    buocSau = sau && { loai: 'sau', kieu: S.loai, chu: sau[0], phu: sau[1] },
+    nenXa = S?.loai === 'nen_xa' && d.people === 1 && !Q.tay
+  if (buocSau && !nenXa) b.push(buocSau)
+  if (rieng) void 0
+  else if (Q.tay) b.push(...buocRieng(Q, c))
   else if (rong) b.push({ loai: 'ti', chu: 'Để người cao một phần ba khung', phu: 'Người to hơn thì lùi thêm. Phần còn lại dành cho cảnh.' })
   else if (toan && p !== 'ngoi')
     b.push({ loai: 'chan', chu: 'Ngửa máy tới khi chân sát mép dưới', phu: 'Chỉ chừa một dải sàn mỏng. Trống nhiều dưới chân thì người trông thấp.' })
@@ -135,7 +152,12 @@ export function cacBuoc(Q, c, trong = [], tam = null) {
       chu: 'Đưa vạch trên ngang chân mày',
       phu: d.people > 1 ? 'Lấy khoảng giữa các cặp mắt, trên đầu ai cũng còn chỗ trống.' : 'Ngửa hoặc cúi máy tới khi hai chỗ chạm nhau.',
     })
-  if (Q.tay) void 0
+  // Đã thấy trọn cái khung thì người đang ở giữa sẵn rồi, khỏi canh lần nữa
+  if (rieng) {
+    if (S.loai !== 'khung_trong_khung')
+      b.push({ loai: 'cot', chu: d.people > 1 ? 'Để cả nhóm vào cột giữa' : 'Đưa người vào cột giữa', phu: 'Hai bên chừa trống đều nhau.' })
+  } else if (nenXa) b.push(buocSau)
+  else if (Q.tay) void 0
   else if (d.people > 1)
     b.push({ loai: 'nhom', chu: d.people === 3 ? 'Ba đầu so le thành tam giác' : 'Để cả hai nằm giữa khung', phu: 'Hai bên chừa trống bằng nhau.' })
   else if (ben !== 'giua')
@@ -149,10 +171,12 @@ export function cacBuoc(Q, c, trong = [], tam = null) {
       ...cotThat(Q, ben),
     })
   else b.push({ loai: 'cot', chu: g.framing === 'can_mat' ? 'Đưa mặt vào cột giữa' : 'Đưa người vào cột giữa', phu: cat })
+  const nang = buocSang(c)
+  if (nang) b.push(nang)
   if (trong.length)
     b.push({ loai: 'don', chu: `Dọn ${trong.map((q) => q.ten).join(', ')}`, phu: 'Liếc một vòng bốn mép khung trước khi bấm.', vat: trong })
   b.push({ loai: 'bam', chu: `Nói "${g.say}"`, phu: g.move ? `${g.move}.` : 'Rồi bấm liền 5 tấm.' })
-  return { ma, ten: B.ten, buoc: b }
+  return { ma, ten: S?.K.nhan ?? (thap ? 'Góc máy thấp' : B.ten), buoc: b }
 }
 // Thân dài hoặc sát mép cảnh thì người không nằm đúng vạch được: nói và vẽ đúng chỗ người thật sự nằm
 function cotThat(Q, ben) {

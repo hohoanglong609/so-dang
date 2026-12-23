@@ -992,7 +992,8 @@ for (const m of [...Object.values(MAU), TUONG]) {
 
 /* ---------- 6. Vẽ tam giác lên ảnh, có chiều sâu ---------- */
 // may(x, y, z) trả [cột, hàng, khoảng cách tới máy, hệ số chia]; cột và hàng tính bằng điểm ảnh
-export function veLuoi(nhom, may, W, H, { sang = [-0.55, 0.72, 0.62], haiMat = false } = {}) {
+// sang: hướng tới nguồn sáng. gat: 0 sáng mềm, 1 nắng gắt, bên khuất nắng sẫm hẳn và chỗ hứng nắng sáng rực
+export function veLuoi(nhom, may, W, H, { sang = [-0.55, 0.72, 0.62], gat = 0, haiMat = false } = {}) {
   const Z = new Float32Array(W * H).fill(1e9),
     C = new Uint8ClampedArray(W * H * 4),
     I = new Uint8Array(W * H),
@@ -1015,9 +1016,12 @@ export function veLuoi(nhom, may, W, H, { sang = [-0.55, 0.72, 0.62], haiMat = f
         const a = M.N[i * 3],
           b = M.N[i * 3 + 1],
           c = M.N[i * 3 + 2],
-          df = (a * l[0] + b * l[1] + c * l[2]) * 0.5 + 0.5,
-          k = M.A[i]
-        S[i] = max(0, min(1, (0.1 + 0.72 * df * sqrt(df) + 0.2 * (b * 0.5 + 0.5)) * (0.36 + 0.64 * k) + 0.02)) * 255
+          nl = a * l[0] + b * l[1] + c * l[2],
+          df = nl * 0.5 + 0.5,
+          k = M.A[i],
+          mem = 0.1 + 0.72 * df * sqrt(df) + 0.2 * (b * 0.5 + 0.5),
+          v = gat ? mem + (0.24 + 0.2 * (b * 0.5 + 0.5) + 0.62 * max(0, nl) ** 0.8 - mem) * gat : mem
+        S[i] = max(0, min(1, v * (0.36 + 0.64 * k) + 0.02)) * 255
       }
       const T = M.T
       for (let t = 0; t < T.length; t += 3) {

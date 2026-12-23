@@ -1,6 +1,7 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
-import { SAMPLE_ID } from '../data/db'
+import { SAMPLE_ID, recentScenes } from '../data/db'
+import { isSample } from '../data/sample-scene'
 import { LoadGuard } from './LoadGuard'
 
 const SceneScreen = lazy(() => import('./screens/SceneScreen').then((m) => ({ default: m.SceneScreen })))
@@ -12,6 +13,14 @@ const TryScreen = lazy(() => import('../dev/TryScreen').then((m) => ({ default: 
 const button = { marginTop: 10, display: 'grid', placeItems: 'center', textDecoration: 'none' } as const,
   link = { display: 'grid', alignItems: 'center', textDecoration: 'none' } as const
 function Start() {
+  // Cảnh thật mở ra từ trang chấm: thoát rồi còn đường quay lại
+  const [mine, setMine] = useState<{ id: string; title: string }[]>([])
+  useEffect(() => {
+    void recentScenes(6).then(
+      (all) => setMine(all.filter((s) => !isSample(s.id)).map(({ id, title }) => ({ id, title }))),
+      () => undefined,
+    )
+  }, [])
   return (
     <main className="screen">
       <h1>Sổ Dáng</h1>
@@ -19,9 +28,22 @@ function Start() {
       <Link className="btn main big" style={button} to={`/canh/${SAMPLE_ID}?cho=1&hinh=canh`}>
         Xem thử với cảnh mẫu
       </Link>
+      <Link className="btn main big" style={button} to="/canh/mau-sau?cho=1&hinh=chup">
+        Góc máy, nắng và chiều sâu
+      </Link>
       <Link className="btn big" style={button} to="/thu/ai">
         Chấm thử AI
       </Link>
+      {mine.length > 0 && (
+        <>
+          <h3 style={{ marginTop: 28 }}>Cảnh đã mở</h3>
+          {mine.map((s) => (
+            <Link key={s.id} className="link" style={link} to={`/canh/${s.id}?cho=1&hinh=canh`}>
+              {s.title}
+            </Link>
+          ))}
+        </>
+      )}
       <h3 style={{ marginTop: 28 }}>Để đối chiếu</h3>
       <Link className="link" style={link} to="/thu/chinh">
         Thử chỉnh ngay trên hình

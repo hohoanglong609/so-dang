@@ -1,6 +1,6 @@
 # SPEC: Sổ Dáng (tên tạm)
 
-Bản 5, ngày 23/12/2026, thay bản 4: ba lớp dự phòng khi AI không trả lời (mục 7, 9), chạm sàn để đặt người (mục 5), chiều sâu và góc máy (mục 15, chờ Long duyệt hình). Người quyết định: Long.
+Bản 6, ngày 24/12/2026, thay bản 5: nắng, góc máy và chiều sâu đã vào bộ máy vẽ và câu hỏi AI (mục 15), thêm cảnh mẫu thứ hai, tiêu cự theo iPhone 14 Pro Max. Người quyết định: Long.
 
 **[L]** Long đã chốt. **[C]** Claude chọn giúp, Long đổi được.
 
@@ -99,11 +99,11 @@ Phần này Long đã duyệt trên trang mẫu `mau/trang-mau/` (mở bằng `n
 
 **Cuối bài Tạo dáng** có nút "Đưa máy cho người chụp", mở Cách chụp.
 
-**Dưới danh sách bước của Cách chụp:** bảng Đứng (`camera`), Sáng, Dọn; với 1 người thêm "Đặt người ở" Trái, Giữa, Phải (`setSide`), đổi thì bài soạn lại và nhảy tới bước canh cột; dòng nhỏ "Máy chưa hiện lưới? Vào Cài đặt, mục Camera, bật Lưới và thước cân bằng."; nút chính "Tôi chụp xong rồi". Cảnh báo màu đỏ khi cần: `tooClose` "Đứng quá gần, mặt dễ méo, tăng zoom lên."; `outside` "Ảnh cảnh chưa đủ rộng, lùi lại chụp thêm một tấm sẽ canh chuẩn hơn."; dáng tựa lan can hiện `safety`. Chọn Trái, Phải mà tay hay chân thò ra ngoài khung thì khung tự lùi thêm cho đủ, người vẫn nằm đúng cột. `camera` chỉ nói chỗ đứng theo đồ vật, không nói lùi, tiến, số bước.
+**Dưới danh sách bước của Cách chụp:** bảng Đứng (`camera`), Sáng, Dọn; với 1 người thêm "Đặt người ở" Trái, Giữa, Phải (`setSide`), đổi thì bài soạn lại và nhảy tới bước canh cột, `facts.centered` thì ẩn hàng này; dòng nhỏ "Máy chưa hiện lưới? Vào Cài đặt, mục Camera, bật Lưới và thước cân bằng."; nút chính "Tôi chụp xong rồi". Cảnh báo màu đỏ khi cần: `tooClose` "Đứng quá gần, mặt dễ méo, tăng zoom lên."; `outside` "Ảnh cảnh chưa đủ rộng, lùi lại chụp thêm một tấm sẽ canh chuẩn hơn."; dáng tựa lan can hiện `safety`. Chọn Trái, Phải mà tay hay chân thò ra ngoài khung thì khung tự lùi thêm cho đủ, người vẫn nằm đúng cột. `camera` chỉ nói chỗ đứng theo đồ vật, không nói lùi, tiến, số bước.
 
 Cảnh không có AI thì app không biết nắng ở đâu, dòng Sáng là: "Giơ bàn tay ra rồi xoay người một vòng. Phía nào lòng bàn tay sáng đều thì quay mặt về phía đó" (`LIGHT_UNKNOWN`).
 
-Chữ hướng sáng: `trai` "Nguồn sáng bên trái màn hình"; `phai` "Nguồn sáng bên phải màn hình"; `truoc` "Nguồn sáng sau lưng người chụp"; `sau` "Nguồn sáng sau lưng người mẫu, chạm vào mặt trên màn hình để lấy sáng"; `deu` "Sáng đều, đứng hướng nào cũng được".
+Chữ hướng sáng: `trai` "Nguồn sáng bên trái màn hình"; `phai` "Nguồn sáng bên phải màn hình"; `truoc` "Nguồn sáng sau lưng người chụp"; `sau` "Nguồn sáng sau lưng người mẫu, chạm vào mặt trên màn hình để lấy sáng"; `deu` "Sáng đều, đứng hướng nào cũng được". AI có nói kiểu nắng thì câu đổi theo, xem `lightText`: "Nắng gắt từ bên trái màn hình", "Nắng trên đỉnh đầu, hốc mắt dễ tối. Đứng vào chỗ râm là đẹp nhất".
 
 ### Chỉnh ngay trên hình [L]
 
@@ -136,7 +136,7 @@ const { editing, open, close } = useEditing()   // đọc ?chinh= trên đườn
 - "Chỗ đứng": kéo người chụp tới lui, kéo điện thoại lên xuống, kéo nền để xoay sa bàn.
 - Nút: cỡ khung, dọc ngang, cột đặt người, zoom, độ cao máy, tiến lùi một bước. Đổi cỡ khung thì giữ cột đã đặt; kéo lệch khỏi cột thì lấy cột gần nhất.
 - Dòng chữ nói luôn đứng đâu, bấm mấy x, canh vạch nào. Câu đỏ hiện khi đứng quá gần, khi mép khung cắt mất người, khi khung rộng hơn tấm ảnh cảnh.
-- Đổi độ cao máy thì chỉ người mẫu đổi góc nhìn. Nền vẫn là tấm ảnh đã chụp.
+- Đổi độ cao máy thì chỉ người mẫu đổi góc nhìn, nền vẫn là tấm ảnh đã chụp. Chỗ có góc thấp hoặc ba cách ghi ở mục 15 thì nền cũng đổi theo.
 
 ## 6. Bộ máy vẽ: đã xong, không làm lại
 
@@ -196,6 +196,7 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 - App tự đếm số lần đã hỏi trong ngày, tính cả lần hỏng (`usageToday` ở `src/ai/quota.ts`), Cài đặt hiện con số này.
 - Không hỏi lại chính model vừa báo bận: nhiều người dùng báo trên diễn đàn Google rằng lần 503 vẫn trừ vào số lượt trong ngày, Google chưa trả lời.
 - Ảnh gửi đi: cạnh dài 1024, JPEG 0,8, không EXIF. Gửi theo thứ tự tấm 1, 2, 3.
+- Mỗi chỗ AI trả thêm `sun`, `depth`, `low` (mục 15). Sai mục nào thì bỏ riêng mục đó.
 - Kết quả sai khuôn thì gọi lại model đó một lần, vẫn sai thì sang model khác. Khóa sai, mất mạng, tài khoản hết tiền thì dừng luôn, không hỏi model khác. Tất cả gói trong 90 giây.
 - `horizons` của AI lưu vào `ScenePhoto.horizon`. Mỗi chỗ đi qua `placeShot`, làm từng chỗ một để màn hình không đứng.
 
@@ -262,34 +263,42 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 
 **Chờ Long:** tên app. "Sổ Dáng" là tên tạm, nằm ở `index.html` và `vite.config.ts`.
 
-## 15. Chiều sâu và góc máy (chờ Long duyệt hình, chưa giao code)
+## 15. Nắng, góc máy và chiều sâu [L]
 
-Hình minh họa: `mau/goc-may/*.jpg`, dựng 3D cùng một người, cùng một con phố, chỉ đổi đúng một thứ mỗi lần. Phần hình và phép tính do khung chat làm trong bộ máy vẽ. Phần hỏi AI và màn hình giao Claude Code ở phiếu 2-5.
+Long duyệt hình ngày 23/12/2026 và muốn đây là phần mạnh nhất của app. Hình đã duyệt: `mau/goc-may/*.jpg`. Bộ máy vẽ, câu hỏi AI và cảnh mẫu thứ hai (`/canh/mau-sau`, "Phố đèn lồng": sáu chỗ cho sáu cách, thêm một chỗ góc máy thấp) khung chat đã làm xong. Phiếu 2-5 làm phần màn hình còn lại.
 
-**Sáu cách tạo chiều sâu.** Mỗi chỗ chụp dùng nhiều nhất một cách. AI chỉ chọn khi thấy vật đó trong ảnh, và phải khoanh được nó. Không thấy thì ghi `khong`, bài chụp giữ như cũ.
+**Sáu cách tạo chiều sâu.** Mỗi chỗ chụp dùng nhiều nhất một cách. AI chỉ chọn khi thấy vật đó trong ảnh và khoanh được nó. Không thấy thì ghi `khong`, bài chụp như thường.
 
-| Mã | Cách | AI chọn khi thấy | Người mẫu | Người chụp |
+| Mã | Tên hiện trong app | AI chọn khi thấy | Người mẫu | Người chụp |
 | --- | --- | --- | --- | --- |
-| `tach_nen` | Rời khỏi tường | nền là tường, cửa, hàng rào | đứng cách tường từ ba bước | bấm 2x, muốn mờ nền thì bật Chân dung |
-| `tien_canh` | Vật ở gần che một góc | lá, hoa, mép cửa, thành ghế ngang tầm máy | đứng sau vật đó, cách từ ba bước | đưa máy sát vật, cho nó chiếm một góc, dưới một phần tư khung |
-| `duong_dan` | Đường chạy về phía người | lối đi, hàng gạch, lan can, dãy cột | đứng ngay trên đường đó | để 1x, hạ máy ngang hông hoặc thấp hơn, đặt người giữa khung |
-| `khung_trong_khung` | Khung cửa, vòm cổng, vòm cây | vật bao được quanh người | đứng qua khỏi khung một hai bước, ngay giữa lòng khung | lùi tới khi thấy trọn khung, giữ máy thẳng |
-| `nen_xa` | Kéo nền lại gần | tháp, núi, tòa nhà đẹp ở xa | đứng yên | lùi xa rồi bấm 3x |
-| `phan_chieu` | Soi bóng | vũng nước, mặt hồ, kính | đứng sát mép bên kia | hạ máy sát mặt nước, để mép nước giữa khung |
+| `tach_nen` | Tách khỏi nền | tường, hàng rào, bụi cây | đứng cách nền ba bước trở lên | bấm 2x, chuyển qua Chân dung |
+| `tien_canh` | Tiền cảnh che góc | lá, hoa, đèn lồng ở gần, hoặc cành lá rủ xuống | đứng sau vật đó hai ba bước | đứng ngay sau vật, bấm 2x hoặc 3x, cho nó che góc phía bên nó đang nằm |
+| `duong_dan` | Đường dẫn vào người | lối đi, hàng gạch, hàng cột | đứng ngay trên lối đó | để 1x, máy ngang hông, chừa mặt đường trước chân |
+| `khung_trong_khung` | Khung trong khung | cổng vòm, khung cửa, hai thân cây | qua khỏi khung một hai bước, ngay giữa | để 1x, máy ngang ngực, thấy trọn khung |
+| `nen_xa` | Kéo nền lại gần | tháp, núi, cổng chùa ở xa | đứng yên, lệch sang bên cho vật ló ra | lùi xa rồi bấm 3x; chỗ lùi không đủ thì 2x |
+| `phan_chieu` | Soi bóng nước | vũng nước, sàn bóng | đứng chỗ khô, ngay sau mép nước | để 1x, ngồi xuống, máy sát mặt nước |
 
-**Độ cao máy.** Bài chụp giữ cách chọn hiện có, thêm hai mức và một điều cấm:
+**Hình trong máy vẽ đúng theo chỗ đặt máy.** Với `duong_dan`, `nen_xa`, `phan_chieu` và góc thấp, bộ máy tính lại nền từ tấm tổng quát: hạ máy thì đường chân trời hạ theo và cắt ngang người đúng tầm máy, mặt sàn dẹt lại, đầu người nổi lên nền trời; lùi xa rồi zoom thì vật ở xa to lên còn người giữ nguyên cỡ. Mặt sàn và vật ở rất xa đúng theo phép chiếu, vật đứng ở lưng chừng (chậu cây, cửa nhà hai bên) là gần đúng. Màn "Chỉnh cách chụp" dùng cùng một hình. Bài thường, không có chiều sâu, vẫn cắt thẳng từ tấm tổng quát như bản đã duyệt.
 
-- Ngang gối: chỉ cho dáng đứng toàn thân, khi muốn chân dài hoặc muốn lấy trời, mái, tháp. Không dùng cho cận mặt và nửa người. Bài nào chọn mức này thì thay bước "Đừng ngồi thụp xuống rồi chĩa máy lên" bằng "Hạ máy ngang gối, lùi đủ 2 mét, chỉ ngửa máy nhẹ": đứng sát rồi chĩa lên thì chân phình, đứng xa thì chân dài.
+**Độ cao máy**
+
+- Ngang gối (`low`), bài tên "Góc máy thấp": chỉ cho dáng đứng toàn thân, khi phía trên có trời, mái, tán lá đẹp. Máy phải cách người từ 2 mét. Bài thay điều đừng làm bằng "Đừng lại sát rồi chĩa máy lên".
 - Ngang hông: mặc định cho toàn thân. Ngang mắt: nửa người, cận mặt.
-- Cao hơn đầu: dáng ngồi, nằm, nhóm đông, nền là sàn gạch đẹp. Không dùng cho dáng đứng toàn thân, vì đầu to, chân ngắn.
+- Cao hơn đầu: dáng ngồi. Không dùng cho dáng đứng toàn thân, vì đầu to, chân ngắn.
 
-**Ống kính.** Tiêu cự lấy theo máy thật: iPhone 14 Pro Max là 13, 24, 48, 77 mm cho 0,5x, 1x, 2x, 3x (trang thông số của Apple). Cùng một người cao bằng nhau trong khung dọc, máy đứng cách khoảng 0,9 m, 1,7 m, 3,5 m, 5,6 m. Càng xa rồi zoom thì nền phía sau càng to so với người.
+**Ống kính.** Tiêu cự theo máy thật: iPhone 14 Pro Max là 13, 24, 48, 77 mm cho 0,5x, 1x, 2x, 3x (trang thông số của Apple). Bản trước tính 1x là 26 mm nên mọi khoảng cách ngắn lại 8%, bốn dáng đổi từ một bước thành hai bước.
 
-**Đặt giữa hay đặt lệch.** Đặt giữa khi nền đối xứng, có đường chạy vào giữa, hoặc có khung bao quanh người. Còn lại đặt lệch, chừa trống phía mặt đang nhìn (`benHop` đang làm việc này).
+**Độ mờ** theo máy thật: Chân dung thì nền mờ hẳn, chế độ Ảnh thì nền chỉ mềm đi, còn vật sát ống kính thì mờ rõ.
 
-**Ánh sáng.** Nắng xiên gắt một bên mặt hoặc nắng trên đỉnh đầu thì bài tạo dáng thêm câu xoay mặt về phía sáng tới khi hai má đều sáng, hoặc vào chỗ râm. Ngược sáng thì bài chụp thêm bước chạm giữ vào mặt rồi kéo hình mặt trời lên một chút.
+**Nắng** (`sun`): `gat` nắng gắt chiếu xiên, `dinh` nắng trên đỉnh đầu, `mem` sáng mềm, `toi` thiếu sáng. Nắng gắt thì người mẫu có mảng sáng, mảng tối và bóng đổ trên sàn đúng hướng. Bài Tạo dáng thêm câu xoay mặt ra nắng, vào bóng râm, hoặc nhắm mắt đợi đếm ba. Bài Cách chụp thêm bước `sang` khi ngược sáng (chạm giữ vào mặt, kéo mặt trời lên) hoặc khi thiếu sáng (giữ máy yên, đợi vòng đếm). Dòng Sáng lấy từ `lightText`.
 
-**Dữ liệu dự kiến.** AI trả thêm `depth: { kind, box_2d, text }` cho mỗi chỗ, `text` tối đa 60 ký tự. `Spot` thêm `depth`. Bài Cách chụp thêm một bước `sau` ngay sau bước zoom: vẽ viền quanh vật đó, mũi tên chỉ máy đưa về đâu. Thư viện có thêm tab "Chiều sâu" và "Góc máy" cạnh "9 bố cục".
+**Dữ liệu.** `Spot` thêm ba mục, đều bỏ trống được: `sun`, `depth: { kind, label, box }`, `low`. `label` là tên vật viết thường, đọc được giữa câu. Bài Cách chụp thêm bước `sau`. `facts` thêm `depth`, `background` (nền xa to lên mấy lần), `centered` (bài luôn đặt người ở giữa, khi đó ẩn hàng "Đặt người ở").
+
+**Khi nào bỏ cách tạo chiều sâu.** Phần đọc AI (`readDepth`) bỏ khi vật nằm sai phía so với người, chỗ chụp vẫn giữ. Bộ máy tự quay về bài thường khi dáng ngồi bệt, nhóm ba người, cầm máy ngang, người dùng tự kéo khung (với ba cách tự quyết khung), hoặc kéo người ra khỏi cổng, khỏi đường, khỏi vũng nước. Kéo về thì bài cũ trở lại.
+
+**Đặt giữa hay đặt lệch.** Đặt giữa khi nền đối xứng, có đường chạy vào giữa, hoặc có khung bao quanh người. Còn lại đặt lệch, chừa trống phía mặt đang nhìn. `nen_xa` chọn cột nào cho thấy vật ở xa nhiều nhất.
+
+**Chưa đo:** AI chọn đúng vật, đúng cách tới đâu trên ảnh thật; các hình này chạy mượt tới đâu trên iPhone.
 
 **Căn cứ**
 

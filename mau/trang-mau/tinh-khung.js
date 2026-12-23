@@ -2,7 +2,8 @@
 export const DAI = 34.61,
   NGAN = 25.96,
   BUOC = 0.7
-export const ZOOM_MM = { '0.5x': 13, '1x': 26, '2x': 52, '3x': 77 }
+// Tiêu cự thật của iPhone 14 Pro Max (trang thông số của Apple)
+export const ZOOM_MM = { '0.5x': 13, '1x': 24, '2x': 48, '3x': 77 }
 const TI = { '4:3': 4 / 3, '16:9': 16 / 9, '5:4': 5 / 4, '1:1': 1 }
 export const tiLe = (g) => (g.orientation === 'doc' ? 1 / TI[g.ratio] : TI[g.ratio]) // rộng / cao
 export const caoCamBien = (doc, asp) => Math.min(doc ? DAI : NGAN, (doc ? NGAN : DAI) / asp)

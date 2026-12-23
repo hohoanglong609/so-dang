@@ -9,6 +9,16 @@ export const LIGHT_TEXT: Record<Light, string> = {
   sau: 'Nguồn sáng sau lưng người mẫu, chạm vào mặt trên màn hình để lấy sáng',
   deu: 'Sáng đều, đứng hướng nào cũng được',
 }
+const FROM: Record<Light, string> = { trai: 'bên trái màn hình', phai: 'bên phải màn hình', truoc: 'sau lưng người chụp', sau: 'sau lưng người mẫu', deu: 'mọi phía' }
+/** Nguồn sáng ở đâu, và nắng gắt hay mềm khi AI đã nói */
+export function lightText({ light, sun }: Pick<Spot, 'light' | 'sun'>): string {
+  if (sun === 'dinh') return 'Nắng trên đỉnh đầu, hốc mắt dễ tối. Đứng vào chỗ râm là đẹp nhất'
+  if (sun === 'toi') return 'Chỗ này thiếu sáng. Đứng gần đèn, quay mặt về phía đèn'
+  if (sun === 'gat' && light === 'truoc') return 'Nắng gắt sau lưng người chụp, người mẫu dễ nheo mắt'
+  if (sun === 'gat' && light === 'sau') return 'Nắng gắt sau lưng người mẫu, chạm vào mặt trên màn hình để lấy sáng'
+  if (sun === 'gat' || (sun === 'mem' && (light === 'trai' || light === 'phai' || light === 'truoc'))) return `${sun === 'gat' ? 'Nắng gắt' : 'Sáng mềm'} từ ${FROM[light]}`
+  return LIGHT_TEXT[light]
+}
 /** Không có AI thì app không biết nắng ở đâu. Cách thử này ai cũng làm được ngay tại chỗ */
 export const LIGHT_UNKNOWN = 'Giơ bàn tay ra rồi xoay người một vòng. Phía nào lòng bàn tay sáng đều thì quay mặt về phía đó'
 const PROP_TEXT: Partial<Record<Prop, string>> = { ghe: 'ghế', tuong: 'bức tường', cau_thang: 'bậc thềm', cua_so: 'cửa sổ', lan_can: 'lan can' }
@@ -32,7 +42,7 @@ export function shootFacts(spot: Spot, steps: readonly LessonStep[], lightKnown 
   const clean = poseById(spot.poseId)?.photo.clean,
     rows: [string, string | null | undefined][] = [
       ['Đứng', spot.camera && upper(spot.camera.replace(/^Đứng /, ''))],
-      ['Sáng', lightKnown ? LIGHT_TEXT[spot.light] : LIGHT_UNKNOWN],
+      ['Sáng', lightKnown ? lightText(spot) : LIGHT_UNKNOWN],
       // Bài đã có bước dọn đồ của chính cảnh này thì không nhắc câu chung
       ['Dọn', steps.some((s) => s.kind === 'don') ? null : clean && upper(clean.replace(/^Dọn /, ''))],
     ]

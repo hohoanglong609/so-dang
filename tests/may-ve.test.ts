@@ -20,7 +20,7 @@ describe('bộ máy vẽ', () => {
   it('giống từng ký tự với trang mẫu đã duyệt', () => {
     const hash = (s: string) => createHash('sha256').update(s).digest('hex')
     const files = readdirSync(new URL('src/ve/may', root)).filter((f) => f.endsWith('.js'))
-    expect(files.length).toBe(14)
+    expect(files.length).toBe(15)
     for (const f of files) expect(hash(read(`src/ve/may/${f}`)), f).toBe(hash(read(`mau/trang-mau/${f}`)))
   })
   it('có đủ 32 dáng', () => {

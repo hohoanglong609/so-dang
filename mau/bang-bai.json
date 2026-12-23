@@ -101,7 +101,7 @@
       "lines": [
        "Tiến 2 bước, giơ máy cao hơn đầu người mẫu"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,9 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,7 m.",
       "seconds": 2,
       "holdMs": 6536
      },
@@ -155,9 +155,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 2,
-     "meters": 1.868,
+     "meters": 1.725,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 252.942,
       "y": 816.523,
@@ -253,7 +256,7 @@
       "lines": [
        "Tiến 2 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 2,0 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 1,8 m.",
       "seconds": 2,
       "holdMs": 5786
      },
@@ -307,9 +310,12 @@
      "side": "trai",
      "move": "tien",
      "steps": 2,
-     "meters": 1.976,
+     "meters": 1.824,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 411.565,
       "y": 643.06,
@@ -405,7 +411,7 @@
       "lines": [
        "Tiến 2 bước, giơ máy cao hơn đầu người mẫu"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,8 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,7 m.",
       "seconds": 2,
       "holdMs": 6536
      },
@@ -459,9 +465,12 @@
      "side": "trai",
      "move": "tien",
      "steps": 2,
-     "meters": 1.841,
+     "meters": 1.699,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 425.1,
       "y": 762.011,
@@ -557,7 +566,7 @@
       "lines": [
        "Lùi 1 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 3,9 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 3,6 m.",
       "seconds": 2,
       "holdMs": 5750
      },
@@ -611,9 +620,12 @@
      "side": "trai",
      "move": "lui",
      "steps": 1,
-     "meters": 3.865,
+     "meters": 3.568,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 412.575,
       "y": 658.668,
@@ -709,7 +721,7 @@
       "lines": [
        "Tiến 2 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 2,0 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 1,8 m.",
       "seconds": 2,
       "holdMs": 5786
      },
@@ -763,9 +775,12 @@
      "side": "phai",
      "move": "tien",
      "steps": 2,
-     "meters": 1.95,
+     "meters": 1.8,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 47.772,
       "y": 623.358,
@@ -861,7 +876,7 @@
       "lines": [
        "Tiến 2 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 1,9 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 1,8 m.",
       "seconds": 2,
       "holdMs": 5786
      },
@@ -915,9 +930,12 @@
      "side": "trai",
      "move": "tien",
      "steps": 2,
-     "meters": 1.931,
+     "meters": 1.783,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 433.493,
       "y": 641.629,
@@ -1013,7 +1031,7 @@
       "lines": [
        "Tiến 2 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 1,9 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 1,8 m.",
       "seconds": 2,
       "holdMs": 5786
      },
@@ -1067,9 +1085,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 2,
-     "meters": 1.928,
+     "meters": 1.779,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 255.488,
       "y": 636.159,
@@ -1163,9 +1184,9 @@
       "kind": "may",
       "part": null,
       "lines": [
-       "Tiến 1 bước, ngồi xuống cùng người mẫu"
+       "Tiến 2 bước, ngồi xuống cùng người mẫu"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Máy ngang ngực người mẫu, ngửa lên một chút. Còn cách khoảng 2,1 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Máy ngang ngực người mẫu, ngửa lên một chút. Còn cách khoảng 2,0 m.",
       "seconds": 2,
       "holdMs": 6179
      },
@@ -1218,10 +1239,13 @@
      "cameraHeight": "ngang_goi",
      "side": "giua",
      "move": "tien",
-     "steps": 1,
-     "meters": 2.122,
+     "steps": 2,
+     "meters": 1.959,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 514.063,
       "y": 1271.601,
@@ -1317,7 +1341,7 @@
       "lines": [
        "Tiến 2 bước, nâng máy ngang mắt"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,0 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 1,8 m.",
       "seconds": 2,
       "holdMs": 5571
      },
@@ -1371,9 +1395,12 @@
      "side": "phai",
      "move": "tien",
      "steps": 2,
-     "meters": 1.983,
+     "meters": 1.831,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 374.669,
       "y": 864.797,
@@ -1469,7 +1496,7 @@
       "lines": [
        "Tiến 2 bước, nâng máy ngang mắt"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,0 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 1,8 m.",
       "seconds": 2,
       "holdMs": 5571
      },
@@ -1523,9 +1550,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 2,
-     "meters": 1.983,
+     "meters": 1.831,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 528.163,
       "y": 858.686,
@@ -1621,7 +1651,7 @@
       "lines": [
        "Tiến 2 bước, giơ máy cao hơn đầu người mẫu"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,6 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,5 m.",
       "seconds": 2,
       "holdMs": 6536
      },
@@ -1675,9 +1705,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 2,
-     "meters": 1.623,
+     "meters": 1.498,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 545.215,
       "y": 1069.802,
@@ -1773,7 +1806,7 @@
       "lines": [
        "Tiến 2 bước, nâng máy ngang mắt"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,0 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 1,8 m.",
       "seconds": 2,
       "holdMs": 5571
      },
@@ -1827,9 +1860,12 @@
      "side": "trai",
      "move": "tien",
      "steps": 2,
-     "meters": 1.983,
+     "meters": 1.831,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 591.471,
       "y": 878.144,
@@ -1925,7 +1961,7 @@
       "lines": [
        "Tiến 2 bước, nâng máy ngang mắt"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,0 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 1,8 m.",
       "seconds": 2,
       "holdMs": 5571
      },
@@ -1979,9 +2015,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 2,
-     "meters": 1.983,
+     "meters": 1.831,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 520.357,
       "y": 856.238,
@@ -2077,7 +2116,7 @@
       "lines": [
        "Tiến 2 bước, giơ máy cao hơn đầu người mẫu"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,6 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,5 m.",
       "seconds": 2,
       "holdMs": 6536
      },
@@ -2131,9 +2170,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 2,
-     "meters": 1.623,
+     "meters": 1.498,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 599.783,
       "y": 1092.098,
@@ -2229,7 +2271,7 @@
       "lines": [
        "Tiến 3 bước, nâng máy ngang mắt"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 1,0 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 0,9 m.",
       "seconds": 2,
       "holdMs": 5679
      },
@@ -2283,9 +2325,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 3,
-     "meters": 0.974,
+     "meters": 0.899,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 604.07,
       "y": 1154.703,
@@ -2381,7 +2426,7 @@
       "lines": [
        "Tiến 3 bước, nâng máy ngang mắt"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 1,0 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 0,9 m.",
       "seconds": 2,
       "holdMs": 5679
      },
@@ -2435,9 +2480,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 3,
-     "meters": 0.974,
+     "meters": 0.899,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 621.744,
       "y": 976.863,
@@ -2533,7 +2581,7 @@
       "lines": [
        "Tiến 3 bước, nâng máy ngang mắt"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 1,0 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 0,9 m.",
       "seconds": 2,
       "holdMs": 5679
      },
@@ -2587,9 +2635,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 3,
-     "meters": 0.974,
+     "meters": 0.899,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 619.625,
       "y": 979.433,
@@ -2685,7 +2736,7 @@
       "lines": [
        "Tiến 3 bước, nâng máy ngang mắt"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 1,0 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 0,9 m.",
       "seconds": 2,
       "holdMs": 5679
      },
@@ -2739,9 +2790,12 @@
      "side": "trai",
      "move": "tien",
      "steps": 3,
-     "meters": 0.974,
+     "meters": 0.899,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 676.136,
       "y": 973.57,
@@ -2835,9 +2889,9 @@
       "kind": "may",
       "part": null,
       "lines": [
-       "Tiến 1 bước, ngồi xuống cùng người mẫu"
+       "Tiến 2 bước, ngồi xuống cùng người mẫu"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Máy ngang ngực người mẫu, ngửa lên một chút. Còn cách khoảng 2,1 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Máy ngang ngực người mẫu, ngửa lên một chút. Còn cách khoảng 1,9 m.",
       "seconds": 2,
       "holdMs": 6179
      },
@@ -2890,10 +2944,13 @@
      "cameraHeight": "ngang_goi",
      "side": "giua",
      "move": "tien",
-     "steps": 1,
-     "meters": 2.111,
+     "steps": 2,
+     "meters": 1.949,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 519.775,
       "y": 1217.586,
@@ -2987,9 +3044,9 @@
       "kind": "may",
       "part": null,
       "lines": [
-       "Tiến 1 bước, nâng máy ngang mắt"
+       "Tiến 2 bước, nâng máy ngang mắt"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,2 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,0 m.",
       "seconds": 2,
       "holdMs": 5571
      },
@@ -3042,10 +3099,13 @@
      "cameraHeight": "ngang_mat",
      "side": "giua",
      "move": "tien",
-     "steps": 1,
-     "meters": 2.155,
+     "steps": 2,
+     "meters": 1.989,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 486.867,
       "y": 837.079,
@@ -3141,7 +3201,7 @@
       "lines": [
        "Đứng yên, cầm máy ngang ngực"
       ],
-      "note": "Đúng chỗ đã chụp tấm 2. Giữ máy thẳng đứng, đừng ngửa đừng cúi. Còn cách khoảng 3,4 m.",
+      "note": "Đúng chỗ đã chụp tấm 2. Giữ máy thẳng đứng, đừng ngửa đừng cúi. Còn cách khoảng 3,2 m.",
       "seconds": 2,
       "holdMs": 5107
      },
@@ -3195,9 +3255,12 @@
      "side": "trai",
      "move": "yen",
      "steps": 0,
-     "meters": 3.415,
+     "meters": 3.153,
      "tooClose": false,
      "outside": true,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 202.077,
       "y": 0,
@@ -3293,7 +3356,7 @@
       "lines": [
        "Lùi 1 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 3,9 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 3,6 m.",
       "seconds": 2,
       "holdMs": 5750
      },
@@ -3347,9 +3410,12 @@
      "side": "giua",
      "move": "lui",
      "steps": 1,
-     "meters": 3.868,
+     "meters": 3.57,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 234.661,
       "y": 654.128,
@@ -3445,7 +3511,7 @@
       "lines": [
        "Tiến 2 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 1,9 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 1,7 m.",
       "seconds": 2,
       "holdMs": 5786
      },
@@ -3499,9 +3565,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 2,
-     "meters": 1.894,
+     "meters": 1.748,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 252.884,
       "y": 660.245,
@@ -3602,7 +3671,7 @@
       "lines": [
        "Tiến 1 bước, giơ máy cao hơn đầu người mẫu"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 2,4 m. Cầm máy ngang.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 2,2 m. Cầm máy ngang.",
       "seconds": 2,
       "holdMs": 7071
      },
@@ -3656,9 +3725,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 1,
-     "meters": 2.374,
+     "meters": 2.191,
      "tooClose": false,
      "outside": true,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": -130.409,
       "y": 835.194,
@@ -3752,9 +3824,9 @@
       "kind": "may",
       "part": null,
       "lines": [
-       "Tiến 1 bước, giơ máy cao hơn đầu người mẫu"
+       "Tiến 2 bước, giơ máy cao hơn đầu người mẫu"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 2,2 m. Cầm máy ngang.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 2,0 m. Cầm máy ngang.",
       "seconds": 2,
       "holdMs": 7071
      },
@@ -3807,10 +3879,13 @@
      "cameraHeight": "ngang_mat",
      "side": "giua",
      "move": "tien",
-     "steps": 1,
-     "meters": 2.164,
+     "steps": 2,
+     "meters": 1.997,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 360.602,
       "y": 1066.949,
@@ -3906,7 +3981,7 @@
       "lines": [
        "Tiến 1 bước, nâng máy ngang mắt"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,6 m. Cầm máy ngang.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,4 m. Cầm máy ngang.",
       "seconds": 2,
       "holdMs": 6107
      },
@@ -3960,9 +4035,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 1,
-     "meters": 2.644,
+     "meters": 2.441,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 282.905,
       "y": 837.333,
@@ -4058,7 +4136,7 @@
       "lines": [
        "Tiến 3 bước, nâng máy ngang mắt"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 1,3 m. Cầm máy ngang.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 1,2 m. Cầm máy ngang.",
       "seconds": 2,
       "holdMs": 6214
      },
@@ -4112,9 +4190,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 3,
-     "meters": 1.298,
+     "meters": 1.198,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 524.922,
       "y": 978.565,
@@ -4210,7 +4291,7 @@
       "lines": [
        "Tiến 1 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 2,7 m. Cầm máy ngang.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 2,5 m. Cầm máy ngang.",
       "seconds": 2,
       "holdMs": 6321
      },
@@ -4264,9 +4345,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 1,
-     "meters": 2.711,
+     "meters": 2.503,
      "tooClose": false,
      "outside": true,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": -246.87,
       "y": 618.494,
@@ -4372,7 +4456,7 @@
       "lines": [
        "Đứng yên, nâng máy ngang mắt"
       ],
-      "note": "Đúng chỗ đã chụp tấm 2. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 3,2 m. Cầm máy ngang.",
+      "note": "Đúng chỗ đã chụp tấm 2. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,9 m. Cầm máy ngang.",
       "seconds": 2,
       "holdMs": 5464
      },
@@ -4426,9 +4510,12 @@
      "side": "giua",
      "move": "yen",
      "steps": 0,
-     "meters": 3.194,
+     "meters": 2.948,
      "tooClose": false,
      "outside": true,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": -443.402,
       "y": 587.736,
@@ -4524,7 +4611,7 @@
       "lines": [
        "Tiến 1 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 2,7 m. Cầm máy ngang.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 2,5 m. Cầm máy ngang.",
       "seconds": 2,
       "holdMs": 6321
      },
@@ -4578,9 +4665,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 1,
-     "meters": 2.678,
+     "meters": 2.472,
      "tooClose": false,
      "outside": true,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": -183.678,
       "y": 634.293,
@@ -4676,7 +4766,7 @@
       "lines": [
        "Tiến 1 bước, nâng máy ngang mắt"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,6 m. Cầm máy ngang.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, giữ máy không nghiêng. Còn cách khoảng 2,4 m. Cầm máy ngang.",
       "seconds": 2,
       "holdMs": 6107
      },
@@ -4730,9 +4820,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 1,
-     "meters": 2.644,
+     "meters": 2.441,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 295.991,
       "y": 849.768,
@@ -4828,7 +4921,7 @@
       "lines": [
        "Tiến 2 bước, nâng máy ngang mắt"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 1,8 m. Cầm máy ngang.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng xa hơn một sải tay rồi mới zoom. Còn cách khoảng 1,7 m. Cầm máy ngang.",
       "seconds": 2,
       "holdMs": 6214
      },
@@ -4882,9 +4975,12 @@
      "side": "giua",
      "move": "tien",
      "steps": 2,
-     "meters": 1.834,
+     "meters": 1.693,
      "tooClose": false,
      "outside": false,
+     "depth": null,
+     "background": 1,
+     "centered": false,
      "frame": {
       "x": 429.153,
       "y": 930.353,

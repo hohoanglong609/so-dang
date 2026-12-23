@@ -31,6 +31,18 @@
       ],
       "facing": "may",
       "light": "trai",
+      "sun": "gat",
+      "depth": {
+        "kind": "khong",
+        "label": "",
+        "box_2d": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "low": false,
       "stand": "Đứng trước tường vàng, cách tường hai bước",
       "camera": "Đứng giữa sân lát đá, quay về tường",
       "why": "Tường vàng trống làm nền, nắng xiên một bên.",
@@ -47,6 +59,18 @@
       ],
       "facing": "may",
       "light": "trai",
+      "sun": "gat",
+      "depth": {
+        "kind": "khong",
+        "label": "",
+        "box_2d": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "low": false,
       "stand": "Đứng trước cửa sổ xanh, cách tường nửa bước",
       "camera": "Đứng đối diện cửa sổ xanh",
       "why": "Cửa xanh trên tường vàng, nền chỉ có hai màu.",
@@ -63,6 +87,18 @@
       ],
       "facing": "may",
       "light": "trai",
+      "sun": "mem",
+      "depth": {
+        "kind": "khong",
+        "label": "",
+        "box_2d": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "low": false,
       "stand": "Đứng dưới giàn hoa, trước cửa sổ xanh",
       "camera": "Đứng chếch phía bậc thềm, quay về giàn hoa",
       "why": "Giàn hoa giấy phủ trên đầu, cửa sổ xanh ở ngay phía sau.",
@@ -79,6 +115,18 @@
       ],
       "facing": "may",
       "light": "trai",
+      "sun": "mem",
+      "depth": {
+        "kind": "khong",
+        "label": "",
+        "box_2d": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "low": false,
       "stand": "Ngồi bậc trên cùng, trước cửa gỗ",
       "camera": "Đứng trước bậc thềm, chếch về phía cửa",
       "why": "Cửa gỗ tạo khung viền quanh người.",
@@ -105,6 +153,18 @@
       ],
       "facing": "may",
       "light": "trai",
+      "sun": "gat",
+      "depth": {
+        "kind": "khong",
+        "label": "",
+        "box_2d": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "low": false,
       "stand": "Đứng giữa sân lát đá, cách tường ba bước",
       "camera": "Đứng ngoài sân, quay thẳng vào nhà",
       "why": "Thấy trọn giàn hoa, đèn lồng và cửa gỗ trong một tấm.",
