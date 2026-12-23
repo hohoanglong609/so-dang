@@ -60,13 +60,14 @@ export const stored = (page: Page, index = 0) =>
       { x, y, scale, mirrored, side, poseId, edit, shot, doneAt } = (await getScene('mau')).shots[i]
     return { x, y, scale, mirrored, side, poseId, edited: !!edit, framed: !!shot, done: !!doneAt }
   }, index)
-/** Giữa người và một điểm trống trong khung vàng, theo điểm ảnh màn hình */
+/** Giữa người, giữa mặt, và một điểm trống trong khung vàng, theo điểm ảnh màn hình */
 export const places = async (page: Page, index = 0) => {
   const box = (await stage(page).boundingBox())!,
     at = await page.evaluate(
       async ({ i, ratio }) => {
-        const [engine, db] = ['/src/ve/index.ts', '/src/data/db.ts'],
+        const [engine, db, inner] = ['/src/ve/index.ts', '/src/data/db.ts', '/src/ve/may/hinh.js'],
           ve = await import(/* @vite-ignore */ engine!),
+          { mayCuaAnh, layDang } = await import(/* @vite-ignore */ inner!),
           { getScene } = await import(/* @vite-ignore */ db!),
           scene = await getScene('mau'),
           spot = scene.shots[i],
@@ -74,11 +75,17 @@ export const places = async (page: Page, index = 0) => {
           photo = { id: 'e2e', image: null, width, height, focal35: 26, horizon: 0.5, number: spot.photo + 1 },
           a = ve.spotArea(photo, spot, ratio),
           [x0, y0, x1, y1] = ve.visibleArea(photo, ratio),
-          f = ve.shootLesson(photo, spot).facts.frame
-        return { person: [a.left + a.width / 2, a.top + a.height * 0.45], corner: [(f.x + f.width * 0.9 - x0) / (x1 - x0), (f.y + f.height * 0.12 - y0) / (y1 - y0)] }
+          f = ve.shootLesson(photo, spot).facts.frame,
+          { mat } = layDang(spot.poseId, spot.mirrored),
+          [mx, my] = mayCuaAnh({ w: width, h: height, focal35: 26 }, { x: spot.x, y: spot.y, s: spot.scale }).may(mat.x, mat.y, mat.z)
+        return {
+          face: [(mx - x0) / (x1 - x0), (my - y0) / (y1 - y0)],
+          person: [a.left + a.width / 2, a.top + a.height * 0.45],
+          corner: [(f.x + f.width * 0.9 - x0) / (x1 - x0), (f.y + f.height * 0.12 - y0) / (y1 - y0)],
+        }
       },
       { i: index, ratio: box.width / box.height },
     ),
     px = ([x, y]: number[]): [number, number] => [box.x + x! * box.width, box.y + y! * box.height]
-  return { person: px(at.person), corner: px(at.corner) }
+  return { person: px(at.person), face: px(at.face), corner: px(at.corner) }
 }

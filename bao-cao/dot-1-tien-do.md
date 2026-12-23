@@ -20,7 +20,7 @@ Quy tắc Long đặt: mỗi việc nhỏ chạy đúng thì cập nhật file n
 ## Đang dở
 
 - C1 tới C15 đã sửa, mỗi lỗi một commit, có test trong `e2e/scene-mishaps.spec.ts` (riêng C5 không có test vì trình duyệt trên máy tính không có thanh công cụ co lại).
-- Hai agent chưa viết mã đang soát: một soát SPEC mục 5 phần "Ba hình" (`bao-cao/dot-1/soat-spec5-a.md`), một soát phần "Chỉnh ngay trên hình" và đọc lại các bản sửa C1 tới C15 (`bao-cao/dot-1/soat-spec5-b.md`). Hai file đó ghi dần, bị ngắt thì đọc tiếp từ đó. Trong lúc soát có file tạm `pw.shared.config.ts` ở thư mục gốc và `e2e/tmp-spec5*`: xong thì xóa, không commit.
+- Hai agent chưa viết mã đã soát xong SPEC mục 5: `bao-cao/dot-1/soat-spec5-a.md`, `bao-cao/dot-1/soat-spec5-b.md`. Các lỗi cần sửa là D1 tới D12 bên dưới. Test viết sẵn ở `tests/edit-saved.test.ts` và `e2e/scene-review.spec.ts`: bài nào còn đỏ thì lỗi đó chưa sửa.
 
 ## Kết quả soát chéo
 
@@ -53,6 +53,23 @@ Làm xong dòng nào thì đánh dấu dòng đó.
 - [x] C14, nhẹ. `SceneScreen.tsx`: đổi hình thì bàn phím mất chỗ đang đứng.
 - [x] C15, nhẹ. `app.css`: thanh tiến độ cao 28 px, SPEC mục 12 ghi nút cao ít nhất 44 px.
 - [ ] C16. Ảnh 48 triệu điểm ảnh bị mở ra ở cỡ gốc trước khi thu nhỏ (`src/data/images.ts`), chừng 195 MB. SPEC mục 11 ghi "Thu nhỏ ảnh khi giải mã". Chỉ iPhone thật mới biết có hỏng không. **Quyết: để nguyên.** Đợt 1 chưa có màn nào chọn ảnh trên iPhone (trang chấm mở trên laptop). Đợt 2 làm màn Cảnh mới thì đo trên iPhone thật rồi mới đổi sang vẽ thẳng từ thẻ `<img>`.
+
+**Soát SPEC mục 5.** Hai bản soát: `dot-1/soat-spec5-a.md` (51 dòng, 44 đúng), `dot-1/soat-spec5-b.md` (31 dòng, 24 đúng).
+
+- [ ] D1, **nặng**. `src/ve/index.ts`: kéo khuỷu, xoay bàn tay, xoay nhẹ đầu hay thân rồi bấm Xong thì mất, vì `changed` hỏi "câu chữ có đổi không" chứ không hỏi "hình có đổi không".
+- [ ] D2, vừa. `SpotBoard.tsx`: chỗ 2, 3, 4 chạm khung vàng không mở được Chỉnh cách chụp, vì vùng chạm người là cả hộp bao.
+- [ ] D3, vừa. `SpotBoard.tsx`: chụm hai ngón mà ngón đầu đặt ngoài người thì người bị kéo đi và lưu. Đặt yên hai ngón kiểu đó thì mở Chỉnh dáng.
+- [ ] D4, vừa. `use-lesson.ts`: máy chậm thì mỗi bước của bài dài hơn `holdMs`, vì khung hình nào cũng chỉ tính tối đa 120 ms.
+- [ ] D5, vừa. `SceneScreen.tsx`: bấm "Đổi dáng" thì dải hình mở ở dưới mép màn hình.
+- [ ] D6, nhẹ. `src/ve/index.ts`: Chỉnh cách chụp, nút "Về gốc" không hiện khi chỉ đổi cột từ hôm trước, và không tắt sau khi bấm.
+- [ ] D7, nhẹ. `SpotBoard.tsx`: mở thẳng chỗ 2 hoặc 4 thì số trên đầu sai trong 0,2 tới 0,4 giây.
+- [ ] D8, nhẹ. `SceneScreen.tsx`: mở thẳng một bài thì nút cuối bài hiện sớm ở giữa màn rồi nhảy xuống.
+- [ ] D9, nhẹ. `stage-loop.ts`: ngón tay dừng mà chưa nhấc thì tên kiểu tay và số độ còn là của 90 ms trước.
+- [ ] D10, nhẹ. `SceneScreen.tsx`: dấu đã chụp ghi hỏng thì không được ghi bù.
+- [ ] D11, nhẹ. `SceneScreen.tsx`: ảnh hỏng mà bấm Chỉnh dáng thì kẹt.
+- [ ] D12, nhẹ. Chữ và test: `TASKS.md` nói Hủy vẫn trả bản cũ cả khi iOS tải lại app, không đúng; `e2e/scene.spec.ts` ghi sai tên dáng chỗ 1.
+
+Nằm trong phần khóa, chỉ ghi: xem "Chờ khung chat quyết định".
 
 Chỉ iPhone thật trả lời được: vuốt mép có bị chặn thật không; quay lại từ Camera thì hình có bị trắng không; tải bảng chấm trong app đã cài có bị kẹt không; bộ nhớ với ảnh 24 và 48 triệu điểm ảnh.
 
@@ -112,6 +129,15 @@ Cách đo: bản đã đóng gói, Chromium 390 × 844 không có card đồ h�
 5. **Ảnh lưu dạng dãy byte**, không lưu Blob: WebKit của Playwright từ chối ghi Blob vào máy. Phần ngoài vẫn nhận Blob như phiếu ghi.
 6. **`recentScenes` trả về cả cảnh mẫu** và đọc hết ảnh của các cảnh. Đợt 2 dùng thì nên quyết có ẩn cảnh mẫu không và có cần bản đọc nhẹ không.
 7. **Tên và email của git đang là chữ mẫu** (`email-cua-anh@gmail.com`). Long nên đặt lại trước khi đưa kho ra công khai.
+
+**Từ hai bản soát SPEC mục 5, đều nằm trong `src/ve/may` hoặc cảnh mẫu:**
+
+- Chỉnh cách chụp: thả tay thì không phải lúc nào cũng có mốc nằm đúng vạch, câu vẫn nói như đúng. Lệch tới 9 phần trăm khung ở chỗ 2 (`chot` trong `chinh-chup.js:202`). Test khóa chỉ xét câu chữ nên vẫn xanh.
+- Kéo khung lệch cột rồi đổi cỡ thì người nhảy về cột của lần bấm trước (`datCo`, `chinh-chup.js:240`).
+- Dáng hai người đứng xa hẳn mà câu vẫn nói "Vai gần chạm nhau" (`loiMoi` trong `chinh-dang.js`).
+- Dáng "Nghiêng mặt về phía sáng" có câu "Dáng này cần cửa sổ" mà không có cửa sổ vẽ mờ (`dang.js:210` ghi `do: 'khong'`). App giữ câu nhắc.
+- Chỗ 5 của cảnh mẫu: bài nói "Tiến 2 bước", bảng bên dưới nói "Lùi ra hết sân, quay thẳng vào nhà". Hai câu lấy từ hai nguồn, chữ ở `src/data/sample-scene.ts:44`.
+- Trang mẫu có lời nhắc "Kéo ngang để xoay" ở Tạo dáng. SPEC và màn mẫu 06 không có nên app không hiện.
 
 ## Bước tiếp theo
 

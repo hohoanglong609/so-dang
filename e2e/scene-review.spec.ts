@@ -1,0 +1,250 @@
+// Những lỗi agent soát chéo tìm ra trên màn cảnh: mỗi bài giữ một lỗi không quay lại.
+import { expect, type Page } from '@playwright/test'
+import { button, cards, dialog, drag, lesson, open, places, ready, stage, steps, still, stored, test } from './scene-page'
+
+type Finger = [kind: 'pointerdown' | 'pointermove' | 'pointerup', id: number, x: number, y: number]
+const fingers = (page: Page, list: Finger[]) =>
+  stage(page).evaluate((c, list) => {
+    for (const [kind, id, x, y] of list)
+      c.dispatchEvent(new PointerEvent(kind, { pointerId: id, isPrimary: id === 1, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true }))
+  }, list)
+const UNSAVED = /Chưa lưu được thay đổi/
+
+test('máy chậm thì mỗi bước của bài vẫn dài đúng bấy nhiêu giây', async ({ page }) => {
+  await open(page)
+  const hold = await page.evaluate(async () => {
+    const [engine, db] = ['/src/ve/index.ts', '/src/data/db.ts'],
+      ve = await import(/* @vite-ignore */ engine!),
+      { getScene } = await import(/* @vite-ignore */ db!),
+      scene = await getScene('mau')
+    return ve.poseLesson(scene.shots[0]).steps[1].holdMs as number
+  })
+  // Mỗi khung hình khựng 300 mili giây, và ghi lại lúc hình đổi bước
+  await page.evaluate(() => {
+    const frame = requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = (f) =>
+      frame((t) => {
+        const until = performance.now() + 300
+        while (performance.now() < until);
+        f(t)
+      })
+    const w = window as unknown as { at: Record<string, number> }
+    w.at = {}
+    new MutationObserver((all) => all.forEach((m) => (w.at[(m.target as HTMLElement).dataset.step!] ??= performance.now()))).observe(document.body, { subtree: true, attributeFilter: ['data-step'] })
+  })
+  await button(page, 'Tạo dáng').click()
+  await expect(stage(page)).toHaveAttribute('data-step', 'pose-2', { timeout: 60_000 })
+  const took = await page.evaluate(() => {
+    const { at } = window as unknown as { at: Record<string, number> }
+    return at['pose-2']! - at['pose-1']!
+  })
+  expect(took).toBeGreaterThan(hold - 50)
+  expect(took).toBeLessThan(hold + 1000)
+})
+
+test('bấm Đổi dáng thì thấy trọn dải hình, ở cả ba cỡ máy', async ({ page }) => {
+  for (const [width, height] of [[360, 780], [390, 844], [430, 932]] as const) {
+    await page.setViewportSize({ width, height })
+    await open(page)
+    // Cuộn vừa đủ để thấy nút, như người dùng
+    await button(page, 'Đổi dáng').evaluate((b) => b.scrollIntoView({ block: 'end' }))
+    await button(page, 'Đổi dáng').click()
+    const box = (await page.getByRole('group', { name: 'Đổi dáng' }).boundingBox())!
+    expect(box.y + box.height, `rộng ${width}`).toBeLessThanOrEqual(height)
+    // Qua hình khác rồi quay lại thì trang vẫn ở đầu, không tự cuộn xuống dải hình
+    await button(page, 'Tạo dáng').click()
+    await button(page, 'Chọn chỗ').click()
+    await ready(page)
+    expect(await page.evaluate(() => scrollY), `rộng ${width}`).toBe(0)
+    await page.goto('/')
+  }
+})
+
+test('mở thẳng chỗ 2, chỗ 4: số trên đầu đúng ngay từ hình đầu tiên', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { numbers: string[] },
+      p = CanvasRenderingContext2D.prototype,
+      write = p.fillText
+    w.numbers = []
+    p.fillText = function (this: CanvasRenderingContext2D, ...a: Parameters<typeof write>) {
+      if (this.canvas.dataset.ready !== undefined || this.canvas.closest('.stage')) w.numbers.push(a[0])
+      return write.apply(this, a)
+    }
+  })
+  for (const cho of [2, 4]) {
+    await page.goto('about:blank')
+    await open(page, cho)
+    expect(await page.evaluate(() => (window as unknown as { numbers: string[] }).numbers[0])).toBe(String(cho))
+  }
+})
+
+test('mở thẳng một bài: nút cuối bài chỉ hiện cùng bài', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { early: boolean }
+    w.early = false
+    const see = () => {
+      const main = [...document.querySelectorAll('button')].some((b) => /Tôi chụp xong rồi|Đưa máy cho người chụp/.test(b.textContent ?? ''))
+      if (main && !document.querySelector('.steps')) w.early = true
+    }
+    new MutationObserver(see).observe(document, { childList: true, subtree: true })
+  })
+  for (const hinh of ['chup', 'dang']) {
+    await page.goto('about:blank')
+    await page.goto(`/#/canh/mau?cho=3&hinh=${hinh}`)
+    await expect(button(page, hinh === 'chup' ? 'Tôi chụp xong rồi' : 'Đưa máy cho người chụp')).toBeVisible()
+    expect(await page.evaluate(() => (window as unknown as { early: boolean }).early), hinh).toBe(false)
+  }
+})
+
+test('chạm chỗ trống trong khung vàng thì chỉnh cách chụp, chạm người thì chỉnh dáng, đủ 5 chỗ', async ({ page }) => {
+  for (let cho = 1; cho <= 5; cho++) {
+    await open(page, cho)
+    const { face, corner } = await places(page, cho - 1)
+    await page.mouse.click(...corner)
+    await expect(page.getByRole('dialog', { name: 'Chỉnh cách chụp' }), `chỗ ${cho}, góc khung`).toBeVisible()
+    await still(page)
+    await button(page, 'Hủy').click()
+    await expect(dialog(page)).toHaveCount(0)
+    await page.waitForTimeout(450)
+    await page.mouse.click(...face)
+    await expect(page.getByRole('dialog', { name: 'Chỉnh dáng' }), `chỗ ${cho}, mặt`).toBeVisible()
+    await still(page)
+    await button(page, 'Hủy').click()
+    await expect(dialog(page)).toHaveCount(0)
+  }
+})
+
+test('chụm hai ngón mà một hay cả hai ngón đặt ngoài người: vẫn đổi cỡ, không dời chỗ', async ({ page }) => {
+  await open(page, 5)
+  const [x, y] = (await places(page, 4)).person
+  for (const [a, b] of [[-60, 0], [0, 60], [-70, 70]] as const) {
+    const before = await stored(page, 4),
+      wide = b - a,
+      out = wide * 0.1
+    await fingers(page, [
+      ['pointerdown', 1, x + a, y],
+      ['pointerdown', 2, x + b, y],
+      ['pointermove', 1, x + a - out, y],
+      ['pointermove', 2, x + b + out, y],
+      ['pointerup', 1, x + a - out, y],
+      ['pointerup', 2, x + b + out, y],
+    ])
+    await expect.poll(async () => (await stored(page, 4)).scale / before.scale, { message: `${a}, ${b}` }).toBeCloseTo(1.2, 2)
+    expect(await stored(page, 4)).toMatchObject({ x: before.x, y: before.y })
+  }
+})
+
+test('đặt hai ngón, ngón đầu ngoài người, không nhúc nhích: không mở gì', async ({ page }) => {
+  await open(page)
+  const { person, corner } = await places(page)
+  await fingers(page, [
+    ['pointerdown', 1, ...corner],
+    ['pointerdown', 2, ...person],
+    ['pointerup', 1, ...corner],
+    ['pointerup', 2, ...person],
+  ])
+  await page.waitForTimeout(500)
+  await expect(dialog(page)).toHaveCount(0)
+})
+
+test('kéo từ chỗ trống thì không dời người, không mở gì', async ({ page }) => {
+  await open(page)
+  const before = await stored(page),
+    { corner } = await places(page)
+  await drag(page, corner, [corner[0] - 60, corner[1] + 40])
+  await page.waitForTimeout(400)
+  await expect(dialog(page)).toHaveCount(0)
+  expect(await stored(page)).toEqual(before)
+})
+
+test('ngón tay dừng mà chưa nhấc: chữ trên màn chỉnh theo kịp chỗ ngón tay đang đứng', async ({ page }) => {
+  await page.goto('/')
+  const [shown, real] = await page.evaluate(async () => {
+    const loop = '/src/ui/edit/stage-loop.ts',
+      { runStage } = await import(/* @vite-ignore */ loop),
+      canvas = Object.assign(document.createElement('canvas'), { style: 'width:300px;height:300px' })
+    document.body.append(canvas)
+    let at = 0,
+      shown = 0
+    const stage = { resize() {}, tick: () => false, draw() {}, grab() {}, drag: (x: number) => ((at = x), true), release: () => null, cancel() {}, pinchStart() {}, pinch() {}, pinchEnd() {} },
+      run = runStage(canvas, stage, () => (shown = at)),
+      r = canvas.getBoundingClientRect(),
+      send = (kind: string, x: number) => canvas.dispatchEvent(new PointerEvent(kind, { pointerId: 1, isPrimary: true, clientX: r.left + x, clientY: r.top + 9, bubbles: true, cancelable: true })),
+      wait = (ms: number) => new Promise((f) => setTimeout(f, ms))
+    send('pointerdown', 10)
+    for (let x = 11; x <= 40; x++) {
+      send('pointermove', x)
+      await wait(16)
+    }
+    await wait(500)
+    const seen = shown
+    send('pointerup', 40)
+    run.stop()
+    canvas.remove()
+    return [seen, at]
+  })
+  expect(shown).toBe(real)
+})
+
+/** Vài lần ghi đầu tiên vào máy bị hỏng */
+const breakStorage = (page: Page, times: number) =>
+  page.evaluate((times) => {
+    const p = IDBObjectStore.prototype,
+      put = p.put
+    p.put = function (this: IDBObjectStore, ...a: Parameters<typeof put>) {
+      if (times-- > 0) throw new DOMException('Hết chỗ', 'QuotaExceededError')
+      return put.apply(this, a)
+    }
+  }, times)
+
+test('dấu đã chụp ghi hỏng thì còn báo cho tới khi ghi bù được', async ({ page }) => {
+  await open(page)
+  await lesson(page, 'Cách chụp')
+  await breakStorage(page, 1)
+  await button(page, 'Tôi chụp xong rồi').click()
+  await expect(page.getByText(UNSAVED)).toBeVisible()
+  await ready(page)
+  await stage(page).press('ArrowRight')
+  await expect(page.getByText(UNSAVED)).toHaveCount(0)
+  expect((await stored(page)).done).toBe(true)
+  await expect(cards(page).first()).toHaveClass('shot')
+})
+
+test('chỗ ghi hỏng từ trước, lúc ghi bù không xóa mất dấu đã chụp', async ({ page }) => {
+  await open(page)
+  const before = await stored(page)
+  await breakStorage(page, 1)
+  await stage(page).press('ArrowRight')
+  await expect(page.getByText(UNSAVED)).toBeVisible()
+  await lesson(page, 'Cách chụp')
+  await button(page, 'Tôi chụp xong rồi').click()
+  await expect(page.getByText(UNSAVED)).toHaveCount(0)
+  expect(await stored(page)).toMatchObject({ done: true })
+  expect((await stored(page)).x).toBeCloseTo(before.x + 0.02, 5)
+})
+
+test('tấm ảnh hỏng: hai nút chỉnh mờ đi, bài Tạo dáng vẫn chạy, sang tấm khác thì dùng được', async ({ page }) => {
+  await open(page)
+  await page.evaluate(async () => {
+    const file = '/src/data/db.ts',
+      { db } = await import(/* @vite-ignore */ file),
+      scene = await db.scenes.get('mau')
+    scene.photos[1].blob = { bytes: new ArrayBuffer(9), type: 'image/jpeg' }
+    await db.scenes.put(scene)
+  })
+  await page.goto('about:blank')
+  await page.goto('/#/canh/mau?cho=3&hinh=canh&chinh=dang')
+  await expect(page.getByText('Không mở được tấm ảnh này. Chọn chỗ ở tấm khác.')).toBeVisible()
+  await expect(button(page, 'Chỉnh dáng')).toBeDisabled()
+  await expect(button(page, 'Chỉnh cách chụp')).toBeDisabled()
+  await button(page, 'Tạo dáng').click()
+  await expect(button(page, 'Chỉnh dáng')).toBeDisabled()
+  await expect(stage(page)).toHaveAttribute('data-step', 'pose-1', { timeout: 20_000 })
+  await button(page, 'Chọn chỗ').click()
+  await cards(page).first().click()
+  await ready(page)
+  await expect(dialog(page)).toHaveCount(0)
+  await button(page, 'Chỉnh dáng').click()
+  await still(page)
+  await expect(steps(page)).toHaveCount(0)
+})
