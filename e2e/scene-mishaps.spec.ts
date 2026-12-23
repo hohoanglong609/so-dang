@@ -171,6 +171,7 @@ test('lưu hỏng thì báo, lưu được lần sau thì ghi bù cả chỗ tr�
   await stage(page).press('ArrowRight')
   await expect(page.getByText(UNSAVED)).toBeVisible()
   await cards(page).nth(1).click()
+  await expect(stage(page)).toHaveAttribute('aria-label', /^Chỗ 2\./)
   await stage(page).press('ArrowRight')
   await page.waitForTimeout(300)
   await expect(page.getByText(UNSAVED)).toBeVisible()

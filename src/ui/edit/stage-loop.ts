@@ -25,7 +25,7 @@ export function runStage(canvas: HTMLCanvasElement, stage: EditStage, onChange: 
     moved = false,
     fineAt = 0,
     lastTold = 0,
-    untold = false, // ngón tay vừa làm hình đổi mà chữ chưa theo kịp
+    untold = false, // sân chỉnh vừa đổi mà chữ trên màn chưa theo kịp
     pinch: { x: number; y: number; d: number } | null = null,
     locked = false // vừa nhả một trong hai ngón, ngón còn lại không tính cho tới khi nhấc hết
 
@@ -52,24 +52,21 @@ export function runStage(canvas: HTMLCanvasElement, stage: EditStage, onChange: 
       }
     }
     if (stage.tick(ms)) dirty = untold = true
-    const drew = dirty
     if (dirty) {
       dirty = false
       stage.draw(ctx, canvas.width, canvas.height, { draft: true })
       canvas.dataset.state = 'draft'
       fineAt = now + FINE_AFTER
       ask()
-    } else if (fineAt && now >= fineAt && !fingers.size) {
+    } else if (fineAt && now >= fineAt && !fingers.size && !untold) {
       fineAt = 0
       last = 0
       stage.draw(ctx, canvas.width, canvas.height, { draft: false })
       canvas.dataset.state = 'fine'
-      untold = false
-      onChange()
     } else if (fineAt || fingers.size) ask()
     else last = 0
-    // Nút bấm xong cũng gọi vẽ lại, nên vẽ lại không được tính là "chữ chưa theo kịp", nếu không thành vòng lặp
-    if ((drew || untold) && now - lastTold > TELL_EVERY) {
+    // Màn viết lại chữ xong thì gọi redraw(). Vẽ lại kiểu đó thì không báo nữa, nếu không hai bên gọi nhau mãi
+    if (untold && now - lastTold > TELL_EVERY) {
       lastTold = now
       untold = false
       onChange()
@@ -93,7 +90,7 @@ export function runStage(canvas: HTMLCanvasElement, stage: EditStage, onChange: 
       pinch = middle()
       stage.pinchStart(pinch.x, pinch.y)
     }
-    dirty = true
+    dirty = untold = true
     lastTold = 0
     ask()
   }
@@ -121,7 +118,7 @@ export function runStage(canvas: HTMLCanvasElement, stage: EditStage, onChange: 
       if (e.type === 'pointerup') stage.release()
       else stage.cancel()
     }
-    dirty = true
+    dirty = untold = true
     lastTold = 0
     ask()
   }
@@ -132,7 +129,7 @@ export function runStage(canvas: HTMLCanvasElement, stage: EditStage, onChange: 
     canvas.width = Math.round(r.width * k)
     canvas.height = Math.round(r.height * k)
     stage.resize(r.width, r.height)
-    dirty = true
+    dirty = untold = true
     ask()
   }
   // iPhone: kéo từ mép màn hình là cử chỉ lùi trang, chạm giữ là hiện kính lúp. Đang chỉnh thì chặn cả hai

@@ -225,6 +225,72 @@ test('ngón tay dừng mà chưa nhấc: chữ trên màn chỉnh theo kịp ch�
   expect(shown).toBe(real)
 })
 
+test('màn chỉnh để yên thì thôi vẽ', async ({ page }) => {
+  await open(page)
+  for (const name of ['Chỉnh dáng', 'Chỉnh cách chụp']) {
+    await button(page, name).click()
+    await still(page)
+    await page.waitForTimeout(1000)
+    const drawn = await page.locator('.board canvas').evaluate(async (c) => {
+      let n = 0
+      const watch = new MutationObserver((all) => (n += all.length))
+      watch.observe(c, { attributeFilter: ['data-state'] })
+      await new Promise((r) => setTimeout(r, 1500))
+      return n
+    })
+    expect(drawn, name).toBe(0)
+    await expect(page.locator('.board canvas')).toHaveAttribute('data-state', 'fine')
+    await button(page, 'Hủy').click()
+    await expect(dialog(page)).toHaveCount(0)
+  }
+})
+
+test('chạm trúng thân người chưa chọn thì chọn người đó, dù đứng sát người đang chọn', async ({ page }) => {
+  await open(page)
+  const box = (await stage(page).boundingBox())!,
+    // Điểm nằm trên thân người 2, không trên thân người 1, mà lọt trong hộp của người 1
+    at = await page.evaluate(
+      async ({ w, h }) => {
+        const [engine, db] = ['/src/ve/index.ts', '/src/data/db.ts'],
+          ve = await import(/* @vite-ignore */ engine!),
+          { getScene } = await import(/* @vite-ignore */ db!),
+          scene = await getScene('mau'),
+          { width, height } = scene.photos[0],
+          photo = { id: 'e2e', image: null, width, height, focal35: 26, horizon: 0.5, number: 1 },
+          [one, two] = scene.shots,
+          a = ve.spotArea(photo, one, w / h),
+          found: [number, number][] = []
+        for (let x = a.left * w - 8; x < (a.left + a.width) * w + 8; x += 3)
+          for (let y = a.top * h; y < (a.top + a.height) * h; y += 3) if (ve.touchesFigure(photo, two, w / h, x / w, y / h, 3 / w) && !ve.touchesFigure(photo, one, w / h, x / w, y / h, 14 / w)) found.push([x, y])
+        return found[found.length >> 1]
+      },
+      { w: box.width, h: box.height },
+    )
+  expect(at).toBeTruthy()
+  await page.mouse.click(box.x + at![0], box.y + at![1])
+  await expect(page).toHaveURL(/cho=2&hinh=canh$/)
+  await expect(dialog(page)).toHaveCount(0)
+})
+
+test('bấm Escape ngay khi màn chỉnh vừa hiện thì đóng được', async ({ page }) => {
+  await open(page)
+  await stage(page).focus()
+  const held = await page.evaluate(
+    () =>
+      new Promise<boolean>((done) => {
+        // Đúng lúc màn chỉnh vừa vào trang, trước khi trình duyệt vẽ
+        new MutationObserver((_, watch) => {
+          const d = document.querySelector('[role="dialog"]')
+          if (!d) return
+          watch.disconnect()
+          done(d.contains(document.activeElement))
+        }).observe(document.body, { childList: true })
+        ;[...document.querySelectorAll<HTMLElement>('#root button')].find((b) => b.textContent === 'Chỉnh dáng')!.click()
+      }),
+  )
+  expect(held).toBe(true)
+})
+
 /** Vài lần ghi đầu tiên vào máy bị hỏng */
 const breakStorage = (page: Page, times: number) =>
   page.evaluate((times) => {
@@ -280,6 +346,8 @@ test('tấm ảnh hỏng: hai nút chỉnh mờ đi, bài Tạo dáng vẫn ch�
   await expect(button(page, 'Chỉnh dáng')).toBeDisabled()
   await expect(stage(page)).toHaveAttribute('data-step', 'pose-1', { timeout: 20_000 })
   await button(page, 'Chọn chỗ').click()
+  // Thẻ của hai tấm lành vẫn có hình
+  for (const i of [0, 1, 4]) await expect(cards(page).nth(i).locator('canvas')).toHaveAttribute('data-ready', '1')
   await cards(page).first().click()
   await ready(page)
   await expect(dialog(page)).toHaveCount(0)
