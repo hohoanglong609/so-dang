@@ -29,7 +29,9 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
       const c = canvas.current,
         x = c?.getContext('2d')
       if (!c || !x || !c.width) return
-      const all = live.current ? spots.map((s, i) => (i === selected ? live.current! : s)) : spots,
+      // Đi xa thì lời chỉ chỗ cũ bị bỏ và bộ máy dựng lại hình, khựng một nhịp. Để tới lúc nhả tay mới làm
+      const now = live.current && (draft ? { ...live.current, stand: spots[selected]!.stand } : live.current),
+        all = now ? spots.map((s, i) => (i === selected ? now : s)) : spots,
         ready = all.map((s, i) => ({ s, i })).filter(({ s, i }) => i === selected || isBuilt(s))
       drawSpots(x, c.width, c.height, { photo, spots: ready.map((r) => r.s), selected: ready.findIndex((r) => r.i === selected), firstNumber, draft })
       c.dataset.ready = String(ready.length)
