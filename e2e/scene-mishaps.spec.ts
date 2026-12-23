@@ -1,6 +1,6 @@
 // Màn cảnh lúc lỡ tay hoặc gặp sự cố: chạm đúp, nhấc từng ngón, máy không cho lưu, mất mạng, iOS tải lại app.
 import { expect, type Page } from '@playwright/test'
-import { atStep, button, cards, dialog, holdsSwipe, lesson, open, places, stage, steps, still, stored, test } from './scene-page'
+import { atStep, button, cards, dialog, holdsSwipe, lesson, open, places, ready, stage, steps, still, stored, test } from './scene-page'
 
 type Finger = [kind: 'pointerdown' | 'pointermove' | 'pointerup', id: number, x: number, y: number]
 /** Ngón tay giả trên hình: chuột của Playwright chỉ có một ngón */
@@ -47,7 +47,9 @@ const heldFonts = async (page: Page) => {
   let release = () => {}
   const late = new Promise<void>((r) => (release = r))
   await page.route(/be-vietnam-pro.*\.woff2/, async (r) => (await late, r.continue()))
-  await open(page)
+  // Phông đang bị giữ lại nên WebKit trên Linux chưa tính là trang đã tải xong: chỉ chờ dựng xong khung trang
+  await page.goto('/#/canh/mau?cho=1&hinh=canh', { waitUntil: 'domcontentloaded' })
+  await ready(page)
   const picture = () => stage(page).evaluate((c: HTMLCanvasElement) => c.toDataURL())
   let before = ''
   await expect.poll(async () => before === (before = await picture()), { intervals: [700] }).toBe(true)
