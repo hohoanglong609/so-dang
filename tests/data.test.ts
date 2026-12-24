@@ -1,5 +1,6 @@
 // Dữ liệu trong máy: tắt mở lại vẫn y nguyên, hai lần sửa liền nhau không đè mất của nhau, cảnh mẫu chỉ có một.
 import 'fake-indexeddb/auto'
+import { Dexie } from 'dexie'
 import { readFile } from 'node:fs/promises'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createScene, db, deleteScene, ensureSampleScene, getImage, getScene, markDone, poseStates, recentScenes, SAMPLE_ID, saveImage, setFavorite, setShots, updateShot, type NewScene } from '../src/data/db'
@@ -64,8 +65,8 @@ afterEach(() => {
 })
 
 describe('cảnh', () => {
-  it('có đúng bốn bảng', () => {
-    expect(db.tables.map((t) => t.name).sort()).toEqual(['customPoses', 'images', 'poseStates', 'scenes'])
+  it('có đúng bốn bảng dữ liệu, thêm một bảng dòng cho danh sách cảnh', () => {
+    expect(db.tables.map((t) => t.name).sort()).toEqual(['cards', 'customPoses', 'images', 'poseStates', 'scenes'])
   })
   it('tạo cảnh: mã riêng cho cảnh và từng tấm, mặc định như đã hẹn', async () => {
     const s = await createScene(input({ note: 'Áo trắng' }))
@@ -114,6 +115,112 @@ describe('cảnh', () => {
   })
 })
 
+describe('danh sách cảnh', () => {
+  const cover = (mark = 9) => new Blob([new Uint8Array([mark, mark])], { type: 'image/jpeg' })
+  /** Những cảnh bị kéo cả ảnh gốc ra khỏi kho trong lúc làm việc này */
+  const readsDuring = async (work: () => Promise<unknown>) => {
+    const read: string[] = [],
+      note = (s: { id: string }) => (read.push(s.id), s)
+    db.scenes.hook('reading', note)
+    await work()
+    db.scenes.hook('reading').unsubscribe(note)
+    return read
+  }
+  /** Canvas giả: ảnh thu nhỏ ghi lại byte đầu của ảnh nguồn và cạnh dài, để biết lấy từ tấm nào */
+  const fakeCanvas = () => {
+    let mark = 0
+    const decode = vi.fn(async (b: Blob) => ((mark = (await bytes(b))[0]!), { width: 1650, height: 2200, close: () => {} }))
+    vi.stubGlobal('createImageBitmap', decode)
+    vi.stubGlobal('document', {
+      createElement: () => {
+        const c = { width: 0, height: 0, getContext: () => ({ fillRect: () => {}, drawImage: () => {} }), toBlob: (cb: (b: Blob) => void, type: string) => cb(new Blob([new Uint8Array([mark, c.height / 100])], { type })) }
+        return c
+      },
+    })
+    return decode
+  }
+
+  it('mỗi cảnh một dòng: tên, mấy tấm, mấy chỗ, chụp xong mấy chỗ, ảnh thu nhỏ', async () => {
+    const s = await createScene(input({ cover: cover() }))
+    await setShots(s.id, { source: 'ai', title: 'Phố tường vàng', shots: [shot('a', 0), shot('b', 1), shot('c', 2)] })
+    await markDone(s.id, 'b')
+    await reopen()
+    const [line, ...more] = await recentScenes()
+    expect(more).toEqual([])
+    expect(line).toMatchObject({ id: s.id, title: 'Phố tường vàng', photos: 3, total: 3, done: 1 })
+    expect(line!.thumb!.type).toBe('image/jpeg')
+    expect(await bytes(line!.thumb!)).toEqual(new Uint8Array([9, 9]))
+    expect(line).not.toHaveProperty('shots')
+  })
+  it('dựng danh sách không đọc tới cảnh nào, nên không kéo ảnh gốc lên', async () => {
+    const all: string[] = []
+    for (let i = 0; i < 4; i++) {
+      at(`2026-12-22T12:0${i}:00Z`)
+      all.unshift((await createScene(input({ cover: cover(i) }))).id)
+    }
+    await deleteScene(all[1]!)
+    let list: string[] = []
+    expect(await readsDuring(async () => (list = (await recentScenes()).map((s) => s.id)))).toEqual([])
+    expect(list).toEqual([all[0], all[2], all[3]])
+  })
+  it('cảnh có từ trước khi có danh sách: đọc một lần, ảnh thu nhỏ lấy từ tấm đầu, lần sau thôi đọc', async () => {
+    fakeCanvas()
+    const id = await withShots(shot('a', 0), shot('b', 1, { doneAt: '2026-12-22T11:00:00.000Z' }))
+    await db.cards.clear()
+    const [line] = await recentScenes()
+    expect(line).toMatchObject({ id, photos: 3, total: 2, done: 1 })
+    expect(await bytes(line!.thumb!)).toEqual(new Uint8Array([1, 4]))
+    await reopen()
+    expect(await readsDuring(async () => expect((await recentScenes())[0]!.thumb).toBeInstanceOf(Blob))).toEqual([])
+    // Dòng dựng sau vẫn đổi theo cảnh
+    await markDone(id, 'a')
+    expect((await recentScenes())[0]).toMatchObject({ total: 2, done: 2 })
+  })
+  it('tấm đầu không thu nhỏ được thì dòng vẫn hiện, chỉ thiếu hình, lần sau thử lại', async () => {
+    const { id } = await createScene(input())
+    vi.stubGlobal('createImageBitmap', async () => Promise.reject(new Error('InvalidStateError')))
+    expect(await recentScenes()).toMatchObject([{ id, title: 'Cảnh mới', thumb: null }])
+    fakeCanvas()
+    expect((await recentScenes())[0]!.thumb).toBeInstanceOf(Blob)
+  })
+  it('máy đang có dữ liệu của bản trước: mở bằng bản này vẫn còn cảnh, danh sách có đủ', async () => {
+    fakeCanvas()
+    const id = await withShots(shot('a', 0)),
+      kept = (await db.scenes.get(id))!
+    db.close()
+    await Dexie.delete('so-dang')
+    const before = new Dexie('so-dang')
+    before.version(1).stores({ scenes: 'id, createdAt', customPoses: 'id', poseStates: 'poseId', images: 'id' })
+    await before.table('scenes').add(kept)
+    before.close()
+    await db.open()
+    expect((await getScene(id))!.shots).toEqual([shot('a', 0)])
+    expect(await recentScenes()).toMatchObject([{ id, photos: 3, total: 1, done: 0 }])
+  })
+  it('cảnh mẫu không nằm trong danh sách', async () => {
+    vi.stubGlobal('fetch', async (url: string) => new Response(new Uint8Array(await file(url.split('/').pop()!)), { headers: { 'content-type': 'image/jpeg' } }))
+    await ensureSampleScene()
+    await ensureSampleScene('mau-sau')
+    expect(await recentScenes()).toEqual([])
+    const { id } = await createScene(input({ cover: cover() }))
+    expect((await recentScenes(1)).map((s) => s.id)).toEqual([id])
+  })
+  it('xóa rồi thì không hiện nữa, kể cả cảnh đã xóa từ trước khi có danh sách', async () => {
+    const [a, b] = [await createScene(input({ cover: cover() })), await createScene(input({ cover: cover() }))]
+    await deleteScene(a.id)
+    expect((await recentScenes()).map((s) => s.id)).toEqual([b.id])
+    await db.cards.clear()
+    fakeCanvas()
+    expect((await recentScenes()).map((s) => s.id)).toEqual([b.id])
+    expect(await readsDuring(recentScenes)).toEqual([])
+  })
+  it('cất ảnh thu nhỏ hỏng thì cả cảnh không được tạo dở', async () => {
+    vi.spyOn(db.cards, 'add').mockRejectedValueOnce(new DOMException('Hết chỗ', 'QuotaExceededError'))
+    await expect(createScene(input({ cover: cover() }))).rejects.toThrow('Hết chỗ')
+    expect(await db.scenes.count()).toBe(0)
+  })
+})
+
 describe('ảnh nằm trong kho dưới dạng byte', () => {
   it('kho giả trong test từ chối Blob như WebKit', async () => {
     await expect(db.table('images').put({ id: 'a', blob: new Blob(['x']) })).rejects.toThrow('Error preparing Blob')
@@ -125,12 +232,11 @@ describe('ảnh nằm trong kho dưới dạng byte', () => {
     const raw = (await db.scenes.get(s.id))!.photos[1]!.blob
     expect(raw).not.toBeInstanceOf(Blob)
     expect(raw).toEqual({ bytes: new Uint8Array([2, 2, 3]).buffer, type: 'image/jpeg' })
-    for (const found of [(await getScene(s.id))!, (await recentScenes())[0]!]) {
-      expect(found.photos.map((p) => p.id)).toEqual(s.photos.map((p) => p.id))
-      expect(found.photos[1]!.blob).toBeInstanceOf(Blob)
-      expect(found.photos[1]!.blob.type).toBe('image/jpeg')
-      expect(await bytes(found.photos[1]!.blob)).toEqual(new Uint8Array([2, 2, 3]))
-    }
+    const found = (await getScene(s.id))!
+    expect(found.photos.map((p) => p.id)).toEqual(s.photos.map((p) => p.id))
+    expect(found.photos[1]!.blob).toBeInstanceOf(Blob)
+    expect(found.photos[1]!.blob.type).toBe('image/jpeg')
+    expect(await bytes(found.photos[1]!.blob)).toEqual(new Uint8Array([2, 2, 3]))
   })
   it('sửa cảnh thì ghi lại nguyên byte cũ, không đổi qua Blob giữa chừng', async () => {
     const id = await withShots(shot('a', 0), shot('b', 1)),
@@ -173,6 +279,31 @@ describe('chỗ đứng', () => {
     // Phần không gửi, hoặc gửi undefined, thì giữ
     await setShots(s.id, { source: 'quy_tac', title: undefined, shots: [] })
     expect(await getScene(s.id)).toMatchObject({ title: 'Phố tường vàng', summary: 'Nắng xiên', source: 'quy_tac', shots: [] })
+  })
+  it('sửa theo đúng bản đang nằm trong máy: hàm nhận cảnh lúc ghi, trả null thì không ghi gì', async () => {
+    const id = await withShots(shot('a', 0), shot('b', 1))
+    await Promise.all([
+      updateShot(id, 'a', { x: 0.1 }),
+      setShots(id, (now) => ({ source: 'quy_tac', shots: now.shots.filter((q) => q.x === 0.1), horizons: now.photos.map((p) => p.horizon - 0.1) })),
+    ])
+    const back = (await getScene(id))!
+    expect(back).toMatchObject({ source: 'quy_tac', shots: [{ id: 'a', x: 0.1 }] })
+    expect(back.photos.map((p) => p.horizon)).toEqual([0.4, 0.4, 0.4])
+    at('2026-12-22T14:00:00Z')
+    await setShots(id, () => null)
+    expect((await getScene(id))!.updatedAt).toBe('2026-12-22T12:00:00.000Z')
+  })
+  it('lý do không có AI và gợi ý AI về sau: không gửi thì giữ, gửi null thì bỏ. Món đồ để dựa thì nhớ', async () => {
+    const id = await withShots(shot('a', 0)),
+      offer = { title: 'Phố', horizons: [0.5, 0.5, 0.5], shots: [shot('z', 2)] }
+    await setShots(id, { reason: 'network', offer, prop: 'ghe' })
+    await setShots(id, { shots: [shot('b', 1)] })
+    await reopen()
+    expect(await getScene(id)).toMatchObject({ source: 'ai', reason: 'network', offer, prop: 'ghe', shots: [{ id: 'b' }] })
+    await setShots(id, { reason: null, offer: null })
+    const back = (await getScene(id))!
+    expect([back.reason, back.offer, back.prop]).toEqual([undefined, undefined, 'ghe'])
+    expect(back.shots.map((q) => q.id)).toEqual(['b'])
   })
   it('sửa một chỗ, các chỗ khác giữ nguyên', async () => {
     const id = await withShots(shot('a', 0), shot('b', 1))
