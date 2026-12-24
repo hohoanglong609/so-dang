@@ -351,6 +351,35 @@ test('chọn nhanh: ba câu, lùi từng câu, đổi ba dáng khác, xem một 
   await ask('Sổ Dáng')
 })
 
+test('chọn nhanh: chạm đúp một câu trả lời thì chỉ qua một câu', async ({ page }) => {
+  await page.goto('/#/chon-nhanh')
+  const ask = (text: string) => expect(page.getByRole('heading', { level: 1 })).toHaveText(text),
+    { x, y } = (await button(page, 'Biển').boundingBox())!,
+    tap = () => page.touchscreen.tap(x + 60, y + 25)
+  for (const gap of [80, 250]) {
+    await ask('Đang ở đâu?')
+    await tap()
+    await page.waitForTimeout(gap)
+    await tap()
+    await page.waitForTimeout(500)
+    await ask('Có gì để dựa vào?')
+    await button(page, 'Câu trước').click()
+  }
+  // Đợi một nhịp rồi chạm đúng chỗ đó thì là trả lời thật
+  await tap()
+  await ask('Có gì để dựa vào?')
+  await page.waitForTimeout(500)
+  await tap()
+  await ask('Mấy người?')
+  // Ở câu cuối, nút "Đổi 3 dáng khác" hiện ra đúng chỗ của "Bỏ qua": chạm đúp mà nhận cả hai thì ba dáng đầu trôi mất
+  const skip = (await button(page, 'Bỏ qua').boundingBox())!
+  for (const wait of [120, 500]) {
+    await page.touchscreen.tap(skip.x + 60, skip.y + 25)
+    await page.waitForTimeout(wait)
+  }
+  await ask('Thử 3 dáng này')
+  expect(/dang=([^&]*)/.exec(decodeURIComponent(page.url()))![1]!.split(',')).toHaveLength(3)
+})
 test('kho dữ liệu trong máy trả lời chậm mà đã chạm tim: tim cũ vẫn hiện đủ', async ({ page }) => {
   await page.goto('/#/dang')
   await heart(page, WALL).click()
