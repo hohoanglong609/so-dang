@@ -146,13 +146,15 @@ test.describe('mất mạng', () => {
     expect(missed.filter((name) => name !== 'sw.js')).toEqual([])
   })
 
-  test('màn Kiểm tra máy nói đúng là mở được khi mất mạng, và đang là bản nào', async ({ page }) => {
+  test('màn Kiểm tra máy nói đúng là mở được khi mất mạng, máy còn chỗ, và đang là bản nào', async ({ page, browserName }) => {
     await firstOpen(page)
     for (site of ['cu', 'mat-mang'] as const) {
       await page.goto(`${home}#/cai-dat/may`)
       await page.reload()
       await button(page, 'Kiểm tra trước khi đi').click()
       await expect(page.locator('.checks li', { hasText: 'App mở được khi mất mạng.' })).toHaveAttribute('data-state', 'ok')
+      // Ghi 200 MB thật. Trang mở kiểu riêng tư của WebKit có thể không cho ghi
+      await expect(page.locator('.checks li').last()).toHaveText(browserName === 'webkit' ? /^(Máy còn trên 200 MB trống\.|Không đo được chỗ trống\.)/ : 'Máy còn trên 200 MB trống.')
       await expect(page.locator('.facts')).toContainText('Mở khi mất mạngĐược')
       await expect(page.locator('.facts')).toContainText(/Phiên bản app\d+\.\d+\.\d+ \([\w-]{8}\)/)
     }

@@ -1,6 +1,6 @@
 // Kiểm tra máy (SPEC mục 10): thử trước khi đi, và gom những gì cần biết khi app hỏng thành một báo cáo để chép ra.
 // Long dùng Windows, không soi được lỗi Safari từ máy tính, nên app phải tự nói.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { failWhat, type FailReason } from '../../ai/analyze'
 import { pingAi } from '../../ai/ping'
@@ -101,6 +101,10 @@ export function DiagnosticsScreen() {
     /** true: đã chép. Chữ: máy không cho chép, hiện báo cáo ra */
     [copied, setCopied] = useState<true | string | null>(null),
     jobs = useRef(new AbortController())
+  // Màn thấp thì phải kéo Cài đặt xuống mới bấm được vào đây, mà nút chính của màn này nằm trên cùng
+  useLayoutEffect(() => void scrollTo(0, 0), [])
+  // Kết quả đổi thì bản đã chép là bản cũ
+  useEffect(() => setCopied(null), [checks, offline, used, figure, camera])
   useEffect(() => {
     const { signal } = (jobs.current = new AbortController()),
       keep =
@@ -130,7 +134,7 @@ export function DiagnosticsScreen() {
   }
 
   const agent = navigator.userAgent,
-    // Safari 27 có :heading, Safari 26 có anchor-name (webkit.org/blog/18325, webkit.org/blog/17333)
+    // Safari 27 có :heading, Safari 26 có anchor-name (webkit.org/blog/18661, webkit.org/blog/17333)
     engine = CSS.supports('selector(:heading)') ? 27 : CSS.supports('anchor-name', '--a') ? 26 : 0,
     errors = recentErrors(),
     cameraSays = camera && camera !== 'live' ? cameraText(camera) : null,
@@ -218,19 +222,11 @@ export function DiagnosticsScreen() {
       <button className="btn big" style={{ marginTop: 26 }} onClick={() => void copy()}>
         Chép báo cáo
       </button>
-      {copied === true && (
-        <p role="status" style={{ marginTop: 8 }}>
-          Đã chép báo cáo.
-        </p>
-      )}
-      {typeof copied === 'string' && (
-        <>
-          <p role="status" style={{ marginTop: 8 }}>
-            Máy không cho chép tự động. Chạm vào ô dưới, chọn tất cả rồi chép.
-          </p>
-          <textarea className="field" style={{ marginTop: 8 }} rows={8} readOnly value={copied} aria-label="Báo cáo" />
-        </>
-      )}
+      {/* Chừa sẵn một dòng: kéo tới cuối trang rồi bấm thì câu báo hiện trọn trong tầm mắt */}
+      <p role="status" style={{ marginTop: 8, minHeight: '1lh' }}>
+        {copied === true ? 'Đã chép báo cáo.' : copied && 'Máy không cho chép tự động. Chạm vào ô dưới, chọn tất cả rồi chép.'}
+      </p>
+      {typeof copied === 'string' && <textarea className="field" style={{ marginTop: 8 }} rows={8} readOnly value={copied} aria-label="Báo cáo" />}
     </main>
   )
 }

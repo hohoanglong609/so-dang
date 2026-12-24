@@ -11,7 +11,8 @@ import { newId } from '../core/id'
 import { createScene, setShots } from '../data/db'
 import { decode, readPhoto, release, shrink, sizeOf, type Decoded, type NewPhoto } from '../data/images'
 import { sampleScene } from '../data/sample-scene'
-import { loadSettings } from '../data/settings'
+import { LAB_KEY, loadSettings } from '../data/settings'
+import { BackButton } from '../ui/BackButton'
 import { SpotBoard } from '../ui/edit/SpotBoard'
 import { Stage } from '../ui/Stage'
 import { poseById, poses, type DepthKind, type Light, type OverviewPhoto, type People, type Spot, type Sun } from '../ve'
@@ -37,7 +38,6 @@ import {
 } from './grades'
 
 const MAX_PHOTOS = 5
-const KEY_PLACE = 'so-dang.khoa-ai-thu'
 const AGREED_PLACE = 'so-dang.dong-y-gui-anh-thu'
 const LIGHTS: Record<Light, string> = {
   trai: 'Nguồn sáng bên trái màn hình',
@@ -161,7 +161,7 @@ export function AiLab() {
     [remark, setRemark] = useState(''),
     [model, setModel] = useState<string>(AUTO),
     [ownKey] = useState(() => loadSettings().aiKey),
-    [key, setKey] = useState(() => ownKey || recall(KEY_PLACE, () => sessionStorage)),
+    [key, setKey] = useState(() => ownKey || recall(LAB_KEY, () => sessionStorage)),
     [agreed, setAgreed] = useState(() => recall(AGREED_PLACE, () => localStorage) !== ''),
     [confirming, setConfirming] = useState(false),
     [work, setWork] = useState<{ text: string; since?: number } | null>(null),
@@ -356,6 +356,7 @@ export function AiLab() {
 
   return (
     <main className="screen" style={{ paddingBottom: 32 }}>
+      <BackButton onClick={() => navigate('/')}>Cảnh</BackButton>
       <h1>Chấm thử AI</h1>
       <p style={{ marginTop: 8 }}>Chọn 1 đến 5 tấm tổng quát của cùng một chỗ, xem AI đặt người ở đâu, rồi chấm từng chỗ.</p>
 
@@ -419,7 +420,12 @@ export function AiLab() {
       </label>
       {ownKey ? (
         <>
-          <h3 style={{ marginTop: 16 }}>Khóa AI</h3>
+          <div className="head" style={{ marginTop: 10, minHeight: 44 }}>
+            <h3>Khóa AI</h3>
+            <button className="link" onClick={() => navigate('/cai-dat')}>
+              Đổi khóa
+            </button>
+          </div>
           <p>Đang dùng khóa trong Cài đặt.</p>
         </>
       ) : (
@@ -436,7 +442,7 @@ export function AiLab() {
               value={key}
               onChange={(e) => {
                 setKey(e.target.value)
-                remember(KEY_PLACE, e.target.value.trim(), () => sessionStorage)
+                remember(LAB_KEY, e.target.value.trim(), () => sessionStorage)
               }}
             />
           </label>

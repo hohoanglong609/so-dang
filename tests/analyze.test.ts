@@ -57,6 +57,8 @@ describe('hỏi AI', () => {
   it('khóa có dấu hoặc khoảng trắng ở giữa thì trình duyệt không gửi được, báo khóa sai luôn', async () => {
     const { ask, calls } = fake()
     expect(await run({ ask }, { apiKey: 'khóa của tôi' })).toBe('bad_key')
+    // Dán nhầm cả trang chữ
+    expect(await run({ ask }, { apiKey: 'x'.repeat(20_000) })).toBe('bad_key')
     expect(calls).toHaveLength(0)
   })
   it('sai khuôn một lần thì hỏi lại, đúng 2 lần gọi', async () => {

@@ -1,7 +1,7 @@
 // Hỏi AI về một cảnh: ghép câu lệnh, gọi, đọc câu trả lời, đổi mọi lỗi thành một lý do nói được bằng lời.
 import type { People, Pose } from '../ve'
 import { askGemini, type Ask } from './gemini'
-import { hider } from './hide-key'
+import { hider, isSendable } from './hide-key'
 import { noteBusy } from './models'
 import { countCall, noteEmpty } from './quota'
 import { buildPrompt, buildSchema, SYSTEM_PROMPT } from './prompt'
@@ -67,8 +67,7 @@ export async function analyzeScene(input: AnalyzeInput, o: AnalyzeOptions = {}):
     clean = (detail: string) => hide(detail).slice(0, MAX_DETAIL),
     fail = (reason: FailReason, detail = ''): Outcome => ({ ok: false, reason, detail: clean(detail), model })
   if (!apiKey) return fail('no_key')
-  // Khóa nằm trong header. Có dấu tiếng Việt hay khoảng trắng thì trình duyệt ném TypeError, dễ nhầm thành mất mạng
-  if (/[^\x21-\x7e]/.test(apiKey)) return fail('bad_key', 'Khóa có ký tự lạ')
+  if (!isSendable(apiKey)) return fail('bad_key', 'Khóa có ký tự lạ hoặc dài quá')
   if (o.signal?.aborted) return fail('cancelled')
 
   const ask = o.ask ?? askGemini,

@@ -1,5 +1,6 @@
 // Cách cài app, chỉ hiện trong Safari trên iPhone khi chưa cài. Chữ ba bước theo hướng dẫn iPhone của Apple, iOS 27:
 // https://support.apple.com/vi-vn/guide/iphone/iphea86e5236/ios
+import { useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BackButton } from '../../ui/BackButton'
 import { Icon } from '../../ui/Icon'
@@ -7,6 +8,7 @@ import { Icon } from '../../ui/Icon'
 /** onSkip: màn này đang đứng thay trang Cảnh, cho bấm qua */
 export function InstallScreen({ onSkip }: { onSkip?: () => void }) {
   const navigate = useNavigate()
+  useLayoutEffect(() => void scrollTo(0, 0), [])
   return (
     <main className="screen" style={{ paddingBottom: 'calc(var(--bottom) + 16px)' }}>
       {!onSkip && <BackButton onClick={() => navigate('/cai-dat')}>Cài đặt</BackButton>}

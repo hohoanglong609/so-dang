@@ -7,7 +7,6 @@ import { leansOnRailing, neededProp, shootFacts } from '../../core/scene-text'
 import { NO_SAMPLE_PHOTOS, deleteScene, ensureSampleScene, getScene, markDone, updateShot } from '../../data/db'
 import { openPhoto } from '../../data/overview'
 import { isSample } from '../../data/sample-scene'
-import { loadSettings } from '../../data/settings'
 import type { Scene, SceneShot } from '../../data/types'
 import { EditPose } from '../../ui/edit/EditPose'
 import { EditShot } from '../../ui/edit/EditShot'
@@ -419,7 +418,6 @@ function LessonView({ kind, shot, photo, lost, start, covered, lightKnown, tabs,
     ready = built && (kind === 'dang' || photo !== null),
     { pathname, search } = useLocation(),
     here = pathname + search,
-    [autoPlay] = useState(() => loadSettings().autoPlay),
     // Mở lại app: bài đầu tiên vào thẳng bước đang xem lúc trước
     [opened] = useState(() => stepAtOpen(here)),
     first = useRef<Lesson | null>(null),
@@ -456,7 +454,6 @@ function LessonView({ kind, shot, photo, lost, start, covered, lightKnown, tabs,
     <LessonPlayer
       lesson={lesson}
       start={from}
-      autoPlay={autoPlay}
       onStep={remember}
       covered={covered}
       heading={shoot ? `Bố cục: ${shoot.title.toLowerCase()}` : lesson.title}

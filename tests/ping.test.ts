@@ -42,6 +42,8 @@ describe('hỏi thử khóa AI', () => {
     const { ask, calls } = fake()
     expect(await pingAi('  ', undefined, { ask })).toEqual({ ok: false, reason: 'no_key' })
     expect(await pingAi('khóa của tôi', undefined, { ask })).toEqual({ ok: false, reason: 'bad_key' })
+    // Dán nhầm cả trang chữ
+    expect(await pingAi('x'.repeat(20_000), undefined, { ask })).toEqual({ ok: false, reason: 'bad_key' })
     expect(calls).toHaveLength(0)
     expect(usageToday().calls).toBe(0)
   })

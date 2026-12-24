@@ -11,6 +11,8 @@ export interface Settings {
   lastExportAt?: string
 }
 const PLACE = 'so-dang.cai-dat'
+/** Khóa dán ở trang chấm (src/dev/AiLab.tsx) nằm ở đây trong sessionStorage, đóng thẻ là mất */
+export const LAB_KEY = 'so-dang.khoa-ai-thu'
 /** Phần máy chưa cho cất: chế độ riêng tư hoặc hết chỗ. Nhớ tới khi đóng app */
 let pending: Settings | null = null
 
@@ -44,6 +46,8 @@ export function saveSettings(patch: Partial<Settings>): boolean {
   const next = { ...loadSettings(), ...patch }
   next.aiKey = next.aiKey.trim()
   try {
+    // Xóa khóa là xóa mọi bản còn trong máy
+    if (patch.aiKey !== undefined && !next.aiKey) sessionStorage.removeItem(LAB_KEY)
     localStorage.setItem(PLACE, JSON.stringify(next))
     pending = null
     return true

@@ -2,16 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AUTO } from '../src/ai/models'
 import type { Settings } from '../src/data/settings'
 
-/** Chỗ cất của trình duyệt. blocked: chế độ riêng tư, nhắc tới là lỗi. full: đọc được, ghi thì hết chỗ */
-let kept: Map<string, string>, blocked: boolean, full: boolean
-let loadSettings: () => Settings, saveSettings: (patch: Partial<Settings>) => boolean
+/** Chỗ cất của trình duyệt. tab: phần của riêng thẻ này. blocked: chế độ riêng tư, nhắc tới là lỗi. full: đọc được, ghi thì hết chỗ */
+let kept: Map<string, string>, tab: Map<string, string>, blocked: boolean, full: boolean
+let loadSettings: () => Settings, saveSettings: (patch: Partial<Settings>) => boolean, LAB_KEY: string
 /** Tắt hẳn app rồi mở lại: bộ nhớ của app mất, chỗ cất của trình duyệt còn */
 const reopen = async () => {
   vi.resetModules()
-  ;({ loadSettings, saveSettings } = await import('../src/data/settings'))
+  ;({ loadSettings, saveSettings, LAB_KEY } = await import('../src/data/settings'))
 }
 beforeEach(async () => {
   kept = new Map()
+  tab = new Map()
   blocked = full = false
   vi.stubGlobal('localStorage', {
     getItem(k: string) {
@@ -21,6 +22,12 @@ beforeEach(async () => {
     setItem(k: string, v: string) {
       if (blocked || full) throw new DOMException('Hết chỗ', 'QuotaExceededError')
       kept.set(k, v)
+    },
+  })
+  vi.stubGlobal('sessionStorage', {
+    removeItem(k: string) {
+      if (blocked) throw new DOMException('Bị chặn', 'SecurityError')
+      tab.delete(k)
     },
   })
   await reopen()
@@ -50,11 +57,15 @@ describe('cài đặt trong máy', () => {
     expect(loadSettings().aiKey).toBe('khoa-gia-123')
   })
 
-  it('xóa khóa thì trong máy không còn dấu vết của khóa', () => {
+  it('xóa khóa thì trong máy không còn dấu vết của khóa, kể cả bản trang chấm giữ cho riêng thẻ này', () => {
     saveSettings({ aiKey: 'khoa-gia-123' })
+    tab.set(LAB_KEY, 'khoa-gia-123')
+    // Đổi mục khác thì không đụng tới khóa
+    saveSettings({ autoPlay: false })
+    expect(tab.get(LAB_KEY)).toBe('khoa-gia-123')
     saveSettings({ aiKey: '' })
     expect(loadSettings().aiKey).toBe('')
-    expect([...kept.values()].join()).not.toContain('khoa-gia')
+    expect([...kept.values(), ...tab.values()].join()).not.toContain('khoa-gia')
   })
 })
 

@@ -1,7 +1,7 @@
 // Hỏi thử trước khi đi: khóa AI còn trả lời không. Một câu rất ngắn, không ảnh, nên nhanh và gần như không tốn gì.
 import { describe, isDailyLimit, isModelProblem, race, reasonOf, type FailReason } from './analyze'
 import { askGemini, type Ask } from './gemini'
-import { hider } from './hide-key'
+import { hider, isSendable } from './hide-key'
 import { noteBusy } from './models'
 import { countCall, noteEmpty } from './quota'
 
@@ -27,8 +27,7 @@ export async function pingAi(apiKey: string, signal?: AbortSignal, { ask = askGe
     stop = signal ?? new AbortController().signal,
     fail = (reason: FailReason) => ({ ok: false, reason }) as const
   if (!key) return fail('no_key')
-  // Như analyzeScene: khóa đi trong header, có ký tự lạ thì trình duyệt không gửi được
-  if (/[^\x21-\x7e]/.test(key)) return fail('bad_key')
+  if (!isSendable(key)) return fail('bad_key')
   const reasons: FailReason[] = []
   for (const model of PING_MODELS) {
     if (stop.aborted) return fail('cancelled')

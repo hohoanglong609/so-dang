@@ -49,6 +49,14 @@ const disk = (page: Page, freeMb: number) =>
       storage = { estimate: async () => ({ quota: 60e9, usage: 35.4e6 }), getDirectory: async () => ({ removeEntry: async () => void (size = 0), getFileHandle: async () => file }) }
     Object.defineProperty(navigator, 'storage', { value: storage, configurable: true })
   }, freeMb)
+/** Bộ nhớ tạm giả. Trả về cách đọc lại chữ vừa chép */
+const clipboard = async (page: Page) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { copied: string }
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t: string) => void (w.copied = t) }, configurable: true })
+  })
+  return () => page.evaluate(() => (window as unknown as { copied: string }).copied)
+}
 const check = (page: Page, text: string) => page.locator('.checks li', { hasText: text })
 
 /* ---------- Cài đặt ---------- */
@@ -168,10 +176,7 @@ test.describe('AI không trả lời', () => {
   test.use({ allowed: [/Failed to load resource/] })
   test('khóa sai: nói làm gì, ghi vào sổ lỗi, báo cáo chép ra không có khóa', async ({ page }) => {
     await disk(page, 900)
-    await page.addInitScript(() => {
-      const w = window as unknown as { copied: string }
-      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t: string) => void (w.copied = t) }, configurable: true })
-    })
+    const pasted = await clipboard(page)
     await google(page, (r) => json(r, 400, { error: { code: 400, message: `API key not valid: ${KEY}`, status: 'INVALID_ARGUMENT' } }))
     await settings(page)
     await key(page).fill(KEY)
@@ -186,12 +191,44 @@ test.describe('AI không trả lời', () => {
     await expect(page.locator('.facts')).toContainText('Mở khi mất mạngChưa được')
     await button(page, 'Chép báo cáo').click()
     await expect(page.getByText('Đã chép báo cáo.')).toBeVisible()
-    const copied = await page.evaluate(() => (window as unknown as { copied: string }).copied)
+    const copied = await pasted()
     for (const line of ['Sổ Dáng, báo cáo máy', 'Phiên bản app: 0.', 'Phiên bản iOS: ', 'Đang mở từ: Màn hình chính', 'Mở khi mất mạng: Chưa được', 'Dung lượng đã dùng: 35 MB', 'Dựng một dáng: ', 'Khóa AI chưa dùng được', '1 lỗi gần nhất:', '***'])
       expect(copied).toContain(line)
     expect(copied).not.toContain(KEY)
     expect(await page.locator('body').innerText()).not.toContain(KEY)
   })
+})
+
+test('màn thấp: kéo xuống cuối Cài đặt rồi mở Kiểm tra máy thì đứng ở đầu trang', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 600 })
+  await settings(page)
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0)
+  await button(page, 'Kiểm tra máy').click()
+  await expect(page.locator('h1')).toHaveText('Kiểm tra máy')
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+})
+
+test('chép xong: câu báo hiện trọn trong tầm mắt. Kết quả đổi thì thôi nói là đã chép', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 })
+  await disk(page, 900)
+  const pasted = await clipboard(page),
+    said = page.getByText('Đã chép báo cáo.')
+  await diagnostics(page)
+  // Đợi mọi dòng của máy đo xong: dòng nào đổi thì bản chép trước đó cũng thành bản cũ
+  await expect(page.locator('.facts')).toContainText('Mở khi mất mạngChưa được')
+  await expect(page.locator('.facts')).toContainText(/Dựng một dáng[\d,]+ giây/)
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+  await button(page, 'Chép báo cáo').click()
+  await expect(said).toBeInViewport({ ratio: 1 })
+  expect(await pasted()).toContain('Kiểm tra trước khi đi: Chưa bấm')
+  await button(page, 'Kiểm tra trước khi đi').click()
+  await expect(check(page, 'Chưa có khóa AI.')).toBeVisible()
+  await expect(said).toHaveCount(0)
+  await expect(page.locator('.checks li[data-state="wait"]')).toHaveCount(0)
+  await button(page, 'Chép báo cáo').click()
+  await expect(said).toBeVisible()
+  expect(await pasted()).toContain('Kiểm tra trước khi đi: Chưa có khóa AI.')
 })
 
 test.describe('lỗi trong app', () => {
@@ -417,11 +454,22 @@ test.describe('màn hỏng', () => {
     await openIcon(page)
     await expect(home(page)).toBeVisible()
     await diagnostics(page)
-    await expect(page.locator('.log li').first()).toContainText('SceneScreen')
+    // Chrome kể tên file, Safari chỉ nói câu này. Hỏng một lần thì đếm một lần
+    await expect(page.locator('.log li')).toHaveCount(1)
+    await expect(page.locator('.log')).toContainText(/SceneScreen|Importing a module script failed/)
+    await expect(page.locator('.log')).not.toContainText(' lần')
   })
 })
 
-/* ---------- Trang chấm ---------- */
+/* ---------- Trang thử ---------- */
+test('trang thử nào cũng có nút về trang Cảnh: app đã cài thì không có thanh công cụ của Safari', async ({ page }) => {
+  for (const [path, name] of [['ai', 'Cảnh'], ['chinh', 'Về trang Cảnh'], ['ve', 'Về trang Cảnh']] as const) {
+    await page.goto(`/#/thu/${path}`)
+    await button(page, name).click()
+    await expect(home(page)).toBeVisible()
+  }
+})
+
 test('trang chấm lấy khóa từ Cài đặt, khỏi dán lần nữa', async ({ page }) => {
   await settings(page)
   await key(page).fill(KEY)
@@ -430,4 +478,6 @@ test('trang chấm lấy khóa từ Cài đặt, khỏi dán lần nữa', async
   await expect(page.getByText('Đang dùng khóa trong Cài đặt.')).toBeVisible()
   await expect(key(page)).toHaveCount(0)
   expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toContain(KEY)
+  await button(page, 'Đổi khóa').click()
+  await expect(page.locator('h1')).toHaveText('Cài đặt')
 })

@@ -97,6 +97,12 @@ describe('khóa AI không nằm trong lỗi', () => {
     expect(messages()[0]).not.toContain('khoa')
   })
 
+  it('dán nhầm cả trang chữ vào ô khóa: sổ lỗi vẫn ghi được', () => {
+    saveSettings({ aiKey: 'dan-nham '.repeat(5000) })
+    app.recordError('hỏng camera', '#/')
+    expect(messages()).toEqual(['hỏng camera'])
+  })
+
   it('mới gõ vài chữ vào ô khóa thì chưa phải khóa, không che nát câu lỗi', () => {
     saveSettings({ aiKey: 'a' })
     app.recordError('hỏng camera', '#/')
