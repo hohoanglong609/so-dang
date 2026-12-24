@@ -9,6 +9,7 @@ import { FRAMING_TEXT, isLandscape } from '../../core/scene-text'
 import { openIllustration } from '../../data/illustration-photo'
 import { compositions, drawMistake, drawResult, poseById, poses, type Composition, type People, type Prop } from '../../ve'
 import { Drawing, PosePicture } from '../../ui/Drawing'
+import { screenChanged } from '../../ui/edit/second-tap'
 import { Heart } from '../../ui/Heart'
 import { Icon } from '../../ui/Icon'
 import { Pick } from '../../ui/Pick'
@@ -113,7 +114,7 @@ export function LibraryScreen() {
       <div style={{ marginTop: 10 }}>
         <Pick label="Xem gì" options={TABS} value={tab} onPick={show} />
       </div>
-      {tab === 'dang' ? <PoseGrid filter={{ ...filter, text: typed ?? undefined }} onChange={change} onLeave={settle} onClear={() => (setTyped(null), change({}))} /> : <CompositionGrid />}
+      {tab === 'dang' ? <PoseGrid filter={{ ...filter, text: typed ?? undefined }} onChange={change} onLeave={() => (settle(), screenChanged())} onClear={() => (setTyped(null), change({}))} /> : <CompositionGrid />}
       <div className="grow" />
       <TabBar current="/dang" />
     </main>
@@ -124,7 +125,7 @@ export function LibraryScreen() {
 interface PoseGridProps {
   filter: LibraryFilter
   onChange: (next: LibraryFilter) => void
-  /** Sắp mở một dáng */
+  /** Vừa chạm để mở một dáng */
   onLeave: () => void
   onClear: () => void
 }
@@ -201,7 +202,7 @@ function CompositionGrid() {
             cell = { ...(isLandscape(spot) ? { width: 640, height: 480 } : { width: 480, height: 640 }), ready: () => open(scene) }
           return (
             <li key={c.id}>
-              <Link to={`/dang?xem=bo-cuc&bai=${c.id}`} state={from(BACK_TO_NINE)}>
+              <Link to={`/dang?xem=bo-cuc&bai=${c.id}`} state={from(BACK_TO_NINE)} onClick={screenChanged}>
                 <span>
                   <Drawing {...cell} name={`bo-cuc/${c.id}/sai`} draw={async (ctx, w, h) => drawMistake(ctx, w, h, await openIllustration(scene), spot)} />
                   <Drawing {...cell} name={`bo-cuc/${c.id}/dung`} draw={async (ctx, w, h) => drawResult(ctx, w, h, await openIllustration(scene), spot, { marks: true })} />

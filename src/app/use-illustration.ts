@@ -1,11 +1,10 @@
 import { useCallback, useState } from 'react'
-import { openIllustration } from '../data/illustration-photo'
+import { LONG_WAIT, openIllustration } from '../data/illustration-photo'
 import type { OverviewPhoto } from '../ve'
 import { recordThrown } from './errors'
 
 type Name = Parameters<typeof openIllustration>[0]
-const LONG_WAIT = 5000, // mili giây
-  SLOW = 'Ảnh minh họa chưa tải xong.\nMạng yếu thì đợi thêm một chút.',
+const SLOW = 'Ảnh minh họa chưa tải xong.\nĐợi thêm một chút, hoặc kiểm tra mạng rồi mở lại.',
   LOST = 'Không mở được ảnh minh họa.\nKiểm tra mạng rồi mở lại.'
 let noted: unknown // nhiều hình chung một tấm ảnh thì hỏng chung một lỗi, ghi sổ một lần
 

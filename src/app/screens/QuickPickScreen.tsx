@@ -20,15 +20,15 @@ export function QuickPickScreen() {
     before = askAgain(params),
     { onLeave, leaveName } = useLeave(before ? `/chon-nhanh?${before}` : '/', before ? EARLIER : 'Cảnh')
   useScroll('chon-nhanh')
+  // screenChanged: chạm đúp thì cú thứ hai rơi trúng nút của màn vừa hiện ra, người bấm chưa kịp đọc
   return (
     <main className={question ? 'screen ask' : 'screen'}>
-      <BackButton onClick={onLeave}>{leaveName}</BackButton>
+      <BackButton onClick={() => (screenChanged(), onLeave())}>{leaveName}</BackButton>
       {question ? (
         <Ask
           key={question.key}
           question={question}
           onAnswer={(value) => {
-            // Chạm đúp thì cú thứ hai rơi trúng câu kế vừa hiện ra, người bấm chưa kịp đọc
             screenChanged()
             setParams(answer(params, question, value), { state: from(EARLIER) })
           }}
@@ -76,7 +76,7 @@ function Picked({ params, onShow }: { params: URLSearchParams; onShow: (seen: st
             need = propOf(pose)
           return (
             <li key={id}>
-              <Link to={`/dang/${id}`} state={from('Về 3 dáng vừa ra')}>
+              <Link to={`/dang/${id}`} state={from('Về 3 dáng vừa ra')} onClick={screenChanged}>
                 <PosePicture pose={pose} />
                 <span>
                   <b>{pose.title}</b>

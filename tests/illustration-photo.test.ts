@@ -4,7 +4,7 @@ import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
 const file = (path: string) => new Response(readFileSync(`public/canh-mau/${path.split('/').pop()}`))
 describe('ảnh minh họa', () => {
-  let asked: string[], opened: { width: number; height: number }[], answer: (path: string) => Response
+  let asked: string[], opened: { width: number; height: number }[], answer: (path: string) => Response | Promise<Response>
   const openIllustration = async (scene: 'pho' | 'quan') => (await import('../src/data/illustration-photo')).openIllustration(scene)
   beforeEach(() => {
     vi.resetModules()
@@ -44,6 +44,52 @@ describe('ảnh minh họa', () => {
     await expect(openIllustration('pho')).rejects.toThrow()
     answer = file
     expect((await openIllustration('pho')).number).toBe(0)
+  })
+  describe('lần tải bị treo, không xong cũng không báo hỏng', () => {
+    let arrive: (r: Response) => void
+    beforeEach(() => {
+      vi.useFakeTimers()
+      answer = () => new Promise((done) => (arrive = done))
+    })
+    afterEach(() => void vi.useRealTimers())
+    it('mở lại sau một lúc thì tải lần nữa, chưa lâu thì vẫn đợi lần đang tải', async () => {
+      void openIllustration('pho')
+      void openIllustration('pho')
+      await vi.advanceTimersByTimeAsync(4000)
+      void openIllustration('pho')
+      await vi.advanceTimersByTimeAsync(0)
+      expect(asked).toHaveLength(1)
+      await vi.advanceTimersByTimeAsync(2000)
+      answer = file
+      expect((await openIllustration('pho')).number).toBe(0)
+      expect(asked).toHaveLength(2)
+    })
+    it('lần đầu tới trước lần sau thì dùng luôn, không bỏ phí phần đã tải', async () => {
+      const first = openIllustration('pho')
+      await vi.advanceTimersByTimeAsync(6000)
+      const slow = arrive
+      const again = openIllustration('pho')
+      await vi.advanceTimersByTimeAsync(0)
+      slow(file('pho-1.jpg'))
+      expect(await again).toBe(await first)
+      // Có rồi thì để bao lâu cũng không tải lại
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(await openIllustration('pho')).toBe(await first)
+      expect(asked).toHaveLength(2)
+    })
+    it('cả hai lần đều hỏng thì báo lỗi của mạng, rồi lần sau tải lại được', async () => {
+      const fails: ((e: Error) => void)[] = []
+      answer = () => new Promise((_, fail) => fails.push(fail))
+      const first = openIllustration('pho')
+      await vi.advanceTimersByTimeAsync(6000)
+      const again = openIllustration('pho')
+      await vi.advanceTimersByTimeAsync(0)
+      for (const fail of fails) fail(new TypeError('Load failed'))
+      await expect(first).rejects.toThrow('Load failed')
+      await expect(again).rejects.toThrow('Load failed')
+      answer = file
+      expect((await openIllustration('pho')).number).toBe(0)
+    })
   })
   it('máy chủ trả trang web thay cho ảnh thì cũng là lỗi', async () => {
     answer = () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } })

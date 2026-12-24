@@ -1,5 +1,5 @@
 // Thư viện dáng, chín bố cục, một dáng và chọn nhanh: lọc, tìm, xem rồi lùi về, yêu thích, hai bài trên ảnh minh họa.
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { firstOpen, serveBuilt, type BuiltApp } from './built-app'
 import { atStep, button, drag, holdsSwipe, onStage, say, stage, steps, test } from './scene-page'
 
@@ -20,6 +20,34 @@ const cells = (page: Page) => page.locator('.poses li'),
     await page.goto('about:blank')
     await page.goto(`/#${path}`)
   }
+/**
+ * Chạm hai lần liền một chỗ trên màn do arrange mở ra. Máy thử bận thì hai cú thành ra cách nhau quá 0,4 giây,
+ * không còn là chạm đúp nữa: mở lại màn rồi chạm lại
+ */
+async function doubleTap(page: Page, wait: number, arrange: () => Promise<readonly [number, number]>) {
+  type Taps = { taps: number[] }
+  await page.addInitScript(() => {
+    const taps = ((window as unknown as Taps).taps = [] as number[])
+    addEventListener('pointerdown', (e) => taps.push(e.timeStamp), true)
+  })
+  await expect(async () => {
+    const [x, y] = await arrange()
+    await page.touchscreen.tap(x, y)
+    await page.waitForTimeout(wait)
+    await page.touchscreen.tap(x, y)
+    const apart = await page.evaluate(() => {
+      const [a, b] = (window as unknown as Taps).taps.slice(-2)
+      return b! - a!
+    })
+    expect(apart).toBeLessThan(400)
+  }).toPass({ timeout: 40_000 })
+  // Đủ lâu để cú thứ hai, nếu lọt, kịp đổi màn
+  await page.waitForTimeout(500)
+}
+const middle = async (it: Locator) => {
+  const { x, y, width, height } = (await it.boundingBox())!
+  return [x + width / 2, y + height / 2] as const
+}
 const WALL = 'Tựa tường, một chân co',
   // Vẽ lần lượt cả lưới hình: máy chậm bốn lần thì 18 hình mất 20 giây, quá mức chờ 15 giây của một câu kiểm
   WHOLE_GRID = { timeout: 60_000 }
@@ -399,44 +427,77 @@ test('chọn nhanh: ba câu, lùi từng câu, đổi ba dáng khác, xem một 
   await button(page, 'Về 3 dáng vừa ra').click()
   expect(await shown()).toEqual(second)
   // Đổi dáng không tạo thêm trang: lùi là về câu hỏi, rồi về tới trang Cảnh
-  await button(page, 'Câu trước').click()
-  await ask('Mấy người?')
-  await button(page, 'Câu trước').click()
-  await ask('Có gì để dựa vào?')
-  await button(page, 'Câu trước').click()
-  await ask('Đang ở đâu?')
+  for (const question of ['Mấy người?', 'Có gì để dựa vào?', 'Đang ở đâu?']) {
+    await button(page, 'Câu trước').click()
+    await ask(question)
+    // Bấm liền một chỗ dưới 0,4 giây thì tính là chạm đúp
+    await page.waitForTimeout(450)
+  }
   await button(page, 'Cảnh').click()
   await ask('Sổ Dáng')
 })
 
-test('chọn nhanh: chạm đúp một câu trả lời thì chỉ qua một câu', async ({ page }) => {
-  await page.goto('/#/chon-nhanh')
+test('chọn nhanh: chạm đúp thì chỉ qua một câu, lùi cũng chỉ một câu', async ({ page }) => {
+  test.slow()
   const ask = (text: string) => expect(page.getByRole('heading', { level: 1 })).toHaveText(text),
-    { x, y } = (await button(page, 'Biển').boundingBox())!,
-    tap = () => page.touchscreen.tap(x + 60, y + 25)
+    on = (path: string, name: string) => async () => {
+      await fresh(page, `/chon-nhanh${path}`)
+      return middle(button(page, name))
+    }
   for (const gap of [80, 250]) {
-    await ask('Đang ở đâu?')
-    await tap()
-    await page.waitForTimeout(gap)
-    await tap()
-    await page.waitForTimeout(500)
+    await doubleTap(page, gap, on('', 'Biển'))
     await ask('Có gì để dựa vào?')
-    await button(page, 'Câu trước').click()
   }
   // Đợi một nhịp rồi chạm đúng chỗ đó thì là trả lời thật
-  await tap()
-  await ask('Có gì để dựa vào?')
-  await page.waitForTimeout(500)
-  await tap()
+  await button(page, 'Lan can').click()
   await ask('Mấy người?')
   // Ở câu cuối, nút "Đổi 3 dáng khác" hiện ra đúng chỗ của "Bỏ qua": chạm đúp mà nhận cả hai thì ba dáng đầu trôi mất
-  const skip = (await button(page, 'Bỏ qua').boundingBox())!
-  for (const wait of [120, 500]) {
-    await page.touchscreen.tap(skip.x + 60, skip.y + 25)
-    await page.waitForTimeout(wait)
-  }
+  await doubleTap(page, 120, on('?noi=bien&dua=lan_can', 'Bỏ qua'))
   await ask('Thử 3 dáng này')
   expect(/dang=([^&]*)/.exec(decodeURIComponent(page.url()))![1]!.split(',')).toHaveLength(3)
+  // Nút lùi: không văng ra trang đầu
+  await doubleTap(page, 150, async () => {
+    await fresh(page, '/chon-nhanh')
+    await button(page, 'Biển').click()
+    await button(page, 'Bỏ qua').click()
+    return middle(button(page, 'Câu trước'))
+  })
+  await ask('Có gì để dựa vào?')
+})
+test('chạm đúp một thẻ: màn vừa mở vẫn nguyên như lúc mở, không bấm nhầm nút nằm dưới ngón tay', async ({ page }) => {
+  test.slow()
+  const like = page.getByRole('button', { name: /^Yêu thích/ }),
+    /** Cuộn cho một thẻ nằm ngay dưới chỗ sắp chạm */
+    under = (path: string, card: string, [x, y]: readonly [number, number]) => async () => {
+      // Lượt trước hai cú cách nhau quá xa thì cú sau là chạm thật vào tim: bỏ tim đó rồi mới thử lại
+      await fresh(page, '/dang')
+      await expect(like.first()).toBeVisible()
+      for (const on of await page.locator('.heart[aria-pressed=true]').all()) await on.click()
+      await fresh(page, path)
+      await expect(page.locator(card).first()).toBeVisible()
+      const found = await page.evaluate(
+        ([x, y, card]) => {
+          for (let i = 0; i < 12; i++, scrollBy(0, 40)) if (document.elementFromPoint(x, y)?.closest(card)) return true
+          return false
+        },
+        [x, y, card] as const,
+      )
+      expect(found, `${path} có thẻ ở ${x}, ${y}`).toBe(true)
+      return [x, y] as const
+    }
+  // Đo trước xem ở màn một dáng thì tim và nút Cách chụp nằm đâu, rồi chạm đúp đúng chỗ đó ở màn trước
+  await fresh(page, '/dang/vin-lan-can-nhin-xa')
+  const heartAt = await middle(like),
+    shootAt = await middle(button(page, 'Cách chụp'))
+  for (const [path, card, at] of [
+    ['/dang', '.poses a', heartAt],
+    ['/dang', '.poses a', shootAt],
+    ['/chon-nhanh?noi=bien&dua=khong&nguoi=1', '.picked a', shootAt],
+  ] as const) {
+    await doubleTap(page, 150, under(path, card, at))
+    await expect(button(page, 'Xem dáng')).toHaveAttribute('aria-pressed', 'true')
+    await expect(like).toHaveAttribute('aria-pressed', 'false')
+  }
 })
 test('kho dữ liệu trong máy trả lời chậm mà đã chạm tim: tim cũ vẫn hiện đủ', async ({ page }) => {
   await page.goto('/#/dang')
