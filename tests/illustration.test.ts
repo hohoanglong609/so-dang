@@ -81,6 +81,16 @@ describe('dáng cần đồ để dựa', () => {
     registerPose(later, 'ngoi-ban-om-ly')
     expect(say(illustrate(later))).toBe('Nói "Cười lên"')
   })
+  it('dáng của người dùng đổi cỡ khung sang bố cục khác thì người trong hình cũng đổi, dù hình cũ đã vẽ rồi', () => {
+    const mine = { ...poseById('ngoi-ban-om-ly')!, id: 'cua-toi-ban' }
+    registerPose(mine, 'ngoi-ban-om-ly')
+    const sitting = area(illustrate(mine).spot),
+      close: Pose = { ...mine, photo: { ...mine.photo, framing: 'can_mat' } }
+    registerPose(close, 'ngoi-ban-om-ly')
+    const { spot } = illustrate(close)
+    expect(area(spot)).toEqual(area(compositionExample(composition('can_mat')).spot))
+    expect(area(spot)).not.toEqual(sitting)
+  })
 })
 
 describe('bài trên ảnh minh họa', () => {

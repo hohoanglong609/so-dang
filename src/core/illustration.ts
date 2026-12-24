@@ -23,7 +23,8 @@ export function illustrate(pose: Pose): Illustration {
   const c = compositionFor(itself.spot)
   if (c.sample.poseId === pose.id) return compositionExample(c)
   // Chỉ mượn hình: cỡ khung, zoom, câu nói lúc bấm vẫn là của dáng đang xem. Lấy cả dáng mẫu thì bài bảo người đang tựa tường "Đi chậm thôi"
-  const id = `minh-hoa:${pose.id}`
+  // Mã có tên bố cục: bộ máy nhớ hình theo mã, đổi bố cục mà giữ mã thì vẫn vẽ người cũ
+  const id = `minh-hoa:${c.id}:${pose.id}`
   registerPose({ ...pose, id }, c.sample.poseId)
   const borrowed = placed(id, c),
     [looks, shows] = [autoSide(itself.spot), autoSide(borrowed.spot)]
