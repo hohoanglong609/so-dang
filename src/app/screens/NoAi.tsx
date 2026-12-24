@@ -30,7 +30,7 @@ export function AiNews({ scene: { id, photos, reason, offer }, onOffer }: NewsPr
     [consenting, setConsenting] = useState(false)
   if (offer)
     return (
-      <div className="news">
+      <div className="news offer">
         <p role="status">Có gợi ý từ AI, xem không?</p>
         <button className="link" onClick={() => onOffer(false)}>
           Không
@@ -88,7 +88,7 @@ export function PropPick({ value, onPick }: { value: Prop | undefined; onPick: (
       <h3 id="de-dua" style={{ marginTop: 10 }}>
         Ở đây có gì để dựa?
       </h3>
-      <div className="chips" role="group" aria-labelledby="de-dua" style={{ marginTop: 4 }} ref={row}>
+      <div className="chips" role="group" aria-labelledby="de-dua" style={{ marginTop: 4, marginBottom: 8 }} ref={row}>
         {PROPS.map(([id, name]) => (
           <button key={id} aria-pressed={id === value} onClick={() => onPick(id)}>
             {name}

@@ -247,8 +247,10 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
     if (!take) return void swap(refuseOffer(scene.id))
     const after = await swap(takeOffer(scene.id)),
       first = after.findIndex((s) => offer?.shots.some((o) => o.id === s.id))
+    if (first < 0) return
     // Chỗ người dùng giữ lại đứng trước, nên phải chuyển tới chỗ đầu tiên của AI thì mới thấy có gì mới
-    if (first >= 0) goTo({ cho: first })
+    goTo({ cho: first })
+    scrollTo({ top: 0 })
   }
 
   const tabs = <Pick label="Hình" options={VIEWS} value={view} onPick={(hinh) => goTo({ hinh })} ref={keepFocus} />,

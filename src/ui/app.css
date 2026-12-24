@@ -1340,6 +1340,16 @@ a.btn {
   display: block;
   padding: 8px 0 14px;
 }
+/* AI trả lời lúc đang cuộn xuống dưới thì vẫn phải thấy câu hỏi */
+.news.offer {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  min-height: calc(var(--top) + 52px);
+  margin: calc(-1 * var(--top)) -16px 0;
+  padding: calc(var(--top) + 3px) 16px 3px;
+  background: var(--bg);
+}
 .news > p {
   flex: 1;
   font-size: 15px;

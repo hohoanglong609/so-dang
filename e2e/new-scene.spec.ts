@@ -276,6 +276,23 @@ test('không chờ: vào cảnh ngay, AI về sau thì hỏi, chỗ đã chỉnh
   await expect(news(page)).toHaveCount(0)
 })
 
+test('AI về lúc đang cuộn xuống dưới: vẫn thấy câu hỏi, bấm Xem thì về đầu trang xem chỗ mới', async ({ page }) => {
+  await settle(page)
+  const { give } = await holding(page)
+  await newScene(page)
+  await button(page, 'Không chờ, gợi ý không cần AI').click()
+  await drawn(page, 3)
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+  await expect(button(page, 'Xóa cảnh')).toBeInViewport()
+  give()
+  await expect(news(page)).toContainText(OFFER)
+  await expect(news(page)).toBeInViewport({ ratio: 1 })
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(60)
+  await button(page, 'Xem').click()
+  await drawn(page, 5)
+  await expect(page.locator('.stage')).toBeInViewport({ ratio: 1 })
+})
+
 test('rời màn chờ thì AI vẫn xem, quay lại thấy đúng chỗ đang dở', async ({ page }) => {
   await settle(page)
   const { calls, give } = await holding(page)
