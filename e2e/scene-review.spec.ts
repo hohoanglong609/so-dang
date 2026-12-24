@@ -381,7 +381,8 @@ test('tấm ảnh hỏng: câu báo nằm trong khung ảnh, vừa mở là th�
     for (const hinh of ['canh', 'chup']) {
       await page.goto('about:blank')
       await page.goto(`/#/canh/mau?cho=3&hinh=${hinh}`)
-      await expect(page.getByText(LOST), `${hinh}, rộng ${width}`).toBeInViewport({ ratio: 1 })
+      // Nằm trọn trong màn hình. Không đòi đúng 1: WebKit chia hai số đã làm tròn khác nhau
+      await expect(page.getByText(LOST), `${hinh}, rộng ${width}`).toBeInViewport({ ratio: 0.99 })
       await expect(inFrame, `${hinh}, rộng ${width}`).toBeVisible()
     }
   }
