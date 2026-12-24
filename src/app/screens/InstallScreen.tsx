@@ -10,7 +10,7 @@ export function InstallScreen({ onSkip }: { onSkip?: () => void }) {
   return (
     <main className="screen" style={{ paddingBottom: 'calc(var(--bottom) + 16px)' }}>
       {!onSkip && <BackButton onClick={() => navigate('/cai-dat')}>Cài đặt</BackButton>}
-      <h1 style={onSkip && { marginTop: 12 }}>Cách cài app</h1>
+      <h1>Cách cài app</h1>
       <p style={{ marginTop: 6 }}>Cài lên màn hình chính rồi mở app từ đó.</p>
       <ol className="guide">
         <li>
