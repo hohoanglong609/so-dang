@@ -381,7 +381,7 @@ test('tấm ảnh hỏng: câu báo nằm trong khung ảnh, vừa mở là th�
     for (const hinh of ['canh', 'chup']) {
       await page.goto('about:blank')
       await page.goto(`/#/canh/mau?cho=3&hinh=${hinh}`)
-      // Nằm trọn trong màn hình. Không đòi đúng 1: WebKit chia hai số đã làm tròn khác nhau
+      // Nằm trọn trong màn hình. Tỉ lệ này là thương của hai diện tích tính riêng, nên chừa một phần trăm cho chỗ làm tròn
       await expect(page.getByText(LOST), `${hinh}, rộng ${width}`).toBeInViewport({ ratio: 0.99 })
       await expect(inFrame, `${hinh}, rộng ${width}`).toBeVisible()
     }
@@ -391,6 +391,21 @@ test('tấm ảnh hỏng: câu báo nằm trong khung ảnh, vừa mở là th�
   await expect(stage(page)).toHaveAttribute('data-step', /^pose-/)
   await expect(page.getByText(LOST)).toBeVisible()
   await expect(inFrame).toHaveCount(0)
+  // Tấm ảnh lành đang mở thì khung cũng trống, nhưng chưa có gì để báo
+  await page.addInitScript(() => {
+    const real = window.createImageBitmap.bind(window) as (blob: Blob, how?: ImageBitmapOptions) => Promise<ImageBitmap>,
+      gate = new Promise<void>((letGo) => Object.assign(window, { letGo }))
+    window.createImageBitmap = ((blob: Blob, how?: ImageBitmapOptions) => gate.then(() => real(blob, how))) as typeof createImageBitmap
+  })
+  for (const hinh of ['canh', 'chup']) {
+    await page.goto('about:blank')
+    await page.goto(`/#/canh/mau?cho=1&hinh=${hinh}`)
+    await expect(button(page, 'Tạo dáng')).toBeVisible()
+    await expect(stage(page), hinh).toHaveCount(0)
+    await expect(page.getByText(LOST), hinh).toHaveCount(0)
+    await page.evaluate(() => (window as unknown as { letGo: () => void }).letGo())
+    await expect(stage(page), hinh).toBeVisible()
+  }
 })
 
 test('tấm ảnh hỏng: hai nút chỉnh mờ đi, bài Tạo dáng vẫn chạy, sang tấm khác thì dùng được', async ({ page }) => {
