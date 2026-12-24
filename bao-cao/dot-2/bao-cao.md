@@ -62,6 +62,22 @@ Phiếu: `viec/2-1.md`. Làm ngày 24/12/2026, trên cloud.
 - Lỗi trong app vào một sổ 20 dòng, khóa AI đổi thành `***` trước khi ghi. Màn cảnh không mở được, không lưu được thì lý do cũng vào sổ.
 - Hai bài thử mới trên bản đóng gói, lúc mất mạng: đủ hình 32 dáng, và Kiểm tra máy nói đúng là mở được.
 
+### Soát chéo
+
+Một agent chưa viết phần này đọc lại mã và tự bấm thử trên bản đóng gói, ba cỡ máy, gồm 18 kiểu trả lời của AI, rời màn giữa chừng 30 lần, đóng mở lại app từ 10 màn. Không có lỗi nặng. Các lỗi tìm ra đều đã gặp lại bằng bài thử đỏ rồi mới sửa:
+
+- Vừa: ba trang thử không có nút về trang Cảnh. App đã cài không có thanh công cụ của Safari, mà nay mở lại app lại về đúng trang đó. Đã thêm nút "Cảnh" ở trang chấm và nút lùi trên hình ở hai trang kia. Trang chấm có thêm lối "Đổi khóa" sang Cài đặt.
+- Nhẹ: "Đã chép báo cáo." còn nằm đó khi kết quả đã đổi, và ở Safari chỉ hiện 62% dòng chữ. Nay kết quả đổi thì câu đó mất, bấm chép thì hiện trọn.
+- Nhẹ: một màn tải hỏng một lần mà sổ lỗi ghi "2 lần". Sửa xong thì lộ ra chỗ nhớ trang Cảnh khi màn hỏng chỉ đúng nhờ lần ghi thừa, đã sửa luôn.
+- Nhẹ: bấm "Xóa khóa" mà bản khóa dán ở trang chấm vẫn còn tới khi đóng thẻ. Nay xóa cả hai.
+- Nhẹ: dán nhầm cả trang chữ (trên 3.100 ký tự) vào ô khóa thì nút "Chép báo cáo" im luôn. Nay báo khóa sai, sổ lỗi và báo cáo vẫn chạy.
+- Nhẹ: màn thấp như Safari trên máy nhỏ thì Kiểm tra máy mở ra đã bị kéo xuống 71 điểm. Nay luôn đứng ở đầu trang.
+- Một bài thử chỉ đúng câu báo lỗi của Chrome, chạy trên WebKit sẽ đỏ. Đã nhận cả câu của Safari.
+
+Lúc soát, agent đó bấm thử trước khi chặn mạng nên bốn lần hỏi thử đi tới Google bằng khóa bịa. Ba lần Google trả mã 400, một lần không tới. Không có khóa thật hay dữ liệu riêng nào trong đó.
+
+Tự soát thêm một chỗ: bài học trong thư viện của phiếu 2-3 sẽ không theo mục "Tự chạy bài" nếu nơi gọi quên truyền. Nay bài tự đọc cài đặt.
+
 ### Hai chỗ phải đo khác cách thường
 
 Chỗ trống: con số trình duyệt báo là mức trần tính theo cả ổ đĩa, máy gần đầy nó vẫn nói còn cả chục GB ([WebKit](https://webkit.org/blog/14403/updates-to-storage-policy/)). App ghi thử thật 200 MB vào ngăn riêng của mình rồi xóa ngay. Trên Chrome ở máy cloud mất 0,9 giây và không sót file nào.
@@ -80,8 +96,19 @@ Ghi đủ ở mục "Đợt 2, phiếu 2-1" trong `TASKS.md`. Ba chỗ Long nên
 
 Ba màn này chưa có mẫu. `ghep/2-1-*.jpg` đặt cạnh mẫu gần nhất: tựa, ô nhập, nhóm nút chọn, nút, số tròn, dấu được và chưa được, thanh dưới dùng đúng kiểu của mẫu. Đã nhìn ở 360, 390, 430, có chừa thanh trạng thái và vạch dưới, không màn nào tràn ngang.
 
+### Lệnh đã chạy
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `npm run check` | xanh, 546 test trong 25 file |
+| `npm run e2e` trên máy cloud, Chrome | xanh, 127 trên 127, 4,5 phút |
+| Trọn bộ trên Chrome giả làm iPhone 14, trước khi sửa theo soát chéo | xanh, 124 trên 124, 4,4 phút |
+| Tìm khóa và email trong `dist/`, trong mã và trong lịch sử của nhánh | không có. Trong mã chỉ có khóa bịa của bài thử |
+| Ghi 200 MB thật rồi xóa, trên Chrome | 0,9 giây, không sót file |
+
 ### Chưa thử được
 
-- iPhone thật: cài từ Safari, mở từ màn hình chính, chế độ máy bay, camera trong app đã cài, dòng phiên bản iOS.
+- iPhone thật: cài từ Safari, mở từ màn hình chính, chế độ máy bay, camera trong app đã cài, dòng phiên bản iOS, đo chỗ trống.
+- Mở lại app vào thẳng bài học rồi vuốt từ mép trái ngay, chưa chạm gì: đáng ra về trang Cảnh. WebKit có luật riêng cho trang tự thêm đường lùi nên phải thử trên máy thật. Nút lùi trên hình thì luôn có.
 - Một lần hỏi thử khóa thật với Google. Bài thử dùng câu trả lời giả.
 - Cài đặt "Model" mới được nhớ, chưa nơi nào dùng: phần hỏi AI cho cảnh mới làm ở phiếu 2-2.
