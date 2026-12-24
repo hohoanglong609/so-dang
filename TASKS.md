@@ -123,8 +123,24 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Tấm ảnh hỏng: câu báo nằm giữa khung ảnh ở Chọn chỗ và Cách chụp. Ở Tạo dáng khung trên cùng là người mẫu, không phải tấm ảnh, bài vẫn xem được, nên câu vẫn nằm dưới bài như cũ, phải cuộn mới thấy.
 - Phiếu ghi `xong` ngay trong yêu cầu gộp của nó: gộp là bảng trên nhánh chính đổi theo, khỏi mở thêm một yêu cầu gộp chỉ để sửa bảng.
 
+**Đợt 2, phiếu 2-3**
+
+- Góc phải màn Dáng là nút tìm. Mẫu `11` ghi "Thêm dáng", việc đó cùng với mục "Của tôi" thuộc đợt 3, lúc ấy phải xếp lại cho có cả hai.
+- Nút "1 người" chọn sẵn như mẫu. Chạm lần nữa thì bỏ chọn, hiện cả 32 dáng và ba nút số người. Đồ dựa chọn một món mỗi lần.
+- Mở ô tìm hoặc bấm "Yêu thích" thì bỏ nút "1 người" chọn sẵn, để dáng nhóm không bị giấu. Bấm "Hủy" ở ô tìm thì về số người đang lọc trước đó.
+- Tìm được theo tên dáng, theo đồ mà dáng bắt buộc phải có, và theo số người ("hai người", "3 người").
+- Đang ở trong thư viện mà bấm nút Dáng ở thanh dưới thì về như lúc mới mở.
+- 9 bố cục xếp một cột, mỗi thẻ hai hình cạnh nhau. Xếp hai cột như 32 dáng thì mỗi hình chỉ còn nửa ngón tay, không thấy khác nhau chỗ nào.
+- Màn một dáng có ba nút Xem dáng, Tạo dáng, Cách chụp. Dáng tựa lan can thì cả ba đều có câu an toàn.
+- Dáng cần đồ dựa thì trong bài Cách chụp, 14 dáng phải mượn người của dáng khác theo SPEC mục 7. Dưới tên bài có dòng nói rõ. Khoảng cách, zoom, câu nói lúc bấm vẫn là của dáng đang xem.
+- Bài chạy trên ảnh minh họa có nhãn "Ảnh minh họa", không có dòng "Đứng" và câu "Ảnh cảnh chưa đủ rộng", vì đó không phải ảnh của người dùng. Đổi Trái, Giữa, Phải ở đây chỉ để xem thử, không lưu.
+- Chọn nhanh: bỏ qua câu "Mấy người?" thì tính 1 người. Nút "Câu trước" lùi từng câu. Xem một dáng rồi lùi về thì vẫn đúng ba dáng vừa ra.
+- Hình nhỏ đã vẽ được cất theo bản app: mỗi lần app lên bản mới thì vẽ lại một lần, đổi lại không bao giờ gặp hình cũ.
+- Sáu câu SPEC và mẫu chưa có: "Không có dáng nào khớp."; "Chưa có dáng yêu thích nào. Chạm vào tim trên hình để giữ lại."; "Chưa lưu được dáng yêu thích. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại."; "Không mở được ảnh minh họa. Kiểm tra mạng rồi mở lại."; "Không thấy dáng này trong máy."; "Thử 3 dáng này".
+
 ## Ý để sau
 
+- Chụp theo Chọn nhanh hay theo thư viện thì app không biết dáng nào đã chụp, vì nút "Tôi chụp xong rồi" chỉ có trong cảnh. Lần chọn nhanh sau có thể gợi ý lại đúng dáng vừa chụp.
 - Cảnh nhiều tấm có một tấm hỏng: từ tấm hỏng quay lại tấm xem trước đó thì có lúc app vẽ một tấm ảnh đã đóng, bảng điều khiển báo lỗi rồi hình tự vẽ lại đúng. Có từ trước phiếu 2-0. Cách gặp lại và nguyên nhân ở `bao-cao/dot-2/bao-cao.md`.
 - AI có trả về lời nhắc và câu tóm tắt cho cả cảnh. SPEC chưa nói hiện ở đâu nên app chưa hiện.
 - `recentScenes` đang đọc hết ảnh của các cảnh và trả về cả cảnh mẫu. Đợt 2 làm trang đầu thì nên quyết có ẩn cảnh mẫu không, và có cần bản đọc nhẹ không.
