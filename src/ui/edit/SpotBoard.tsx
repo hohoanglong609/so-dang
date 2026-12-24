@@ -14,6 +14,8 @@ const SLOP = 6, // đi quá chừng này điểm ảnh mới tính là kéo
 interface Touch {
   on: 'person' | 'frame' | 'floor' | 'none'
   from: Spot
+  /** Kéo, chụm tới giờ thì người thành ra sao. Chưa nhúc nhích thì chưa có */
+  turn?: (s: Spot) => Spot
   points: Map<number, { x: number; y: number }>
   at: { x: number; y: number }
   gap: number
@@ -59,7 +61,10 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     [photo, spots, selected, firstNumber],
   )
   useEffect(() => {
-    live.current = null
+    const d = drag.current
+    // Đang kéo mà người bị thay, vì click của món đồ bấm ngay trước đó giờ mới tới: người mới đi tiếp theo tay
+    if (d) d.from = spots[selected]!
+    live.current = d?.turn?.(d.from) ?? null
     let on = true
     const c = canvas.current!,
       size = () => {
@@ -128,6 +133,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
       if (drag.current.points.size > 1) return
       drag.current.points.set(e.pointerId, p)
       drag.current.from = live.current ?? spots[selected]!
+      drag.current.turn = undefined
       drag.current.gap = gap(drag.current.points)
       drag.current.far = 99
       return
@@ -147,13 +153,18 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     d.points.set(e.pointerId, p)
     // Chụm xong thì hai ngón không bao giờ rời hình cùng lúc: ngón còn lại không tính nữa, nếu không người co về cỡ nhỏ nhất
     if (d.gap && d.points.size < 2) return
-    if (d.gap) live.current = scaleSpot(d.from, gap(d.points) / d.gap)
-    else {
+    if (d.gap) {
+      const k = gap(d.points) / d.gap
+      d.turn = (s) => scaleSpot(s, k)
+    } else {
       d.far = Math.max(d.far, Math.hypot(p.x - d.at.x, p.y - d.at.y))
       if (d.on !== 'person' || d.far < SLOP) return
-      const [x0, y0, x1, y1] = visibleArea(photo, r.width / r.height)
-      live.current = moveSpot(photo, d.from, ((p.x - d.at.x) / r.width) * ((x1 - x0) / photo.width), ((p.y - d.at.y) / r.height) * ((y1 - y0) / photo.height))
+      const [x0, y0, x1, y1] = visibleArea(photo, r.width / r.height),
+        dx = ((p.x - d.at.x) / r.width) * ((x1 - x0) / photo.width),
+        dy = ((p.y - d.at.y) / r.height) * ((y1 - y0) / photo.height)
+      d.turn = (s) => moveSpot(photo, s, dx, dy)
     }
+    live.current = d.turn(d.from)
     frame.current ||= requestAnimationFrame(() => {
       frame.current = 0
       paint(true)

@@ -485,6 +485,37 @@ test.describe('chọn món đồ rồi làm tiếp liền tay', () => {
     expect(shots[0].poseId).not.toBe(before[0].poseId)
     expect(shots[0].x).toBeLessThan(before[0].x - 0.15)
   })
+  test('máy đang bận, chạm người liền sau món đồ: màn chỉnh mở trên dáng mới', async ({ page }) => {
+    const before = await start(page)
+    await tapAtOnce(page, ['Ghế', [before[0].x, 0.6]], true)
+    await still(page)
+    await button(page, 'Tay').click()
+    await dialog(page).locator('.chips button[aria-pressed="false"]').first().click()
+    await button(page, 'Xong').click()
+    await expect(dialog(page)).toHaveCount(0)
+    const { prop, shots } = await saved(page)
+    expect(prop).toBe('ghe')
+    expect(shots[0].poseId).not.toBe(before[0].poseId)
+    expect(shots[0].edit).toBeTruthy()
+  })
+  test('máy đang bận, kéo người liền sau món đồ: dáng mới đi theo tay', async ({ page }) => {
+    const before = await start(page),
+      { width } = (await stage(page).boundingBox())!,
+      from = await onStage(page, before[0].x, 0.6)
+    await page.mouse.move(...from)
+    await page.mouse.down()
+    await page.mouse.move(from[0] - 30, from[1])
+    // Click của món đồ bấm trước đó giờ mới tới
+    await button(page, 'Ghế').evaluate((b: HTMLElement) => b.click())
+    const chosen = (await inStore(page)).shots
+    await page.mouse.move(from[0] - width * 0.25, from[1])
+    await page.mouse.up()
+    const { prop, shots } = await saved(page)
+    expect(prop).toBe('ghe')
+    expect(shots[0].poseId).toBe(chosen[0].poseId)
+    expect(shots[0].poseId).not.toBe(before[0].poseId)
+    expect(shots[0].x).toBeLessThan(chosen[0].x - 0.15)
+  })
   test('Lật người, Đổi dáng, Chỉnh dáng: đều là trên dáng mới', async ({ page }) => {
     const before = await start(page)
     await tapAtOnce(page, ['Ghế', 'Lật người'])
