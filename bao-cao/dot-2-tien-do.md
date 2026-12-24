@@ -11,4 +11,6 @@ Cập nhật: 24/12/2026, 10 giờ 03. Đọc theo thứ tự: phiếu đang là
 
 ## Bước tiếp theo
 
-Yêu cầu gộp số 8 còn mở: đợi GitHub xanh ba việc, đọc lại toàn bộ thay đổi, gộp kiểu "squash", xem trang web lên bản mới. Đã gộp rồi: phiếu 2-0 xong, làm `viec/2-1.md` trên nhánh `phieu/2-1` tách từ nhánh chính mới nhất.
+Phiếu 2-0 đã gộp, trang web đã lên bản mới. Làm `viec/2-1.md` trên nhánh `phieu/2-1`.
+
+Trưa 24/12/2026 lịch sử kho được viết lại để gỡ email của Long, nội dung từng lần ghi giữ nguyên. Bản chép nào lấy trước lúc đó thì `git fetch --prune` rồi `git switch -C main origin/main`. Không gộp, không đẩy nhánh hay lần ghi cũ còn trong máy.

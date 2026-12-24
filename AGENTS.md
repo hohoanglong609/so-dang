@@ -49,6 +49,7 @@ Vai: Claude trong khung chat viết SPEC và phiếu rồi soát kết quả. Cl
 **Long nhắn ngắn, hiểu thế này:**
 
 - "Làm tiếp": lấy phiếu đầu tiên chưa `xong` trong bảng "Phiếu đang làm" của `TASKS.md`. Phiếu đang dở thì làm từ "Bước tiếp theo" trong file tiến độ, trên nhánh cũ. Mỗi lần "Làm tiếp" một phiếu, xong thì dừng. Long dùng mãi một phiên, giữa hai phiếu gửi `/clear`.
+- "Làm liền": làm hết các phiếu còn lại theo thứ tự trong bảng, phiếu này gộp xong mới sang phiếu kế. Trước mỗi phiếu đọc lại AGENTS, phiếu và file tiến độ như vừa mở phiên mới. Dừng khi gặp việc ở mục 3, khi GitHub đỏ mà sửa hai lần chưa xong, hoặc khi hết phiếu.
 - "Tới đâu rồi?": trả lời tối đa 4 dòng, không làm gì thêm.
 - "Kiểm thử phiếu 2-1": làm theo mục "Kiểm thử" bên dưới trên nhánh của phiếu đó, ghi vào `bao-cao/dot-2/kiem-thu-2-1.md`. Hội thoại này không được là hội thoại đã viết phiếu đó; đã `/clear` thì được.
 - "Đừng gộp": dừng ở yêu cầu gộp, đợi Long.
@@ -62,6 +63,7 @@ Vai: Claude trong khung chat viết SPEC và phiếu rồi soát kết quả. Cl
 - `gh pr` không chạy được trên cloud. Dùng công cụ GitHub có sẵn của phiên, hoặc `gh api repos/<chủ>/<kho>/pulls`.
 - Đủ mục "Đạt khi" thì mở yêu cầu gộp vào nhánh chính, tên "Phiếu 2-1: app trên máy". Nội dung tiếng Việt, tối đa 15 dòng: làm được gì, Long thử gì trên iPhone, chỗ tự quyết, chưa thử gì, đường dẫn tới ba ảnh màn hình đáng xem nhất trong `bao-cao/`.
 - Đợi GitHub kiểm. Đỏ thì tìm nguyên nhân thật rồi sửa. Xanh hết thì tự đọc lại toàn bộ thay đổi một lượt như người soát, rồi gộp, trừ khi Long đã nói "Đừng gộp". Gộp xong đổi trạng thái phiếu thành `xong`, bản mới tự lên trang web sau vài phút.
+- Gộp xong xem `git log -1 --format=%ae origin/main`. Không phải địa chỉ `noreply` thì email thật của Long vừa ra công khai: báo Long ngay, chưa gộp thêm gì.
 - Cần Long quyết mà Long chưa trả lời: chọn cách dễ đổi lại nhất, ghi vào "Đã tự quyết", làm tiếp. Chỉ dừng chờ với việc ở mục 3.
 - Báo xong tối đa 6 dòng: đường dẫn trang web, một việc cần Long thử, chỗ nào chưa chắc.
 
