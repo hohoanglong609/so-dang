@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { failText } from '../../ai/analyze'
 import { loadSettings } from '../../data/settings'
 import type { Scene } from '../../data/types'
+import { onLateFonts } from '../../ui/late-fonts'
 import type { Prop } from '../../ve'
 import { askAi, isAnswered } from '../analyze-scene'
 import { Consent } from '../Consent'
@@ -78,11 +79,15 @@ export function AiNews({ scene: { id, photos, reason, offer }, onOffer }: NewsPr
 /** Dưới dải thẻ */
 export function PropPick({ value, onPick }: { value: Prop | undefined; onPick: (prop: Prop) => void }) {
   const row = useRef<HTMLDivElement>(null)
-  // Món đang chọn luôn nằm trong tầm mắt. Chỉ cuộn hàng này, không cuộn cả trang
+  // Món đang chọn luôn nằm trong tầm mắt, kể cả khi phông tới trễ làm các nút đổi bề rộng. Chỉ cuộn hàng này, không cuộn cả trang
   useEffect(() => {
-    const el = row.current,
-      chip = el?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (el && chip) el.scrollTo({ left: chip.offsetLeft - (el.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' })
+    const show = () => {
+      const el = row.current,
+        chip = el?.querySelector<HTMLElement>('[aria-pressed="true"]')
+      if (el && chip) el.scrollTo({ left: chip.offsetLeft - (el.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' })
+    }
+    show()
+    return onLateFonts(show)
   }, [value])
   return (
     <>

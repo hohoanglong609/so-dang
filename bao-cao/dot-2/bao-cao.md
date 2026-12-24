@@ -148,6 +148,15 @@ Lúc thử lại lỗi 1 bằng sự kiện chạm thật của Chrome thì th�
 - Máy đang bận dựng người thì trình duyệt giao cú chạm sàn trước cú bấm món đồ, dù tay bấm món đồ trước. Người cũ bị dời rồi được giữ lại vì đã dời, thành ra không đổi dáng. Giờ cú chạm sàn đợi đúng lượt của nó.
 - Đang kéo mà người bị thay thì hình vẫn vẽ người cũ, còn trong máy là người mới ở chỗ khác. Giờ người mới đi tiếp theo tay.
 
+### GitHub chạy lần đầu
+
+Lần chạy đầu của yêu cầu gộp số 10 đỏ mỗi trình duyệt một bài, 171 bài kia xanh. Cả hai lộ ra cùng một thiếu sót: nét chữ 500 chỉ được tải khi có màn cần tới nó.
+
+- WebKit: mở app lần đầu rồi mất mạng, vào Cảnh mới thì trang hỏi phông thẳng ra mạng dù app đã cất đủ file. App vẫn chạy, chữ đổi sang phông của máy. Giờ màn đầu hiện xong là app tải luôn đủ bốn nét chữ (`src/main.tsx`, `src/ui/late-fonts.ts`).
+- Chrome: mở lại cảnh đang chọn "Không có gì" thì nút đó nằm ngoài màn. Có hai chuyện. Bài thử tải lại trang khi máy chưa ghi xong lựa chọn, giờ bài đợi ghi xong. Còn lỗi thật của app: phông tới sau lúc cuộn làm hàng nút dài thêm 12 điểm, nút cuối bị cắt một phần. Giờ phông tới thì cuộn lại (`NoAi.tsx`).
+
+Cả hai bài đã đỏ ở máy cloud trước khi sửa. Vì sao WebKit không lấy phông từ phần đã cất thì chưa rõ, ở đây không có WebKit để xem.
+
 Bấm tay lại trên bản đóng gói:
 
 | Lỗi | Cách thử | Bản cũ | Bản mới |
@@ -214,15 +223,16 @@ Ghi đủ ở mục "Đợt 2, phiếu 2-2" trong `TASKS.md`. Ba chỗ Long nên
 | Lệnh | Kết quả |
 | --- | --- |
 | `npm run check` | xanh, 623 test trong 27 file |
-| `npm run e2e` trên máy cloud, Chrome | xanh, 172 trên 172, 5,5 phút |
-| Trọn bộ trên Chrome giả làm iPhone 14 | xanh, 172 trên 172, 5,5 phút |
+| `npm run e2e` trên máy cloud, Chrome | xanh, 172 trên 172, 6 phút. Chạy lại sau khi sửa hai bài GitHub báo đỏ |
+| Trọn bộ trên Chrome giả làm iPhone 14 | xanh, 172 trên 172, 5,5 phút, trước lần sửa đó. Sau khi sửa chạy lại ba file liên quan: xanh, 69 trên 69 |
+| GitHub, yêu cầu gộp số 10, lần đầu | Chrome 171 trên 172, WebKit 171 trên 172. Xem mục "GitHub chạy lần đầu" |
 | Tìm khóa và email trong `dist/`, trong mã và trong lịch sử của nhánh | không có cái nào mới. Trong báo cáo đợt 1 có sẵn một khóa bịa, ghi rõ là khóa giả |
 
 ### Chưa thử được
 
 - iPhone thật: thời gian chờ AI, bộ chọn ảnh của iPhone, ảnh HEIC thật, chế độ máy bay, iPhone tự tắt app lúc đang hỏi. Ở đây ảnh HEIC là file giả mà Chrome không mở được, nên mới thử được phần báo lỗi.
 - Khóa AI thật và câu trả lời thật của Google. Mọi bài dùng câu trả lời giả, không có gì gửi ra ngoài.
-- WebKit. Máy cloud chỉ có Chrome, GitHub sẽ chạy khi có yêu cầu gộp.
+- Bấm tay trên WebKit. Máy cloud chỉ có Chrome, WebKit chỉ chạy bài thử trên GitHub.
 - Lỗi 1 bằng ngón tay trên iPhone. Thứ tự các cú chạm lúc máy bận là đo trên Chrome, Safari có thể khác. Nếu Safari không báo cú chạm sàn thì người dời chậm 0,3 giây, không mất.
 
 ### Lỗi đã biết, chưa sửa
@@ -235,6 +245,7 @@ Ghi đủ ở mục "Đợt 2, phiếu 2-2" trong `TASKS.md`. Ba chỗ Long nên
 - Bản cũ còn mở ở một thẻ khác lúc bản mới chạy lần đầu: sửa hay xóa cảnh trong thẻ cũ thì danh sách ở bản mới không đổi theo, cảnh vừa xóa vẫn còn tên. Chỉ gặp khi mở app bằng nhiều thẻ Safari. Đã dựng lại được bằng bản đang chạy trên web.
 - Xóa khóa ở một thẻ thì lượt đang hỏi ở thẻ khác chưa dừng, chạy nốt lượt đó mới thôi. Cũng chỉ gặp khi mở nhiều thẻ. Thấy khi đọc mã, chưa thử.
 - Bấm "Không gửi" rồi lùi ngay: trang Cảnh chưa hiện cảnh đó, vào lại trang Cảnh thì có.
+- Cảnh vừa mở lại, bấm món đồ rồi tắt hẳn app ngay: lựa chọn chưa kịp vào máy. Máy còn bận dựng dáng nên ghi xong sau chừng 0,3 giây, máy chậm 4 lần thì 2 đến 3 giây. Bấm lúc cảnh đã mở xong thì dưới 0,1 giây.
 - Chọn một thẻ khác rồi bấm "Lật người" trong khoảng 0,2 giây, đúng lúc cảnh vừa mở và máy còn đang dựng người: người ở thẻ cũ bị lật. Gặp 1 trên 8 lượt, cách nhau 0,35 giây thì không gặp. Có từ phiếu 2-1.
 - Bấm món đồ rồi kéo xong một người trước khi máy kịp xử lý cú bấm, cũng chỉ lúc cảnh vừa mở trên máy chậm: người đó giữ dáng cũ ở chỗ vừa kéo tới, như mọi chỗ đã tự dời. Không mất gì, muốn đổi thì bấm "Đổi dáng".
 

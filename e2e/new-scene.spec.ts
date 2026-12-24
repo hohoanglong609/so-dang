@@ -252,6 +252,7 @@ test.describe('AI không trả lời được', () => {
     await button(page, 'Không').click()
     await expect(news(page)).toContainText(STOPPED)
     await page.evaluate(() => dispatchEvent(new Event('online')))
+    await expect.poll(async () => (await inStore(page)).offer).toBeUndefined()
     await page.reload()
     await drawn(page, 3)
     await expect(news(page)).toContainText(STOPPED)
@@ -422,6 +423,7 @@ test('chọn món đồ để dựa: đổi dáng, chỗ đã dời thì giữ',
   await page.keyboard.press('ArrowRight')
   await button(page, 'Ghế').click()
   await expect(button(page, 'Ghế')).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(async () => (await inStore(page)).prop).toBe('ghe')
   const seated = await poses()
   expect(seated[0]).toBe(first[0])
   expect(seated[1]).not.toBe(first[1])
@@ -434,6 +436,8 @@ test('chọn món đồ để dựa: đổi dáng, chỗ đã dời thì giữ',
   // Món nằm khuất bên phải, chọn rồi mở lại vẫn phải thấy
   await button(page, 'Không có gì').click()
   await expect(button(page, 'Không có gì')).toHaveAttribute('aria-pressed', 'true')
+  // Nút đổi ngay, còn máy đang bận dựng dáng thì ghi xong sau vài phần mười giây, máy chậm là 2, 3 giây: tải lại trước lúc đó là bài thử tự làm mất
+  await expect.poll(async () => (await inStore(page)).prop).toBe('khong')
   await page.reload()
   await expect
     .poll(async () => {
@@ -441,6 +445,21 @@ test('chọn món đồ để dựa: đổi dáng, chỗ đã dời thì giữ',
       return x >= 0 && x + width <= page.viewportSize()!.width
     })
     .toBe(true)
+  // Phông tới sau lúc cuộn thì các nút phình ra, đẩy món cuối khuất đi. Khuất nhiều hay ít tùy phông của máy, nên đo thẳng: còn bao nhiêu chưa cuộn tới
+  const row = page.locator('.chips'),
+    width = () => row.evaluate((el) => el.scrollWidth),
+    unseen = () => row.evaluate((el) => el.scrollWidth - el.clientWidth - el.scrollLeft)
+  await expect.poll(unseen).toBeLessThan(2)
+  // Mạng chậm, phông tới sau khi cảnh đã hiện bằng phông của máy
+  let release = () => {}
+  const late = new Promise<void>((r) => (release = r))
+  await page.route(/be-vietnam-pro.*\.woff2/, async (r) => (await late, r.continue()))
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await expect.poll(unseen).toBeLessThan(2)
+  const before = await width()
+  release()
+  await expect.poll(width).not.toBe(before)
+  await expect.poll(unseen).toBeLessThan(2)
 })
 
 test.describe('chọn món đồ rồi làm tiếp liền tay', () => {

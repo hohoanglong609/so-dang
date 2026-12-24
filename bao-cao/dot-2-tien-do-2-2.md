@@ -43,12 +43,10 @@ Bài soát tìm ra 7 lỗi, mỗi lỗi một lần ghi riêng.
 
 ## Bước tiếp theo
 
-Phần mã đã xong. Phiên chính mở yêu cầu gộp, đợi GitHub chạy WebKit, đọc lại thay đổi một lượt rồi gộp. WebKit đỏ thì xem trước các bài trong nhóm "chọn món đồ rồi làm tiếp liền tay": nhóm này gửi sự kiện chạm tự tạo, chưa chạy trên WebKit lần nào.
+Yêu cầu gộp số 10 đã mở. Lần chạy đầu đỏ hai bài, mỗi trình duyệt một bài. Đã sửa và đẩy, xem "GitHub chạy lần đầu" trong `bao-cao/dot-2/bao-cao.md`. Đợi GitHub xanh rồi gộp.
 
 ## Kết quả lệnh gần nhất
 
-Sau lần sửa mã cuối cùng:
-
 - `npm run check`: xanh, 623 test trong 27 file.
-- `npm run e2e` trên Chrome: xanh, 172 trên 172, 5,5 phút.
-- Trọn bộ trên Chrome giả làm iPhone 14: xanh, 172 trên 172, 5,5 phút.
+- `npm run e2e` trên Chrome: xanh, 172 trên 172, 6 phút.
+- Chrome giả làm iPhone 14, ba file `new-scene`, `scene-mishaps`, `new-version`: xanh, 69 trên 69.

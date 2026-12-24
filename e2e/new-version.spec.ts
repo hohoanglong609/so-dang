@@ -184,6 +184,8 @@ test.describe('mất mạng', () => {
   test('ngay lần mở đầu tiên: cất xong là mất mạng vẫn đi từ trang Cảnh tới lúc có ba người, trang không tự nạp lại', async ({ page }) => {
     await firstOpen(page)
     await page.evaluate(() => (document.body.dataset.opened = 'once'))
+    // Ở lần mở đầu tiên WebKit hỏi phông thẳng ra mạng, dù phần giữ file đã cất đủ và đã nắm trang: mọi nét chữ phải vào trang từ lúc còn mạng
+    await expect.poll(() => page.evaluate(() => [...document.fonts].filter((f) => f.status !== 'loaded').map((f) => f.weight))).toEqual([])
     // Phần giữ file không nắm trang này thì cứ đi tiếp: bài phải đỏ ở đúng chỗ người dùng gặp
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 3000 }).catch(() => undefined)
     site = 'mat-mang'
