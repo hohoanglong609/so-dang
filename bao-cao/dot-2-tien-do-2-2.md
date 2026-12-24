@@ -30,7 +30,7 @@ Trang tạm `Start` trong `src/app/App.tsx` đã bỏ, `HomeScreen` thay nó. Ph
 Bài soát tìm ra 7 lỗi, sửa xong lỗi nào thì commit và đẩy lỗi đó.
 
 - [x] 1. Chọn món đồ rồi chạm sàn liền tay thì mất chỗ vừa đặt. Giờ màn hình là bản đúng, kho chép theo (`SceneScreen.tsx`, `save-queue.ts`, `withPatch` trong `db.ts`).
-- [ ] 2. Lần mở app đầu tiên mà mất mạng thì "Không mở được màn này". Thêm `clientsClaim` trong `vite.config.ts`, xem lại `new-version.ts`.
+- [x] 2. Lần mở app đầu tiên mà mất mạng thì "Không mở được màn này". Đã thêm `clientsClaim` trong `vite.config.ts`, ghi chú trong `new-version.ts` đã sửa theo.
 - [ ] 3. Nút lùi trải hết bề ngang (`.back` trong `app.css`).
 - [ ] 4. Máy đầy lúc nâng từ bản cũ thì trang Cảnh không hiện danh sách (`addCard` trong `db.ts`).
 - [ ] 5. Máy đầy lúc cất câu trả lời AI thì mất câu trả lời, làm lại tốn thêm lượt (`analyze-scene.ts`).

@@ -81,7 +81,7 @@ test('có bản mới thì màn đầu mời tải, không tự nạp lại, b�
   await expect(button(page, 'Tải bản mới')).toHaveCount(0)
 })
 
-// iPhone giữ app nằm chờ, mở lại không nạp lại trang. Ở lần mở đầu tiên bản mới tự thay bản cũ mà không chờ ai, nên phải thử riêng
+// iPhone giữ app nằm chờ, mở lại không nạp lại trang. Lần mở đầu tiên thì phần giữ file vừa mới nhận trang này, nên phải thử riêng
 for (const [when, again] of [
   ['lần mở đầu tiên', false],
   ['những lần sau', true],
@@ -95,6 +95,21 @@ for (const [when, again] of [
     await button(page, 'Tải bản mới').click()
     await expect(page).toHaveTitle('Bản mới')
   })
+
+test('thẻ khác đã tải bản mới rồi: thẻ này không tự nạp lại, bấm thì cũng ra bản mới', async ({ page, context }) => {
+  await firstOpen(page)
+  const other = await context.newPage()
+  await other.goto(home)
+  await settled(page)
+  site = 'moi'
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(button(page, 'Tải bản mới')).toBeVisible()
+  await button(other, 'Tải bản mới').click()
+  await expect(other).toHaveTitle('Bản mới')
+  await expect(page).toHaveTitle('Sổ Dáng')
+  await button(page, 'Tải bản mới').click()
+  await expect(page).toHaveTitle('Bản mới')
+})
 
 test('đang xem bài thì không chen vào, về màn đầu mới mời tải', async ({ page }) => {
   await firstOpen(page)
@@ -121,6 +136,22 @@ test.describe('mất mạng', () => {
     await button(page, 'Chọn chỗ').click()
     await ready(page)
     // Chỉ còn câu hỏi "có bản mới chưa" là đi ra mạng
+    expect(missed.filter((name) => name !== 'sw.js')).toEqual([])
+  })
+
+  // App vừa cài lên màn hình chính, mở một lần rồi ra chỗ không có mạng: chưa ai nạp lại trang lần nào
+  test('ngay lần mở đầu tiên: cất xong là mất mạng vẫn đi từ trang Cảnh tới lúc có ba người, trang không tự nạp lại', async ({ page }) => {
+    await firstOpen(page)
+    await page.evaluate(() => (document.body.dataset.opened = 'once'))
+    // Phần giữ file không nắm trang này thì cứ đi tiếp: bài phải đỏ ở đúng chỗ người dùng gặp
+    await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 3000 }).catch(() => undefined)
+    site = 'mat-mang'
+    await button(page, 'Chụp cảnh mới').click()
+    await expect(page.locator('h1')).toHaveText('Thêm 3 đến 5 tấm')
+    await page.getByLabel('Ảnh của chỗ đó').setInputFiles(PHOTOS)
+    await button(page, 'Gợi ý cho tôi').click()
+    await expect(page.locator('.results canvas[data-ready="1"]')).toHaveCount(3)
+    await expect(page.locator('body')).toHaveAttribute('data-opened', 'once')
     expect(missed.filter((name) => name !== 'sw.js')).toEqual([])
   })
 
