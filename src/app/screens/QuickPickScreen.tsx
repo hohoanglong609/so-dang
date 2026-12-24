@@ -1,32 +1,29 @@
 // Chọn nhanh: ba câu hỏi rồi ra 3 dáng, không cần ảnh, không cần mạng. SPEC mục 7.
 import { useEffect, useMemo } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { answer, askAgain, readPick, showNext, shownNow, type Question } from '../../core/quick-pick'
 import { FRAMING_TEXT, propOf } from '../../core/scene-text'
 import { poseById, poses } from '../../ve'
 import { BackButton } from '../../ui/BackButton'
 import { PosePicture } from '../../ui/Drawing'
+import { from, useLeave } from '../../ui/use-leave'
 import { usePoseStates } from '../../ui/use-pose-states'
 import { useScroll } from '../../ui/use-scroll'
 
+const EARLIER = 'Câu trước'
+
 export function QuickPickScreen() {
   const [params, setParams] = useSearchParams(),
-    navigate = useNavigate(),
     { state } = useLocation(),
     { question } = readPick(params),
-    before = askAgain(params)
+    before = askAgain(params),
+    { onLeave, leaveName } = useLeave(before ? `/chon-nhanh?${before}` : '/', before ? EARLIER : 'Cảnh')
   useScroll('chon-nhanh')
-  // Đi từ trong app thì lùi đúng một bước, còn mở thẳng bằng đường dẫn thì về câu trước hoặc trang Cảnh
-  const back = () => {
-    if ((state as { fromHere?: boolean } | null)?.fromHere) return navigate(-1)
-    if (before) return setParams(before, { replace: true })
-    navigate('/', { replace: true })
-  }
   return (
     <main className={question ? 'screen ask' : 'screen'}>
-      <BackButton onClick={back}>{before ? 'Câu trước' : 'Cảnh'}</BackButton>
+      <BackButton onClick={onLeave}>{leaveName}</BackButton>
       {question ? (
-        <Ask key={question.key} question={question} onAnswer={(value) => setParams(answer(params, question, value), { state: { fromHere: true } })} />
+        <Ask key={question.key} question={question} onAnswer={(value) => setParams(answer(params, question, value), { state: from(EARLIER) })} />
       ) : (
         <Picked params={params} onShow={(dang) => setParams({ ...Object.fromEntries(params), dang: dang.join(',') }, { replace: true, state })} />
       )}
@@ -70,7 +67,7 @@ function Picked({ params, onShow }: { params: URLSearchParams; onShow: (seen: st
             need = propOf(pose)
           return (
             <li key={id}>
-              <Link to={`/dang/${id}`} state={{ fromHere: true }}>
+              <Link to={`/dang/${id}`} state={from('Về 3 dáng vừa ra')}>
                 <PosePicture pose={pose} />
                 <span>
                   <b>{pose.title}</b>

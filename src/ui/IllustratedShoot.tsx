@@ -1,6 +1,6 @@
 // Bài Cách chụp khi không có ảnh chỗ thật: chạy trên ảnh minh họa, SPEC mục 7. Dùng cho thư viện, chín bố cục và chọn nhanh.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { illustratedFacts, type Illustration } from '../core/illustration'
+import { borrowed, illustratedFacts, type Illustration } from '../core/illustration'
 import { leansOnRailing } from '../core/scene-text'
 import { openIllustration } from '../data/illustration-photo'
 import { setSide, shootLesson, type OverviewPhoto, type Pose } from '../ve'
@@ -52,6 +52,7 @@ export function IllustratedShoot({ pose, at, between, children, onLeave, leaveNa
       lesson={lesson}
       start={spot !== at.spot && column >= 0 ? { step: column, autoPlay: false } : null}
       heading={`Bố cục: ${lesson.title.toLowerCase()}`}
+      about={borrowed(at) ? 'Người trong hình đang làm dáng khác. Chỗ đứng, zoom và cách canh vẫn là của dáng này.' : undefined}
       warnings={warnings}
       between={between}
       onLeave={onLeave}

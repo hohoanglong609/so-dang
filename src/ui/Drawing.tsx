@@ -17,8 +17,8 @@ interface Waiting extends Props {
   cell: HTMLElement
   show: (url: string) => void
 }
-// Đóng gói xong thì tên file mã này đổi theo bộ máy vẽ, nên app lên bản mới là hình cũ tự bỏ
-const shelf = drawingShelf(import.meta.url.split('/').pop()!.split('?')[0]!),
+// Đóng gói xong thì tên file mã này đổi theo bộ máy vẽ, nên app lên bản mới là hình cũ tự bỏ. Lúc đang viết mã thì tên không đổi
+const shelf = drawingShelf(import.meta.env.DEV ? null : import.meta.url.split('/').pop()!),
   waiting = new Set<Waiting>()
 let drawing = false
 

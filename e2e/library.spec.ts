@@ -1,0 +1,358 @@
+// Thư viện dáng, chín bố cục, một dáng và chọn nhanh: lọc, tìm, xem rồi lùi về, yêu thích, hai bài trên ảnh minh họa.
+import { expect, type Page } from '@playwright/test'
+import { atStep, button, drag, holdsSwipe, onStage, say, stage, steps, test } from './scene-page'
+
+const cells = (page: Page) => page.locator('.poses li'),
+  names = (page: Page) => cells(page).locator('a > b').allInnerTexts(),
+  chips = (page: Page) => page.getByRole('group', { name: 'Lọc dáng' }).getByRole('button'),
+  heart = (page: Page, title: string) => button(page, `Yêu thích: ${title}`),
+  field = (page: Page) => page.getByRole('searchbox', { name: 'Tìm dáng' }),
+  search = async (page: Page, text: string) => {
+    await button(page, 'Tìm dáng').click()
+    // Bàn phím hiện ngay: con trỏ đã nằm trong ô, gõ luôn được
+    await expect(field(page)).toBeFocused()
+    await page.keyboard.type(text)
+  },
+  scrolled = (page: Page) => page.evaluate(() => Math.round(scrollY))
+const WALL = 'Tựa tường, một chân co'
+
+// Các bài không dùng chung gì với nhau, chạy song song cho nhanh
+test.describe.configure({ mode: 'parallel' })
+
+test('mở ra là dáng 1 người, bấm nút lọc nào thì ra đúng dáng đó', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Thư viện dáng' }).click()
+  await expect(page.getByRole('heading', { name: 'Dáng', exact: true })).toBeVisible()
+  await expect(cells(page)).toHaveCount(21)
+  await expect(chips(page)).toHaveText(['1 người', 'Ghế', 'Tường', 'Cửa sổ', 'Bậc thềm', 'Lan can', 'Yêu thích'])
+  await expect(button(page, '1 người')).toHaveAttribute('aria-pressed', 'true')
+  // Bỏ chọn 1 người thì hiện cả bộ, và hiện thêm nút cho nhóm 2, 3 người
+  await button(page, '1 người').click()
+  await expect(cells(page)).toHaveCount(32)
+  await button(page, '3 người').click()
+  await expect(cells(page)).toHaveCount(5)
+  await button(page, 'Lan can').click()
+  expect(await names(page)).toEqual(['Đứng tựa, mỗi người một hướng', 'Đứng so le, vai chồng vai', 'Ba người chụm đầu'])
+  // Hai món cùng lúc thì không có chỗ nào như vậy: chọn món khác là đổi món
+  await button(page, 'Ghế').click()
+  await expect(button(page, 'Lan can')).toHaveAttribute('aria-pressed', 'false')
+  expect(await names(page)).toEqual(['Ngồi so le ba độ cao', 'Đứng so le, vai chồng vai', 'Ba người chụm đầu'])
+})
+
+test('tìm theo tên trong cả bộ: không cần dấu, hoa hay thường, không khớp thì có nút Bỏ lọc', async ({ page }) => {
+  await page.goto('/#/dang')
+  // Dáng nhóm ở cuối không có chữ "lan can" trong tên, nhưng phải có chỗ tựa như vậy
+  const railing = ['Vịn lan can, nhìn ra xa', 'Gác tay lan can, quay mặt lại', 'Đứng tựa, mỗi người một hướng']
+  await search(page, 'lan can')
+  await expect(cells(page).locator('a > b')).toHaveText(railing)
+  await field(page).fill('LAN CAN')
+  await expect(field(page)).toHaveValue('LAN CAN')
+  await expect(cells(page).locator('a > b')).toHaveText(railing)
+  await field(page).fill('tua')
+  await expect(cells(page).filter({ hasText: WALL })).toBeVisible()
+  // Nút 1 người chọn sẵn không được giấu dáng của nhóm
+  await expect(cells(page).filter({ hasText: 'Tựa lưng vào nhau' })).toBeVisible()
+  await field(page).fill('xe đạp')
+  await expect(page.getByText('Không có dáng nào khớp.')).toBeVisible()
+  await button(page, 'Bỏ lọc').click()
+  await expect(cells(page)).toHaveCount(32)
+  await expect(field(page)).toHaveCount(0)
+  // Hủy thì về đúng bộ lọc trước khi tìm
+  await button(page, '1 người').click()
+  await search(page, 'ngoi')
+  await expect(cells(page).filter({ hasText: 'Ngồi so le ba độ cao' })).toBeVisible()
+  await button(page, 'Hủy').click()
+  await expect(cells(page)).toHaveCount(21)
+})
+
+test('đang tìm mà bấm nút Dáng ở thanh dưới thì về thư viện như lúc mới mở', async ({ page }) => {
+  await page.goto('/#/dang')
+  await search(page, 'ngoi')
+  await expect(page).toHaveURL(/chu=ngoi/)
+  await page.evaluate(() => scrollTo(0, 600))
+  await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+  await expect(field(page)).toHaveCount(0)
+  await expect(cells(page)).toHaveCount(21)
+  await expect.poll(() => scrolled(page)).toBe(0)
+  // Chữ vừa gõ không được tự ghi lại lên đường dẫn
+  await page.waitForTimeout(700)
+  await expect(page).toHaveURL(/#\/dang$/)
+})
+
+test('mở một dáng rồi lùi về: còn nguyên chữ đang tìm, nút lọc và chỗ đang cuộn', async ({ page }) => {
+  await page.goto('/#/dang')
+  await search(page, 'ngoi')
+  // Chạm ngay khi vừa gõ xong, chưa kịp ghi lên đường dẫn
+  await page.getByRole('link', { name: 'Ngồi xổm, chống cằm' }).click()
+  await expect(page.getByRole('heading', { name: 'Ngồi xổm, chống cằm' })).toBeVisible()
+  await button(page, 'Về thư viện dáng').click()
+  await expect(field(page)).toHaveValue('ngoi')
+  const found = await cells(page).count()
+  await page.reload()
+  await expect(field(page)).toHaveValue('ngoi')
+  await expect(cells(page)).toHaveCount(found)
+
+  await button(page, 'Hủy').click()
+  await expect(cells(page)).toHaveCount(21)
+  await button(page, '1 người').click()
+  await button(page, 'Lan can').click()
+  await expect(cells(page)).toHaveCount(10)
+  const last = cells(page).last()
+  await last.scrollIntoViewIfNeeded()
+  const before = await scrolled(page)
+  expect(before).toBeGreaterThan(300)
+  await last.getByRole('link').click()
+  await expect(stage(page)).toHaveAttribute('data-angle', /./)
+  expect(await scrolled(page)).toBe(0)
+  await page.goBack()
+  await expect(button(page, 'Lan can')).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(() => scrolled(page)).toBe(before)
+  // Đang lọc theo Lan can thì cuộn lên phải nhìn thấy nút Lan can, dù nó nằm tận cuối dải
+  await page.evaluate(() => scrollTo(0, 0))
+  await expect(button(page, 'Lan can')).toBeInViewport({ ratio: 1 })
+})
+
+test('hình nhỏ: ô đang nhìn thấy vẽ trước, rồi mới tới các ô khác', async ({ page }) => {
+  await page.goto('/#/dang')
+  const last = cells(page).last()
+  await last.scrollIntoViewIfNeeded()
+  await expect(last.locator('img')).toBeVisible()
+  const drawn = await cells(page).evaluateAll((all) => all.map((li) => !!li.querySelector('img')))
+  expect(drawn.slice(4, 12), 'ô giữa trang còn đang đợi').toContain(false)
+  // Để yên thì vẽ hết. Mỗi dáng một hình, có người trong đó
+  await expect(cells(page).locator('img')).toHaveCount(21)
+  const pictures = await cells(page)
+    .locator('img')
+    .evaluateAll((all) =>
+      Promise.all(
+        (all as HTMLImageElement[]).map(async (img) => {
+          await img.decode()
+          const x = Object.assign(document.createElement('canvas'), { width: 50, height: 60 }).getContext('2d')!
+          x.drawImage(img, 0, 0, 50, 60)
+          const dots = x.getImageData(0, 0, 50, 60).data
+          return { print: dots.join(), solid: dots.filter((v, i) => i % 4 === 3 && v > 200).length / 3000 }
+        }),
+      ),
+    )
+  expect(new Set(pictures.map((p) => p.print)).size).toBe(21)
+  for (const p of pictures) expect(p.solid).toBeGreaterThan(0.08)
+})
+
+test('thả tim: không mở dáng, còn nguyên sau khi tải lại, lọc Yêu thích ra cả dáng của nhóm', async ({ page }) => {
+  await page.goto('/#/dang')
+  await button(page, 'Yêu thích').click()
+  await expect(page.getByText('Chưa có dáng yêu thích nào. Chạm vào tim trên hình để giữ lại.')).toBeVisible()
+  await button(page, 'Bỏ lọc').click()
+
+  await heart(page, WALL).click()
+  await expect(heart(page, WALL)).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveURL(/#\/dang\?/)
+  await button(page, '2 người').click()
+  await heart(page, 'Hai người đi cạnh nhau').click()
+  await page.goto('/#/dang')
+  await page.reload()
+  await expect(heart(page, WALL)).toHaveAttribute('aria-pressed', 'true')
+  // Nút 1 người đang chọn sẵn, không phải do Long chọn: bấm Yêu thích thì ra đủ dáng đã thả tim
+  await button(page, 'Yêu thích').click()
+  await expect(cells(page)).toHaveCount(2)
+  expect(await names(page)).toEqual([WALL, 'Hai người đi cạnh nhau'])
+  // Bấm lần nữa là bỏ lọc, nút vẫn nằm yên dưới ngón tay
+  await expect(button(page, 'Yêu thích')).toBeInViewport({ ratio: 1 })
+  // Bỏ tim trong màn một dáng thì thư viện cũng bỏ
+  await page.getByRole('link', { name: WALL }).click()
+  await expect(heart(page, WALL)).toHaveAttribute('aria-pressed', 'true')
+  await heart(page, WALL).click()
+  await expect(heart(page, WALL)).toHaveAttribute('aria-pressed', 'false')
+  await button(page, 'Về thư viện dáng').click()
+  await expect(cells(page)).toHaveCount(1)
+})
+
+test('chín bố cục: mỗi thẻ một cặp hình, chạm vào chạy bài Cách chụp của bố cục đó', async ({ page }) => {
+  await page.goto('/#/dang')
+  await button(page, '9 bố cục').click()
+  await expect(page).toHaveURL(/xem=bo-cuc/)
+  const cards = page.locator('.pairs li')
+  await expect(cards.locator('b')).toHaveText(['Toàn thân cao hơn', 'Nửa người', 'Cận mặt', 'Ngồi ghế, bậc thềm', 'Ngồi xổm, ngồi bệt', 'Bước đi, nhìn sang bên', 'Cảnh rộng, người nhỏ', 'Hai người', 'Ba người'])
+  await expect(cards.locator('img')).toHaveCount(18)
+  const seats = cards.filter({ hasText: 'Ngồi ghế, bậc thềm' })
+  await seats.scrollIntoViewIfNeeded()
+  const before = await scrolled(page)
+  await seats.getByRole('link').click()
+  await atStep(page, 'shoot-0')
+  await expect(page.getByRole('heading', { name: 'Bố cục: ngồi ghế, bậc thềm' })).toBeVisible()
+  await expect(page.getByText('Ảnh minh họa')).toBeVisible()
+  // Ảnh minh họa không phải tấm nào của Long
+  expect(await steps(page).allInnerTexts()).not.toContainEqual(expect.stringMatching(/tấm \d/i))
+  await button(page, 'Về chín bố cục').click()
+  await expect(cards).toHaveCount(9)
+  await expect.poll(() => scrolled(page)).toBe(before)
+  // Mở thẳng bằng đường dẫn thì nút lùi vẫn về đúng chỗ
+  await page.goto('/#/dang?xem=bo-cuc&bai=ba_nguoi')
+  await page.reload()
+  await atStep(page, 'shoot-0')
+  await button(page, 'Về chín bố cục').click()
+  await expect(cards).toHaveCount(9)
+})
+
+test('một dáng: kéo ngang thì hình xoay theo ngón tay, vuốt dọc và chạm thì không', async ({ page }) => {
+  await page.goto('/#/dang/ngoi-ghe-bat-cheo')
+  const angle = async () => Number(await stage(page).getAttribute('data-angle')),
+    hint = page.getByText('Kéo ngang để xoay hình')
+  await expect(stage(page)).toHaveAttribute('data-angle', '0.0')
+  await expect(hint).toBeVisible()
+  const [x, y] = await onStage(page, 0.4, 0.5),
+    front = await stage(page).screenshot()
+  await page.mouse.click(x, y)
+  await drag(page, [x, y], [x + 2, y - 60])
+  expect(await angle()).toBe(0)
+  await expect(hint).toBeVisible()
+  await drag(page, [x, y], [x + 100, y])
+  expect(await angle()).toBeCloseTo(-60, 0)
+  await expect(hint).toHaveCount(0)
+  // Kéo tiếp là xoay tiếp từ góc đang nhìn, không bật về
+  await drag(page, [x, y], [x - 50, y])
+  expect(await angle()).toBeCloseTo(-30, 0)
+  expect((await stage(page).screenshot()).equals(front)).toBe(false)
+  await stage(page).focus()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  expect(await angle()).toBeCloseTo(0, 0)
+  // Kéo từ sát mép màn hình thì iPhone không được hiểu là lùi trang
+  expect(await holdsSwipe(stage(page), 5)).toBe(true)
+  expect(await holdsSwipe(stage(page), 200)).toBe(false)
+})
+
+test('một dáng: xem hình, bài Tạo dáng rồi đưa máy cho người chụp', async ({ page }) => {
+  await page.goto('/#/dang')
+  await page.getByRole('link', { name: WALL }).click()
+  await expect(page.getByRole('heading', { name: WALL })).toBeVisible()
+  await expect(page.getByText('Toàn thân, cần bức tường')).toBeVisible()
+  await button(page, 'Tạo dáng').click()
+  await atStep(page, 'pose-0')
+  await expect(steps(page)).toHaveCount(6)
+  await expect(steps(page).nth(1)).toContainText('Chỗ')
+  await button(page, 'Đưa máy cho người chụp').click()
+  await atStep(page, 'shoot-0')
+  await expect(button(page, 'Cách chụp')).toHaveAttribute('aria-pressed', 'true')
+  expect(await scrolled(page)).toBe(0)
+  // Tải lại thì vẫn ở bài này, lùi một lần là về thư viện chứ không lần lượt qua từng hình
+  await page.reload()
+  await atStep(page, 'shoot-0')
+  await button(page, 'Về thư viện dáng').click()
+  await expect(cells(page)).toHaveCount(21)
+})
+
+test('bài Cách chụp trong thư viện: đổi chỗ đứng, không nói chuyện của ảnh thật', async ({ page }) => {
+  await page.goto('/#/dang/dung-tay-dut-tui?hinh=chup')
+  await atStep(page, 'shoot-0')
+  await expect(page.locator('.facts dt')).toHaveText(['Sáng', 'Dọn'])
+  await expect(page.getByText(/ra ngoài ảnh/)).toHaveCount(0)
+  const side = page.getByRole('group', { name: 'Đặt người ở' }),
+    column = steps(page).nth(4)
+  await expect(column).toContainText('cột giữa')
+  await expect(side.getByRole('button', { name: 'Giữa' })).toHaveAttribute('aria-pressed', 'true')
+  await side.getByRole('button', { name: 'Trái' }).click()
+  // Bài soạn lại và đứng ngay ở bước vừa đổi
+  await expect(column).toContainText('trái')
+  await expect(column).toHaveAttribute('aria-current', 'step')
+  await expect(say(page)).toContainText('trái')
+})
+
+test('dáng phải mượn người của dáng khác thì nói rõ, dáng đứng tự do thì không cần nói', async ({ page }) => {
+  const told = page.getByText('Người trong hình đang làm dáng khác. Chỗ đứng, zoom và cách canh vẫn là của dáng này.')
+  await page.goto('/#/dang/tua-tuong-co-chan?hinh=chup')
+  await atStep(page, 'shoot-0')
+  await expect(told).toBeVisible()
+  for (const id of ['dung-tay-dut-tui', 'ngoi-ghe-bat-cheo']) {
+    await page.goto(`/#/dang/${id}?hinh=chup`)
+    await atStep(page, 'shoot-0')
+    await expect(told).toHaveCount(0)
+  }
+})
+
+test('dáng tựa lan can luôn có câu an toàn, ở cả ba hình', async ({ page }) => {
+  await page.goto('/#/dang/gac-tay-lan-can')
+  const safety = page.getByText('Không ngồi hay trèo lên lan can, không tì mạnh.')
+  for (const view of ['Xem dáng', 'Tạo dáng', 'Cách chụp']) {
+    await button(page, view).click()
+    await expect(stage(page)).toHaveAttribute('data-angle', /./)
+    await expect(safety).toBeVisible()
+  }
+})
+
+test('đường dẫn của dáng không có thì nói rõ và có lối về', async ({ page }) => {
+  await page.goto('/#/dang/khong-co-dang-nay')
+  await expect(page.getByText('Không thấy dáng này trong máy.')).toBeVisible()
+  await button(page, 'Về thư viện dáng').click()
+  await expect(cells(page)).toHaveCount(21)
+  await page.goto('/#/khong-co-trang-nay')
+  await expect(page.getByRole('heading', { name: 'Sổ Dáng' })).toBeVisible()
+})
+
+test('chọn nhanh: ba câu, lùi từng câu, đổi ba dáng khác, xem một dáng rồi quay lại vẫn ba dáng đó', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Không có mạng? Chọn nhanh một dáng' }).click()
+  const ask = (text: string) => expect(page.getByRole('heading', { level: 1 })).toHaveText(text),
+    picked = page.locator('.picked li'),
+    shown = () => picked.locator('b').allInnerTexts()
+  await ask('Đang ở đâu?')
+  await button(page, 'Quán cà phê').click()
+  await ask('Có gì để dựa vào?')
+  await button(page, 'Câu trước').click()
+  await ask('Đang ở đâu?')
+  await button(page, 'Biển').click()
+  await button(page, 'Bỏ qua').click()
+  await ask('Mấy người?')
+  await button(page, '1 người').click()
+  await expect(picked).toHaveCount(3)
+  await expect(picked.locator('img')).toHaveCount(3)
+  const first = await shown()
+  await button(page, 'Đổi 3 dáng khác').click()
+  await expect.poll(async () => (await shown()).filter((t) => first.includes(t))).toEqual([])
+  const second = await shown()
+  await picked.nth(1).getByRole('link').click()
+  await expect(page.getByRole('heading', { name: second[1]! })).toBeVisible()
+  await button(page, 'Về 3 dáng vừa ra').click()
+  expect(await shown()).toEqual(second)
+  // Đổi dáng không tạo thêm trang: lùi là về câu hỏi, rồi về tới trang Cảnh
+  await button(page, 'Câu trước').click()
+  await ask('Mấy người?')
+  await button(page, 'Câu trước').click()
+  await ask('Có gì để dựa vào?')
+  await button(page, 'Câu trước').click()
+  await ask('Đang ở đâu?')
+  await button(page, 'Cảnh').click()
+  await ask('Sổ Dáng')
+})
+
+for (const width of [360, 390, 430])
+  test(`rộng ${width}: không màn nào tràn ngang, nút đủ to để chạm`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    for (const path of [
+      '/dang',
+      '/dang?nguoi=het&chu=ngoi',
+      '/dang?xem=bo-cuc',
+      '/dang?xem=bo-cuc&bai=ngoi',
+      '/dang/hai-nguoi-ngoi-lech',
+      '/dang/gac-tay-lan-can?hinh=dang',
+      '/dang/gac-tay-lan-can?hinh=chup',
+      '/dang/khong-co',
+      '/chon-nhanh',
+      '/chon-nhanh?noi=bien',
+      '/chon-nhanh?noi=bien&dua=bo-qua',
+      '/chon-nhanh?noi=bien&dua=bo-qua&nguoi=1',
+    ]) {
+      await page.goto(`/#${path}`)
+      await expect(page.locator('main')).toBeVisible()
+      if (/bai=|dang\/(hai|gac)/.test(path)) await expect(stage(page)).toHaveAttribute('data-angle', /./)
+      const { wide, small } = await page.evaluate(() => ({
+        wide: document.documentElement.scrollWidth - innerWidth,
+        small: [...document.querySelectorAll('main button, main a, nav a')]
+          .filter((e) => !e.closest('.bars'))
+          .map((e) => ({ name: e.getAttribute('aria-label') ?? e.textContent, height: Math.round(e.getBoundingClientRect().height), width: Math.round(e.getBoundingClientRect().width) }))
+          .filter((b) => b.height < 44 || b.width < 44),
+      }))
+      expect(wide, path).toBeLessThanOrEqual(0)
+      expect(small, path).toEqual([])
+    }
+  })

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { SAMPLE_ID, recentScenes } from '../data/db'
 import { isSample } from '../data/sample-scene'
+import { from } from '../ui/use-leave'
 import { LoadGuard } from './LoadGuard'
 import { useNewVersion } from './new-version'
 
@@ -46,7 +47,7 @@ function Start({ takeNew }: { takeNew: (() => void) | null }) {
       <Link className="btn big" style={button} to="/thu/ai">
         Chấm thử AI
       </Link>
-      <Link className="link" style={link} to="/chon-nhanh" state={{ fromHere: true }}>
+      <Link className="link" style={link} to="/chon-nhanh" state={from('Cảnh')}>
         Không có mạng? Chọn nhanh một dáng
       </Link>
       {mine.length > 0 && (

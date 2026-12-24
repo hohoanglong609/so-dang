@@ -1,6 +1,6 @@
 // Bài Cách chụp khi không có ảnh chỗ thật: người đứng ở đâu trên ảnh minh họa, SPEC mục 7.
 import { beforeAll, describe, expect, it } from 'vitest'
-import { alone, compositionExample, illustratedFacts, illustrate, type Illustration } from '../src/core/illustration'
+import { alone, borrowed, compositionExample, illustratedFacts, illustrate, type Illustration } from '../src/core/illustration'
 import { standsFree } from '../src/core/scene-text'
 import { autoSide, compositionFor, compositions, poseById, poseLesson, poses, registerPose, shootLesson, spotArea, type OverviewPhoto, type Pose, type Spot } from '../src/ve'
 
@@ -62,6 +62,10 @@ describe('dáng cần đồ để dựa', () => {
   })
   it('không vẽ thêm món đồ mờ đè lên ảnh: chỗ này do app đặt, không phải người dùng tự đặt', () => {
     for (const p of poses) expect(illustrate(p).spot.stand, p.id).not.toBeNull()
+  })
+  it('biết hình nào có người mượn của dáng khác, để màn nói rõ', () => {
+    expect(poses.filter((p) => borrowed(illustrate(p)))).toEqual(needy)
+    for (const c of compositions) expect(borrowed(compositionExample(c)), c.id).toBe(false)
   })
   it('dáng đang là mẫu của bố cục thì giữ nguyên dáng đó', () => {
     expect(illustrate(poseById('ngoi-ghe-bat-cheo')!)).toMatchObject({ scene: 'quan', spot: { poseId: 'ngoi-ghe-bat-cheo' } })

@@ -2,8 +2,8 @@
 const PREFIX = 'so-dang-hinh-'
 const ANSWER_WITHIN = 800 // mili giây. Kho không trả lời thì vẽ luôn, đừng để ô trống
 
-/** version đổi thì hình cũ bỏ hết: bản mới của app có thể vẽ khác */
-export function drawingShelf(version: string) {
+/** version đổi thì hình cũ bỏ hết: bản mới của app có thể vẽ khác. null: chỉ nhớ trong lúc app đang mở */
+export function drawingShelf(version: string | null) {
   const urls = new Map<string, string>(),
     asking = new Map<string, Promise<string | null>>(),
     show = (name: string, image: Blob): string => {
@@ -14,7 +14,7 @@ export function drawingShelf(version: string) {
   let cleaned = false
   // Mở app qua http thì trình duyệt không có kho này
   const disk = async (): Promise<Cache | null> => {
-    if (typeof caches === 'undefined') return null
+    if (version === null || typeof caches === 'undefined') return null
     const name = PREFIX + version
     if (!cleaned) {
       cleaned = true

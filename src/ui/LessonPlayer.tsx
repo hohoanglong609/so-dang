@@ -26,6 +26,8 @@ interface Props {
   /** Màn khác đang phủ lên: đồng hồ đứng lại */
   covered?: boolean
   heading: string
+  /** Câu nhỏ dưới tên bài */
+  about?: string
   /** Liên kết cạnh tên bài */
   link?: ReactNode
   /** Câu đỏ */
@@ -39,7 +41,7 @@ interface Props {
   /** Chữ nhỏ ở góc dưới hình */
   hint?: string
 }
-export function LessonPlayer({ lesson, start = null, covered = false, heading, link, warnings = [], between, children, onLeave, leaveName, hint }: Props) {
+export function LessonPlayer({ lesson, start = null, covered = false, heading, about, link, warnings = [], between, children, onLeave, leaveName, hint }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null),
     bars = useRef<HTMLDivElement>(null),
     view = useRef({ lesson, angle: lesson.angle }),
@@ -170,6 +172,7 @@ export function LessonPlayer({ lesson, start = null, covered = false, heading, l
         <h3>{heading}</h3>
         {link}
       </div>
+      {about && <p className="small">{about}</p>}
       <ol className="steps">
         {lesson.steps.map((s, i) => (
           <li key={i}>

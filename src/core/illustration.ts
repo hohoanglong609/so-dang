@@ -19,6 +19,10 @@ export const compositionExample = (c: Composition): Illustration => placed(c.sam
 /** Dáng đó một mình, để xem hình và chạy bài Tạo dáng: câu nào cũng là câu của dáng, không của chỗ nào */
 export const alone = (pose: Pose): Spot => placed(pose.id, compositions[0]!).spot
 
+const BORROWED = 'minh-hoa:'
+/** Người trong hình là của dáng khác, không phải dáng đang xem */
+export const borrowed = ({ spot }: Illustration): boolean => spot.poseId.startsWith(BORROWED)
+
 /** Dáng đứng tự do thì tự nó đứng ở chỗ của bố cục toàn thân. Dáng cần đồ để dựa thì mượn người và chỗ của bố cục nó thuộc về */
 export function illustrate(pose: Pose): Illustration {
   const itself = placed(pose.id, compositions.find((c) => c.id === 'toan_than')!)
@@ -27,13 +31,13 @@ export function illustrate(pose: Pose): Illustration {
   if (c.sample.poseId === pose.id) return compositionExample(c)
   // Chỉ mượn hình: cỡ khung, zoom, câu nói lúc bấm vẫn là của dáng đang xem. Lấy cả dáng mẫu thì bài bảo người đang tựa tường "Đi chậm thôi"
   // Mã có tên bố cục: bộ máy nhớ hình theo mã, đổi bố cục mà giữ mã thì vẫn vẽ người cũ
-  const id = `minh-hoa:${c.id}:${pose.id}`
+  const id = `${BORROWED}${c.id}:${pose.id}`
   registerPose({ ...pose, id }, c.sample.poseId)
-  const borrowed = placed(id, c),
-    [looks, shows] = [autoSide(itself.spot), autoSide(borrowed.spot)]
+  const there = placed(id, c),
+    [looks, shows] = [autoSide(itself.spot), autoSide(there.spot)]
   // Dáng nhìn sang bên kia so với người mẫu mượn: lật lại, để câu "chừa trống phía mặt đang nhìn" chỉ đúng bên
-  if (looks !== shows && looks !== 'giua' && shows !== 'giua') borrowed.spot.mirrored = true
-  return borrowed
+  if (looks !== shows && looks !== 'giua' && shows !== 'giua') there.spot.mirrored = true
+  return there
 }
 
 /** Bảng dưới bài. Không biết nắng ở chỗ người dùng ra sao, nên nói điều dáng này cần */

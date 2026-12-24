@@ -104,6 +104,13 @@ describe('giữ hình đã vẽ', () => {
     await shelf.keep('dang/a', png('A'))
     expect(await read(await shelf.find('dang/a'))).toBe('A')
   })
+  it('đang viết mã thì không cất vào máy: sửa cách vẽ rồi tải lại phải thấy hình mới', async () => {
+    const shelf = drawingShelf(null)
+    await shelf.keep('dang/a', png('A'))
+    expect(await read(await shelf.find('dang/a'))).toBe('A')
+    expect(await disk.keys()).toEqual([])
+    expect(await drawingShelf(null).find('dang/a')).toBeNull()
+  })
   it('máy hết chỗ hoặc chặn kho: hình vẫn ra, không báo lỗi', async () => {
     disk.full = true
     const shelf = drawingShelf('ban-1')

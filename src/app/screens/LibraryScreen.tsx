@@ -1,7 +1,7 @@
 // Thư viện dáng và chín bố cục, SPEC mục 10. Bộ lọc và bài đang mở nằm trên đường dẫn: xem một dáng rồi lùi về thì còn nguyên.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
 import { filterPoses, readFilter, writeFilter, type LibraryFilter } from '../../core/filter'
 import { compositionExample } from '../../core/illustration'
 import { PEOPLE_NAME, PROP_NAME } from '../../core/names'
@@ -14,6 +14,7 @@ import { Icon } from '../../ui/Icon'
 import { IllustratedShoot } from '../../ui/IllustratedShoot'
 import { Pick } from '../../ui/Pick'
 import { TabBar } from '../../ui/TabBar'
+import { from, useLeave } from '../../ui/use-leave'
 import { NOT_SAVED, usePoseStates } from '../../ui/use-pose-states'
 import { useScroll } from '../../ui/use-scroll'
 
@@ -24,6 +25,7 @@ const TABS = [
 ] as const satisfies readonly (readonly [Tab, string])[]
 const PEOPLE: People[] = [1, 2, 3],
   PROPS: Prop[] = ['ghe', 'tuong', 'cua_so', 'cau_thang', 'lan_can'],
+  EDGE = 16, // điểm ảnh, lề của màn
   WRITE_AFTER = 400 // mili giây. Gõ xong một nhịp mới ghi lên đường dẫn: iPhone chặn khi ghi quá 100 lần trong 30 giây
 
 export function LibraryScreen() {
@@ -34,13 +36,20 @@ export function LibraryScreen() {
     // Chữ đang gõ trong ô tìm. null: ô tìm đang đóng
     [typed, setTyped] = useState<string | null>(filter.text ?? null),
     input = useRef<HTMLInputElement>(null),
-    peopleBefore = useRef(filter.people)
+    // Số người đang lọc lúc mở ô tìm, để Hủy thì trả lại
+    peopleBefore = useRef<People | undefined>(1),
+    { key } = useLocation(),
+    how = useNavigationType()
   const change = (next: LibraryFilter) => setParams(writeFilter(params, next), { replace: true }),
     settle = () => typed !== null && typed !== (filter.text ?? '') && change({ ...filter, text: typed })
   useEffect(() => {
     const t = setTimeout(settle, WRITE_AFTER)
     return () => clearTimeout(t)
   })
+  // Màn này tự đổi đường dẫn thì luôn là REPLACE. Khác đi là vừa bấm nút Dáng ở thanh dưới hay vừa lùi: theo đường dẫn mới
+  useLayoutEffect(() => {
+    if (how !== 'REPLACE') setTyped(filter.text ?? null)
+  }, [key])
   if (lesson) return <CompositionLesson key={lesson.id} composition={lesson} />
 
   const openSearch = () => {
@@ -54,6 +63,12 @@ export function LibraryScreen() {
   const closeSearch = () => {
     setTyped(null)
     change({ ...filter, text: undefined, people: filter.people ?? peopleBefore.current })
+  }
+  const show = (to: Tab) => {
+    const next = new URLSearchParams(params)
+    if (to === 'dang') next.delete('xem')
+    else next.set('xem', to)
+    setParams(next, { replace: true })
   }
   return (
     <main className="screen">
@@ -94,7 +109,7 @@ export function LibraryScreen() {
         </form>
       )}
       <div style={{ marginTop: 10 }}>
-        <Pick label="Xem gì" options={TABS} value={tab} onPick={(to) => setParams(to === 'dang' ? {} : { xem: to }, { replace: true })} />
+        <Pick label="Xem gì" options={TABS} value={tab} onPick={show} />
       </div>
       {tab === 'dang' ? <PoseGrid filter={{ ...filter, text: typed ?? undefined }} onChange={change} onLeave={settle} onClear={() => (setTyped(null), change({}))} /> : <CompositionGrid />}
       <div className="grow" />
@@ -115,24 +130,31 @@ function PoseGrid({ filter, onChange, onLeave, onClear }: PoseGridProps) {
   useScroll('dang')
   const { states, liked, toggle, unsaved } = usePoseStates(),
     shown = filterPoses(poses, states ?? [], filter),
+    row = useRef<HTMLDivElement>(null),
     chip = (name: string, on: boolean, next: LibraryFilter) => (
       <button key={name} aria-pressed={on} onClick={() => onChange({ ...filter, ...next })}>
         {name}
       </button>
     )
+  // Nút đang bật mà khuất bên phải thì kéo dải nút tới đó, để luôn thấy mình đang lọc gì
+  useLayoutEffect(() => {
+    const on = [...row.current!.querySelectorAll('[aria-pressed=true]')].at(-1)
+    if (on) row.current!.scrollLeft += Math.max(0, on.getBoundingClientRect().right + EDGE - innerWidth)
+  }, [filter.people, filter.prop, filter.favorite])
   return (
     <>
-      <div className="chips" style={{ marginTop: 12 }} role="group" aria-label="Lọc dáng">
+      <div className="chips" style={{ marginTop: 12 }} role="group" aria-label="Lọc dáng" ref={row}>
         {/* Đang chọn số người nào thì chỉ hiện nút đó. Chạm lần nữa thì bỏ chọn và hiện cả ba */}
         {PEOPLE.filter((n) => !filter.people || filter.people === n).map((n) => chip(PEOPLE_NAME[n], filter.people === n, { people: filter.people === n ? undefined : n }))}
         {PROPS.map((p) => chip(PROP_NAME[p], filter.prop === p, { prop: filter.prop === p ? undefined : p }))}
-        {chip('Yêu thích', !!filter.favorite, { favorite: !filter.favorite })}
+        {/* Nút 1 người chọn sẵn từ đầu, đừng để nó giấu dáng nhóm đã thả tim */}
+        {chip('Yêu thích', !!filter.favorite, filter.favorite ? { favorite: false } : { favorite: true, people: filter.people === 1 ? undefined : filter.people })}
       </div>
       {unsaved && <p className="warn">{NOT_SAVED}</p>}
       <ul className="poses" style={{ marginTop: 14 }}>
         {shown.map((p) => (
           <li key={p.id}>
-            <Link to={`/dang/${p.id}`} state={{ fromHere: true }} onClick={onLeave}>
+            <Link to={`/dang/${p.id}`} state={from('Về thư viện dáng')} onClick={onLeave}>
               <PosePicture pose={p} />
               <b>{p.title}</b>
               <span className="small">{FRAMING_TEXT[p.photo.framing]}</span>
@@ -154,6 +176,7 @@ function PoseGrid({ filter, onChange, onLeave, onClear }: PoseGridProps) {
 }
 
 /* ---------- 9 bố cục ---------- */
+const BACK_TO_NINE = 'Về chín bố cục'
 function CompositionGrid() {
   useScroll('bo-cuc')
   return (
@@ -164,7 +187,7 @@ function CompositionGrid() {
           size = isLandscape(spot) ? { width: 640, height: 480 } : { width: 480, height: 640 }
         return (
           <li key={c.id}>
-            <Link to={`/dang?xem=bo-cuc&bai=${c.id}`} state={{ fromHere: true }}>
+            <Link to={`/dang?xem=bo-cuc&bai=${c.id}`} state={from(BACK_TO_NINE)}>
               <span>
                 <Drawing {...size} name={`bo-cuc/${c.id}/sai`} draw={async (ctx, w, h) => drawMistake(ctx, w, h, await openIllustration(scene), spot)} />
                 <Drawing {...size} name={`bo-cuc/${c.id}/dung`} draw={async (ctx, w, h) => drawResult(ctx, w, h, await openIllustration(scene), spot, { marks: true })} />
@@ -178,18 +201,10 @@ function CompositionGrid() {
   )
 }
 function CompositionLesson({ composition }: { composition: Composition }) {
-  const navigate = useNavigate(),
-    { state } = useLocation(),
-    pose = poseById(composition.sample.poseId)!
   useScroll('bai')
   return (
     <main className="screen full" style={{ paddingBottom: 'calc(var(--bottom) + 24px)' }}>
-      <IllustratedShoot
-        pose={pose}
-        at={compositionExample(composition)}
-        onLeave={() => ((state as { fromHere?: boolean } | null)?.fromHere ? navigate(-1) : navigate('/dang?xem=bo-cuc', { replace: true }))}
-        leaveName="Về chín bố cục"
-      />
+      <IllustratedShoot pose={poseById(composition.sample.poseId)!} at={compositionExample(composition)} {...useLeave('/dang?xem=bo-cuc', BACK_TO_NINE)} />
     </main>
   )
 }
