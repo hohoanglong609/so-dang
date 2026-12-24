@@ -7,7 +7,8 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { extname, join } from 'node:path'
 import { expect, type Page } from '@playwright/test'
-import { atStep, button, ready, test } from './scene-page'
+import { KEY, PHOTOS } from './fake-google'
+import { atStep, button, cards, onStage, ready, steps, test } from './scene-page'
 
 const KINDS: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -120,6 +121,65 @@ test.describe('mất mạng', () => {
     await button(page, 'Chọn chỗ').click()
     await ready(page)
     // Chỉ còn câu hỏi "có bản mới chưa" là đi ra mạng
+    expect(missed.filter((name) => name !== 'sw.js')).toEqual([])
+  })
+
+  test('tắt mạng từ đầu: chọn ba ảnh, trong 5 giây có người trên cả ba tấm, chạm sàn đổi chỗ, xem hết hai bài', async ({ page, context, browserName }) => {
+    // Máy của người đã dán khóa. App biết đang mất mạng nên không gọi, và có gọi thì cũng không ra tới Google
+    const calls: string[] = []
+    await context.route(/googleapis\.com/, (r) => (calls.push(r.request().url()), r.abort()))
+    await firstOpen(page)
+    await page.addInitScript((aiKey) => {
+      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
+      localStorage['so-dang.cai-dat'] = JSON.stringify({ aiKey, aiConsentAt: '2026-12-24T00:00:00.000Z' })
+    }, KEY)
+    site = 'mat-mang'
+    await page.reload()
+    await button(page, 'Chụp cảnh mới').click()
+
+    const from = Date.now(),
+      drawn = page.locator('.results canvas[data-ready="1"]')
+    await page.getByLabel('Ảnh của chỗ đó').setInputFiles(PHOTOS)
+    await button(page, 'Gợi ý cho tôi').click()
+    await expect(drawn).toHaveCount(3)
+    const took = Date.now() - from
+    test.info().annotations.push({ type: 'từ lúc chọn ảnh tới lúc đủ ba tấm', description: `${took} ms` })
+    // WebKit trên máy GitHub vẽ không có card đồ họa, giờ đo ở đó không nói gì về iPhone
+    if (browserName === 'chromium') expect(took).toBeLessThan(5000)
+    await expect(cards(page).locator('span')).toHaveText(['Tấm 1', 'Tấm 2', 'Tấm 3'])
+    await expect(page.locator('.news')).toContainText('Đang mất mạng. Đang gợi ý từ thư viện.')
+
+    const x = () =>
+        page.evaluate(
+          () =>
+            new Promise<number>((ok) => {
+              const opening = indexedDB.open('so-dang')
+              opening.onsuccess = () => {
+                const all = opening.result.transaction('scenes').objectStore('scenes').getAll()
+                all.onsuccess = () => (opening.result.close(), ok(all.result[0].shots[0].x))
+              }
+            }),
+        ),
+      before = await x()
+    await page.mouse.click(...(await onStage(page, 0.25, 0.9)))
+    await expect.poll(x).toBeLessThan(before - 0.1)
+
+    for (const [name, step] of [
+      ['Tạo dáng', 'pose'],
+      ['Cách chụp', 'shoot'],
+    ] as const) {
+      await button(page, name).click()
+      await atStep(page, `${step}-0`)
+      const count = await steps(page).count()
+      expect(count).toBeGreaterThanOrEqual(5)
+      for (let i = 1; i < count; i++) {
+        await steps(page).nth(i).click()
+        await atStep(page, `${step}-${i}`)
+      }
+    }
+    await button(page, 'Tôi chụp xong rồi').click()
+    await expect(cards(page).first()).toHaveClass(/shot/)
+    expect(calls).toEqual([])
     expect(missed.filter((name) => name !== 'sw.js')).toEqual([])
   })
 

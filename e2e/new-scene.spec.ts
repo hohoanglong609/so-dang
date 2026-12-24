@@ -154,6 +154,16 @@ test.describe('AI không trả lời được', () => {
     await drawn(page, 3)
   })
 
+  test('bấm Dừng: vào cảnh với gợi ý từ thư viện', async ({ page }) => {
+    await settle(page)
+    const { calls } = await holding(page)
+    await newScene(page)
+    await expect.poll(() => calls.length).toBe(1)
+    await button(page, 'Dừng').click()
+    await expect(news(page)).toContainText(STOPPED)
+    await drawn(page, 3)
+  })
+
   test('quá 90 giây thì thôi chờ', async ({ page }) => {
     await page.clock.install()
     await settle(page, { aiModel: MODELS[0] })
@@ -284,16 +294,6 @@ test('rời màn chờ thì AI vẫn xem, quay lại thấy đúng chỗ đang d
   expect(calls).toHaveLength(1)
 })
 
-test('bấm Dừng: vào cảnh với gợi ý từ thư viện', async ({ page }) => {
-  await settle(page)
-  const { calls } = await holding(page)
-  await newScene(page)
-  await expect.poll(() => calls.length).toBe(1)
-  await button(page, 'Dừng').click()
-  await expect(news(page)).toContainText(STOPPED)
-  await drawn(page, 3)
-})
-
 test('không đồng ý gửi ảnh: không gửi gì, vẫn có gợi ý, hỏi lại thì lại xin phép', async ({ page }) => {
   await settle(page, { aiConsentAt: undefined })
   const calls = await google(page, done)
@@ -339,6 +339,16 @@ test('chọn món đồ để dựa: đổi dáng, chỗ đã dời thì giữ',
   await page.reload()
   await expect(button(page, 'Ghế')).toHaveAttribute('aria-pressed', 'true')
   expect(await poses()).toEqual(seated)
+  // Món nằm khuất bên phải, chọn rồi mở lại vẫn phải thấy
+  await button(page, 'Không có gì').click()
+  await expect(button(page, 'Không có gì')).toHaveAttribute('aria-pressed', 'true')
+  await page.reload()
+  await expect
+    .poll(async () => {
+      const { x, width } = (await button(page, 'Không có gì').boundingBox())!
+      return x >= 0 && x + width <= page.viewportSize()!.width
+    })
+    .toBe(true)
 })
 
 test('ô ảnh: giữ thứ tự, đổi, xóa, quá năm tấm, ảnh hỏng, ảnh 0,5x', async ({ page }) => {

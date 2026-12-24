@@ -185,7 +185,7 @@ export function NewSceneScreen() {
         <input className="field" style={{ marginTop: 6 }} value={note} maxLength={200} enterKeyHint="done" onChange={(e) => setNote(e.target.value)} />
       </label>
       <div className="grow" />
-      <div className={consenting ? 'dock solid' : 'dock'}>
+      <div className={consenting || unsaved ? 'dock solid' : 'dock'}>
         {unsaved && <p className="warn">Không lưu được cảnh này. Máy có thể đã hết chỗ trống, xóa bớt rồi bấm lại.</p>}
         {consenting ? (
           <Consent onAnswer={(agreed) => void go(agreed)} />

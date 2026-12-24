@@ -1,5 +1,5 @@
 // Phần chỉ có ở cảnh không có AI, trên màn Chọn chỗ (SPEC mục 7): vì sao không có, hỏi lại, và món đồ để dựa.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { failText } from '../../ai/analyze'
 import { loadSettings } from '../../data/settings'
@@ -76,12 +76,19 @@ export function AiNews({ scene: { id, photos, reason, offer }, onOffer }: NewsPr
 
 /** Dưới dải thẻ */
 export function PropPick({ value, onPick }: { value: Prop | undefined; onPick: (prop: Prop) => void }) {
+  const row = useRef<HTMLDivElement>(null)
+  // Món đang chọn luôn nằm trong tầm mắt. Chỉ cuộn hàng này, không cuộn cả trang
+  useEffect(() => {
+    const el = row.current,
+      chip = el?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (el && chip) el.scrollTo({ left: chip.offsetLeft - (el.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' })
+  }, [value])
   return (
     <>
       <h3 id="de-dua" style={{ marginTop: 10 }}>
         Ở đây có gì để dựa?
       </h3>
-      <div className="chips" role="group" aria-labelledby="de-dua" style={{ marginTop: 4 }}>
+      <div className="chips" role="group" aria-labelledby="de-dua" style={{ marginTop: 4 }} ref={row}>
         {PROPS.map(([id, name]) => (
           <button key={id} aria-pressed={id === value} onClick={() => onPick(id)}>
             {name}
