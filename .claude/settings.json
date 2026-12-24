@@ -39,8 +39,6 @@
       "PowerShell(git worktree *)"
     ],
     "ask": [
-      "Bash(git push *)",
-      "PowerShell(git push *)",
       "Edit(/src/ve/may/**)",
       "Edit(/mau/**)"
     ]
