@@ -14,7 +14,12 @@ const cells = (page: Page) => page.locator('.poses li'),
     await expect(field(page)).toBeFocused()
     await page.keyboard.type(text)
   },
-  scrolled = (page: Page) => page.evaluate(() => Math.round(scrollY))
+  scrolled = (page: Page) => page.evaluate(() => Math.round(scrollY)),
+  /** Mở hẳn trang mới. Đổi mỗi phần sau dấu # thì trang không tải lại, câu kiểm ngay sau đó có thể trúng màn trước */
+  fresh = async (page: Page, path: string) => {
+    await page.goto('about:blank')
+    await page.goto(`/#${path}`)
+  }
 const WALL = 'Tựa tường, một chân co',
   // Vẽ lần lượt cả lưới hình: máy chậm bốn lần thì 18 hình mất 20 giây, quá mức chờ 15 giây của một câu kiểm
   WHOLE_GRID = { timeout: 60_000 }
@@ -273,7 +278,7 @@ test('dáng phải mượn người của dáng khác thì nói rõ, dáng đứ
   await atStep(page, 'shoot-0')
   await expect(told).toBeVisible()
   for (const id of ['dung-tay-dut-tui', 'ngoi-ghe-bat-cheo']) {
-    await page.goto(`/#/dang/${id}?hinh=chup`)
+    await fresh(page, `/dang/${id}?hinh=chup`)
     await atStep(page, 'shoot-0')
     await expect(told).toHaveCount(0)
   }
@@ -282,9 +287,11 @@ test('dáng phải mượn người của dáng khác thì nói rõ, dáng đứ
 test('dáng tựa lan can luôn có câu an toàn, ở cả ba hình', async ({ page }) => {
   await page.goto('/#/dang/gac-tay-lan-can')
   const safety = page.getByText('Không ngồi hay trèo lên lan can, không tì mạnh.')
-  for (const view of ['Xem dáng', 'Tạo dáng', 'Cách chụp']) {
+  await expect(stage(page)).toHaveAttribute('data-angle', /./)
+  await expect(safety).toBeVisible()
+  for (const [view, step] of [['Tạo dáng', 'pose-0'], ['Cách chụp', 'shoot-0']] as const) {
     await button(page, view).click()
-    await expect(stage(page)).toHaveAttribute('data-angle', /./)
+    await atStep(page, step)
     await expect(safety).toBeVisible()
   }
 })
@@ -343,7 +350,7 @@ test('kho dữ liệu trong máy không trả lời: chọn nhanh vẫn ra 3 dá
 })
 
 test.describe('không tải được ảnh minh họa', () => {
-  test.use({ allowed: [/Failed to load resource/] })
+  test.use({ allowed: [/canh-mau|Failed to load resource/] })
   test('nói phải làm gì, bài Tạo dáng vẫn xem được, có mạng lại thì mở lại là được', async ({ page }) => {
     await page.route('**/canh-mau/*.jpg', (r) => r.abort())
     await page.goto('/#/dang/ngoi-ghe-bat-cheo?hinh=chup')
@@ -373,7 +380,7 @@ for (const width of [360, 390, 430])
       '/chon-nhanh?noi=bien&dua=bo-qua',
       '/chon-nhanh?noi=bien&dua=bo-qua&nguoi=1',
     ]) {
-      await page.goto(`/#${path}`)
+      await fresh(page, path)
       await expect(page.locator('main')).toBeVisible()
       if (/bai=|dang\/(hai|gac)/.test(path)) await expect(stage(page)).toHaveAttribute('data-angle', /./)
       const { wide, small } = await page.evaluate(() => ({

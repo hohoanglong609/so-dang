@@ -1177,6 +1177,11 @@ button {
   flex: none;
   margin-right: -9px;
 }
+/* Chữ ngắn như "Hủy" cũng phải đủ rộng để chạm */
+.head .link {
+  min-width: 44px;
+  text-align: right;
+}
 .link.find {
   display: grid;
   place-items: center;
