@@ -24,8 +24,10 @@ interface Props {
 export function IllustratedShoot({ pose, at, between, children, onLeave, leaveName }: Props) {
   const [photo, setPhoto] = useState<OverviewPhoto | null>(null),
     [lost, setLost] = useState(false),
+    // Nơi gọi vẽ lại thì at là một bản mới, nên phải giữ bản lúc mở màn mới biết người dùng đã đổi chỗ đứng hay chưa
+    [first] = useState(at.spot),
     // Đổi Trái, Giữa, Phải chỉ để xem thử, rời màn là về như cũ
-    [spot, setSpot] = useState(at.spot),
+    [spot, setSpot] = useState(first),
     built = useBuilt(spot),
     { onStep, resume } = useLessonPlace(),
     lesson = useMemo(() => (built && photo ? shootLesson(photo, spot) : null), [built, photo, spot])
@@ -56,7 +58,7 @@ export function IllustratedShoot({ pose, at, between, children, onLeave, leaveNa
   return (
     <LessonPlayer
       lesson={lesson}
-      start={spot !== at.spot && column >= 0 ? { step: column, autoPlay: false } : resume(lesson)}
+      start={spot !== first && column >= 0 ? { step: column, autoPlay: false } : resume(lesson)}
       onStep={onStep}
       heading={`Bố cục: ${lesson.title.toLowerCase()}`}
       about={borrowed(at) ? 'Người trong hình làm dáng khác. Chỗ đứng, zoom, cách canh là của dáng này.' : undefined}

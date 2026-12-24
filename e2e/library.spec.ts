@@ -208,6 +208,16 @@ test('chín bố cục: mỗi thẻ một cặp hình, chạm vào chạy bài C
   await expect(cards).toHaveCount(9)
 })
 
+test('vừa mở ô tìm rồi sang chín bố cục: bài vẫn chạy từ bước đầu', async ({ page }) => {
+  await page.goto('/#/dang')
+  await button(page, 'Tìm dáng').click()
+  await expect(field(page)).toBeFocused()
+  await button(page, '9 bố cục').click()
+  await page.locator('.pairs li').filter({ hasText: 'Ngồi ghế, bậc thềm' }).getByRole('link').click()
+  await atStep(page, 'shoot-0')
+  await expect(button(page, 'Tạm dừng')).toBeVisible()
+  await atStep(page, 'shoot-1')
+})
 test('một dáng: kéo ngang thì hình xoay theo ngón tay, vuốt dọc và chạm thì không', async ({ page }) => {
   await page.goto('/#/dang/ngoi-ghe-bat-cheo')
   const angle = async () => Number(await stage(page).getAttribute('data-angle')),
