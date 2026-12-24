@@ -7,7 +7,7 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { extname, join } from 'node:path'
 import { expect, type Page } from '@playwright/test'
-import { KEY, PHOTOS } from './fake-google'
+import { ANSWER, KEY, PHOTOS, spoken } from './fake-google'
 import { atStep, button, cards, onStage, ready, steps, test } from './scene-page'
 
 const KINDS: Record<string, string> = {
@@ -109,6 +109,47 @@ test('thẻ khác đã tải bản mới rồi: thẻ này không tự nạp l�
   await expect(page).toHaveTitle('Sổ Dáng')
   await button(page, 'Tải bản mới').click()
   await expect(page).toHaveTitle('Bản mới')
+})
+
+// Tải bản mới là nạp lại trang, lượt đang hỏi AI sẽ mất
+test('AI đang xem thì chưa mời tải bản mới, xem xong mới mời', async ({ page }) => {
+  // Google giả nằm ngay trong trang: phần giữ file đi vòng qua page.route, còn đường này thì không lời gọi nào ra khỏi máy
+  await page.addInitScript(
+    ([settings, reply]) => {
+      localStorage['so-dang.cai-dat'] ??= settings
+      const real = window.fetch
+      window.fetch = (to, o) => {
+        if (new URL(to instanceof Request ? to.url : to, location.href).origin === location.origin) return real(to, o)
+        document.body.dataset.asked = 'roi'
+        return new Promise((ok) => addEventListener('ai-tra-loi', () => ok(new Response(reply, { headers: { 'content-type': 'application/json' } })), { once: true }))
+      }
+    },
+    [JSON.stringify({ aiKey: KEY, aiConsentAt: '2026-12-24T00:00:00.000Z' }), JSON.stringify(spoken(ANSWER))],
+  )
+  await firstOpen(page)
+  await button(page, 'Chụp cảnh mới').click()
+  await page.getByLabel('Ảnh của chỗ đó').setInputFiles(PHOTOS)
+  await button(page, 'Gợi ý cho tôi').click()
+  await expect(page.locator('body')).toHaveAttribute('data-asked', 'roi')
+  // Canh suốt lúc AI đang xem: nút ló ra một thoáng cũng là hỏng
+  await page.evaluate(() =>
+    new MutationObserver(() => {
+      const text = document.body.innerText
+      if (text.includes('Tải bản mới') && text.includes('AI đang xem')) document.body.dataset.offered = 'som'
+    }).observe(document.body, { childList: true, subtree: true }),
+  )
+  site = 'moi'
+  await page.goBack()
+  await expect(page.getByRole('link', { name: /AI đang xem 3 tấm/ })).toBeVisible()
+  // Bản mới đã tải về, đang nằm chờ
+  await page.waitForFunction(() => navigator.serviceWorker.getRegistration().then((app) => !!app?.waiting))
+  await page.evaluate(() => dispatchEvent(new Event('ai-tra-loi')))
+  await expect(page.getByRole('link', { name: /Đã chụp 0 trong 5 chỗ/ })).toBeVisible()
+  await expect(button(page, 'Tải bản mới')).toBeVisible()
+  await expect(page.locator('body')).not.toHaveAttribute('data-offered')
+  await button(page, 'Tải bản mới').click()
+  await expect(page).toHaveTitle('Bản mới')
+  await expect(page.getByRole('link', { name: /Đã chụp 0 trong 5 chỗ/ })).toBeVisible()
 })
 
 test('đang xem bài thì không chen vào, về màn đầu mới mời tải', async ({ page }) => {

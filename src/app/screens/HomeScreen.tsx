@@ -32,7 +32,8 @@ export function HomeScreen({ takeNew }: { takeNew: (() => void) | null }) {
   return (
     <main className="screen">
       <h1>Cảnh</h1>
-      {takeNew && (
+      {/* Tải bản mới là nạp lại trang, lượt đang hỏi AI sẽ mất: đợi xem xong mới mời */}
+      {takeNew && !asking.size && (
         <button className="btn" style={{ marginTop: 12 }} onClick={takeNew}>
           Tải bản mới
         </button>

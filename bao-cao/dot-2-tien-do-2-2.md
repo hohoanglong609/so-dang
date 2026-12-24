@@ -35,7 +35,7 @@ Bài soát tìm ra 7 lỗi, sửa xong lỗi nào thì commit và đẩy lỗi �
 - [x] 4. Máy đầy lúc nâng từ bản cũ thì trang Cảnh không hiện danh sách. Giờ không cất được dòng phụ hay ảnh thu nhỏ thì vẫn dùng thứ vừa tính (`addCard`, `addThumb` trong `db.ts`).
 - [x] 5. Máy đầy lúc cất câu trả lời AI thì mất câu trả lời, làm lại tốn thêm lượt. Giờ câu đó được giữ trong bộ nhớ (`unwritten` trong `analyze-scene.ts`), "Làm lại" và "Hỏi AI lại" chỉ cất lại, không gọi AI. Trong lúc chưa cất được thì màn cảnh hiện câu đỏ.
 - [x] 6. Xóa khóa lúc AI đang xem mà app vẫn gửi ảnh cho các model sau. Giờ Cài đặt gọi `stopAll` (`asking.ts`): dừng mọi lượt, gạch hết tên chờ hỏi lại. Lượt tự hỏi lại thì luôn đọc khóa đang có, không dùng khóa cũ.
-- [ ] 7. "Tải bản mới" ở trang Cảnh lúc AI đang xem (`HomeScreen.tsx`).
+- [x] 7. "Tải bản mới" ở trang Cảnh lúc AI đang xem làm mất lượt đang hỏi. Giờ AI xem xong thì nút mới hiện (`HomeScreen.tsx`).
 - [ ] Bài thử thêm: AI báo hết lượt xong thì không hỏi thêm vòng nào; chỗ bù không trùng dáng AI đã chọn; "Gợi ý cho tôi" tắt khi còn đọc ảnh; ảnh thu nhỏ được truyền cho trang Cảnh.
 - [ ] Ghi vào báo cáo những chỗ biết mà không sửa, vào `TASKS.md` việc ảnh của cảnh đã xóa, và ghi chú cho phiếu 2-4 về kho bị iPhone ngắt.
 - [ ] Bấm tay lỗi 1 và 2 trên bản đóng gói, tốc độ thật và chậm 4 lần, mỗi mức ít nhất 8 lần.

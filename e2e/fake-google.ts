@@ -20,8 +20,8 @@ export const google = async (page: Page, reply: (r: Route, n: number) => Promise
 }
 export const json = (r: Route, status: number, body: unknown) => r.fulfill({ status, headers: CORS, contentType: 'application/json', body: JSON.stringify(body) })
 /** Model trả lời xong, nội dung là text */
-export const says = (r: Route, text: string) =>
-  json(r, 200, { id: 'i', object: 'interaction', status: 'completed', model: 'gemini-4-hydrogen', created: '2026-12-23T00:00:00Z', updated: '2026-12-23T00:00:00Z', steps: [{ type: 'model_output', content: [{ type: 'text', text }] }] })
+export const spoken = (text: string) => ({ id: 'i', object: 'interaction', status: 'completed', model: 'gemini-4-hydrogen', created: '2026-12-23T00:00:00Z', updated: '2026-12-23T00:00:00Z', steps: [{ type: 'model_output', content: [{ type: 'text', text }] }] })
+export const says = (r: Route, text: string) => json(r, 200, spoken(text))
 export const done = (r: Route) => says(r, ANSWER)
 export const quota = (r: Route) => json(r, 429, { error: { code: 'rate_limit_exceeded', message: 'Resource has been exhausted' } })
 export const badKey = (r: Route) => json(r, 400, { error: { code: 'invalid_request', message: `API key not valid: ${encodeURIComponent(KEY)}` } })
