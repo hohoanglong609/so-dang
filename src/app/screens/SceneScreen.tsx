@@ -53,6 +53,11 @@ const rememberDrag = () => {
 }
 /** Nằm ngay trong khung ảnh đang trống, vừa mở là thấy. Khung của Tạo dáng là người mẫu chứ không phải tấm ảnh, nên ở đó câu này nằm dưới bài */
 const PHOTO_LOST = 'Không mở được tấm ảnh này.\nChọn chỗ ở tấm khác.'
+/** Màn hình chỉ nói là chưa lưu được, còn vì sao thì nằm ở sổ lỗi */
+const noteUnsaved = (e: unknown): never => {
+  recordThrown(e, 'Lưu cảnh')
+  throw e
+}
 /** Phông chữ trên canvas phải có trước lần vẽ đầu tiên. Quá lâu thì vẽ bằng phông của máy */
 const fonts = () =>
   Promise.race([
@@ -177,15 +182,7 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
   const leave = () => navigate('/')
 
   /* ---------- Sửa chỗ đang chọn, lưu ngay ---------- */
-  const [store] = useState(() => saveQueue<() => Promise<void>>(
-      (_, write) =>
-        write().catch((e) => {
-          recordThrown(e, 'Lưu cảnh')
-          throw e
-        }),
-      setUnsaved,
-    ),
-  )
+  const [store] = useState(() => saveQueue<() => Promise<void>>((_, write) => write().catch(noteUnsaved), setUnsaved))
   const save = (spot: Spot, more: Partial<SceneShot> = {}): SceneShot => {
     const next: SceneShot = { ...shot, ...spot, ...more },
       { id, ...patch } = next

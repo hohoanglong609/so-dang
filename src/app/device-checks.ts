@@ -63,16 +63,20 @@ export async function opensOffline(patience = 30_000): Promise<'yes' | 'loading'
   // Mở qua http trong nhà, hoặc trong Zalo, Facebook thì không có phần này
   if (!('serviceWorker' in navigator) || typeof caches === 'undefined') return 'no'
   const { serviceWorker } = navigator
-  // Trang nạp xong mới gắn phần giữ file, vào màn này nhanh quá thì có khi chưa kịp
-  if (!(await serviceWorker.getRegistration())) await sleep(2000)
-  if (!(await serviceWorker.getRegistration())) return 'no'
-  if (!(await Promise.race([serviceWorker.ready, sleep(patience)]))) return 'loading'
-  const own = [...document.querySelectorAll<HTMLScriptElement | HTMLLinkElement>('script[src], link[rel="stylesheet"]')]
-      .map((e) => ('src' in e && e.src) || (e as HTMLLinkElement).href)
-      .filter((url) => new URL(url).origin === location.origin),
-    files = [...['index.html', 'canh-mau/pho-1.jpg'].map((f) => new URL(f, document.baseURI).href), ...own],
-    kept = await Promise.all(files.map((f) => caches.match(f, { ignoreSearch: true })))
-  return kept.every(Boolean) ? 'yes' : 'no'
+  try {
+    // Trang nạp xong mới gắn phần giữ file, vào màn này nhanh quá thì có khi chưa kịp
+    if (!(await serviceWorker.getRegistration())) await sleep(2000)
+    if (!(await serviceWorker.getRegistration())) return 'no'
+    if (!(await Promise.race([serviceWorker.ready, sleep(patience)]))) return 'loading'
+    const own = [...document.querySelectorAll<HTMLScriptElement | HTMLLinkElement>('script[src], link[rel="stylesheet"]')]
+        .map((e) => ('src' in e && e.src) || (e as HTMLLinkElement).href)
+        .filter((url) => new URL(url).origin === location.origin),
+      files = [...['index.html', 'canh-mau/pho-1.jpg'].map((f) => new URL(f, document.baseURI).href), ...own],
+      kept = await Promise.all(files.map((f) => caches.match(f, { ignoreSearch: true })))
+    return kept.every(Boolean) ? 'yes' : 'no'
+  } catch {
+    return 'no' // máy chặn chỗ cất của trang này
+  }
 }
 
 /* ---------- Tốc độ ---------- */

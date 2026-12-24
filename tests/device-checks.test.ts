@@ -159,6 +159,14 @@ describe('app mở được khi mất mạng không', () => {
     await vi.advanceTimersByTimeAsync(4000)
     expect(await asked).toBe('no')
   })
+  it('trình duyệt chặn phần giữ file: nói chưa được, không ném lỗi làm dòng kiểm tra quay mãi', async () => {
+    page()
+    const blocked = async () => {
+      throw new DOMException('Bị chặn', 'SecurityError')
+    }
+    vi.stubGlobal('navigator', { serviceWorker: { ready: new Promise(() => {}), getRegistration: blocked } })
+    expect(await opensOffline()).toBe('no')
+  })
 })
 
 describe('camera chạy trong app được bao lâu', () => {

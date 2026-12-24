@@ -205,6 +205,19 @@ test.describe('lỗi trong app', () => {
     await expect(page.locator('.log')).toContainText('2 lần')
     await expect(page.locator('.log')).toContainText('#/canh/mau?cho=1&hinh=canh')
   })
+  test('màn cảnh chỉ nói là chưa lưu được, còn vì sao thì nằm ở sổ lỗi', async ({ page }) => {
+    await open(page)
+    await page.evaluate(() => {
+      IDBObjectStore.prototype.put = () => {
+        throw new DOMException('Ổ đĩa đầy', 'QuotaExceededError')
+      }
+    })
+    await button(page, 'Lật người').click()
+    await expect(page.getByText(UNSAVED)).toBeVisible()
+    await diagnostics(page)
+    await expect(page.locator('.log')).toContainText('Ổ đĩa đầy')
+    await expect(page.locator('.log')).toContainText('Lưu cảnh')
+  })
 })
 
 test('không có chỗ chép của trình duyệt (mở qua http): vẫn chép được', async ({ page }) => {
