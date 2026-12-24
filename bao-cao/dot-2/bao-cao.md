@@ -112,3 +112,86 @@ Ba màn này chưa có mẫu. `ghep/2-1-*.jpg` đặt cạnh mẫu gần nhất:
 - Mở lại app vào thẳng bài học rồi vuốt từ mép trái ngay, chưa chạm gì: đáng ra về trang Cảnh. WebKit có luật riêng cho trang tự thêm đường lùi nên phải thử trên máy thật. Nút lùi trên hình thì luôn có.
 - Một lần hỏi thử khóa thật với Google. Bài thử dùng câu trả lời giả.
 - Cài đặt "Model" mới được nhớ, chưa nơi nào dùng: phần hỏi AI cho cảnh mới làm ở phiếu 2-2.
+
+## Phiếu 2-2: vào cảnh
+
+Phiếu: `viec/2-2.md`. Làm ngày 24/12/2026, trên cloud.
+
+### Đã làm
+
+- Trang Cảnh, `#/`. Nút "Chụp cảnh mới", mười cảnh gần nhất với chấm tròn cho từng chỗ đã chụp. Chưa có cảnh thì có nút "Xem thử với cảnh mẫu". Danh sách chỉ đọc ảnh thu nhỏ, không đọc ảnh gốc.
+- Cảnh mới, `#/canh/moi`. Chọn nhiều ảnh một lượt, tối đa 5 tấm, giữ thứ tự chọn, chạm một tấm để đổi hoặc xóa. Ảnh đọc từng tấm một để máy không hết bộ nhớ, ô đang đọc có vòng quay. Lần đầu gửi ảnh thì hỏi xin phép.
+- Chờ AI, `#/canh/:id/dang-xem`. Viền chạy qua từng tấm, thanh dừng ở 90%. Rời màn thì AI vẫn xem, quay lại thấy đúng chỗ đang dở. "Không chờ" thì vào cảnh ngay.
+- Cảnh không có AI. Dòng trên cùng nói lý do và có "Hỏi AI lại". Dưới dải thẻ là hàng "Ở đây có gì để dựa?", chọn món nào thì dáng đổi theo món đó, chỗ đã dời hoặc đã chỉnh thì giữ.
+- Mất mạng lúc hỏi: có mạng lại, hoặc mở lại app trong 2 giờ, thì tự hỏi lại đúng một lần. AI trả lời muộn thì hỏi "Có gợi ý từ AI, xem không?". Chỗ đã chỉnh và đã chụp thì giữ, chỗ của AI thêm vào sau.
+- Mục "Model" trong Cài đặt giờ có tác dụng với cảnh mới. Các trang thử dời xuống cuối màn Kiểm tra máy.
+- Bài thử mới: `e2e/new-scene.spec.ts` 26 bài, một bài mất mạng từ đầu trên bản đóng gói trong `e2e/new-version.spec.ts`, `tests/analyze-scene.test.ts` 49 bài.
+
+### Soát chéo
+
+Chưa có. Người viết phần này đã tự đọc lại và tự bấm thử. Phiên chính giao một agent khác soát sau khi nhận.
+
+### Đo "trong 5 giây"
+
+Bản đóng gói, Chrome trên máy cloud, đã cắt mạng và tắt luôn máy chủ. Tính từ lúc chọn xong ba ảnh tới lúc có người trên cả ba tấm, có bấm "Gợi ý cho tôi" ở giữa. Mỗi dòng đo ba lượt, tính bằng giây.
+
+| Máy | Ảnh | Thời gian |
+| --- | --- | --- |
+| Bình thường | ba ảnh mẫu | 1,72 / 1,47 / 1,74 |
+| Bình thường | ba ảnh 12 triệu điểm ảnh, tự vẽ | 1,77 / 1,83 / 1,79 |
+| Giả làm máy chậm 4 lần | ba ảnh mẫu | 4,94 / 5,49 / 5,88 |
+| Giả làm máy chậm 4 lần | ba ảnh 12 triệu điểm ảnh | 6,33 / 5,67 / 6,35 |
+| Giả làm máy chậm 6 lần | ba ảnh mẫu | 7,85 / 8,84 / 8,75 |
+
+Máy bình thường thì đạt, chưa tới 2 giây. Máy chậm 4 lần thì từ 4,9 tới 6,4 giây, chậm 6 lần thì gần 9 giây. Gần hết thời gian là dựng ba thân người, mỗi người khoảng 0,25 giây ở máy bình thường và khoảng 1 giây ở máy chậm 4 lần. Phần đó nằm trong `src/ve/may` đang khóa nên không sửa. iPhone của Long chưa đo, đây là việc đáng thử nhất.
+
+### Lỗi tự tìm ra, đã sửa
+
+Lỗi nào cũng có bài thử kèm theo, trừ dòng thứ ba là phần nhìn.
+
+- Chạm đúp "Gợi ý cho tôi" thì AI bị hỏi hai lần.
+- Máy hết chỗ đúng lúc ghi gợi ý của AI thì cảnh lại báo "Đang mất mạng".
+- Câu báo máy hết chỗ ở Cảnh mới in đè lên ô ghi chú.
+- Món đồ đã chọn nằm khuất bên phải khi mở lại cảnh.
+- Đang cuộn xuống dưới mà AI trả lời thì câu hỏi nằm ngoài màn hình, không ai thấy. Giờ câu đó dính ở trên cùng, bấm "Xem" thì trang về đầu.
+
+### Dùng sai thử
+
+Đã thử tay trên bản đóng gói, app không báo lỗi nào trong bảng điều khiển: bấm ba lần liền các nút "Xem", "Không", "Dừng", "Không chờ", "Hỏi AI lại"; bấm bảy món đồ liền nhau; bấm "Không chờ" rồi lùi rồi tới; tắt app hai lần ở màn chờ; rời Cảnh mới lúc đang đọc ảnh; xóa và đổi ô đang đọc; ghi chú 700 chữ cái có ký tự lạ; bốn đường dẫn lạ; có mạng lại lúc đang ở trang Cảnh; hai cảnh hỏi liền nhau; xóa cảnh lúc AI đang xem; máy hết chỗ ở ba lúc khác nhau.
+
+### Chỗ tự quyết
+
+Ghi đủ ở mục "Đợt 2, phiếu 2-2" trong `TASKS.md`. Ba chỗ Long nên biết:
+
+- "Dừng" là thôi hỏi AI. "Không chờ" thì AI vẫn xem, về sau app hỏi có xem không.
+- Chưa dán khóa thì ảnh không đi đâu, app vào thẳng cảnh với gợi ý từ thư viện.
+- Cảnh bốn, năm tấm mà không có AI thì chỉ ba tấm đầu có người, vì SPEC mục 7 chỉ lấy ba dáng.
+
+### So với mẫu
+
+- `ghep/2-2-trang-canh.jpg`, mẫu `02`: giống. Còn thiếu dòng "Không có mạng? Chọn nhanh một dáng" và thẻ "Dáng", phiếu 2-3 thêm vì hai thứ đó dẫn tới màn của phiếu ấy.
+- `ghep/2-2-canh-moi.jpg`, mẫu `03`, và `ghep/2-2-cho-ai.jpg`, mẫu `04`: giống.
+- `ghep/2-2-chon-cho.jpg`, mẫu `05`, cảnh có AI: giống, trừ hai chỗ. Người ở chỗ 4 xoay hướng khác, vì câu trả lời mẫu của AI ghi người nhìn vào máy, còn mẫu dựng từ cảnh mẫu có lật người. Mở cảnh mẫu thì chỗ 4 giống hệt mẫu. Khung vàng rộng hơn chút, có từ trước phiếu này: phần vẽ không đổi trong phiếu, mở cảnh mẫu cũng thấy vậy.
+- `ghep/2-2-khong-co-ai-het-luot.jpg`: cảnh không có AI chưa có mẫu riêng. Dải chữ nằm trên hình nên hình thấp hơn mẫu `05` 20 điểm.
+
+Đã nhìn ở 360 × 780, 390 × 844, 430 × 932 và 390 × 664 (Safari chưa cài app), có chừa thanh trạng thái và vạch dưới. Không màn nào tràn ngang.
+
+### Lệnh đã chạy
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `npm run check` | xanh, 608 test trong 27 file |
+| `npm run e2e` trên máy cloud, Chrome | xanh, 154 trên 154, 5,3 phút |
+| Trọn bộ trên Chrome giả làm iPhone 14 | xanh, 154 trên 154, 5,5 phút |
+| Tìm khóa và email trong `dist/`, trong mã và trong lịch sử của nhánh | không có cái nào mới. Trong báo cáo đợt 1 có sẵn một khóa bịa, ghi rõ là khóa giả |
+
+### Chưa thử được
+
+- iPhone thật: thời gian chờ AI, bộ chọn ảnh của iPhone, ảnh HEIC thật, chế độ máy bay, iPhone tự tắt app lúc đang hỏi. Ở đây ảnh HEIC là file giả mà Chrome không mở được, nên mới thử được phần báo lỗi.
+- Khóa AI thật và câu trả lời thật của Google. Mọi bài dùng câu trả lời giả, không có gì gửi ra ngoài.
+- WebKit. Máy cloud chỉ có Chrome, GitHub sẽ chạy khi có yêu cầu gộp.
+
+### Lỗi đã biết, chưa sửa
+
+- Lỗi "ảnh đã đóng" có từ trước, thuộc phiếu 2-4.
+- Máy hết chỗ lúc lưu một chỗ vừa dời, rồi người dùng chọn món đồ khác làm chỗ đó bị thay: câu "Chưa lưu được" còn nằm đó tới khi mở lại cảnh. Hiếm, không mất gì.
