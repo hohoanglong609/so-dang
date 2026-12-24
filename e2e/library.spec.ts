@@ -1,5 +1,6 @@
 // Thư viện dáng, chín bố cục, một dáng và chọn nhanh: lọc, tìm, xem rồi lùi về, yêu thích, hai bài trên ảnh minh họa.
 import { expect, type Page } from '@playwright/test'
+import { firstOpen, serveBuilt, type BuiltApp } from './built-app'
 import { atStep, button, drag, holdsSwipe, onStage, say, stage, steps, test } from './scene-page'
 
 const cells = (page: Page) => page.locator('.poses li'),
@@ -325,6 +326,14 @@ test('chọn nhanh: ba câu, lùi từng câu, đổi ba dáng khác, xem một 
   await ask('Sổ Dáng')
 })
 
+test('kho dữ liệu trong máy không trả lời: chọn nhanh vẫn ra 3 dáng', async ({ page }) => {
+  await page.addInitScript(() => {
+    IDBFactory.prototype.open = () => new EventTarget() as IDBOpenDBRequest
+  })
+  await page.goto('/#/chon-nhanh?noi=bien&dua=khong&nguoi=1')
+  await expect(page.locator('.picked img')).toHaveCount(3)
+})
+
 for (const width of [360, 390, 430])
   test(`rộng ${width}: không màn nào tràn ngang, nút đủ to để chạm`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
@@ -356,3 +365,67 @@ for (const width of [360, 390, 430])
       expect(small, path).toEqual([])
     }
   })
+
+test.describe('bản đã đóng gói', () => {
+  // Chung một bản build: chạy lần lượt trong một tiến trình
+  test.describe.configure({ mode: 'default' })
+  test.use({ allowed: [/Failed to load resource|network connection was lost|sw\.js/] })
+  let app: BuiltApp
+  test.beforeAll(async () => {
+    app = await serveBuilt()
+  })
+  test.afterAll(() => app?.close())
+  test.beforeEach(() => {
+    app.offline = false
+    app.missed = []
+  })
+
+  test('mất mạng: từ lúc mở app tới lúc thấy 3 dáng dưới 15 giây, rồi xem được trọn bài', async ({ page }) => {
+    await firstOpen(page, app)
+    await page.goto('about:blank')
+    app.offline = true
+    const start = Date.now()
+    await page.goto(app.home)
+    await page.getByRole('link', { name: 'Không có mạng? Chọn nhanh một dáng' }).click()
+    // Tự nhiên nhất khi đứng ngoài trời: biển, không có gì để dựa, hai người
+    for (const name of ['Biển', 'Không có gì', '2 người']) await button(page, name).click()
+    await expect(page.locator('.picked img')).toHaveCount(3)
+    const seconds = (Date.now() - start) / 1000
+    test.info().annotations.push({ type: 'giây tới 3 dáng', description: seconds.toFixed(1) })
+    expect(seconds).toBeLessThan(15)
+
+    await page.locator('.picked a').first().click()
+    await button(page, 'Tạo dáng').click()
+    await atStep(page, 'pose-0')
+    await button(page, 'Cách chụp').click()
+    await atStep(page, 'shoot-0')
+    await page.goto(`${app.home}#/dang?xem=bo-cuc`)
+    await expect(page.locator('.pairs img')).toHaveCount(18)
+    // Chỉ còn câu hỏi "có bản mới chưa" là đi ra mạng
+    expect(app.missed.filter((name) => name !== 'sw.js')).toEqual([])
+  })
+
+  test('hình nhỏ vẽ rồi thì lần sau mở là có ngay, không vẽ lại hình nào', async ({ page }) => {
+    await page.addInitScript(() => {
+      const draw = HTMLCanvasElement.prototype.toBlob
+      Object.assign(window, { drawn: 0 })
+      HTMLCanvasElement.prototype.toBlob = function (...args) {
+        ;(window as unknown as { drawn: number }).drawn++
+        return draw.apply(this, args)
+      }
+    })
+    const drawn = () => page.evaluate(() => (window as unknown as { drawn: number }).drawn),
+      kept = () =>
+        page.evaluate(async () => {
+          const name = (await caches.keys()).find((k) => k.startsWith('so-dang-hinh-'))
+          return name ? (await (await caches.open(name)).keys()).length : 0
+        })
+    await page.goto(`${app.home}#/dang`)
+    await expect(cells(page).locator('img')).toHaveCount(21)
+    expect(await drawn()).toBe(21)
+    await expect.poll(kept).toBe(21)
+    await page.reload()
+    await expect(cells(page).locator('img')).toHaveCount(21)
+    expect(await drawn()).toBe(0)
+  })
+})

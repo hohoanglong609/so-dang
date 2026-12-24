@@ -6,6 +6,7 @@ import type { PoseState } from '../data/types'
 // Quay lại màn cũ thì có sẵn, không chớp một nhịp trống
 let known: PoseState[] | null = null,
   touches = 0
+const ANSWER_WITHIN = 1000 // mili giây
 
 export function usePoseStates() {
   const [states, setStates] = useState(known),
@@ -13,7 +14,10 @@ export function usePoseStates() {
     put = useCallback((all: PoseState[]) => setStates((known = all)), []),
     read = useCallback(async () => {
       const before = touches,
+        // Kho trong máy không trả lời thì coi như chưa có gì: mất mạng, kẹt máy vẫn phải chọn được dáng
+        late = setTimeout(() => known ?? setStates([]), ANSWER_WITHIN),
         all = await poseStates().catch(() => known ?? [])
+      clearTimeout(late)
       // Vừa chạm tim trong lúc đang đọc: bản đọc này đã cũ
       if (touches === before) put(all)
     }, [put]),
