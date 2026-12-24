@@ -499,6 +499,16 @@ button {
   white-space: nowrap;
   pointer-events: none;
 }
+/* Tấm ảnh không mở được thì khung trống, câu báo đứng giữa khung */
+.stage .lost {
+  position: absolute;
+  inset: 50% 32px auto;
+  translate: 0 -50%;
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+  white-space: pre-line;
+}
 .stage + .pick {
   margin: 10px -4px 0;
 }
