@@ -65,6 +65,14 @@ export async function decode(blob: Blob): Promise<Decoded> {
     }
   }
 }
+/** Không kèm phần "data:image/jpeg;base64," đứng trước */
+export async function toBase64(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer())
+  let text = ''
+  // Trải cả tấm ảnh ra làm tham số một lần thì trình duyệt báo quá sâu
+  for (let i = 0; i < bytes.length; i += 32_768) text += String.fromCharCode(...bytes.subarray(i, i + 32_768))
+  return btoa(text)
+}
 export const release = (image: Decoded): void => {
   if ('close' in image) image.close()
 }

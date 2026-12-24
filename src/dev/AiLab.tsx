@@ -9,7 +9,7 @@ import { placeShot, readResult, type AiScene, type AiShot } from '../ai/read-res
 import { groupByPhoto } from '../core/group-shots'
 import { newId } from '../core/id'
 import { createScene, setShots } from '../data/db'
-import { decode, readPhoto, release, shrink, sizeOf, type Decoded, type NewPhoto } from '../data/images'
+import { decode, readPhoto, release, shrink, sizeOf, toBase64, type Decoded, type NewPhoto } from '../data/images'
 import { sampleScene } from '../data/sample-scene'
 import { LAB_KEY, loadSettings } from '../data/settings'
 import { BackButton } from '../ui/BackButton'
@@ -121,13 +121,6 @@ function remember(place: string, value: string, storage: () => Storage): void {
     // Không cất được thì lần sau hỏi lại
   }
 }
-const toBase64 = (blob: Blob) =>
-  new Promise<string>((resolve, reject) => {
-    const r = new FileReader()
-    r.onload = () => resolve(String(r.result).split(',')[1] ?? '')
-    r.onerror = () => reject(r.error)
-    r.readAsDataURL(blob)
-  })
 function download(text: string, name: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' })),
     a = document.createElement('a')
