@@ -48,6 +48,8 @@ const rememberDrag = () => {
     // máy chặn lưu trữ thì lần sau nhắc lại, không sao
   }
 }
+/** Nằm ngay trong khung ảnh đang trống, vừa mở là thấy. Khung của Tạo dáng là người mẫu chứ không phải tấm ảnh, nên ở đó câu này nằm dưới bài */
+const PHOTO_LOST = 'Không mở được tấm ảnh này.\nChọn chỗ ở tấm khác.'
 /** Phông chữ trên canvas phải có trước lần vẽ đầu tiên. Quá lâu thì vẽ bằng phông của máy */
 const fonts = () =>
   Promise.race([
@@ -198,7 +200,7 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
     trouble = (
       <>
         {unsaved && <p className="warn">Chưa lưu được thay đổi vừa rồi. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại.</p>}
-        {photoLost && <p className="warn">Không mở được tấm ảnh này. Chọn chỗ ở tấm khác.</p>}
+        {photoLost && view === 'dang' && <p className="warn">{PHOTO_LOST}</p>}
       </>
     )
   return (
@@ -234,6 +236,7 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
           kind={view}
           shot={shot}
           photo={onStage}
+          lost={photoLost}
           start={sided === shot}
           covered={editing !== null && !photoLost}
           lightKnown={scene.source !== 'quy_tac'}
@@ -304,7 +307,7 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
   return (
     <>
       <Stage onLeave={onLeave}>
-        {photo && (
+        {photo ? (
           <SpotBoard
             photo={photo}
             spots={spots}
@@ -316,6 +319,8 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
             onMove={onMove}
             tapFloor={scene.source === 'quy_tac'}
           />
+        ) : (
+          lost && <p className="lost">{PHOTO_LOST}</p>
         )}
         {photo && hint && <div className="hint">{scene.source === 'quy_tac' ? 'Chạm vào sàn, chỗ muốn người mẫu đứng' : 'Kéo người để đổi chỗ, chạm người để chỉnh dáng'}</div>}
       </Stage>
@@ -380,6 +385,8 @@ interface LessonViewProps {
   kind: 'dang' | 'chup'
   shot: SceneShot
   photo: OverviewPhoto | null
+  /** Không mở được tấm ảnh của chỗ này */
+  lost: boolean
   /** Vào thẳng bước canh cột vì vừa đổi chỗ đặt người trong khung */
   start: boolean
   covered: boolean
@@ -393,7 +400,7 @@ interface LessonViewProps {
   onSide: (side: Side) => void
   onLeave: () => void
 }
-function LessonView({ kind, shot, photo, start, covered, lightKnown, tabs, trouble, link, children, onSide, onLeave }: LessonViewProps) {
+function LessonView({ kind, shot, photo, lost, start, covered, lightKnown, tabs, trouble, link, children, onSide, onLeave }: LessonViewProps) {
   // Dựng người mẫu mất 0,1 đến 0,4 giây: cho hiện nút vừa bấm trước đã rồi mới dựng
   const [built, setBuilt] = useState(() => isBuilt(shot)),
     ready = built && (kind === 'dang' || photo !== null)
@@ -413,7 +420,7 @@ function LessonView({ kind, shot, photo, start, covered, lightKnown, tabs, troub
   if (!lesson)
     return (
       <>
-        <Stage onLeave={onLeave}>{null}</Stage>
+        <Stage onLeave={onLeave}>{lost && kind === 'chup' && <p className="lost">{PHOTO_LOST}</p>}</Stage>
         {tabs}
         {trouble}
       </>

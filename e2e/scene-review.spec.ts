@@ -361,18 +361,59 @@ test('chỗ ghi hỏng từ trước, lúc ghi bù không xóa mất dấu đã 
   expect((await stored(page)).x).toBeCloseTo(before.x + 0.02, 5)
 })
 
-test('tấm ảnh hỏng: hai nút chỉnh mờ đi, bài Tạo dáng vẫn chạy, sang tấm khác thì dùng được', async ({ page }) => {
-  await open(page)
-  await page.evaluate(async () => {
+/** Làm hỏng tấm thứ hai của cảnh mẫu, tấm có chỗ 3 */
+const spoilPhoto = (page: Page) =>
+  page.evaluate(async () => {
     const file = '/src/data/db.ts',
       { db } = await import(/* @vite-ignore */ file),
       scene = await db.scenes.get('mau')
     scene.photos[1].blob = { bytes: new ArrayBuffer(9), type: 'image/jpeg' }
     await db.scenes.put(scene)
   })
+const LOST = 'Không mở được tấm ảnh này. Chọn chỗ ở tấm khác.'
+
+test('tấm ảnh hỏng: câu báo nằm trong khung ảnh, vừa mở là thấy, ở cả ba cỡ máy', async ({ page }) => {
+  await open(page)
+  await spoilPhoto(page)
+  const inFrame = page.locator('.stage').getByText(LOST)
+  for (const [width, height] of [[390, 844], [360, 780], [430, 932]] as const) {
+    await page.setViewportSize({ width, height })
+    for (const hinh of ['canh', 'chup']) {
+      await page.goto('about:blank')
+      await page.goto(`/#/canh/mau?cho=3&hinh=${hinh}`)
+      // Nằm trọn trong màn hình. Tỉ lệ này là thương của hai diện tích tính riêng, nên chừa một phần trăm cho chỗ làm tròn
+      await expect(page.getByText(LOST), `${hinh}, rộng ${width}`).toBeInViewport({ ratio: 0.99 })
+      await expect(inFrame, `${hinh}, rộng ${width}`).toBeVisible()
+    }
+  }
+  // Khung của Tạo dáng là người mẫu, không phải tấm ảnh: câu báo không che lên bài
+  await button(page, 'Tạo dáng').click()
+  await expect(stage(page)).toHaveAttribute('data-step', /^pose-/)
+  await expect(page.getByText(LOST)).toBeVisible()
+  await expect(inFrame).toHaveCount(0)
+  // Tấm ảnh lành đang mở thì khung cũng trống, nhưng chưa có gì để báo
+  await page.addInitScript(() => {
+    const real = window.createImageBitmap.bind(window) as (blob: Blob, how?: ImageBitmapOptions) => Promise<ImageBitmap>,
+      gate = new Promise<void>((letGo) => Object.assign(window, { letGo }))
+    window.createImageBitmap = ((blob: Blob, how?: ImageBitmapOptions) => gate.then(() => real(blob, how))) as typeof createImageBitmap
+  })
+  for (const hinh of ['canh', 'chup']) {
+    await page.goto('about:blank')
+    await page.goto(`/#/canh/mau?cho=1&hinh=${hinh}`)
+    await expect(button(page, 'Tạo dáng')).toBeVisible()
+    await expect(stage(page), hinh).toHaveCount(0)
+    await expect(page.getByText(LOST), hinh).toHaveCount(0)
+    await page.evaluate(() => (window as unknown as { letGo: () => void }).letGo())
+    await expect(stage(page), hinh).toBeVisible()
+  }
+})
+
+test('tấm ảnh hỏng: hai nút chỉnh mờ đi, bài Tạo dáng vẫn chạy, sang tấm khác thì dùng được', async ({ page }) => {
+  await open(page)
+  await spoilPhoto(page)
   await page.goto('about:blank')
   await page.goto('/#/canh/mau?cho=3&hinh=canh&chinh=dang')
-  await expect(page.getByText('Không mở được tấm ảnh này. Chọn chỗ ở tấm khác.')).toBeVisible()
+  await expect(page.getByText(LOST)).toBeVisible()
   await expect(button(page, 'Chỉnh dáng')).toBeDisabled()
   await expect(button(page, 'Chỉnh cách chụp')).toBeDisabled()
   await button(page, 'Tạo dáng').click()

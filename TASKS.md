@@ -24,7 +24,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 
 | Phiếu | Việc | Trạng thái |
 | --- | --- | --- |
-| [2-0](viec/2-0.md) | Chạy thử đường cloud bằng hai lỗi nhỏ | chưa |
+| [2-0](viec/2-0.md) | Chạy thử đường cloud bằng hai lỗi nhỏ | xong |
 | [2-1](viec/2-1.md) | App trên máy: cài lên iPhone, Cài đặt, Kiểm tra máy | chưa |
 | [2-2](viec/2-2.md) | Vào cảnh, chờ AI, đường dự phòng | chưa |
 | [2-3](viec/2-3.md) | Thư viện dáng, chín bố cục, chọn nhanh | chưa |
@@ -66,7 +66,7 @@ Trạng thái: `chưa`, `đang làm`, `chờ kiểm thử`, `chờ soát`, `cầ
 | --- | --- | --- | --- |
 | 0 | Khung dự án, bộ máy vẽ, chỉnh dáng và chỉnh cách chụp trên hình, câu lệnh AI, màn mẫu, test nền | Trang thử chỉnh và trang mẫu trên iPhone | chờ Long thử |
 | [1](viec/dot-1.md) | Dữ liệu, AI và trang chấm, màn cảnh với ba hình | Cảnh mẫu trên iPhone, chấm 10 cảnh thật | chờ Long thử |
-| [2](viec/dot-2.md) | Trọn quy trình, thư viện, cài lên iPhone | Ra ngoài chụp thử | chưa |
+| [2](viec/dot-2.md) | Trọn quy trình, thư viện, cài lên iPhone | Ra ngoài chụp thử | đang làm |
 | [3](viec/dot-3.md) | So với mẫu, dáng của nhóm, sao lưu | Gửi bài cho bạn, nhập dáng mới | chưa |
 | [4](viec/dot-4.md) | Soát toàn bộ | Chụp thử 10 chỗ | chưa |
 
@@ -118,13 +118,20 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Trang chấm: thêm nút "Không chỗ nào đạt", để cảnh hỏng cũng được tính. Kết quả mẫu để riêng, không tính vào mốc.
 - Trang chấm: hỏi lại cùng một bộ ảnh thì vẫn cộng vào điểm, nhưng mốc 10 cảnh đếm theo số bộ ảnh khác nhau.
 
+**Đợt 2, phiếu 2-0**
+
+- Tấm ảnh hỏng: câu báo nằm giữa khung ảnh ở Chọn chỗ và Cách chụp. Ở Tạo dáng khung trên cùng là người mẫu, không phải tấm ảnh, bài vẫn xem được, nên câu vẫn nằm dưới bài như cũ, phải cuộn mới thấy.
+- Phiếu ghi `xong` ngay trong yêu cầu gộp của nó: gộp là bảng trên nhánh chính đổi theo, khỏi mở thêm một yêu cầu gộp chỉ để sửa bảng.
+
 ## Ý để sau
 
+- Cảnh nhiều tấm có một tấm hỏng: từ tấm hỏng quay lại tấm xem trước đó thì có lúc app vẽ một tấm ảnh đã đóng, bảng điều khiển báo lỗi rồi hình tự vẽ lại đúng. Có từ trước phiếu 2-0. Cách gặp lại và nguyên nhân ở `bao-cao/dot-2/bao-cao.md`.
 - AI có trả về lời nhắc và câu tóm tắt cho cả cảnh. SPEC chưa nói hiện ở đâu nên app chưa hiện.
 - `recentScenes` đang đọc hết ảnh của các cảnh và trả về cả cảnh mẫu. Đợt 2 làm trang đầu thì nên quyết có ẩn cảnh mẫu không, và có cần bản đọc nhẹ không.
 
 ## Nhật ký
 
+- 24/12/2026, 10 giờ 03: Claude Code làm phiếu 2-0 trên cloud. Tấm ảnh của cảnh không mở được thì câu báo hiện ngay giữa khung ảnh, vừa mở là thấy (`src/app/screens/SceneScreen.tsx`, `src/ui/app.css`), kèm một bài thử đỏ trên mã cũ. Sửa câu ghi chú sai trong `src/ui/late-fonts.ts`, không đổi mã. `npm run check` xanh 456 test, `npm run e2e` xanh 96 trên 96 trên Chrome và WebKit. Chưa thử: iPhone thật. Báo cáo ở `bao-cao/dot-2/bao-cao.md`.
 - 24/12/2026, 2 giờ 45: khung chat thử trang web sau khi đăng bản mới thì app đã mở một lần cứ giữ bản cũ, tắt hẳn mới đổi. Thêm nút "Tải bản mới" ở màn đầu (`src/app/new-version.ts`), bốn bài thử trên bản build và một bài mất mạng (`e2e/new-version.spec.ts`). GitHub bấm thử trong máy có sẵn trình duyệt, một lượt kiểm còn chừng 8 phút, trước có lượt 31 phút.
 - 24/12/2026, 1 giờ: Long duyệt hình góc máy và chiều sâu, khung chat đưa vào app. Bộ máy vẽ: sáu cách tạo chiều sâu, góc máy thấp, nắng gắt có bóng đổ, nền tính lại theo chỗ đặt máy, màn "Chỉnh cách chụp" dùng cùng hình (`src/ve/may/chieu-sau.js`). AI trả thêm `sun`, `depth`, `low` (`src/ai/prompt.ts`, `read-result.ts`). Thêm cảnh mẫu "Phố đèn lồng" bốn tấm, dựng bằng Blender. Trang chấm có nút "Mở cảnh này để chụp theo", trang đầu có mục "Cảnh đã mở". Tiêu cự sửa theo iPhone 14 Pro Max nên khoảng cách trong mọi bài ngắn lại 8%, `mau/bang-bai.json` viết lại theo. SPEC bản 6, phiếu 2-5. Chưa thử: câu hỏi mới với Gemini thật, tốc độ trên iPhone.
 - 24/12/2026, 0 giờ 15: khung chat dựng kho GitHub, bật trang web, thử một phiên cloud. Hai bài thử phông chữ đỏ trên WebKit của Linux vì bài chờ sai cách, đã sửa (yêu cầu gộp số 1), mã app không đổi.
