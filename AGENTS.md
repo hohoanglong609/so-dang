@@ -48,15 +48,16 @@ Vai: Claude trong khung chat viết SPEC và phiếu rồi soát kết quả. Cl
 
 **Long nhắn ngắn, hiểu thế này:**
 
-- "Làm tiếp": lấy phiếu đầu tiên chưa `xong` trong bảng "Phiếu đang làm" của `TASKS.md`. Phiếu đang dở thì làm từ "Bước tiếp theo" trong file tiến độ, trên nhánh cũ. Mỗi lần "Làm tiếp" một phiếu, xong thì dừng. Long dùng mãi một phiên, giữa hai phiếu gửi `/clear`.
-- "Làm liền": làm hết các phiếu còn lại theo thứ tự trong bảng, phiếu này gộp xong mới sang phiếu kế. Trước mỗi phiếu đọc lại AGENTS, phiếu và file tiến độ như vừa mở phiên mới. Dừng khi gặp việc ở mục 3, khi GitHub đỏ mà sửa hai lần chưa xong, hoặc khi hết phiếu.
+- "Làm tiếp": lấy phiếu đầu tiên trong bảng "Phiếu đang làm" của `TASKS.md` mà có đủ ba điều: chưa `xong` trên nhánh chính; mọi phiếu ở mục "Cần trước" của nó đã gộp; không phiên nào khác đang làm, tức là nhánh của phiếu đó không được đẩy trong 90 phút qua, trừ nhánh của chính phiên này. Phiếu đang dở thì làm từ "Bước tiếp theo" trong file tiến độ, trên nhánh cũ. Mỗi lần "Làm tiếp" một phiếu, xong thì dừng. Không còn phiếu nào làm được thì nói một câu đang đợi phiếu nào rồi dừng. Long dùng mãi một phiên, giữa hai phiếu gửi `/clear`.
+- "Làm liền": làm hết các phiếu còn lại, chọn phiếu như "Làm tiếp", phiếu này gộp xong mới sang phiếu kế. Để phiên chính khỏi đầy ngữ cảnh: mỗi phiếu giao một agent phụ mới làm trọn, một agent phụ khác soát; phiên chính chỉ đọc tóm tắt, mở yêu cầu gộp, đợi GitHub, gộp. Dừng khi gặp việc ở mục 3, khi GitHub đỏ mà sửa hai lần chưa xong, hoặc khi hết phiếu.
 - "Tới đâu rồi?": trả lời tối đa 4 dòng, không làm gì thêm.
 - "Kiểm thử phiếu 2-1": làm theo mục "Kiểm thử" bên dưới trên nhánh của phiếu đó, ghi vào `bao-cao/dot-2/kiem-thu-2-1.md`. Hội thoại này không được là hội thoại đã viết phiếu đó; đã `/clear` thì được.
 - "Đừng gộp": dừng ở yêu cầu gộp, đợi Long.
 
 **Cách làm:**
 
-- Trước khi làm: `git fetch`. Có nhánh `phieu/*` vừa được đẩy trong 45 phút qua mà không phải của phiên này thì phiên khác đang làm: báo Long một dòng rồi dừng.
+- Trước khi làm: `git fetch`. Hai phiên chạy cùng lúc được, mỗi phiên một phiếu. Không sửa file riêng của phiếu mà phiên khác đang làm. File chung (`src/app/App.tsx`, `src/ui/app.css`, `TASKS.md`, báo cáo) thì chỉ thêm phần của mình. Lúc có phiên khác đang chạy thì ghi tiến độ vào file riêng, ví dụ `bao-cao/dot-2-tien-do-2-3.md`.
+- Trước khi gộp: lấy nhánh chính mới nhất về nhánh của mình. Vướng thì giữ cả hai phần, chạy lại bài thử, đợi GitHub xanh lại rồi mới gộp.
 - Nhánh tên `phieu/2-1`, tách từ nhánh chính mới nhất. Xong mỗi việc nhỏ chạy đúng thì commit rồi đẩy ngay. Máy cloud có thể bị thu lại bất cứ lúc nào, phần chưa đẩy là mất.
 - Trước khi hết lượt hoặc trước việc dài: ghi file tiến độ, commit, đẩy.
 - Máy cloud chỉ có Chrome. `npm run e2e` ở đó chạy một trình duyệt. GitHub chạy cả Chrome và WebKit khi có yêu cầu gộp.
