@@ -1,0 +1,34 @@
+# Báo cáo đợt 2: trọn quy trình trên iPhone
+
+Mỗi phiếu một mục. Ảnh màn ở `man/`, 390 × 844, chỉ dùng cảnh mẫu. Ảnh đặt cạnh mẫu ở `ghep/`.
+
+## Phiếu 2-0: chạy thử đường cloud
+
+Phiếu: `viec/2-0.md`. Làm ngày 24/12/2026, trên cloud.
+
+### Đã làm
+
+- Tấm ảnh của cảnh không mở được thì câu "Không mở được tấm ảnh này. Chọn chỗ ở tấm khác." đứng giữa khung ảnh, ở Chọn chỗ và Cách chụp. Đo lúc vừa mở Chọn chỗ ở 390 × 844: trước kia câu nằm từ điểm 856 tới 907, dưới mép màn hình; nay từ 202 tới 253. Ở 360 × 780 và 430 × 932 câu cũng nằm trọn trong khung.
+- Bài thử mới "tấm ảnh hỏng: câu báo nằm trong khung ảnh, vừa mở là thấy, ở cả ba cỡ máy" trong `e2e/scene-review.spec.ts`. Chạy trên mã cũ thì đỏ, trên mã mới thì xanh.
+- Câu ghi chú trong `src/ui/late-fonts.ts` nay ghi đúng: phông hỏng một lần thì gọi lại vẫn nhận lỗi cũ, tải lại trang mới hết. Mã giữ nguyên. Đã thử bằng chính `loadFonts` trên Chrome 159: có mạng lại rồi gọi thêm hai lần vẫn lỗi, không hỏi mạng lần nào; tải lại trang thì được.
+
+### Soát chéo
+
+DỞ: một agent khác đang đọc lại mã và bấm thử.
+
+### So với mẫu
+
+Chưa có mẫu cho lúc ảnh hỏng, nên `ghep/2-0-anh-hong.jpg` đặt cạnh mẫu `05-chon-cho.jpg`. Ba nút chuyển hình, dải thẻ, hai nút chỉnh, tên dáng nằm đúng chỗ như mẫu. Khung ảnh nền tối, chữ trắng, cùng màu với nền chữ của dòng nhắc trong mẫu. Hai thẻ thuộc tấm hỏng để trống và hai nút chỉnh mờ đi, như ở đợt 1.
+
+### Lệnh đã chạy
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `npm run check` | xanh, 456 test trong 17 file |
+| `npm run e2e`, Chrome 159 | xanh, 96 trên 96. Chia ba phần chạy cùng lúc, 4,1 phút |
+| Đi từ trang đầu, bấm "Xem thử với cảnh mẫu", để hai bài tự chạy hết | tới bước cuối cả hai bài, "Tôi chụp xong rồi" đưa về Chọn chỗ và có dấu đã chụp, bảng điều khiển không có lỗi |
+| WebKit | máy cloud không có, GitHub chạy ở yêu cầu gộp |
+
+### Chưa thử được
+
+iPhone thật.
