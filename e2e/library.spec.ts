@@ -32,9 +32,10 @@ async function doubleTap(page: Page, wait: number, arrange: () => Promise<readon
   })
   await expect(async () => {
     const [x, y] = await arrange()
-    await page.touchscreen.tap(x, y)
+    // Không đợi app xử lý xong cú đầu: ngón tay thật không đợi, và máy chậm thì đợi là quá 0,4 giây
+    const first = page.touchscreen.tap(x, y)
     await page.waitForTimeout(wait)
-    await page.touchscreen.tap(x, y)
+    await Promise.all([first, page.touchscreen.tap(x, y)])
     const apart = await page.evaluate(() => {
       const [a, b] = (window as unknown as Taps).taps.slice(-2)
       return b! - a!
@@ -469,10 +470,15 @@ test('chạm đúp một thẻ: màn vừa mở vẫn nguyên như lúc mở, kh
   const like = page.getByRole('button', { name: /^Yêu thích/ }),
     /** Cuộn cho một thẻ nằm ngay dưới chỗ sắp chạm */
     under = (path: string, card: string, [x, y]: readonly [number, number]) => async () => {
-      // Lượt trước hai cú cách nhau quá xa thì cú sau là chạm thật vào tim: bỏ tim đó rồi mới thử lại
-      await fresh(page, '/dang')
-      await expect(like.first()).toBeVisible()
-      for (const on of await page.locator('.heart[aria-pressed=true]').all()) await on.click()
+      // Lượt trước hai cú cách nhau quá xa thì cú sau là chạm thật vào tim: xóa kho trong máy rồi mới thử lại
+      await page.evaluate(async () => {
+        for (const { name } of await indexedDB.databases())
+          await new Promise((done, fail) => {
+            const asked = indexedDB.deleteDatabase(name!)
+            asked.onsuccess = done
+            asked.onerror = fail
+          })
+      })
       await fresh(page, path)
       await expect(page.locator(card).first()).toBeVisible()
       const found = await page.evaluate(
