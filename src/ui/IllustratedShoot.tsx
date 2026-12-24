@@ -52,7 +52,7 @@ export function IllustratedShoot({ pose, at, between, children, onLeave, leaveNa
       lesson={lesson}
       start={spot !== at.spot && column >= 0 ? { step: column, autoPlay: false } : null}
       heading={`Bố cục: ${lesson.title.toLowerCase()}`}
-      about={borrowed(at) ? 'Người trong hình đang làm dáng khác. Chỗ đứng, zoom và cách canh vẫn là của dáng này.' : undefined}
+      about={borrowed(at) ? 'Người trong hình làm dáng khác. Chỗ đứng, zoom, cách canh là của dáng này.' : undefined}
       warnings={warnings}
       between={between}
       onLeave={onLeave}

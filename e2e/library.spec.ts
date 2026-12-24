@@ -260,7 +260,7 @@ test('bài Cách chụp trong thư viện: đổi chỗ đứng, không nói chu
 })
 
 test('dáng phải mượn người của dáng khác thì nói rõ, dáng đứng tự do thì không cần nói', async ({ page }) => {
-  const told = page.getByText('Người trong hình đang làm dáng khác. Chỗ đứng, zoom và cách canh vẫn là của dáng này.')
+  const told = page.getByText('Người trong hình làm dáng khác. Chỗ đứng, zoom, cách canh là của dáng này.')
   await page.goto('/#/dang/tua-tuong-co-chan?hinh=chup')
   await atStep(page, 'shoot-0')
   await expect(told).toBeVisible()
