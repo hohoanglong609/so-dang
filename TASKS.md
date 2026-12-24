@@ -26,7 +26,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | --- | --- | --- |
 | [2-0](viec/2-0.md) | Chạy thử đường cloud bằng hai lỗi nhỏ | xong |
 | [2-1](viec/2-1.md) | App trên máy: cài lên iPhone, Cài đặt, Kiểm tra máy | xong |
-| [2-2](viec/2-2.md) | Vào cảnh, chờ AI, đường dự phòng | chưa |
+| [2-2](viec/2-2.md) | Vào cảnh, chờ AI, đường dự phòng | xong |
 | [2-3](viec/2-3.md) | Thư viện dáng, chín bố cục, chọn nhanh | chưa |
 | [2-5](viec/2-5.md) | Chiều sâu trên màn hình: thư viện, so hai cách, tắt được | chưa |
 | [2-4](viec/2-4.md) | Nối và soát, làm sau cùng | chưa |
@@ -72,12 +72,12 @@ Trạng thái: `chưa`, `đang làm`, `chờ kiểm thử`, `chờ soát`, `cầ
 
 ## Việc của Long
 
-- [ ] **Thử chỉnh ngay trên hình bằng iPhone** (5 phút). Mở trang web, bấm "Thử chỉnh ngay trên hình". Kéo thử tay, gối, bàn chân, đầu, hông; xoay 3D; kéo khung ngắm; kéo người chụp. Chỗ nào giật, khó nắm trúng, hay ra dáng kỳ thì chụp màn hình báo Claude.
+- [ ] **Thử chỉnh ngay trên hình bằng iPhone** (5 phút). Mở app, vào Cài đặt, Kiểm tra máy, kéo xuống cuối, bấm "Thử chỉnh ngay trên hình". Kéo thử tay, gối, bàn chân, đầu, hông; xoay 3D; kéo khung ngắm; kéo người chụp. Chỗ nào giật, khó nắm trúng, hay ra dáng kỳ thì chụp màn hình báo Claude.
 - [ ] **Khóa AI** (cần khi chấm ở đợt 1). Vào aistudio.google.com bằng tài khoản Google cá nhân, mở API Keys, bấm Create API key, chép khóa. Khóa giống mật khẩu: chỉ dán vào ô khóa trong app, không gửi cho agent, không để trong thư mục này. Lộ thì vào chỗ cũ xóa khóa, tạo khóa mới.
 - [ ] **Chụp 10 cảnh** (cần khi chấm ở đợt 1). Mỗi cảnh 3 tấm tổng quát, để 1x, cầm máy thẳng ngang mắt, thấy mặt sàn, không có mặt người. Để ngoài thư mục này vì kho mã sẽ công khai. Muốn thử trước ở nhà thì dùng hai cảnh dựng sẵn trong `mau/anh-thu/`.
 - [x] **Kho GitHub.** Khung chat dựng xong ngày 24/12: https://github.com/hohoanglong609/so-dang (công khai), trang web https://hohoanglong609.github.io/so-dang/. Thư mục `so-dang` trên laptop chưa nối với kho này: chỉ khi nào Long muốn viết mã trên laptop trở lại thì mới làm mục "Nối laptop với GitHub".
 - [x] **Duyệt hình góc máy và chiều sâu.** Long duyệt 23/12, đã vào app.
-- [ ] **Thử góc máy, nắng và chiều sâu trên iPhone.** Mở trang web, bấm nút cùng tên, đi hết 7 chỗ. Rồi vào "Chấm thử AI" với ảnh thật, bấm "Mở cảnh này để chụp theo".
+- [ ] **Thử góc máy, nắng và chiều sâu trên iPhone.** Cũng ở cuối màn Kiểm tra máy, bấm dòng cùng tên, đi hết 7 chỗ. Rồi vào "Chấm thử AI" với ảnh thật, bấm "Mở cảnh này để chụp theo".
 - [ ] **Tên app.** "Sổ Dáng" là tên tạm.
 
 ## Long báo
@@ -138,15 +138,39 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Bấm "Xóa khóa" thì xóa cả khóa đã dán riêng ở trang chấm.
 - Ba màn có vài câu ngắn SPEC và phiếu chưa viết, như "Khóa chỉ nằm trong máy này, dán một lần là nhớ." và việc cần làm dưới mỗi dòng chưa được. Đủ chữ trong ảnh `bao-cao/dot-2/man/2-1-*.jpg`.
 
+**Đợt 2, phiếu 2-2**
+
+- Trang Cảnh chưa có dòng "Không có mạng? Chọn nhanh một dáng" và thẻ "Dáng" như mẫu `02`, vì hai thứ đó dẫn tới màn của phiếu 2-3. Chỗ đặt ghi ở `bao-cao/dot-2-tien-do-2-2.md`, phiếu 2-3 thêm lúc gộp.
+- Các trang thử (cảnh mẫu, góc máy, chấm AI, thử chỉnh, xem từng dáng) dời xuống cuối màn Kiểm tra máy, mục "Trang thử".
+- Màn chờ: "Dừng" là thôi hỏi AI, vào cảnh với gợi ý từ thư viện. "Không chờ" thì AI vẫn xem tiếp. Vuốt lùi về trang Cảnh cũng vậy.
+- "Không gửi" thì không nhớ, lần sau app hỏi lại. "Đồng ý" thì nhớ.
+- Chưa có khóa AI thì không hỏi chuyện gửi ảnh và không qua màn chờ. Dưới nút ghi "Chưa có khóa AI nên ảnh không gửi đi đâu." Khi đó "Hỏi AI lại" mở Cài đặt để dán khóa.
+- Bấm "Hỏi AI lại" thì vẫn đứng ở cảnh đang xem. AI trả lời xong thì hỏi "Có gợi ý từ AI, xem không?", không tự đổi. Câu này chỉ hiện ở Chọn chỗ, dính trên cùng cả khi đang cuộn. Đang xem bài thì không chen vào.
+- App bị che hoặc bị tắt lúc đang hỏi thì tính như mất mạng, vì iPhone cắt mạng của app đang bị che. Mở lại trong 2 giờ thì tự hỏi lại một lần. Bị tắt lần nữa thì dùng thư viện.
+- Bấm "Xem": chỗ đã dời, đã đổi, đã chỉnh hoặc đã chụp đứng trước trong tấm của nó, chỗ của AI nối vào sau. App mở luôn chỗ đầu tiên của AI.
+- Cảnh không có AI có một dải chữ nằm trên hình, nên hình thấp hơn mẫu `05` một chút. Cảnh có AI thì không có dải này.
+- Ảnh không mở được thì báo ngay trong ô của nó. Các tấm khác vẫn gửi được. Tấm hỏng không có số, vì số trên ô phải trùng số tấm mà hai bài sẽ nói.
+- Ghi chú dài tối đa 200 chữ cái.
+- Thêm bảng `cards` trong máy, mỗi cảnh một dòng nhỏ có tên, số chỗ và ảnh thu nhỏ. Trình duyệt không đọc được nửa bản ghi, nên mở danh sách mười cảnh mà không có bảng này là kéo vài chục MB ảnh gốc lên. Bảng dựng lại được từ cảnh, không cần vào file sao lưu.
+- Chọn món đồ rồi chạm sàn, lật, đổi dáng hay chỉnh liền tay: việc sau áp lên dáng mới. Màn hình là bản đúng, máy ghi theo đúng thứ tự bấm. Câu đỏ "Chưa lưu được" chỉ còn khi có thứ thật sự chưa nằm trong máy.
+- AI trả lời mà máy đầy, chưa cất được: app giữ câu trả lời tới khi cất được hoặc tới khi đóng app. "Làm lại" và "Hỏi AI lại" chỉ cất lại, không hỏi AI thêm lượt nào. Vào cảnh trong lúc đó thì thấy câu đỏ.
+- Xóa khóa trong Cài đặt, kể cả xóa trống ô khóa: mọi lượt đang hỏi dừng ngay, không tự hỏi lại.
+- AI đang xem thì trang Cảnh chưa mời "Tải bản mới", vì tải là mất lượt đang hỏi. AI xem xong thì nút hiện.
+- Các câu ngắn SPEC và phiếu chưa viết: "Tối đa 5 tấm, app lấy 5 tấm đầu."; "3 tấm, chưa có gợi ý"; "Không lưu được cảnh này. Máy có thể đã hết chỗ trống, xóa bớt rồi bấm lại."; "Không lưu được gợi ý. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại."; "Không mở được danh sách cảnh. Đóng app rồi mở lại."; và các nút "Đổi tấm 1", "Xóa tấm 1", "Không gửi", "Không", "Xem", "Làm lại".
+
 ## Ý để sau
 
 - Cảnh nhiều tấm có một tấm hỏng: từ tấm hỏng quay lại tấm xem trước đó thì có lúc app vẽ một tấm ảnh đã đóng, bảng điều khiển báo lỗi rồi hình tự vẽ lại đúng. Có từ trước phiếu 2-0. Cách gặp lại và nguyên nhân ở `bao-cao/dot-2/bao-cao.md`.
 - Xin iPhone giữ dữ liệu của app (`navigator.storage.persist()`), để lúc máy đầy không tự xóa cảnh. SPEC chưa nói nên phiếu 2-1 chưa làm.
 - AI có trả về lời nhắc và câu tóm tắt cho cả cảnh. SPEC chưa nói hiện ở đâu nên app chưa hiện.
-- `recentScenes` đang đọc hết ảnh của các cảnh và trả về cả cảnh mẫu. Đợt 2 làm trang đầu thì nên quyết có ẩn cảnh mẫu không, và có cần bản đọc nhẹ không.
+- Cảnh bốn, năm tấm mà không có AI thì chỉ ba tấm đầu có người, vì SPEC mục 7 chỉ lấy ba dáng. Muốn xem hai tấm sau thì phải đợi AI. Nên có cách tự thêm một chỗ vào tấm đang trống.
+- Cảnh đã xóa vẫn giữ ảnh trong máy, vì SPEC ghi xóa mềm. Chưa nơi nào dọn, nên xóa cảnh không trả lại chỗ trống. Cần Long quyết: giữ bao lâu rồi xóa hẳn.
 
 ## Nhật ký
 
+- 25/12/2026, 0 giờ 18: Claude Code đọc lại toàn bộ thay đổi của phiếu 2-2 sau khi sửa 7 lỗi, chạy lại `npm run check` xanh, rồi mở yêu cầu gộp. Các chỗ biết mà chưa sửa nằm ở cuối phần 2-2 trong `bao-cao/dot-2/bao-cao.md`, chuyển sang phiếu 2-4 khi soát lần cuối.
+- 25/12/2026, 0 giờ 15: Claude Code sửa 7 lỗi mà một agent khác soát ra ở phiếu 2-2. Đáng kể nhất: chọn món đồ rồi chạm sàn liền tay thì người không còn nhảy về chỗ cũ (`src/app/screens/SceneScreen.tsx`, `src/ui/edit/SpotBoard.tsx`); mở app lần đầu rồi mất mạng vẫn dùng được; máy đầy thì không mất câu trả lời của AI, không tốn thêm lượt; xóa khóa là dừng hẳn mọi lượt đang hỏi. Lỗi nào cũng có bài thử đỏ trước rồi mới sửa. `npm run check` xanh 623 test, `npm run e2e` xanh 172 trên 172 trên Chrome. Chưa thử: iPhone thật, khóa AI thật, WebKit. Bảng lỗi và các chỗ biết mà chưa sửa ở `bao-cao/dot-2/bao-cao.md`.
+- 24/12/2026, 18 giờ 16: Claude Code làm phiếu 2-2 trên cloud. Bốn phần mới: trang Cảnh, Cảnh mới, Chờ AI, cảnh không có AI (`src/app/screens/`, `src/app/analyze-scene.ts`). Chọn ảnh, bấm một nút, AI im thì vẫn có người đứng trên ba tấm. Mất mạng thì tự hỏi lại một lần, AI về muộn thì hỏi có xem không. `npm run check` xanh 608 test, `npm run e2e` xanh 154 trên 154 trên Chrome. Tắt mạng từ đầu thì chưa tới 2 giây có đủ ba người, giả làm máy chậm 4 lần thì 4,9 tới 6,4 giây. Chưa thử: iPhone thật, khóa AI thật, ảnh HEIC thật, WebKit. Báo cáo ở `bao-cao/dot-2/bao-cao.md`.
 - 24/12/2026, 16 giờ 30: Claude Code làm phiếu 2-1 trên cloud. Ba màn mới: Cài đặt, Kiểm tra máy, Cách cài app (`src/app/screens/`). Khóa AI dán một lần là nhớ (`src/data/settings.ts`), sổ 20 lỗi có che khóa (`src/app/errors.ts`), mở lại app trong 2 giờ thì về đúng cảnh, chỗ, hình, bước (`src/app/resume.ts`). Agent khác soát ra một lỗi vừa, năm lỗi nhẹ và một bài thử sẽ đỏ trên WebKit, đã sửa hết, có bài thử kèm theo. Chưa thử trên iPhone thật và chưa hỏi thử bằng khóa thật.
 - 24/12/2026, 11 giờ: khung chat viết lại lịch sử kho để gỡ email thật của Long khỏi chín lần gộp, nội dung mọi lần ghi giữ nguyên. Soát phiếu 2-0: đạt. Lỗi ảnh đã đóng đưa vào phiếu 2-4. Thêm câu "Làm liền" cho hôm Long đi vắng.
 - 24/12/2026, 10 giờ 03: Claude Code làm phiếu 2-0 trên cloud. Tấm ảnh của cảnh không mở được thì câu báo hiện ngay giữa khung ảnh, vừa mở là thấy (`src/app/screens/SceneScreen.tsx`, `src/ui/app.css`), kèm một bài thử đỏ trên mã cũ. Sửa câu ghi chú sai trong `src/ui/late-fonts.ts`, không đổi mã. `npm run check` xanh 456 test, `npm run e2e` xanh 96 trên 96 trên Chrome và WebKit. Chưa thử: iPhone thật. Báo cáo ở `bao-cao/dot-2/bao-cao.md`.

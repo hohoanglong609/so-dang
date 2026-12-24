@@ -358,6 +358,22 @@ test.describe('mở bằng Safari trên iPhone, chưa cài', () => {
     await openIcon(page)
     await expect(page.locator('h1')).toHaveText('Cách cài app')
   })
+  // Nút nằm trong một cột nên từng bị kéo ra hết bề ngang: chạm chỗ trống ở góc phải trên cũng thành lùi
+  test('màn nào có nút lùi thì nút chỉ rộng bằng chữ, vẫn cao đủ ngón tay, chữ vẫn sát lề trái', async ({ page }) => {
+    for (const [path, title] of [
+      ['canh/moi', 'Thêm 3 đến 5 tấm'],
+      ['cai-dat/may', 'Kiểm tra máy'],
+      ['cai-app', 'Cách cài app'],
+      ['thu/ai', 'Chấm thử AI'],
+    ] as const) {
+      await page.goto(`/#/${path}`)
+      await expect(page.locator('h1')).toHaveText(title)
+      const { x, width, height } = (await page.locator('.back').boundingBox())!
+      expect(x, path).toBe(8)
+      expect(width, path).toBeLessThan(110)
+      expect(height, path).toBeGreaterThanOrEqual(44)
+    }
+  })
   test('nói đúng đang mở từ Safari và phiên bản iOS', async ({ page }) => {
     await diagnostics(page)
     await expect(page.locator('.facts')).toContainText('Safari')

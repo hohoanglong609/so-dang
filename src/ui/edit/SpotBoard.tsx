@@ -8,11 +8,14 @@ import { hold } from './stage-loop'
 
 const SLOP = 6, // đi quá chừng này điểm ảnh mới tính là kéo
   FINGER = 12, // chạm cách thân người chừng này vẫn là chạm người
-  FAR_FLOOR = 0.12 // sàn tính từ chừng này dưới đường chân trời, tức cách máy khoảng 9 mét trở vào
+  FAR_FLOOR = 0.12, // sàn tính từ chừng này dưới đường chân trời, tức cách máy khoảng 9 mét trở vào
+  NO_CLICK = 300 // mili giây kể từ lúc nhấc tay mà chưa có click thì coi như sẽ không có
 /** Các ngón đang đặt trên hình. on: ngón đầu đặt vào người đang chọn, vào khung vàng, vào sàn, hay chỗ khác */
 interface Touch {
   on: 'person' | 'frame' | 'floor' | 'none'
   from: Spot
+  /** Kéo, chụm tới giờ thì người thành ra sao. Chưa nhúc nhích thì chưa có */
+  turn?: (s: Spot) => Spot
   points: Map<number, { x: number; y: number }>
   at: { x: number; y: number }
   gap: number
@@ -37,6 +40,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
   const canvas = useRef<HTMLCanvasElement>(null),
     live = useRef<Spot | null>(null),
     drag = useRef<Touch | null>(null),
+    floor = useRef<{ x: number; y: number } | null>(null), // vừa chạm sàn ở đây, đang đợi click
     frame = useRef(0)
   const paint = useCallback(
     (draft: boolean) => {
@@ -57,7 +61,10 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     [photo, spots, selected, firstNumber],
   )
   useEffect(() => {
-    live.current = null
+    const d = drag.current
+    // Đang kéo mà người bị thay, vì click của món đồ bấm ngay trước đó giờ mới tới: người mới đi tiếp theo tay
+    if (d) d.from = spots[selected]!
+    live.current = d?.turn?.(d.from) ?? null
     let on = true
     const c = canvas.current!,
       size = () => {
@@ -126,6 +133,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
       if (drag.current.points.size > 1) return
       drag.current.points.set(e.pointerId, p)
       drag.current.from = live.current ?? spots[selected]!
+      drag.current.turn = undefined
       drag.current.gap = gap(drag.current.points)
       drag.current.far = 99
       return
@@ -145,13 +153,18 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     d.points.set(e.pointerId, p)
     // Chụm xong thì hai ngón không bao giờ rời hình cùng lúc: ngón còn lại không tính nữa, nếu không người co về cỡ nhỏ nhất
     if (d.gap && d.points.size < 2) return
-    if (d.gap) live.current = scaleSpot(d.from, gap(d.points) / d.gap)
-    else {
+    if (d.gap) {
+      const k = gap(d.points) / d.gap
+      d.turn = (s) => scaleSpot(s, k)
+    } else {
       d.far = Math.max(d.far, Math.hypot(p.x - d.at.x, p.y - d.at.y))
       if (d.on !== 'person' || d.far < SLOP) return
-      const [x0, y0, x1, y1] = visibleArea(photo, r.width / r.height)
-      live.current = moveSpot(photo, d.from, ((p.x - d.at.x) / r.width) * ((x1 - x0) / photo.width), ((p.y - d.at.y) / r.height) * ((y1 - y0) / photo.height))
+      const [x0, y0, x1, y1] = visibleArea(photo, r.width / r.height),
+        dx = ((p.x - d.at.x) / r.width) * ((x1 - x0) / photo.width),
+        dy = ((p.y - d.at.y) / r.height) * ((y1 - y0) / photo.height)
+      d.turn = (s) => moveSpot(photo, s, dx, dy)
     }
+    live.current = d.turn(d.from)
     frame.current ||= requestAnimationFrame(() => {
       frame.current = 0
       paint(true)
@@ -174,6 +187,18 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
       pad = 16 * px
     return x > f.x - pad && x < f.x + f.width + pad && y > f.y - pad && y < f.y + f.height + pad
   }
+  /** Người đang chọn tới đứng ở chỗ vừa chạm */
+  const toFloor = () => {
+      const p = floor.current
+      floor.current = null
+      if (!p) return
+      const { x, y } = inPhoto(p),
+        s = spots[selected]!
+      onMove(moveSpot(photo, s, x / photo.width - s.x, y / photo.height - s.y))
+    },
+    latest = useRef(toFloor)
+  latest.current = toFloor
+  useEffect(() => () => void (floor.current = null), [])
   const up = (e: PointerEvent<HTMLCanvasElement>) => {
     const d = drag.current
     if (!d?.points.delete(e.pointerId)) return
@@ -184,9 +209,10 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     if (live.current) return onMove(live.current)
     if (e.type !== 'pointerup' || d.on === 'none' || d.far >= (d.on === 'frame' ? SLOP * 1.5 : SLOP)) return
     if (d.on === 'floor') {
-      const { x, y } = inPhoto(d.at),
-        s = spots[selected]!
-      return onMove(moveSpot(photo, s, x / photo.width - s.x, y / photo.height - s.y))
+      // Đợi click rồi mới dời. Máy đang bận dựng người thì các cú chạm dồn lại, và click của món đồ bấm trước đó tới sau cả lúc nhấc tay này:
+      // dời ngay là dời người sắp bị thay. Chạm giữ lâu, chạm sát mép màn hình thì không có click
+      floor.current = d.at
+      return void setTimeout(() => latest.current(), NO_CLICK)
     }
     // Khung cận mặt nằm lọt trong vùng kéo của người: chạm trúng thân người mới là chỉnh dáng
     if (d.on === 'frame' || (inFrame(d.at) && !onBody(selected, d.at))) onOpenShot()
@@ -210,6 +236,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={up}
+      onClick={toFloor}
       onKeyDown={key}
     />
   )

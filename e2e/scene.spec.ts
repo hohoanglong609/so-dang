@@ -4,7 +4,7 @@ import { atStep, button, cards, dialog, drag, lesson, onStage, open, places, rea
 
 test('trang đầu mở cảnh mẫu: đủ 5 thẻ, chọn thẻ thì đổi ảnh', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('link', { name: 'Chấm thử AI' })).toBeVisible()
+  await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
   await page.getByRole('link', { name: 'Xem thử với cảnh mẫu' }).click()
   await expect(cards(page)).toHaveCount(5)
   await expect(cards(page).locator('b')).toHaveText(['Toàn thân', 'Cận mặt', 'Nửa người', 'Nửa người', 'Cảnh rộng'])

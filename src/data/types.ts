@@ -1,6 +1,7 @@
 // Khuôn dữ liệu lưu trong máy. Thời gian là chuỗi ISO 8601. id là UUID tạo ở máy.
 // 32 dáng gốc nằm sẵn trong bộ máy vẽ (src/ve), không chép vào cơ sở dữ liệu.
-import type { Figure, People, Place, Pose, Spot } from '../ve'
+import type { FailReason } from '../ai/analyze'
+import type { Figure, People, Place, Pose, Prop, Spot } from '../ve'
 
 export interface ScenePhoto {
   id: string
@@ -18,6 +19,8 @@ export interface SceneShot extends Spot {
   photo: number
   /** Cỡ người AI đặt lệch nhiều so với mặt sàn, nhắc người dùng xem lại */
   doubtful: boolean
+  /** Người dùng đã dời, đổi hoặc chỉnh chỗ này: gợi ý mới không được thay */
+  mine?: boolean
   /** Chụp xong lúc nào */
   doneAt?: string
   resultImageId?: string
@@ -31,11 +34,32 @@ export interface Scene {
   summary?: string
   warning?: string
   source: 'ai' | 'quy_tac' | 'mau'
+  /** Vì sao cảnh này chưa có gợi ý của AI */
+  reason?: FailReason
+  /** Cảnh không có AI: món đồ để dựa người dùng đã chọn */
+  prop?: Prop
+  /** Gợi ý của AI về lúc người dùng đã vào cảnh: nằm chờ, họ chịu xem mới thay các chỗ đang có */
+  offer?: AiOffer
   photos: ScenePhoto[]
   shots: SceneShot[]
   createdAt: string
   updatedAt: string
   deletedAt?: string
+}
+export interface AiOffer extends Pick<Scene, 'title' | 'summary' | 'warning' | 'place'> {
+  horizons: number[]
+  shots: SceneShot[]
+}
+/** Một dòng trong "Cảnh gần đây": đủ để vẽ danh sách mà không phải đọc ảnh gốc của cảnh */
+export interface SceneCard {
+  id: string
+  title: string
+  /** Mấy tấm ảnh, mấy chỗ đứng, chụp xong mấy chỗ */
+  photos: number
+  total: number
+  done: number
+  /** null: không thu nhỏ được */
+  thumb: Blob | null
 }
 /** Dáng người dùng tự thêm: chữ và ảnh của họ, hình 3D mượn của một dáng gốc hoặc do họ tự chỉnh */
 export interface CustomPose extends Pose {

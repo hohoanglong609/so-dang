@@ -112,3 +112,143 @@ Ba màn này chưa có mẫu. `ghep/2-1-*.jpg` đặt cạnh mẫu gần nhất:
 - Mở lại app vào thẳng bài học rồi vuốt từ mép trái ngay, chưa chạm gì: đáng ra về trang Cảnh. WebKit có luật riêng cho trang tự thêm đường lùi nên phải thử trên máy thật. Nút lùi trên hình thì luôn có.
 - Một lần hỏi thử khóa thật với Google. Bài thử dùng câu trả lời giả.
 - Cài đặt "Model" mới được nhớ, chưa nơi nào dùng: phần hỏi AI cho cảnh mới làm ở phiếu 2-2.
+
+## Phiếu 2-2: vào cảnh
+
+Phiếu: `viec/2-2.md`. Làm ngày 24/12/2026, trên cloud.
+
+### Đã làm
+
+- Trang Cảnh, `#/`. Nút "Chụp cảnh mới", mười cảnh gần nhất với chấm tròn cho từng chỗ đã chụp. Chưa có cảnh thì có nút "Xem thử với cảnh mẫu". Danh sách chỉ đọc ảnh thu nhỏ, không đọc ảnh gốc.
+- Cảnh mới, `#/canh/moi`. Chọn nhiều ảnh một lượt, tối đa 5 tấm, giữ thứ tự chọn, chạm một tấm để đổi hoặc xóa. Ảnh đọc từng tấm một để máy không hết bộ nhớ, ô đang đọc có vòng quay. Lần đầu gửi ảnh thì hỏi xin phép.
+- Chờ AI, `#/canh/:id/dang-xem`. Viền chạy qua từng tấm, thanh dừng ở 90%. Rời màn thì AI vẫn xem, quay lại thấy đúng chỗ đang dở. "Không chờ" thì vào cảnh ngay.
+- Cảnh không có AI. Dòng trên cùng nói lý do và có "Hỏi AI lại". Dưới dải thẻ là hàng "Ở đây có gì để dựa?", chọn món nào thì dáng đổi theo món đó, chỗ đã dời hoặc đã chỉnh thì giữ.
+- Mất mạng lúc hỏi: có mạng lại, hoặc mở lại app trong 2 giờ, thì tự hỏi lại đúng một lần. AI trả lời muộn thì hỏi "Có gợi ý từ AI, xem không?". Chỗ đã chỉnh và đã chụp thì giữ, chỗ của AI thêm vào sau.
+- Mục "Model" trong Cài đặt giờ có tác dụng với cảnh mới. Các trang thử dời xuống cuối màn Kiểm tra máy.
+- Bài thử mới: `e2e/new-scene.spec.ts` 40 bài, bốn bài trên bản đóng gói trong `e2e/new-version.spec.ts`, `tests/analyze-scene.test.ts` 60 bài.
+
+### Soát chéo
+
+Một agent khác, không viết phần này, đọc mã và bấm thử bản ở lần ghi `d27b78e`, tìm ra 7 lỗi. Cả 7 đều có thật, đã sửa hết. Lỗi nào cũng viết bài thử trước, thấy đỏ đúng chỗ rồi mới sửa.
+
+| Lỗi | Sửa ở đâu | Bài thử đỏ rồi xanh |
+| --- | --- | --- |
+| 1. Chọn món đồ rồi chạm sàn liền tay thì người nhảy về chỗ cũ, câu đỏ "Chưa lưu được" nằm mãi | `SceneScreen.tsx`, `save-queue.ts`, `withPatch` trong `db.ts`, `SpotBoard.tsx` | 7 bài trong `e2e/new-scene.spec.ts`, 3 bài trong `tests/save-queue.test.ts` |
+| 2. Lần mở app đầu tiên mà mất mạng thì "Không mở được màn này" | `clientsClaim` trong `vite.config.ts` | 1 bài trong `e2e/new-version.spec.ts` |
+| 3. Nút lùi trải hết bề ngang, chạm khoảng trống bên phải chữ "Dừng" cũng là dừng, mất một lượt AI | `.back` trong `app.css` | 1 bài trong `e2e/settings.spec.ts`, 1 bài trong `e2e/new-scene.spec.ts` |
+| 4. Máy đầy lúc nâng từ bản cũ thì trang Cảnh không hiện danh sách | `addCard`, `addThumb` trong `db.ts` | 1 bài trong `tests/data.test.ts` |
+| 5. Máy đầy lúc cất câu trả lời AI thì mất câu đó, "Làm lại" tốn thêm lượt | `analyze-scene.ts`, `NoAi.tsx`, `SceneScreen.tsx` | 4 bài trong `tests/analyze-scene.test.ts`, 2 bài trong `e2e/new-scene.spec.ts` |
+| 6. Xóa khóa lúc AI đang xem mà app vẫn gửi ảnh kèm khóa đã xóa cho các model sau | `stopAll` trong `asking.ts`, `SettingsScreen.tsx`, `analyze-scene.ts` | 2 bài trong `tests/analyze-scene.test.ts`, 1 bài trong `e2e/new-scene.spec.ts` |
+| 7. "Tải bản mới" ở trang Cảnh lúc AI đang xem làm mất lượt đang hỏi | `HomeScreen.tsx` | 1 bài trong `e2e/new-version.spec.ts` |
+
+Báo cáo trước ghi lỗi 1 là "hiếm, không mất gì". Sai: người soát làm máy chậm 4 lần thì gặp 8 trên 8 lượt, và mất đúng chỗ vừa đặt. Giờ màn hình là bản đúng, máy ghi theo đúng thứ tự bấm. Câu đỏ chỉ còn khi có thứ thật sự chưa nằm trong máy, và mất ngay khi ghi được.
+
+Lúc thử lại lỗi 1 bằng sự kiện chạm thật của Chrome thì thấy thêm hai chỗ cùng họ, cũng đã sửa kèm bài thử, trong `src/ui/edit/SpotBoard.tsx`:
+
+- Máy đang bận dựng người thì trình duyệt giao cú chạm sàn trước cú bấm món đồ, dù tay bấm món đồ trước. Người cũ bị dời rồi được giữ lại vì đã dời, thành ra không đổi dáng. Giờ cú chạm sàn đợi đúng lượt của nó.
+- Đang kéo mà người bị thay thì hình vẫn vẽ người cũ, còn trong máy là người mới ở chỗ khác. Giờ người mới đi tiếp theo tay.
+
+### GitHub chạy lần đầu
+
+Lần chạy đầu của yêu cầu gộp số 10 đỏ mỗi trình duyệt một bài, 171 bài kia xanh. Cả hai lộ ra cùng một thiếu sót: nét chữ 500 chỉ được tải khi có màn cần tới nó.
+
+- WebKit: mở app lần đầu rồi mất mạng, vào Cảnh mới thì trang hỏi phông thẳng ra mạng dù app đã cất đủ file. App vẫn chạy, chữ đổi sang phông của máy. Giờ màn đầu hiện xong là app tải luôn đủ bốn nét chữ (`src/main.tsx`, `src/ui/late-fonts.ts`).
+- Chrome: mở lại cảnh đang chọn "Không có gì" thì nút đó nằm ngoài màn. Có hai chuyện. Bài thử tải lại trang khi máy chưa ghi xong lựa chọn, giờ bài đợi ghi xong. Còn lỗi thật của app: phông tới sau lúc cuộn làm hàng nút dài thêm 12 điểm, nút cuối bị cắt một phần. Giờ phông tới thì cuộn lại (`NoAi.tsx`).
+
+Cả hai bài đã đỏ ở máy cloud trước khi sửa. Vì sao WebKit không lấy phông từ phần đã cất thì chưa rõ, ở đây không có WebKit để xem.
+
+Bấm tay lại trên bản đóng gói:
+
+| Lỗi | Cách thử | Bản cũ | Bản mới |
+| --- | --- | --- | --- |
+| 1 | Sự kiện chạm của Chrome, ngay lúc cảnh vừa hiện, các cú chạm cách nhau 80 tới 350 mili giây, tốc độ thật | 48 lượt: 11 lượt có câu đỏ, 18 lượt sai chỗ hoặc sai dáng | 48 lượt, không lượt nào lỗi |
+| 1 | Như trên, máy chậm 4 lần | 40 lượt: 10 lượt sai chỗ hoặc sai dáng | 48 lượt, không lượt nào lỗi |
+| 1 | Như trên, máy chậm 6 lần | chưa đo | 48 lượt, không lượt nào lỗi |
+| 2 | Lần mở đầu tiên, không nạp lại, tắt máy chủ rồi đi tới khi có ba người. Cắt mạng ở trang Cảnh, lúc chọn ảnh xong, lúc AI đang xem, tốc độ thật | 12 lượt, hỏng cả 12 | 24 lượt, được cả 24 |
+| 2 | Như trên, máy chậm 4 lần | chưa đo | 24 lượt, được cả 24 |
+
+Không lượt nào trang tự nạp lại.
+
+Màn có nút lùi đã soát hết: Cảnh mới, màn Chờ, Cách cài app, Kiểm tra máy, Chấm thử AI. Vùng bấm giờ rộng 88 tới 107, cao 44. Chụp đầu màn trước và sau ở 360, 390, 430 rồi so từng điểm ảnh: không lệch điểm nào.
+
+Bốn dòng mã đúng mà trước đó sửa hỏng cũng không bài nào đỏ, giờ có bài canh. Đã cố ý làm hỏng từng dòng và thấy bài đỏ: AI báo hết lượt xong thì không hỏi thêm vòng nào; chỗ bù không trùng dáng AI đã chọn; "Gợi ý cho tôi" tắt khi còn đọc ảnh; ảnh thu nhỏ được truyền để trang Cảnh khỏi đọc ảnh gốc.
+
+### Đo "trong 5 giây"
+
+Bản đóng gói, Chrome trên máy cloud, đã cắt mạng và tắt luôn máy chủ. Tính từ lúc chọn xong ba ảnh tới lúc có người trên cả ba tấm, có bấm "Gợi ý cho tôi" ở giữa. Mỗi ô đo ba lượt, tính bằng giây.
+
+| Máy | Ảnh | Trước khi soát | Sau khi sửa 7 lỗi |
+| --- | --- | --- | --- |
+| Bình thường | ba ảnh mẫu | 1,72 / 1,47 / 1,74 | 1,15 / 1,14 / 1,10 |
+| Bình thường | ba ảnh 12 triệu điểm ảnh, tự vẽ | 1,77 / 1,83 / 1,79 | 1,34 / 1,28 / 1,24 |
+| Giả làm máy chậm 4 lần | ba ảnh mẫu | 4,94 / 5,49 / 5,88 | 3,94 / 4,16 / 3,89 |
+| Giả làm máy chậm 4 lần | ba ảnh 12 triệu điểm ảnh | 6,33 / 5,67 / 6,35 | 4,33 / 4,64 / 4,87 |
+| Giả làm máy chậm 6 lần | ba ảnh mẫu | 7,85 / 8,84 / 8,75 | 6,19 / 5,52 / 5,79 |
+
+Lần đo sau nhanh hơn vì máy cloud lúc đó rảnh hơn, mã không nhanh lên: bản cũ đo lại cùng lúc cũng ra 1,19 giây ở dòng đầu và 6,36 giây ở dòng cuối. Máy bình thường thì đạt, chưa tới 2 giây. Máy chậm 4 lần thì lúc đạt lúc không, từ 3,9 tới 6,4 giây. Máy chậm 6 lần thì không đạt. Gần hết thời gian là dựng ba thân người, mỗi người khoảng 0,25 giây ở máy bình thường và khoảng 1 giây ở máy chậm 4 lần. Phần đó nằm trong `src/ve/may` đang khóa nên không sửa. iPhone của Long chưa đo, đây là việc đáng thử nhất.
+
+### Lỗi tự tìm ra, đã sửa
+
+Lỗi nào cũng có bài thử kèm theo, trừ dòng thứ ba là phần nhìn.
+
+- Chạm đúp "Gợi ý cho tôi" thì AI bị hỏi hai lần.
+- Máy hết chỗ đúng lúc ghi gợi ý của AI thì cảnh lại báo "Đang mất mạng".
+- Câu báo máy hết chỗ ở Cảnh mới in đè lên ô ghi chú.
+- Món đồ đã chọn nằm khuất bên phải khi mở lại cảnh.
+- Đang cuộn xuống dưới mà AI trả lời thì câu hỏi nằm ngoài màn hình, không ai thấy. Giờ câu đó dính ở trên cùng, bấm "Xem" thì trang về đầu.
+
+### Dùng sai thử
+
+Đã thử tay trên bản đóng gói, app không báo lỗi nào trong bảng điều khiển: bấm ba lần liền các nút "Xem", "Không", "Dừng", "Không chờ", "Hỏi AI lại"; bấm bảy món đồ liền nhau; bấm "Không chờ" rồi lùi rồi tới; tắt app hai lần ở màn chờ; rời Cảnh mới lúc đang đọc ảnh; xóa và đổi ô đang đọc; ghi chú 700 chữ cái có ký tự lạ; bốn đường dẫn lạ; có mạng lại lúc đang ở trang Cảnh; hai cảnh hỏi liền nhau; xóa cảnh lúc AI đang xem; máy hết chỗ ở ba lúc khác nhau. Sau khi sửa 7 lỗi đã chạy lại đủ các trò này.
+
+### Chỗ tự quyết
+
+Ghi đủ ở mục "Đợt 2, phiếu 2-2" trong `TASKS.md`. Ba chỗ Long nên biết:
+
+- "Dừng" là thôi hỏi AI. "Không chờ" thì AI vẫn xem, về sau app hỏi có xem không.
+- Chưa dán khóa thì ảnh không đi đâu, app vào thẳng cảnh với gợi ý từ thư viện.
+- Cảnh bốn, năm tấm mà không có AI thì chỉ ba tấm đầu có người, vì SPEC mục 7 chỉ lấy ba dáng.
+
+### So với mẫu
+
+- `ghep/2-2-trang-canh.jpg`, mẫu `02`: giống. Còn thiếu dòng "Không có mạng? Chọn nhanh một dáng" và thẻ "Dáng", phiếu 2-3 thêm vì hai thứ đó dẫn tới màn của phiếu ấy.
+- `ghep/2-2-canh-moi.jpg`, mẫu `03`, và `ghep/2-2-cho-ai.jpg`, mẫu `04`: giống.
+- `ghep/2-2-chon-cho.jpg`, mẫu `05`, cảnh có AI: giống, trừ hai chỗ. Người ở chỗ 4 xoay hướng khác, vì câu trả lời mẫu của AI ghi người nhìn vào máy, còn mẫu dựng từ cảnh mẫu có lật người. Mở cảnh mẫu thì chỗ 4 giống hệt mẫu. Khung vàng rộng hơn chút, có từ trước phiếu này: phần vẽ không đổi trong phiếu, mở cảnh mẫu cũng thấy vậy.
+- `ghep/2-2-khong-co-ai-het-luot.jpg`: cảnh không có AI chưa có mẫu riêng. Dải chữ nằm trên hình nên hình thấp hơn mẫu `05` 20 điểm.
+
+Đã nhìn ở 360 × 780, 390 × 844, 430 × 932 và 390 × 664 (Safari chưa cài app), có chừa thanh trạng thái và vạch dưới. Không màn nào tràn ngang.
+
+### Lệnh đã chạy
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `npm run check` | xanh, 623 test trong 27 file |
+| `npm run e2e` trên máy cloud, Chrome | xanh, 172 trên 172, 6 phút. Chạy lại sau khi sửa hai bài GitHub báo đỏ |
+| Trọn bộ trên Chrome giả làm iPhone 14 | xanh, 172 trên 172, 5,5 phút, trước lần sửa đó. Sau khi sửa chạy lại ba file liên quan: xanh, 69 trên 69 |
+| GitHub, yêu cầu gộp số 10, lần đầu | Chrome 171 trên 172, WebKit 171 trên 172. Xem mục "GitHub chạy lần đầu" |
+| Tìm khóa và email trong `dist/`, trong mã và trong lịch sử của nhánh | không có cái nào mới. Trong báo cáo đợt 1 có sẵn một khóa bịa, ghi rõ là khóa giả |
+
+### Chưa thử được
+
+- iPhone thật: thời gian chờ AI, bộ chọn ảnh của iPhone, ảnh HEIC thật, chế độ máy bay, iPhone tự tắt app lúc đang hỏi. Ở đây ảnh HEIC là file giả mà Chrome không mở được, nên mới thử được phần báo lỗi.
+- Khóa AI thật và câu trả lời thật của Google. Mọi bài dùng câu trả lời giả, không có gì gửi ra ngoài.
+- Bấm tay trên WebKit. Máy cloud chỉ có Chrome, WebKit chỉ chạy bài thử trên GitHub.
+- Lỗi 1 bằng ngón tay trên iPhone. Thứ tự các cú chạm lúc máy bận là đo trên Chrome, Safari có thể khác. Nếu Safari không báo cú chạm sàn thì người dời chậm 0,3 giây, không mất.
+
+### Lỗi đã biết, chưa sửa
+
+- Lỗi "ảnh đã đóng" có từ trước, thuộc phiếu 2-4.
+- Mất mạng mà lượt đang hỏi không báo lỗi, cứ im: đợi hết 40 giây app mới nói. Gặp khi sóng chập chờn, máy vẫn tưởng là có mạng.
+- Lùi khỏi Cảnh mới khi đã chọn ảnh mà chưa bấm gợi ý: mất các ảnh đã chọn, app không hỏi lại.
+- Bấm "Xem" để nhận gợi ý của AI khi đang có chỗ tự chỉnh: số thứ tự các chỗ giữ lại có thể đổi, vì các chỗ xếp lại theo tấm ảnh.
+- Bấm "Không" ở câu "Có gợi ý từ AI, xem không?": bỏ hẳn câu trả lời đó, muốn có lại thì phải hỏi AI thêm một lượt.
+- Bản cũ còn mở ở một thẻ khác lúc bản mới chạy lần đầu: sửa hay xóa cảnh trong thẻ cũ thì danh sách ở bản mới không đổi theo, cảnh vừa xóa vẫn còn tên. Chỉ gặp khi mở app bằng nhiều thẻ Safari. Đã dựng lại được bằng bản đang chạy trên web.
+- Xóa khóa ở một thẻ thì lượt đang hỏi ở thẻ khác chưa dừng, chạy nốt lượt đó mới thôi. Cũng chỉ gặp khi mở nhiều thẻ. Thấy khi đọc mã, chưa thử.
+- Bấm "Không gửi" rồi lùi ngay: trang Cảnh chưa hiện cảnh đó, vào lại trang Cảnh thì có.
+- Cảnh vừa mở lại, bấm món đồ rồi tắt hẳn app ngay: lựa chọn chưa kịp vào máy. Máy còn bận dựng dáng nên ghi xong sau chừng 0,3 giây, máy chậm 4 lần thì 2 đến 3 giây. Bấm lúc cảnh đã mở xong thì dưới 0,1 giây.
+- Chọn một thẻ khác rồi bấm "Lật người" trong khoảng 0,2 giây, đúng lúc cảnh vừa mở và máy còn đang dựng người: người ở thẻ cũ bị lật. Gặp 1 trên 8 lượt, cách nhau 0,35 giây thì không gặp. Có từ phiếu 2-1.
+- Bấm món đồ rồi kéo xong một người trước khi máy kịp xử lý cú bấm, cũng chỉ lúc cảnh vừa mở trên máy chậm: người đó giữ dáng cũ ở chỗ vừa kéo tới, như mọi chỗ đã tự dời. Không mất gì, muốn đổi thì bấm "Đổi dáng".
+
+### Ghi cho phiếu 2-4
+
+iPhone có thể ngắt kho dữ liệu của app khi app nằm nền, báo "Connection to Indexed Database server lost" mà không kèm sự kiện đóng. Thư viện Dexie tự nối lại được hai kiểu ngắt khác, kiểu này thì chưa, nên các lần đọc, ghi sau đó có thể hỏng cho tới khi mở lại app. Người soát nêu ra, máy cloud chưa dựng lại được.

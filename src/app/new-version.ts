@@ -30,7 +30,7 @@ export function useNewVersion(home: boolean) {
   return (
     fresh &&
     (() => {
-      // Lần mở đầu tiên chưa trang nào giữ bản cũ, bản mới tự thay luôn: chỉ cần nạp lại
+      // Thẻ khác đã bấm trước, hoặc không trang nào còn giữ bản cũ: bản mới thay xong rồi, chỉ cần nạp lại
       if (fresh.state === 'activated') return location.reload()
       fresh.addEventListener('statechange', () => fresh.state === 'activated' && location.reload())
       fresh.postMessage({ type: 'SKIP_WAITING' })
