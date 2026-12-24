@@ -341,6 +341,28 @@ test('chọn nhanh: ba câu, lùi từng câu, đổi ba dáng khác, xem một 
   await ask('Sổ Dáng')
 })
 
+test('kho dữ liệu trong máy trả lời chậm mà đã chạm tim: tim cũ vẫn hiện đủ', async ({ page }) => {
+  await page.goto('/#/dang')
+  await heart(page, WALL).click()
+  await expect(heart(page, WALL)).toHaveAttribute('aria-pressed', 'true')
+  // Từ đây mỗi lần đọc trọn kho thì 2 giây sau mới có câu trả lời
+  await page.addInitScript(() => {
+    const getAll = IDBObjectStore.prototype.getAll
+    IDBObjectStore.prototype.getAll = function (...asked) {
+      const request = getAll.apply(this, asked)
+      Object.defineProperty(request, 'onsuccess', { set: (done: (e: Event) => void) => request.addEventListener('success', (e) => setTimeout(done, 2000, e)) })
+      return request
+    }
+  })
+  await page.reload()
+  const other = heart(page, 'Đứng xoay người, một tay đưa lên')
+  await other.click()
+  await expect(heart(page, WALL)).toHaveAttribute('aria-pressed', 'false')
+  await expect(other).toHaveAttribute('aria-pressed', 'true')
+  // Đọc xong thì hiện đủ cả hai
+  await expect(heart(page, WALL)).toHaveAttribute('aria-pressed', 'true')
+  await expect(other).toHaveAttribute('aria-pressed', 'true')
+})
 test('kho dữ liệu trong máy không trả lời: chọn nhanh vẫn ra 3 dáng', async ({ page }) => {
   await page.addInitScript(() => {
     IDBFactory.prototype.open = () => new EventTarget() as IDBOpenDBRequest

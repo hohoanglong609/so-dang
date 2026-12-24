@@ -12,14 +12,15 @@ export function usePoseStates() {
   const [states, setStates] = useState(known),
     [unsaved, setUnsaved] = useState(false),
     put = useCallback((all: PoseState[]) => setStates((known = all)), []),
-    read = useCallback(async () => {
+    read = useCallback(async (): Promise<void> => {
       const before = touches,
         // Kho trong máy không trả lời thì coi như chưa có gì: mất mạng, kẹt máy vẫn phải chọn được dáng
         late = setTimeout(() => known ?? setStates([]), ANSWER_WITHIN),
         all = await poseStates().catch(() => known ?? [])
       clearTimeout(late)
-      // Vừa chạm tim trong lúc đang đọc: bản đọc này đã cũ
+      // Vừa chạm tim trong lúc đang đọc: bản đọc này thiếu cái tim đó, đọc lại
       if (touches === before) put(all)
+      else await read()
     }, [put]),
     liked = useMemo(() => new Set(states?.filter((s) => s.favorite).map((s) => s.poseId)), [states])
   useEffect(() => void read(), [read])
