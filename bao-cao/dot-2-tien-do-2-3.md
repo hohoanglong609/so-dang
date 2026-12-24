@@ -5,17 +5,21 @@ Nhánh `phieu/2-3`, tách từ `663f752` trên nhánh chính. Phiên khác đang
 ## Đã xong
 
 - Đọc phiếu, SPEC mục 4, 7, 10, 12, mẫu `11-dang.jpg` và `06-tao-dang.jpg`.
-- Nền trước khi sửa: `npm run check` xanh.
-- Lọc và tìm dáng: `src/core/filter.ts`, `src/core/names.ts`, 21 test trong `tests/filter.test.ts` (đỏ trước, xanh sau).
+- Phần logic, test đỏ trước rồi mới viết mã: lọc và tìm (`src/core/filter.ts`), chỗ đứng trên ảnh minh họa (`src/core/illustration.ts`), ba câu hỏi và 3 dáng kế (`src/core/quick-pick.ts`), ô nào vẽ trước (`src/core/nearest.ts`), giữ hình đã vẽ (`src/data/drawings.ts`), mở ảnh minh họa (`src/data/illustration-photo.ts`).
+- Ba màn: `LibraryScreen.tsx` (32 dáng, 9 bố cục, bài của từng bố cục), `PoseScreen.tsx` (Xem dáng, Tạo dáng, Cách chụp), `QuickPickScreen.tsx`. Đã nối đường dẫn trong `src/app/App.tsx`.
+- `e2e/library.spec.ts`: 20 bài, có bài mất mạng trên bản đã đóng gói.
 
 ## Đang dở
 
-Chưa có.
+Xem lại màn ở 360 và 430, viết báo cáo.
 
 ## Bước tiếp theo
 
-Chỗ đứng trên ảnh minh họa cho bài Cách chụp khi không có ảnh chỗ thật (SPEC mục 7): `tests/illustration.test.ts` rồi `src/core/illustration.ts`.
+1. Agent khác soát mã và bấm thử theo mục "Đạt khi".
+2. Phiếu 2-1 gộp xong thì lấy nhánh chính về. Chỗ sẽ vướng: `SceneScreen.tsx`, `LessonPlayer.tsx`, `App.tsx`, `app.css`, `TabBar.tsx`. Phải thêm lại nút Dáng vào thanh dưới, và cho ba bài của phiếu này theo cài đặt tự chạy bài.
+3. Mở yêu cầu gộp, đợi GitHub xanh, gộp.
 
 ## Kết quả lệnh gần nhất
 
-- `npm run check`: xanh trên mã chưa sửa.
+- `npm run check`: xanh, 521 test trong 22 file (trước khi thêm vài test sau cùng).
+- `npm run e2e` trên máy cloud, Chrome: xanh, 113 trên 113.
