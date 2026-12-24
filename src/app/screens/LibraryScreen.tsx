@@ -16,6 +16,7 @@ import { TabBar } from '../../ui/TabBar'
 import { from, useLeave } from '../../ui/use-leave'
 import { NOT_SAVED, usePoseStates } from '../../ui/use-pose-states'
 import { useScroll } from '../../ui/use-scroll'
+import { useIllustration } from '../use-illustration'
 import { IllustratedShoot } from './IllustratedShoot'
 
 type Tab = 'dang' | 'bo-cuc'
@@ -26,7 +27,9 @@ const TABS = [
 const PEOPLE: People[] = [1, 2, 3],
   PROPS: Prop[] = ['ghe', 'tuong', 'cua_so', 'cau_thang', 'lan_can'],
   EDGE = 16, // điểm ảnh, lề của màn
-  WRITE_AFTER = 400 // mili giây. Gõ xong một nhịp mới ghi lên đường dẫn: iPhone chặn khi ghi quá 100 lần trong 30 giây
+  WRITE_AFTER = 400, // mili giây. Gõ xong một nhịp mới ghi lên đường dẫn: iPhone chặn khi ghi quá 100 lần trong 30 giây
+  // Số người đang lọc trước lúc mở ô tìm, trước lúc bật Yêu thích. Để ngoài màn: mở một dáng rồi lùi về vẫn trả lại đúng
+  before: Record<'search' | 'favorite', People | undefined> = { search: 1, favorite: 1 }
 
 export function LibraryScreen() {
   const [params, setParams] = useSearchParams(),
@@ -36,14 +39,13 @@ export function LibraryScreen() {
     // Chữ đang gõ trong ô tìm. null: ô tìm đang đóng
     [typed, setTyped] = useState<string | null>(filter.text ?? null),
     input = useRef<HTMLInputElement>(null),
-    // Số người đang lọc lúc mở ô tìm, để Hủy thì trả lại
-    peopleBefore = useRef<People | undefined>(1),
     { key } = useLocation(),
     how = useNavigationType()
   const change = (next: LibraryFilter) => setParams(writeFilter(params, next), { replace: true }),
     settle = () => typed !== null && typed !== (filter.text ?? '') && change({ ...filter, text: typed })
   useEffect(() => {
-    const t = setTimeout(settle, WRITE_AFTER)
+    // Vừa chạm sang màn khác mà màn đó mở chậm thì màn này còn đứng đây một lúc. Ghi lúc đó là kéo người dùng về lại
+    const t = setTimeout(() => /^#\/dang(\?|$)/.test(location.hash) && settle(), WRITE_AFTER)
     return () => clearTimeout(t)
   })
   // Màn này tự đổi đường dẫn thì luôn là REPLACE. Khác đi là vừa bấm nút Dáng ở thanh dưới hay vừa lùi: theo đường dẫn mới
@@ -57,12 +59,12 @@ export function LibraryScreen() {
     flushSync(() => setTyped(''))
     input.current?.focus()
     // Tìm theo tên thì tìm trong cả bộ, đừng để nút "1 người" chọn sẵn giấu mất dáng nhóm
-    peopleBefore.current = filter.people
+    before.search = filter.people
     if (filter.people === 1) change({ ...filter, people: undefined })
   }
   const closeSearch = () => {
     setTyped(null)
-    change({ ...filter, text: undefined, people: filter.people ?? peopleBefore.current })
+    change({ ...filter, text: undefined, people: filter.people ?? before.search })
   }
   const show = (to: Tab) => {
     const next = new URLSearchParams(params)
@@ -131,8 +133,14 @@ function PoseGrid({ filter, onChange, onLeave, onClear }: PoseGridProps) {
   const { states, liked, toggle, unsaved } = usePoseStates(),
     shown = filterPoses(poses, states ?? [], filter),
     row = useRef<HTMLDivElement>(null),
-    chip = (name: string, on: boolean, next: LibraryFilter) => (
-      <button key={name} aria-pressed={on} onClick={() => onChange({ ...filter, ...next })}>
+    // Nút 1 người chọn sẵn từ đầu, đừng để nó giấu dáng nhóm đã thả tim. Tắt Yêu thích thì trả lại
+    favorite = (): LibraryFilter => {
+      if (filter.favorite) return { favorite: false, people: filter.people ?? before.favorite }
+      before.favorite = filter.people
+      return { favorite: true, people: filter.people === 1 ? undefined : filter.people }
+    },
+    chip = (name: string, on: boolean, next: () => LibraryFilter) => (
+      <button key={name} aria-pressed={on} onClick={() => onChange({ ...filter, ...next() })}>
         {name}
       </button>
     )
@@ -145,12 +153,11 @@ function PoseGrid({ filter, onChange, onLeave, onClear }: PoseGridProps) {
     <>
       <div className="chips" style={{ marginTop: 12 }} role="group" aria-label="Lọc dáng" ref={row}>
         {/* Đang chọn số người nào thì chỉ hiện nút đó. Chạm lần nữa thì bỏ chọn và hiện cả ba */}
-        {PEOPLE.filter((n) => !filter.people || filter.people === n).map((n) => chip(PEOPLE_NAME[n], filter.people === n, { people: filter.people === n ? undefined : n }))}
-        {PROPS.map((p) => chip(PROP_NAME[p], filter.prop === p, { prop: filter.prop === p ? undefined : p }))}
-        {/* Nút 1 người chọn sẵn từ đầu, đừng để nó giấu dáng nhóm đã thả tim */}
-        {chip('Yêu thích', !!filter.favorite, filter.favorite ? { favorite: false } : { favorite: true, people: filter.people === 1 ? undefined : filter.people })}
+        {PEOPLE.filter((n) => !filter.people || filter.people === n).map((n) => chip(PEOPLE_NAME[n], filter.people === n, () => ({ people: filter.people === n ? undefined : n })))}
+        {PROPS.map((p) => chip(PROP_NAME[p], filter.prop === p, () => ({ prop: filter.prop === p ? undefined : p })))}
+        {chip('Yêu thích', !!filter.favorite, favorite)}
       </div>
-      {unsaved && <p className="warn">{NOT_SAVED}</p>}
+      {unsaved && <p className="warn afloat">{NOT_SAVED}</p>}
       <ul className="poses" style={{ marginTop: 14 }}>
         {shown.map((p) => (
           <li key={p.id}>
@@ -179,25 +186,33 @@ function PoseGrid({ filter, onChange, onLeave, onClear }: PoseGridProps) {
 const BACK_TO_NINE = 'Về chín bố cục'
 function CompositionGrid() {
   useScroll('bo-cuc')
+  const { open, trouble } = useIllustration()
   return (
-    <ul className="pairs" style={{ marginTop: 14 }}>
-      {compositions.map((c) => {
-        const { scene, spot } = compositionExample(c),
-          // Bố cục nhóm chụp máy ngang thì hình cũng nằm ngang
-          cell = { ...(isLandscape(spot) ? { width: 640, height: 480 } : { width: 480, height: 640 }), ready: () => openIllustration(scene) }
-        return (
-          <li key={c.id}>
-            <Link to={`/dang?xem=bo-cuc&bai=${c.id}`} state={from(BACK_TO_NINE)}>
-              <span>
-                <Drawing {...cell} name={`bo-cuc/${c.id}/sai`} draw={async (ctx, w, h) => drawMistake(ctx, w, h, await openIllustration(scene), spot)} />
-                <Drawing {...cell} name={`bo-cuc/${c.id}/dung`} draw={async (ctx, w, h) => drawResult(ctx, w, h, await openIllustration(scene), spot, { marks: true })} />
-              </span>
-              <b>{c.title}</b>
-            </Link>
-          </li>
-        )
-      })}
-    </ul>
+    <>
+      {trouble && (
+        <p className="warn" style={{ marginTop: 14 }}>
+          {trouble}
+        </p>
+      )}
+      <ul className="pairs" style={{ marginTop: 14 }}>
+        {compositions.map((c) => {
+          const { scene, spot } = compositionExample(c),
+            // Bố cục nhóm chụp máy ngang thì hình cũng nằm ngang
+            cell = { ...(isLandscape(spot) ? { width: 640, height: 480 } : { width: 480, height: 640 }), ready: () => open(scene) }
+          return (
+            <li key={c.id}>
+              <Link to={`/dang?xem=bo-cuc&bai=${c.id}`} state={from(BACK_TO_NINE)}>
+                <span>
+                  <Drawing {...cell} name={`bo-cuc/${c.id}/sai`} draw={async (ctx, w, h) => drawMistake(ctx, w, h, await openIllustration(scene), spot)} />
+                  <Drawing {...cell} name={`bo-cuc/${c.id}/dung`} draw={async (ctx, w, h) => drawResult(ctx, w, h, await openIllustration(scene), spot, { marks: true })} />
+                </span>
+                <b>{c.title}</b>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </>
   )
 }
 function CompositionLesson({ composition }: { composition: Composition }) {

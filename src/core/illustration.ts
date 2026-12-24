@@ -23,6 +23,15 @@ const BORROWED = 'minh-hoa:'
 /** Người trong hình là của dáng khác, không phải dáng đang xem */
 export const borrowed = ({ spot }: Illustration): boolean => spot.poseId.startsWith(BORROWED)
 
+/** Câu dưới tên bài khi người trong hình là của dáng khác: nói rõ thứ gì trong bài vẫn là của dáng đang xem */
+export function borrowedNote(pose: Pose, at: Illustration): string | null {
+  if (!borrowed(at)) return null
+  // Bộ máy lấy độ cao máy theo người trong hình. Hai người ngồi thì mượn hai người đứng, bài thành ra nói "ngang mắt"
+  if (pose.people === 2 && pose.posture === 'ngoi' && pose.photo.framing !== 'can_mat')
+    return 'Người trong hình đang đứng. Dáng này ngồi thì giơ máy cao hơn đầu, chúc xuống một chút.'
+  return 'Người trong hình làm dáng khác. Chỗ đứng, zoom, cách canh là của dáng này.'
+}
+
 /** Dáng đứng tự do thì tự nó đứng ở chỗ của bố cục toàn thân. Dáng cần đồ để dựa thì mượn người và chỗ của bố cục nó thuộc về */
 export function illustrate(pose: Pose): Illustration {
   const itself = placed(pose.id, compositions.find((c) => c.id === 'toan_than')!)
@@ -37,6 +46,8 @@ export function illustrate(pose: Pose): Illustration {
     [looks, shows] = [autoSide(itself.spot), autoSide(there.spot)]
   // Dáng nhìn sang bên kia so với người mẫu mượn: lật lại, để câu "chừa trống phía mặt đang nhìn" chỉ đúng bên
   if (looks !== shows && looks !== 'giua' && shows !== 'giua') there.spot.mirrored = true
+  // Người mẫu mượn nhìn thẳng mà dáng này nhìn sang bên: đặt sẵn cột của dáng này, đừng để bài đưa vào giữa
+  else if (looks !== shows) there.spot.side = looks
   return there
 }
 

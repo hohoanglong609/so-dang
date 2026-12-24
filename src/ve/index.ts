@@ -112,7 +112,8 @@ const toSpot = (s: Spot, o = 0): ChoMay => ({
 
 /* ---------- Bộ dáng ---------- */
 export const poses: readonly Pose[] = THU_VIEN
-export const poseById = (id: string): Pose | undefined => theoId[id]
+/** Mã có thể đến từ đường dẫn gõ tay: "constructor" không phải là một dáng */
+export const poseById = (id: string): Pose | undefined => (Object.hasOwn(theoId, id) ? theoId[id] : undefined)
 /**
  * Thêm một dáng của người dùng. Không có figure thì mượn hình 3D của dáng gốc cùng số người, có thì dùng hình đã chỉnh.
  * Đã vẽ dáng nào rồi thì đừng ghi đè hình của nó, tạo id mới

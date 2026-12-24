@@ -686,6 +686,17 @@ button {
   color: var(--danger);
   font-weight: 600;
 }
+/* Đang cuộn giữa danh sách dài thì câu báo vẫn nằm trước mắt */
+.warn.afloat {
+  position: sticky;
+  z-index: 1;
+  top: calc(var(--top) + 8px);
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgb(43 35 40 / 0.16);
+}
 
 /* ---------- So với mẫu ---------- */
 .compare {

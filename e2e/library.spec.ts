@@ -73,6 +73,29 @@ test('tìm theo tên trong cả bộ: không cần dấu, hoa hay thường, kh�
   await expect(cells(page)).toHaveCount(21)
 })
 
+test('bộ lọc về đúng như trước: Hủy sau khi đã xem một dáng, bật rồi tắt Yêu thích', async ({ page }) => {
+  await page.goto('/#/dang')
+  // Bật rồi tắt Yêu thích
+  await button(page, 'Yêu thích').click()
+  await expect(cells(page)).toHaveCount(0)
+  await button(page, 'Yêu thích').click()
+  await expect(button(page, '1 người')).toHaveAttribute('aria-pressed', 'true')
+  await expect(cells(page)).toHaveCount(21)
+  // Tự bỏ chọn 1 người rồi mới tìm, giữa chừng mở một dáng
+  await button(page, '1 người').click()
+  await expect(cells(page)).toHaveCount(32)
+  await search(page, 'ngoi')
+  await page.getByRole('link', { name: 'Ngồi xổm, chống cằm' }).click()
+  await button(page, 'Về thư viện dáng').click()
+  await button(page, 'Hủy').click()
+  await expect(cells(page)).toHaveCount(32)
+  await expect(button(page, '1 người')).toHaveAttribute('aria-pressed', 'false')
+  // Lần đó không chọn 1 người thì bật rồi tắt Yêu thích cũng không tự chọn
+  await button(page, 'Yêu thích').click()
+  await button(page, 'Yêu thích').click()
+  await expect(cells(page)).toHaveCount(32)
+})
+
 test('đang tìm mà bấm nút Dáng ở thanh dưới thì về thư viện như lúc mới mở', async ({ page }) => {
   await page.goto('/#/dang')
   await search(page, 'ngoi')
@@ -92,6 +115,8 @@ test('đang tìm mà bấm nút Dáng ở thanh dưới thì về thư viện nh
 })
 
 test('mở một dáng rồi lùi về: còn nguyên chữ đang tìm, nút lọc và chỗ đang cuộn', async ({ page }) => {
+  // Chrome tự cuộn về chỗ cũ, che mất phần của app. Tắt đi thì mới biết app có nhớ hay không
+  await page.addInitScript(() => void (history.scrollRestoration = 'manual'))
   await page.goto('/#/dang')
   await search(page, 'ngoi')
   // Chạm ngay khi vừa gõ xong, chưa kịp ghi lên đường dẫn
@@ -122,6 +147,24 @@ test('mở một dáng rồi lùi về: còn nguyên chữ đang tìm, nút lọ
   // Đang lọc theo Lan can thì cuộn lên phải nhìn thấy nút Lan can, dù nó nằm tận cuối dải
   await page.evaluate(() => scrollTo(0, 0))
   await expect(button(page, 'Lan can')).toBeInViewport({ ratio: 1 })
+})
+
+test('vừa gõ xong chạm ngay sang màn khác mà máy mở màn đó chậm: vẫn tới nơi, không bị kéo về danh sách', async ({ page }) => {
+  await page.route(/(Pose|Settings)Screen\.tsx/, async (r) => {
+    await new Promise((done) => setTimeout(done, 1200))
+    await r.continue()
+  })
+  await page.goto('/#/dang')
+  await search(page, 'ngoi')
+  await page.getByRole('link', { name: 'Ngồi xổm, chống cằm' }).click()
+  await page.waitForTimeout(2000)
+  await expect(page.getByRole('heading', { name: 'Ngồi xổm, chống cằm' })).toBeVisible()
+  await button(page, 'Về thư viện dáng').click()
+  await expect(field(page)).toHaveValue('ngoi')
+  await field(page).fill('dung')
+  await page.getByRole('link', { name: 'Cài đặt' }).click()
+  await page.waitForTimeout(2000)
+  await expect(page.getByRole('heading', { name: 'Cài đặt', exact: true })).toBeVisible()
 })
 
 test('hình nhỏ: ô đang nhìn thấy vẽ trước, rồi mới tới các ô khác', async ({ page }) => {
@@ -178,6 +221,21 @@ test('thả tim: không mở dáng, còn nguyên sau khi tải lại, lọc Yêu
   await expect(heart(page, WALL)).toHaveAttribute('aria-pressed', 'false')
   await button(page, 'Về thư viện dáng').click()
   await expect(cells(page)).toHaveCount(1)
+})
+
+test('máy hết chỗ, thả tim ở giữa trang: câu báo hiện ngay trước mắt', async ({ page }) => {
+  await page.goto('/#/dang')
+  await expect(cells(page)).toHaveCount(21)
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException('đầy', 'QuotaExceededError')
+    }
+    scrollTo(0, 1500)
+  })
+  const far = cells(page).nth(13).locator('.heart')
+  await far.click()
+  await expect(page.getByText('Chưa lưu được dáng yêu thích.')).toBeInViewport({ ratio: 1 })
+  await expect(far).toHaveAttribute('aria-pressed', 'false')
 })
 
 test('chín bố cục: mỗi thẻ một cặp hình, chạm vào chạy bài Cách chụp của bố cục đó', async ({ page }) => {
@@ -418,6 +476,12 @@ test('ảnh minh họa tải mãi chưa xong thì hình 32 dáng vẫn hiện', 
   await page.waitForTimeout(500)
   await button(page, '32 dáng').click()
   await expect(cells(page).first().locator('img')).toBeVisible()
+  // Chỗ cần ảnh thì nói đang đợi gì, không để ô trống và khung tối
+  const slow = page.getByText('Ảnh minh họa chưa tải xong.')
+  await button(page, '9 bố cục').click()
+  await expect(slow).toBeVisible()
+  await fresh(page, '/dang?xem=bo-cuc&bai=ngoi')
+  await expect(slow).toBeVisible()
 })
 
 test.describe('không tải được ảnh minh họa', () => {
@@ -434,6 +498,18 @@ test.describe('không tải được ảnh minh họa', () => {
     // Lý do hỏng nằm trong sổ lỗi, để Long chép gửi được
     await fresh(page, '/cai-dat/may')
     await expect(page.locator('.log')).toContainText('Mở ảnh minh họa')
+  })
+  test('chín bố cục nói vì sao ô còn trống, có mạng lại thì mở lại là có hình', async ({ page }) => {
+    test.slow()
+    await page.route('**/canh-mau/*.jpg', (r) => r.abort())
+    await page.goto('/#/dang?xem=bo-cuc')
+    const lost = page.getByText('Không mở được ảnh minh họa. Kiểm tra mạng rồi mở lại.')
+    await expect(lost).toBeVisible()
+    await page.unroute('**/canh-mau/*.jpg')
+    await button(page, '32 dáng').click()
+    await button(page, '9 bố cục').click()
+    await expect(page.locator('.pairs img')).toHaveCount(18, WHOLE_GRID)
+    await expect(lost).toHaveCount(0)
   })
 })
 
@@ -475,6 +551,13 @@ test('iPhone tắt app lúc đang xem trong thư viện: mở lại đúng dáng
   const shown = await page.locator('.picked b').allInnerTexts()
   await closeAndOpen()
   await expect(page.locator('.picked b')).toHaveText(shown)
+})
+
+test('đường dẫn gõ sai: nói không thấy dáng, kể cả khi trùng tên có sẵn của JavaScript', async ({ page }) => {
+  for (const id of ['khong-co', 'constructor', '__proto__', 'toString']) {
+    await fresh(page, `/dang/${id}`)
+    await expect(page.getByText('Không thấy dáng này trong máy.'), id).toBeVisible()
+  }
 })
 
 for (const width of [360, 390, 430])

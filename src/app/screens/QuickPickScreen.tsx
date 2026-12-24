@@ -1,18 +1,17 @@
 // Chọn nhanh: ba câu hỏi rồi ra 3 dáng, không cần ảnh, không cần mạng. SPEC mục 7.
-import { useEffect, useMemo, useRef, type MouseEvent } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { answer, askAgain, readPick, showNext, shownNow, type Question } from '../../core/quick-pick'
 import { FRAMING_TEXT, propOf } from '../../core/scene-text'
 import { poseById, poses } from '../../ve'
 import { BackButton } from '../../ui/BackButton'
 import { PosePicture } from '../../ui/Drawing'
+import { screenChanged } from '../../ui/edit/second-tap'
 import { from, useLeave } from '../../ui/use-leave'
 import { usePoseStates } from '../../ui/use-pose-states'
 import { useScroll } from '../../ui/use-scroll'
 
-const EARLIER = 'Câu trước',
-  // Chạm đúp: hai cú cách nhau dưới chừng này mili giây, chừng này điểm ảnh
-  DOUBLE = { time: 400, distance: 30 }
+const EARLIER = 'Câu trước'
 
 export function QuickPickScreen() {
   const [params, setParams] = useSearchParams(),
@@ -21,24 +20,16 @@ export function QuickPickScreen() {
     before = askAgain(params),
     { onLeave, leaveName } = useLeave(before ? `/chon-nhanh?${before}` : '/', before ? EARLIER : 'Cảnh')
   useScroll('chon-nhanh')
-  // Chạm đúp một câu trả lời thì cú thứ hai rơi trúng màn kế vừa hiện ra, người bấm chưa kịp đọc: bỏ cú đó
-  const answered = useRef<MouseEvent['nativeEvent'] | null>(null),
-    dropDouble = (e: MouseEvent) => {
-      const { current: a } = answered,
-        { nativeEvent: b } = e
-      if (!a || b.timeStamp - a.timeStamp > DOUBLE.time || Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY) > DOUBLE.distance) return
-      e.preventDefault()
-      e.stopPropagation()
-    }
   return (
-    <main className={question ? 'screen ask' : 'screen'} onClickCapture={dropDouble}>
+    <main className={question ? 'screen ask' : 'screen'}>
       <BackButton onClick={onLeave}>{leaveName}</BackButton>
       {question ? (
         <Ask
           key={question.key}
           question={question}
-          onAnswer={(value, e) => {
-            answered.current = e.nativeEvent
+          onAnswer={(value) => {
+            // Chạm đúp thì cú thứ hai rơi trúng câu kế vừa hiện ra, người bấm chưa kịp đọc
+            screenChanged()
             setParams(answer(params, question, value), { state: from(EARLIER) })
           }}
         />
@@ -49,17 +40,17 @@ export function QuickPickScreen() {
   )
 }
 
-function Ask({ question, onAnswer }: { question: Question; onAnswer: (value: string | null, e: MouseEvent) => void }) {
+function Ask({ question, onAnswer }: { question: Question; onAnswer: (value: string | null) => void }) {
   return (
     <>
       <div className="grow" />
       <h1>{question.ask}</h1>
       {question.options.map(([value, name]) => (
-        <button key={value} className="btn big" onClick={(e) => onAnswer(value, e)}>
+        <button key={value} className="btn big" onClick={() => onAnswer(value)}>
           {name}
         </button>
       ))}
-      <button className="link" onClick={(e) => onAnswer(null, e)}>
+      <button className="link" onClick={() => onAnswer(null)}>
         Bỏ qua
       </button>
     </>

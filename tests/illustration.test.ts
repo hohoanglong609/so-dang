@@ -1,6 +1,6 @@
 // Bài Cách chụp khi không có ảnh chỗ thật: người đứng ở đâu trên ảnh minh họa, SPEC mục 7.
 import { beforeAll, describe, expect, it } from 'vitest'
-import { alone, borrowed, compositionExample, illustratedFacts, illustrate, type Illustration } from '../src/core/illustration'
+import { alone, borrowed, borrowedNote, compositionExample, illustratedFacts, illustrate, type Illustration } from '../src/core/illustration'
 import { standsFree } from '../src/core/scene-text'
 import { autoSide, compositionFor, compositions, poseById, poseLesson, poses, registerPose, shootLesson, spotArea, type OverviewPhoto, type Pose, type Spot } from '../src/ve'
 
@@ -54,6 +54,23 @@ describe('dáng cần đồ để dựa', () => {
     // Lấy nguyên dáng mẫu của bố cục thì bài bảo người đang tựa tường đi chậm lại
     expect(say(drawn.find(({ p }) => p.id === 'tua-tuong-co-chan')!.e)).toBe('Nói "Nhìn xa ra kia, đừng nhìn máy"')
   })
+  it('mọi bước giống bài của chính dáng đó. Hình mượn làm khác chỗ nào thì câu dưới tên bài nói rõ chỗ đó', () => {
+    const steps = (spot: Spot) => shootLesson(photo, spot).steps.map((s) => [s.kind, s.lines[0]]),
+      higher = 'giơ máy cao hơn đầu',
+      told: string[] = []
+    for (const { p, e } of drawn) {
+      const shown = steps(e.spot),
+        mine = steps({ ...e.spot, poseId: p.id, mirrored: false, side: null }),
+        note = borrowedNote(p, e)!
+      if (note.includes(higher)) {
+        told.push(p.id)
+        // Hai người đứng thay cho hai người ngồi: chỉ độ cao máy là khác
+        expect(mine.find(([kind]) => kind === 'may')![1], p.id).toContain(higher)
+        expect(shown.filter(([kind]) => kind !== 'may'), p.id).toEqual(mine.filter(([kind]) => kind !== 'may'))
+      } else expect(shown, p.id).toEqual(mine)
+    }
+    expect(told).toEqual(['hai-nguoi-ngoi-lech', 'hai-nguoi-nghieng-dau'])
+  })
   it('dáng nhìn sang bên nào thì người trong hình nhìn sang bên đó, để câu chừa trống không bị ngược', () => {
     for (const id of ['tua-khung-cua-so', 'dung-canh-cua-so', 'tua-tuong-co-chan', 'vin-lan-can-nhin-xa']) {
       const p = poseById(id)!
@@ -66,6 +83,7 @@ describe('dáng cần đồ để dựa', () => {
   it('biết hình nào có người mượn của dáng khác, để màn nói rõ', () => {
     expect(poses.filter((p) => borrowed(illustrate(p)))).toEqual(needy)
     for (const c of compositions) expect(borrowed(compositionExample(c)), c.id).toBe(false)
+    for (const p of poses) expect(!!borrowedNote(p, illustrate(p)), p.id).toBe(needy.includes(p))
   })
   it('dáng đang là mẫu của bố cục thì giữ nguyên dáng đó', () => {
     expect(illustrate(poseById('ngoi-ghe-bat-cheo')!)).toMatchObject({ scene: 'quan', spot: { poseId: 'ngoi-ghe-bat-cheo' } })
