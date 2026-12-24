@@ -6,6 +6,7 @@ Nhánh `phieu/2-3`, tách từ `663f752` trên nhánh chính. Phiên khác đang
 
 - Đọc phiếu, SPEC mục 4, 7, 10, 12, mẫu `11-dang.jpg` và `06-tao-dang.jpg`.
 - Nền trước khi sửa: `npm run check` xanh.
+- Lọc và tìm dáng: `src/core/filter.ts`, `src/core/names.ts`, 21 test trong `tests/filter.test.ts` (đỏ trước, xanh sau).
 
 ## Đang dở
 
@@ -13,7 +14,7 @@ Chưa có.
 
 ## Bước tiếp theo
 
-`tests/filter.test.ts` rồi `src/core/filter.ts`.
+Chỗ đứng trên ảnh minh họa cho bài Cách chụp khi không có ảnh chỗ thật (SPEC mục 7): `tests/illustration.test.ts` rồi `src/core/illustration.ts`.
 
 ## Kết quả lệnh gần nhất
 
