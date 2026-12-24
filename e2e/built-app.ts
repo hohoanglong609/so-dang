@@ -26,7 +26,8 @@ export interface BuiltApp {
 }
 export async function serveBuilt(): Promise<BuiltApp> {
   const dir = mkdtempSync(join(tmpdir(), 'so-dang-'))
-  execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', dir, '--emptyOutDir', '--logLevel', 'error'])
+  // Hai file bài thử đóng gói cùng lúc thì Vite chặn cái sau. Mỗi bên có thư mục riêng nên không giẫm lên nhau
+  execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', dir, '--emptyOutDir', '--logLevel', 'error', '--bypass-lock'])
   const server = createServer((req, res) => {
     const name = new URL(req.url!, 'http://localhost').pathname.replace('/so-dang/', '') || 'index.html'
     if (app.offline) return void (app.missed.push(name), req.socket.destroy())
