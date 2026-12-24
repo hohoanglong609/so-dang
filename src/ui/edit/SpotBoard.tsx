@@ -8,7 +8,8 @@ import { hold } from './stage-loop'
 
 const SLOP = 6, // đi quá chừng này điểm ảnh mới tính là kéo
   FINGER = 12, // chạm cách thân người chừng này vẫn là chạm người
-  FAR_FLOOR = 0.12 // sàn tính từ chừng này dưới đường chân trời, tức cách máy khoảng 9 mét trở vào
+  FAR_FLOOR = 0.12, // sàn tính từ chừng này dưới đường chân trời, tức cách máy khoảng 9 mét trở vào
+  NO_CLICK = 300 // mili giây kể từ lúc nhấc tay mà chưa có click thì coi như sẽ không có
 /** Các ngón đang đặt trên hình. on: ngón đầu đặt vào người đang chọn, vào khung vàng, vào sàn, hay chỗ khác */
 interface Touch {
   on: 'person' | 'frame' | 'floor' | 'none'
@@ -37,6 +38,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
   const canvas = useRef<HTMLCanvasElement>(null),
     live = useRef<Spot | null>(null),
     drag = useRef<Touch | null>(null),
+    floor = useRef<{ x: number; y: number } | null>(null), // vừa chạm sàn ở đây, đang đợi click
     frame = useRef(0)
   const paint = useCallback(
     (draft: boolean) => {
@@ -174,6 +176,18 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
       pad = 16 * px
     return x > f.x - pad && x < f.x + f.width + pad && y > f.y - pad && y < f.y + f.height + pad
   }
+  /** Người đang chọn tới đứng ở chỗ vừa chạm */
+  const toFloor = () => {
+      const p = floor.current
+      floor.current = null
+      if (!p) return
+      const { x, y } = inPhoto(p),
+        s = spots[selected]!
+      onMove(moveSpot(photo, s, x / photo.width - s.x, y / photo.height - s.y))
+    },
+    latest = useRef(toFloor)
+  latest.current = toFloor
+  useEffect(() => () => void (floor.current = null), [])
   const up = (e: PointerEvent<HTMLCanvasElement>) => {
     const d = drag.current
     if (!d?.points.delete(e.pointerId)) return
@@ -184,9 +198,10 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     if (live.current) return onMove(live.current)
     if (e.type !== 'pointerup' || d.on === 'none' || d.far >= (d.on === 'frame' ? SLOP * 1.5 : SLOP)) return
     if (d.on === 'floor') {
-      const { x, y } = inPhoto(d.at),
-        s = spots[selected]!
-      return onMove(moveSpot(photo, s, x / photo.width - s.x, y / photo.height - s.y))
+      // Đợi click rồi mới dời. Máy đang bận dựng người thì các cú chạm dồn lại, và click của món đồ bấm trước đó tới sau cả lúc nhấc tay này:
+      // dời ngay là dời người sắp bị thay. Chạm giữ lâu, chạm sát mép màn hình thì không có click
+      floor.current = d.at
+      return void setTimeout(() => latest.current(), NO_CLICK)
     }
     // Khung cận mặt nằm lọt trong vùng kéo của người: chạm trúng thân người mới là chỉnh dáng
     if (d.on === 'frame' || (inFrame(d.at) && !onBody(selected, d.at))) onOpenShot()
@@ -210,6 +225,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={up}
+      onClick={toFloor}
       onKeyDown={key}
     />
   )

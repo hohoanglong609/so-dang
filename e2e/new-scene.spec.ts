@@ -58,18 +58,34 @@ const fillUp = (page: Page) =>
     addEventListener('xoa-bot', () => (p.put = put), { once: true })
   })
 const freeUp = (page: Page) => page.evaluate(() => dispatchEvent(new Event('xoa-bot')))
-/** Chạm liền tay trong cùng một nhịp, không đợi màn vẽ lại, không đợi ghi xong: nút thì theo tên, chỗ trên hình thì theo phần bề ngang, bề dọc */
-const tapAtOnce = (page: Page, ...taps: (string | [x: number, y: number])[]) =>
-  page.evaluate((taps) => {
-    for (const tap of taps)
-      if (typeof tap === 'string') [...document.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent) === tap)!.click()
-      else {
-        const c = document.querySelector('.stage canvas')!,
-          r = c.getBoundingClientRect(),
-          at = { bubbles: true, isPrimary: true, pointerId: 1, clientX: r.left + r.width * tap[0], clientY: r.top + r.height * tap[1] }
-        for (const kind of ['pointerdown', 'pointerup']) c.dispatchEvent(new PointerEvent(kind, at))
-      }
-  }, taps)
+/** Tên nút, hoặc một điểm trên hình theo phần bề ngang, bề dọc */
+type Tap = string | [x: number, y: number]
+/**
+ * Chạm liền tay trong cùng một nhịp, không đợi màn vẽ lại, không đợi ghi xong.
+ * busy: như lúc máy đang bận dựng người, các cú chạm dồn lại thì trình duyệt giao hết phần nhấc tay trước rồi mới tới các click
+ */
+const tapAtOnce = (page: Page, taps: Tap[], busy = false) =>
+  page.evaluate(
+    async ({ taps, busy }) => {
+      const send = (tap: Tap, kinds: string[]) => {
+          const named = typeof tap === 'string',
+            el = named ? [...document.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent) === tap)! : document.querySelector('.stage canvas')!,
+            r = el.getBoundingClientRect(),
+            [x, y] = named ? [0.5, 0.5] : tap,
+            finger = { bubbles: true, isPrimary: true, pointerId: 1, detail: 1, clientX: r.left + r.width * x, clientY: r.top + r.height * y }
+          for (const kind of kinds) el.dispatchEvent(kind === 'click' ? new MouseEvent(kind, finger) : new PointerEvent(kind, finger))
+        },
+        lift = ['pointerdown', 'pointerup']
+      if (!busy) return taps.forEach((tap) => send(tap, [...lift, 'click']))
+      // Mỗi sự kiện thật là một việc riêng, xong việc nào thì màn vẽ lại việc đó
+      for (const kinds of [lift, ['click']])
+        for (const tap of taps) {
+          send(tap, kinds)
+          await new Promise((next) => setTimeout(next))
+        }
+    },
+    { taps, busy },
+  )
 const home = async (page: Page) => {
   await button(page, 'Về trang Cảnh').click()
   await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
@@ -327,7 +343,7 @@ test('bấm Xem rồi Lật người liền tay: lật đúng người AI vừa 
   await drawn(page, 3)
   give()
   await expect(news(page)).toContainText(OFFER)
-  await tapAtOnce(page, 'Xem', 'Lật người')
+  await tapAtOnce(page, ['Xem', 'Lật người'])
   await drawn(page, 5)
   const { source, shots } = await inStore(page)
   expect(source).toBe('ai')
@@ -453,7 +469,7 @@ test.describe('chọn món đồ rồi làm tiếp liền tay', () => {
 
   test('chạm sàn: dáng mới đứng đúng chỗ vừa chạm', async ({ page }) => {
     const before = await start(page)
-    await tapAtOnce(page, 'Ghế', FLOOR)
+    await tapAtOnce(page, ['Ghế', FLOOR])
     const { prop, shots } = await saved(page)
     expect(prop).toBe('ghe')
     expect(shots[0].poseId).not.toBe(before[0].poseId)
@@ -461,9 +477,17 @@ test.describe('chọn món đồ rồi làm tiếp liền tay', () => {
     expect(shots[0].x).toBeLessThan(before[0].x - 0.15)
     expect(shots.slice(1).map((s: { poseId: string }) => s.poseId)).not.toContain(before[1].poseId)
   })
+  test('máy đang bận, trình duyệt giao cú chạm sàn trước cú bấm món đồ: vẫn là dáng mới', async ({ page }) => {
+    const before = await start(page)
+    await tapAtOnce(page, ['Ghế', FLOOR], true)
+    const { prop, shots } = await saved(page)
+    expect(prop).toBe('ghe')
+    expect(shots[0].poseId).not.toBe(before[0].poseId)
+    expect(shots[0].x).toBeLessThan(before[0].x - 0.15)
+  })
   test('Lật người, Đổi dáng, Chỉnh dáng: đều là trên dáng mới', async ({ page }) => {
     const before = await start(page)
-    await tapAtOnce(page, 'Ghế', 'Lật người')
+    await tapAtOnce(page, ['Ghế', 'Lật người'])
     const seated = (await saved(page)).shots
     expect(seated[0].poseId).not.toBe(before[0].poseId)
     expect(seated[0]).toMatchObject({ mine: true, mirrored: true })
@@ -471,7 +495,7 @@ test.describe('chọn món đồ rồi làm tiếp liền tay', () => {
     await select(page, 1)
     await button(page, 'Đổi dáng').click()
     const pose = (await page.locator('.strip button[aria-pressed="false"]').last().getAttribute('aria-label'))!
-    await tapAtOnce(page, 'Tường', pose)
+    await tapAtOnce(page, ['Tường', pose])
     await expect(page.locator('h2')).toHaveText(pose)
     const { prop, shots } = await saved(page)
     expect(prop).toBe('tuong')
@@ -479,7 +503,7 @@ test.describe('chọn món đồ rồi làm tiếp liền tay', () => {
     expect(shots[1]).toMatchObject({ mine: true })
 
     await select(page, 2)
-    await tapAtOnce(page, 'Lan can', 'Chỉnh dáng')
+    await tapAtOnce(page, ['Lan can', 'Chỉnh dáng'])
     await still(page)
     await button(page, 'Tay').click()
     await dialog(page).locator('.chips button[aria-pressed="false"]').first().click()
@@ -532,7 +556,7 @@ test.describe('chọn món đồ rồi làm tiếp liền tay', () => {
     await button(page, 'Xong').click()
     await expect(page.getByText(UNSAVED)).toBeVisible()
     await select(page, 0)
-    await tapAtOnce(page, 'Ghế', FLOOR)
+    await tapAtOnce(page, ['Ghế', FLOOR])
     await select(page, 1)
     await button(page, 'Cách chụp').click()
     await button(page, 'Tôi chụp xong rồi').click()
@@ -560,7 +584,7 @@ test.describe('chọn món đồ rồi làm tiếp liền tay', () => {
   })
   test('chọn liền hai món: món sau được dùng', async ({ page }) => {
     await start(page)
-    await tapAtOnce(page, 'Ghế', 'Tường')
+    await tapAtOnce(page, ['Ghế', 'Tường'])
     await expect(button(page, 'Tường')).toHaveAttribute('aria-pressed', 'true')
     const both = (await saved(page)).shots
     await button(page, 'Tường').click()
