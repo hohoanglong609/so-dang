@@ -26,7 +26,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | --- | --- | --- |
 | [2-0](viec/2-0.md) | Chạy thử đường cloud bằng hai lỗi nhỏ | xong |
 | [2-1](viec/2-1.md) | App trên máy: cài lên iPhone, Cài đặt, Kiểm tra máy | xong |
-| [2-2](viec/2-2.md) | Vào cảnh, chờ AI, đường dự phòng | đang làm |
+| [2-2](viec/2-2.md) | Vào cảnh, chờ AI, đường dự phòng | xong |
 | [2-3](viec/2-3.md) | Thư viện dáng, chín bố cục, chọn nhanh | chưa |
 | [2-5](viec/2-5.md) | Chiều sâu trên màn hình: thư viện, so hai cách, tắt được | chưa |
 | [2-4](viec/2-4.md) | Nối và soát, làm sau cùng | chưa |
@@ -168,6 +168,7 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 
 ## Nhật ký
 
+- 25/12/2026, 0 giờ 18: Claude Code đọc lại toàn bộ thay đổi của phiếu 2-2 sau khi sửa 7 lỗi, chạy lại `npm run check` xanh, rồi mở yêu cầu gộp. Các chỗ biết mà chưa sửa nằm ở cuối phần 2-2 trong `bao-cao/dot-2/bao-cao.md`, chuyển sang phiếu 2-4 khi soát lần cuối.
 - 25/12/2026, 0 giờ 15: Claude Code sửa 7 lỗi mà một agent khác soát ra ở phiếu 2-2. Đáng kể nhất: chọn món đồ rồi chạm sàn liền tay thì người không còn nhảy về chỗ cũ (`src/app/screens/SceneScreen.tsx`, `src/ui/edit/SpotBoard.tsx`); mở app lần đầu rồi mất mạng vẫn dùng được; máy đầy thì không mất câu trả lời của AI, không tốn thêm lượt; xóa khóa là dừng hẳn mọi lượt đang hỏi. Lỗi nào cũng có bài thử đỏ trước rồi mới sửa. `npm run check` xanh 623 test, `npm run e2e` xanh 172 trên 172 trên Chrome. Chưa thử: iPhone thật, khóa AI thật, WebKit. Bảng lỗi và các chỗ biết mà chưa sửa ở `bao-cao/dot-2/bao-cao.md`.
 - 24/12/2026, 18 giờ 16: Claude Code làm phiếu 2-2 trên cloud. Bốn phần mới: trang Cảnh, Cảnh mới, Chờ AI, cảnh không có AI (`src/app/screens/`, `src/app/analyze-scene.ts`). Chọn ảnh, bấm một nút, AI im thì vẫn có người đứng trên ba tấm. Mất mạng thì tự hỏi lại một lần, AI về muộn thì hỏi có xem không. `npm run check` xanh 608 test, `npm run e2e` xanh 154 trên 154 trên Chrome. Tắt mạng từ đầu thì chưa tới 2 giây có đủ ba người, giả làm máy chậm 4 lần thì 4,9 tới 6,4 giây. Chưa thử: iPhone thật, khóa AI thật, ảnh HEIC thật, WebKit. Báo cáo ở `bao-cao/dot-2/bao-cao.md`.
 - 24/12/2026, 16 giờ 30: Claude Code làm phiếu 2-1 trên cloud. Ba màn mới: Cài đặt, Kiểm tra máy, Cách cài app (`src/app/screens/`). Khóa AI dán một lần là nhớ (`src/data/settings.ts`), sổ 20 lỗi có che khóa (`src/app/errors.ts`), mở lại app trong 2 giờ thì về đúng cảnh, chỗ, hình, bước (`src/app/resume.ts`). Agent khác soát ra một lỗi vừa, năm lỗi nhẹ và một bài thử sẽ đỏ trên WebKit, đã sửa hết, có bài thử kèm theo. Chưa thử trên iPhone thật và chưa hỏi thử bằng khóa thật.
