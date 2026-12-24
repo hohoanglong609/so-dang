@@ -1,7 +1,8 @@
 // Trình chạy từng bước, dùng chung cho Tạo dáng và Cách chụp. Nhịp và thao tác tay y như mau/trang-mau/app.js.
-import { useEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import type { Lesson, LessonStep } from '../ve'
 import type { LessonPlayer as Player } from '../core/lesson-player'
+import { loadSettings } from '../data/settings'
 import { hold } from './edit/stage-loop'
 import { Stage, StageCanvas } from './Stage'
 import { useLesson, type LessonStart } from './use-lesson'
@@ -23,6 +24,8 @@ interface Props {
   lesson: Lesson
   /** Bài soạn lại vì đổi một chi tiết: vào thẳng bước này, giữ nguyên góc đang nhìn */
   start?: LessonStart | null
+  /** Đang ở bước mấy. Gọi lúc mở bài và mỗi lần qua bước */
+  onStep?: (step: number) => void
   /** Màn khác đang phủ lên: đồng hồ đứng lại */
   covered?: boolean
   heading: string
@@ -36,11 +39,13 @@ interface Props {
   children?: ReactNode
   onLeave?: () => void
 }
-export function LessonPlayer({ lesson, start = null, covered = false, heading, link, warnings = [], between, children, onLeave }: Props) {
+export function LessonPlayer({ lesson, start = null, onStep, covered = false, heading, link, warnings = [], between, children, onLeave }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null),
     bars = useRef<HTMLDivElement>(null),
     view = useRef({ lesson, angle: lesson.angle }),
     turnFrame = useRef(0),
+    // Bài nào cũng theo mục "Tự chạy bài" trong Cài đặt. Chọn Không thì đứng yên ở bước đầu, bấm nút tròn mới chạy
+    [autoPlay] = useState(() => loadSettings().autoPlay),
     touch = useRef<{ id: number; x: number; angle: number; far: number; at: number } | null>(null)
   if (view.current.lesson !== lesson) view.current = { lesson, angle: start ? view.current.angle : lesson.angle }
 
@@ -52,7 +57,7 @@ export function LessonPlayer({ lesson, start = null, covered = false, heading, l
       c.dataset.step = `${lesson.kind}-${p.step}`
       c.dataset.angle = view.current.angle.toFixed(1)
     },
-    { player, freeze, go, toggle, settle } = useLesson(lesson, start, {
+    { player, freeze, go, toggle, settle } = useLesson(lesson, start ?? { step: 0, autoPlay }, {
       draw,
       idle: (p) => !!canvas.current?.width && lesson.prepare(p.step, canvas.current.width, canvas.current.height, { angle: view.current.angle }),
       progress: (p) => bars.current?.querySelectorAll('i').forEach((bar, i) => (bar.style.transform = `scaleX(${p.progress(i)})`)),
@@ -60,6 +65,7 @@ export function LessonPlayer({ lesson, start = null, covered = false, heading, l
     now = lesson.steps[player.step]!,
     button = BUTTON[player.button]
 
+  useEffect(() => onStep?.(player.step), [player.step, onStep])
   useEffect(() => freeze('che', covered), [covered, freeze])
   useEffect(() => {
     const watch = new IntersectionObserver(([e]) => freeze('khuat', !e!.isIntersecting), { threshold: 0.15 })

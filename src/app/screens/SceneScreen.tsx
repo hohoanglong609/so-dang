@@ -1,7 +1,7 @@
 // Màn cảnh: Chọn chỗ, Tạo dáng, Cách chụp trên cùng một cảnh. Đường dẫn giữ chỗ và hình đang xem.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { buildFigure, changePose, isBuilt, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type OverviewPhoto, type Side, type Spot } from '../../ve'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { buildFigure, changePose, isBuilt, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type Lesson, type OverviewPhoto, type Side, type Spot } from '../../ve'
 import { saveQueue } from '../../core/save-queue'
 import { leansOnRailing, neededProp, shootFacts } from '../../core/scene-text'
 import { NO_SAMPLE_PHOTOS, deleteScene, ensureSampleScene, getScene, markDone, updateShot } from '../../data/db'
@@ -19,6 +19,8 @@ import { PoseStrip } from '../../ui/PoseStrip'
 import { ResultStrip } from '../../ui/ResultStrip'
 import { Stage } from '../../ui/Stage'
 import type { LessonStart } from '../../ui/use-lesson'
+import { recordThrown } from '../errors'
+import { rememberPlace, stepAtOpen, withStep } from '../resume'
 
 type View = 'canh' | 'dang' | 'chup'
 const VIEWS = [
@@ -50,6 +52,11 @@ const rememberDrag = () => {
 }
 /** Nằm ngay trong khung ảnh đang trống, vừa mở là thấy. Khung của Tạo dáng là người mẫu chứ không phải tấm ảnh, nên ở đó câu này nằm dưới bài */
 const PHOTO_LOST = 'Không mở được tấm ảnh này.\nChọn chỗ ở tấm khác.'
+/** Màn hình chỉ nói là chưa lưu được, còn vì sao thì nằm ở sổ lỗi */
+const noteUnsaved = (e: unknown): never => {
+  recordThrown(e, 'Lưu cảnh')
+  throw e
+}
 /** Phông chữ trên canvas phải có trước lần vẽ đầu tiên. Quá lâu thì vẽ bằng phông của máy */
 const fonts = () =>
   Promise.race([
@@ -74,6 +81,7 @@ export function SceneScreen() {
         if (found?.shots.length) setScene(found)
         else setProblem(found ? 'Cảnh này chưa có chỗ chụp nào.' : 'Không thấy cảnh này trong máy.')
       } catch (e) {
+        recordThrown(e, 'Mở cảnh')
         if (!on) return
         if (!isSample(id)) setProblem('Không mở được cảnh này. Đóng app rồi mở lại.')
         else if (e instanceof Error && e.message === NO_SAMPLE_PHOTOS) setProblem('Không tải được cảnh mẫu. Kiểm tra mạng rồi mở lại.')
@@ -125,7 +133,10 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
     setPhotoLost(false)
     openPhoto(latest.current.scene, shot.photo).then(
       (p) => on && setPhoto({ index: shot.photo, photo: p }),
-      () => on && setPhotoLost(true),
+      (e) => {
+        recordThrown(e, 'Mở ảnh cảnh')
+        if (on) setPhotoLost(true)
+      },
     )
     return () => {
       on = false
@@ -170,7 +181,7 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
   const leave = () => navigate('/')
 
   /* ---------- Sửa chỗ đang chọn, lưu ngay ---------- */
-  const [store] = useState(() => saveQueue<() => Promise<void>>((_, write) => write(), setUnsaved))
+  const [store] = useState(() => saveQueue<() => Promise<void>>((_, write) => write().catch(noteUnsaved), setUnsaved))
   const save = (spot: Spot, more: Partial<SceneShot> = {}): SceneShot => {
     const next: SceneShot = { ...shot, ...spot, ...more },
       { id, ...patch } = next
@@ -224,7 +235,8 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
           onDelete={async () => {
             try {
               await deleteScene(scene.id)
-            } catch {
+            } catch (e) {
+              recordThrown(e, 'Xóa cảnh')
               return setUnsaved(true)
             }
             navigate('/', { replace: true })
@@ -403,7 +415,13 @@ interface LessonViewProps {
 function LessonView({ kind, shot, photo, lost, start, covered, lightKnown, tabs, trouble, link, children, onSide, onLeave }: LessonViewProps) {
   // Dựng người mẫu mất 0,1 đến 0,4 giây: cho hiện nút vừa bấm trước đã rồi mới dựng
   const [built, setBuilt] = useState(() => isBuilt(shot)),
-    ready = built && (kind === 'dang' || photo !== null)
+    ready = built && (kind === 'dang' || photo !== null),
+    { pathname, search } = useLocation(),
+    here = pathname + search,
+    // Mở lại app: bài đầu tiên vào thẳng bước đang xem lúc trước
+    [opened] = useState(() => stepAtOpen(here)),
+    first = useRef<Lesson | null>(null),
+    remember = useCallback((step: number) => rememberPlace(withStep(here, step)), [here])
   useEffect(() => {
     if (built) return
     const t = setTimeout(() => {
@@ -416,7 +434,9 @@ function LessonView({ kind, shot, photo, lost, start, covered, lightKnown, tabs,
     shoot = useMemo(() => (ready && kind === 'chup' && photo ? shootLesson(photo, shot) : null), [ready, kind, photo, shot]),
     lesson = useMemo(() => shoot ?? (ready && kind === 'dang' ? poseLesson(shot) : null), [shoot, ready, kind, shot]),
     column = lesson?.steps.findIndex((s) => s.kind === 'cot' || s.kind === 'lech') ?? -1,
-    from: LessonStart | null = start && column >= 0 ? { step: column, autoPlay: false } : null
+    resumed = opened > 0 && (first.current ??= lesson) === lesson,
+    // Đứng yên ở bước đó: tự chạy thì vài giây đã trôi sang bước khác
+    from: LessonStart | null = start && column >= 0 ? { step: column, autoPlay: false } : resumed ? { step: opened, autoPlay: false } : null
   if (!lesson)
     return (
       <>
@@ -434,6 +454,7 @@ function LessonView({ kind, shot, photo, lost, start, covered, lightKnown, tabs,
     <LessonPlayer
       lesson={lesson}
       start={from}
+      onStep={remember}
       covered={covered}
       heading={shoot ? `Bố cục: ${shoot.title.toLowerCase()}` : lesson.title}
       link={link}

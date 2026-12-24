@@ -114,4 +114,50 @@ test.describe('mất mạng', () => {
     // Chỉ còn câu hỏi "có bản mới chưa" là đi ra mạng
     expect(missed.filter((name) => name !== 'sw.js')).toEqual([])
   })
+
+  test('vẫn đủ hình 32 dáng', async ({ page }) => {
+    test.slow() // dựng lần lượt đủ 32 dáng, máy của GitHub chậm
+    await firstOpen(page)
+    site = 'mat-mang'
+    await page.reload()
+    await page.getByRole('link', { name: 'Xem từng dáng, từng bước' }).click()
+    await button(page, 'Tạo dáng').click()
+    const list = page.getByLabel('Dáng', { exact: true }),
+      step = page.getByLabel(/^Bước/),
+      pictures: string[] = []
+    for (const pose of await list.locator('option').evaluateAll((all) => all.map((o) => (o as HTMLOptionElement).value))) {
+      await list.selectOption(pose)
+      // Bước cuối là lúc đã vào đủ dáng
+      await step.fill((await step.getAttribute('max'))!)
+      const { picture, people } = await page.locator('.stage canvas').evaluate((canvas: HTMLCanvasElement) => {
+        const small = Object.assign(document.createElement('canvas'), { width: 60, height: 80 }).getContext('2d')!
+        small.drawImage(canvas, 0, 0, 60, 80)
+        const dots = small.getImageData(0, 0, 60, 80).data
+        // Người là phần khác hẳn màu nền ở góc trên
+        let count = 0
+        for (let i = 0; i < dots.length; i += 4) if ([0, 1, 2].some((c) => Math.abs(dots[i + c]! - dots[c]!) > 60)) count++
+        return { picture: canvas.toDataURL(), people: count / (60 * 80) }
+      })
+      expect(people, `${pose} có người trong hình`).toBeGreaterThan(0.05)
+      pictures.push(picture)
+    }
+    expect(pictures).toHaveLength(32)
+    expect(new Set(pictures).size, 'mỗi dáng một hình riêng').toBe(32)
+    expect(missed.filter((name) => name !== 'sw.js')).toEqual([])
+  })
+
+  test('màn Kiểm tra máy nói đúng là mở được khi mất mạng, máy còn chỗ, và đang là bản nào', async ({ page, browserName }) => {
+    await firstOpen(page)
+    for (site of ['cu', 'mat-mang'] as const) {
+      await page.goto(`${home}#/cai-dat/may`)
+      await page.reload()
+      await button(page, 'Kiểm tra trước khi đi').click()
+      await expect(page.locator('.checks li', { hasText: 'App mở được khi mất mạng.' })).toHaveAttribute('data-state', 'ok')
+      // Ghi 200 MB thật. Trang mở kiểu riêng tư của WebKit có thể không cho ghi
+      await expect(page.locator('.checks li').last()).toHaveText(browserName === 'webkit' ? /^(Máy còn trên 200 MB trống\.|Không đo được chỗ trống\.)/ : 'Máy còn trên 200 MB trống.')
+      await expect(page.locator('.facts')).toContainText('Mở khi mất mạngĐược')
+      await expect(page.locator('.facts')).toContainText(/Phiên bản app\d+\.\d+\.\d+ \([\w-]{8}\)/)
+    }
+    expect(missed.filter((name) => name !== 'sw.js')).toEqual([])
+  })
 })

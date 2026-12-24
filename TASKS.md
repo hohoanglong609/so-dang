@@ -25,7 +25,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | Phiếu | Việc | Trạng thái |
 | --- | --- | --- |
 | [2-0](viec/2-0.md) | Chạy thử đường cloud bằng hai lỗi nhỏ | xong |
-| [2-1](viec/2-1.md) | App trên máy: cài lên iPhone, Cài đặt, Kiểm tra máy | chưa |
+| [2-1](viec/2-1.md) | App trên máy: cài lên iPhone, Cài đặt, Kiểm tra máy | xong |
 | [2-2](viec/2-2.md) | Vào cảnh, chờ AI, đường dự phòng | chưa |
 | [2-3](viec/2-3.md) | Thư viện dáng, chín bố cục, chọn nhanh | chưa |
 | [2-5](viec/2-5.md) | Chiều sâu trên màn hình: thư viện, so hai cách, tắt được | chưa |
@@ -123,14 +123,31 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Tấm ảnh hỏng: câu báo nằm giữa khung ảnh ở Chọn chỗ và Cách chụp. Ở Tạo dáng khung trên cùng là người mẫu, không phải tấm ảnh, bài vẫn xem được, nên câu vẫn nằm dưới bài như cũ, phải cuộn mới thấy.
 - Phiếu ghi `xong` ngay trong yêu cầu gộp của nó: gộp là bảng trên nhánh chính đổi theo, khỏi mở thêm một yêu cầu gộp chỉ để sửa bảng.
 
+**Đợt 2, phiếu 2-1**
+
+- Màn Cách cài app đứng thay trang Cảnh và có thêm nút "Dùng tạm trong Safari", vì cảnh và điểm chấm Long đang có nằm trong Safari. Bấm rồi thì thẻ đó thôi hiện, mở thẻ khác thì hiện lại. Đường dẫn mở thẳng một cảnh hay một trang thử thì không bị màn này chặn. Mở qua http trong nhà cũng không hiện: app cài từ đó hết chạy khi tắt laptop.
+- Thẻ "Dáng" ở thanh dưới ẩn tới phiếu 2-3. Mục Sao lưu trong Cài đặt để đợt 3.
+- Mở lại app thì bài đứng yên ở bước đang xem: để tự chạy thì vài giây đã sang bước khác. Lúc đóng đang mở màn chỉnh thì mở lại màn chỉnh.
+- Màn bị hỏng, hoặc đường dẫn không còn trong bản mới, thì lần mở sau về trang Cảnh.
+- Lỗi giống hệt nhau xảy ra liên tiếp thì gộp một dòng có đếm số lần, để 20 dòng không đầy vì một lỗi.
+- Đo chỗ trống bằng cách ghi thử 200 MB rồi xóa ngay. Con số trình duyệt báo là mức trần, không phải chỗ còn trống.
+- Hỏi thử khóa AI đợi mỗi model tối đa 15 giây, và tính vào số lần đã hỏi trong ngày.
+- App đã cài không đọc được số iOS thật thì ghi "27 trở lên", dò bằng thứ chỉ Safari 27 mới có.
+- Phiên bản app là 0.2.1 kèm mã của bản đóng gói, để biết đúng bản nào đang nằm trong máy.
+- Trang chấm ẩn ô dán khóa khi Cài đặt đã có khóa, thay bằng lối "Đổi khóa" sang Cài đặt. Ba trang thử có thêm nút về trang Cảnh, vì app đã cài không có thanh công cụ của Safari.
+- Bấm "Xóa khóa" thì xóa cả khóa đã dán riêng ở trang chấm.
+- Ba màn có vài câu ngắn SPEC và phiếu chưa viết, như "Khóa chỉ nằm trong máy này, dán một lần là nhớ." và việc cần làm dưới mỗi dòng chưa được. Đủ chữ trong ảnh `bao-cao/dot-2/man/2-1-*.jpg`.
+
 ## Ý để sau
 
 - Cảnh nhiều tấm có một tấm hỏng: từ tấm hỏng quay lại tấm xem trước đó thì có lúc app vẽ một tấm ảnh đã đóng, bảng điều khiển báo lỗi rồi hình tự vẽ lại đúng. Có từ trước phiếu 2-0. Cách gặp lại và nguyên nhân ở `bao-cao/dot-2/bao-cao.md`.
+- Xin iPhone giữ dữ liệu của app (`navigator.storage.persist()`), để lúc máy đầy không tự xóa cảnh. SPEC chưa nói nên phiếu 2-1 chưa làm.
 - AI có trả về lời nhắc và câu tóm tắt cho cả cảnh. SPEC chưa nói hiện ở đâu nên app chưa hiện.
 - `recentScenes` đang đọc hết ảnh của các cảnh và trả về cả cảnh mẫu. Đợt 2 làm trang đầu thì nên quyết có ẩn cảnh mẫu không, và có cần bản đọc nhẹ không.
 
 ## Nhật ký
 
+- 24/12/2026, 16 giờ 30: Claude Code làm phiếu 2-1 trên cloud. Ba màn mới: Cài đặt, Kiểm tra máy, Cách cài app (`src/app/screens/`). Khóa AI dán một lần là nhớ (`src/data/settings.ts`), sổ 20 lỗi có che khóa (`src/app/errors.ts`), mở lại app trong 2 giờ thì về đúng cảnh, chỗ, hình, bước (`src/app/resume.ts`). Agent khác soát ra một lỗi vừa, năm lỗi nhẹ và một bài thử sẽ đỏ trên WebKit, đã sửa hết, có bài thử kèm theo. Chưa thử trên iPhone thật và chưa hỏi thử bằng khóa thật.
 - 24/12/2026, 11 giờ: khung chat viết lại lịch sử kho để gỡ email thật của Long khỏi chín lần gộp, nội dung mọi lần ghi giữ nguyên. Soát phiếu 2-0: đạt. Lỗi ảnh đã đóng đưa vào phiếu 2-4. Thêm câu "Làm liền" cho hôm Long đi vắng.
 - 24/12/2026, 10 giờ 03: Claude Code làm phiếu 2-0 trên cloud. Tấm ảnh của cảnh không mở được thì câu báo hiện ngay giữa khung ảnh, vừa mở là thấy (`src/app/screens/SceneScreen.tsx`, `src/ui/app.css`), kèm một bài thử đỏ trên mã cũ. Sửa câu ghi chú sai trong `src/ui/late-fonts.ts`, không đổi mã. `npm run check` xanh 456 test, `npm run e2e` xanh 96 trên 96 trên Chrome và WebKit. Chưa thử: iPhone thật. Báo cáo ở `bao-cao/dot-2/bao-cao.md`.
 - 24/12/2026, 2 giờ 45: khung chat thử trang web sau khi đăng bản mới thì app đã mở một lần cứ giữ bản cũ, tắt hẳn mới đổi. Thêm nút "Tải bản mới" ở màn đầu (`src/app/new-version.ts`), bốn bài thử trên bản build và một bài mất mạng (`e2e/new-version.spec.ts`). GitHub bấm thử trong máy có sẵn trình duyệt, một lượt kiểm còn chừng 8 phút, trước có lượt 31 phút.
