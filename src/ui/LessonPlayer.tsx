@@ -6,11 +6,11 @@ import { hold } from './edit/stage-loop'
 import { Stage, StageCanvas } from './Stage'
 import { useLesson, type LessonStart } from './use-lesson'
 
-const SLOP = 6, // đi quá chừng này điểm ảnh mới tính là kéo
-  SWIPE = 40,
-  TAP_MS = 350,
+export const SLOP = 6, // đi quá chừng này điểm ảnh mới tính là kéo
   KEY_TURN = 15, // độ
-  RATE = { pose: -0.6, shoot: -0.35 }, // độ mỗi điểm ảnh
+  RATE = { pose: -0.6, shoot: -0.35 } // độ mỗi điểm ảnh
+const SWIPE = 40,
+  TAP_MS = 350,
   SHIRTS = ['#E27A9C', '#4FA3B8', '#F0B740']
 const BUTTON = {
   pause: { name: 'Tạm dừng', path: 'M6 4h4v16H6zM14 4h4v16h-4z' },
@@ -35,8 +35,11 @@ interface Props {
   /** Nằm dưới danh sách bước */
   children?: ReactNode
   onLeave?: () => void
+  leaveName?: string
+  /** Chữ nhỏ ở góc dưới hình */
+  hint?: string
 }
-export function LessonPlayer({ lesson, start = null, covered = false, heading, link, warnings = [], between, children, onLeave }: Props) {
+export function LessonPlayer({ lesson, start = null, covered = false, heading, link, warnings = [], between, children, onLeave, leaveName, hint }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null),
     bars = useRef<HTMLDivElement>(null),
     view = useRef({ lesson, angle: lesson.angle }),
@@ -120,7 +123,7 @@ export function LessonPlayer({ lesson, start = null, covered = false, heading, l
   }
   return (
     <>
-      <Stage onLeave={onLeave}>
+      <Stage onLeave={onLeave} leaveName={leaveName} light={lesson.kind === 'pose'}>
         <StageCanvas
           canvas={canvas}
           paint={() => draw(player)}
@@ -138,6 +141,7 @@ export function LessonPlayer({ lesson, start = null, covered = false, heading, l
             <path d={button.path} />
           </svg>
         </button>
+        {hint && <div className="hint">{hint}</div>}
       </Stage>
       {between}
       <div className="bars" role="group" aria-label="Các bước" ref={bars}>

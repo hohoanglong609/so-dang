@@ -28,11 +28,16 @@ export const standsFree = (pose: Pose): boolean => pose.props.includes('khong') 
 /** Món đồ dáng này phải có */
 const mustHave = (pose: Pose): Prop | undefined => (standsFree(pose) ? undefined : pose.props[0])
 
+/** Tên món đồ dáng này phải có. null: đứng đâu cũng được */
+export function propOf(pose: Pose): string | null {
+  const prop = mustHave(pose)
+  return (prop && PROP_TEXT[prop]) ?? null
+}
+
 /** Tên món đồ phải kéo người tới, khi dáng cần đồ mà chỗ này do người dùng tự đặt */
 export function neededProp(spot: Spot): string | null {
-  const pose = poseById(spot.poseId),
-    prop = spot.stand === null && pose ? mustHave(pose) : undefined
-  return (prop && PROP_TEXT[prop]) ?? null
+  const pose = poseById(spot.poseId)
+  return spot.stand === null && pose ? propOf(pose) : null
 }
 export const leansOnRailing = (pose: Pose): boolean => mustHave(pose) === 'lan_can'
 

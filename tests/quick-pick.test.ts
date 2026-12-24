@@ -1,7 +1,7 @@
 // Chọn nhanh: ba câu hỏi, 3 dáng, "Đổi 3 dáng khác". SPEC mục 7.
 import { describe, expect, it } from 'vitest'
 import { pickPoses } from '../src/core/pick'
-import { answer, QUESTIONS, readPick, showNext, shownNow } from '../src/core/quick-pick'
+import { answer, askAgain, QUESTIONS, readPick, showNext, shownNow } from '../src/core/quick-pick'
 import type { PoseState } from '../src/data/types'
 import { poseById, poses, type People } from '../src/ve'
 
@@ -46,6 +46,14 @@ describe('ba câu hỏi', () => {
   it('trả lời lại một câu thì bỏ các dáng đã ra trước đó', () => {
     const at = answer(url('noi=bien&dua=ghe&dang=gio-thoi-toc'), QUESTIONS[2]!, '1')
     expect(at.get('dang')).toBeNull()
+  })
+  it('lùi một câu: bỏ câu trả lời gần nhất cùng các dáng đã ra, câu đầu thì không còn gì để lùi', () => {
+    const back = (q: string) => askAgain(url(q))?.toString()
+    expect(back('noi=bien&dua=ghe&nguoi=2&dang=hai-nguoi-tua-lung')).toBe('noi=bien&dua=ghe')
+    expect(back('noi=bien&dua=ghe')).toBe('noi=bien')
+    expect(back('noi=bo-qua')).toBe('')
+    expect(askAgain(url(''))).toBeNull()
+    expect(askAgain(url('nguoi=2'))).toBeNull()
   })
   it('chỉ nhận dáng có thật và đúng số người trong đường dẫn', () => {
     expect(readPick(url('noi=bien&dua=ghe&nguoi=1&dang=gio-thoi-toc,xyz,ba-nguoi-chum-dau,nhin-qua-vai')).seen).toEqual(['gio-thoi-toc', 'nhin-qua-vai'])

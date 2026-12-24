@@ -1,0 +1,69 @@
+// Bài Cách chụp khi không có ảnh chỗ thật: chạy trên ảnh minh họa, SPEC mục 7. Dùng cho thư viện, chín bố cục và chọn nhanh.
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { illustratedFacts, type Illustration } from '../core/illustration'
+import { leansOnRailing } from '../core/scene-text'
+import { openIllustration } from '../data/illustration-photo'
+import { setSide, shootLesson, type OverviewPhoto, type Pose } from '../ve'
+import { fontsSoon } from './late-fonts'
+import { LessonPlayer } from './LessonPlayer'
+import { ShootDetails } from './ShootDetails'
+import { Stage } from './Stage'
+import { useBuilt } from './use-built'
+
+interface Props {
+  /** Dáng đang xem. Người trong hình có thể mượn của dáng khác, xem at */
+  pose: Pose
+  at: Illustration
+  between?: ReactNode
+  children?: ReactNode
+  onLeave: () => void
+  leaveName: string
+}
+export function IllustratedShoot({ pose, at, between, children, onLeave, leaveName }: Props) {
+  const [photo, setPhoto] = useState<OverviewPhoto | null>(null),
+    [lost, setLost] = useState(false),
+    // Đổi Trái, Giữa, Phải chỉ để xem thử, rời màn là về như cũ
+    [spot, setSpot] = useState(at.spot),
+    built = useBuilt(spot),
+    lesson = useMemo(() => (built && photo ? shootLesson(photo, spot) : null), [built, photo, spot])
+  useEffect(() => {
+    let on = true
+    Promise.all([openIllustration(at.scene), fontsSoon()]).then(
+      ([p]) => on && setPhoto(p),
+      () => on && setLost(true),
+    )
+    return () => {
+      on = false
+    }
+  }, [at.scene])
+  if (!lesson)
+    return (
+      <>
+        <Stage onLeave={onLeave} leaveName={leaveName}>
+          {lost && <p className="lost">{'Không mở được ảnh minh họa.\nKiểm tra mạng rồi mở lại.'}</p>}
+        </Stage>
+        {between}
+      </>
+    )
+  const column = lesson.steps.findIndex((s) => s.kind === 'cot' || s.kind === 'lech'),
+    warnings = [leansOnRailing(pose) && pose.safety, lesson.facts.tooClose && 'Đứng quá gần, mặt dễ méo, tăng zoom lên.'].filter((w): w is string => !!w)
+  return (
+    <LessonPlayer
+      lesson={lesson}
+      start={spot !== at.spot && column >= 0 ? { step: column, autoPlay: false } : null}
+      heading={`Bố cục: ${lesson.title.toLowerCase()}`}
+      warnings={warnings}
+      between={between}
+      onLeave={onLeave}
+      leaveName={leaveName}
+      hint="Ảnh minh họa"
+    >
+      <ShootDetails
+        facts={illustratedFacts(pose)}
+        side={pose.people === 1 && !lesson.facts.centered ? lesson.facts.side : null}
+        onSide={(side) => setSpot(setSide(spot, side))}
+      />
+      {children}
+    </LessonPlayer>
+  )
+}

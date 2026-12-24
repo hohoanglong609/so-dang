@@ -1,11 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { SAMPLE_ID, recentScenes } from '../data/db'
 import { isSample } from '../data/sample-scene'
 import { LoadGuard } from './LoadGuard'
 import { useNewVersion } from './new-version'
 
 const SceneScreen = lazy(() => import('./screens/SceneScreen').then((m) => ({ default: m.SceneScreen })))
+const LibraryScreen = lazy(() => import('./screens/LibraryScreen').then((m) => ({ default: m.LibraryScreen })))
+const PoseScreen = lazy(() => import('./screens/PoseScreen').then((m) => ({ default: m.PoseScreen })))
+const QuickPickScreen = lazy(() => import('./screens/QuickPickScreen').then((m) => ({ default: m.QuickPickScreen })))
 const AiLab = lazy(() => import('../dev/AiLab').then((m) => ({ default: m.AiLab })))
 const EngineLab = lazy(() => import('../dev/EngineLab').then((m) => ({ default: m.EngineLab })))
 const TryScreen = lazy(() => import('../dev/TryScreen').then((m) => ({ default: m.TryScreen })))
@@ -37,8 +40,14 @@ function Start({ takeNew }: { takeNew: (() => void) | null }) {
       <Link className="btn main big" style={button} to="/canh/mau-sau?cho=1&hinh=chup">
         Góc máy, nắng và chiều sâu
       </Link>
+      <Link className="btn big" style={button} to="/dang">
+        Thư viện dáng
+      </Link>
       <Link className="btn big" style={button} to="/thu/ai">
         Chấm thử AI
+      </Link>
+      <Link className="link" style={link} to="/chon-nhanh" state={{ fromHere: true }}>
+        Không có mạng? Chọn nhanh một dáng
       </Link>
       {mine.length > 0 && (
         <>
@@ -75,9 +84,13 @@ export function App() {
         <Routes>
           <Route path="/" element={<Start takeNew={takeNew} />} />
           <Route path="/canh/:id" element={<SceneScreen />} />
+          <Route path="/dang" element={<LibraryScreen />} />
+          <Route path="/dang/:poseId" element={<PoseScreen />} />
+          <Route path="/chon-nhanh" element={<QuickPickScreen />} />
           <Route path="/thu/ai" element={<AiLab />} />
           <Route path="/thu/chinh" element={<TryScreen />} />
           <Route path="/thu/ve" element={<EngineLab />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
     </LoadGuard>

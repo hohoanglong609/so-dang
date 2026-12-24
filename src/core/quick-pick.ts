@@ -38,6 +38,17 @@ export function answer(params: URLSearchParams, { key }: Question, value: string
   return next
 }
 
+/** Đường dẫn của câu liền trước. null: đang ở câu đầu */
+export function askAgain(params: URLSearchParams): URLSearchParams | null {
+  const { question } = readPick(params),
+    at = question ? QUESTIONS.indexOf(question) : QUESTIONS.length
+  if (!at) return null
+  const next = new URLSearchParams(params)
+  for (const { key } of QUESTIONS.slice(at - 1)) next.delete(key)
+  next.delete('dang')
+  return next
+}
+
 /** Các dáng đang hiện là ba dáng cuối trong danh sách đã ra */
 export const shownNow = (seen: readonly string[]): string[] => seen.slice(-SHOWN)
 

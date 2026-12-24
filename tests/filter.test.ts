@@ -54,6 +54,16 @@ describe('tìm theo chữ', () => {
     // Dáng này đứng đâu cũng được, ghế chỉ là một chỗ trong nhiều chỗ
     expect(find({ text: 'ghế' })).not.toContain('hai-nguoi-cham-dau')
   })
+  it('gõ số người thì ra dáng của đúng chừng đó người, dù tên dáng không nhắc', () => {
+    for (const [text, people] of [
+      ['hai người', 2],
+      ['2 nguoi', 2],
+      ['ba người', 3],
+      ['3 người', 3],
+      ['1 người', 1],
+    ] as const)
+      expect(find({ text }), text).toEqual(ids(poses.filter((p) => p.people === people)))
+  })
   it('bỏ trống, hoặc chỉ có dấu cách và dấu câu, thì ra hết', () => {
     for (const text of ['', '   ', ' , ']) expect(find({ text })).toHaveLength(32)
   })

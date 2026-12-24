@@ -16,6 +16,9 @@ const placed = (poseId: string, { sample: { scene, x, y, scale } }: Composition)
 /** Ví dụ đi kèm một bố cục */
 export const compositionExample = (c: Composition): Illustration => placed(c.sample.poseId, c)
 
+/** Dáng đó một mình, để xem hình và chạy bài Tạo dáng: câu nào cũng là câu của dáng, không của chỗ nào */
+export const alone = (pose: Pose): Spot => placed(pose.id, compositions[0]!).spot
+
 /** Dáng đứng tự do thì tự nó đứng ở chỗ của bố cục toàn thân. Dáng cần đồ để dựa thì mượn người và chỗ của bố cục nó thuộc về */
 export function illustrate(pose: Pose): Illustration {
   const itself = placed(pose.id, compositions.find((c) => c.id === 'toan_than')!)
@@ -35,4 +38,4 @@ export function illustrate(pose: Pose): Illustration {
 
 /** Bảng dưới bài. Không biết nắng ở chỗ người dùng ra sao, nên nói điều dáng này cần */
 export const illustratedFacts = (pose: Pose): [string, string][] =>
-  shootFacts(placed(pose.id, compositions[0]!).spot, [], false).map(([name, line]) => [name, name === 'Sáng' ? pose.photo.light : line])
+  shootFacts(alone(pose), [], false).map(([name, line]) => [name, name === 'Sáng' ? pose.photo.light : line])

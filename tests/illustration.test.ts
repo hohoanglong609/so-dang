@@ -1,8 +1,8 @@
 // Bài Cách chụp khi không có ảnh chỗ thật: người đứng ở đâu trên ảnh minh họa, SPEC mục 7.
 import { beforeAll, describe, expect, it } from 'vitest'
-import { compositionExample, illustratedFacts, illustrate, type Illustration } from '../src/core/illustration'
+import { alone, compositionExample, illustratedFacts, illustrate, type Illustration } from '../src/core/illustration'
 import { standsFree } from '../src/core/scene-text'
-import { autoSide, compositionFor, compositions, poseById, poses, registerPose, shootLesson, spotArea, type OverviewPhoto, type Pose, type Spot } from '../src/ve'
+import { autoSide, compositionFor, compositions, poseById, poseLesson, poses, registerPose, shootLesson, spotArea, type OverviewPhoto, type Pose, type Spot } from '../src/ve'
 
 const photo: OverviewPhoto = { id: 'minh-hoa-thu', image: {} as CanvasImageSource, width: 1650, height: 2200, focal35: 26, horizon: 0.5, number: 0 }
 const composition = (id: string) => compositions.find((c) => c.id === id)!
@@ -90,6 +90,22 @@ describe('dáng cần đồ để dựa', () => {
     const { spot } = illustrate(close)
     expect(area(spot)).toEqual(area(compositionExample(composition('can_mat')).spot))
     expect(area(spot)).not.toEqual(sitting)
+  })
+})
+
+describe('dáng một mình, để xem hình và chạy bài Tạo dáng', () => {
+  it('sáu bước, câu nào cũng lấy từ chính dáng đó', () => {
+    for (const p of poses) {
+      const { steps, title } = poseLesson(alone(p)),
+        own = p.model.flatMap((m) => [m.place, m.legs, m.body, m.hands, m.face])
+      expect(title).toBe(p.title)
+      expect(steps, p.id).toHaveLength(6)
+      for (const s of steps.slice(1)) {
+        for (const line of s.lines) expect(own, p.id).toContain(line)
+        // Câu phụ chỉ có khi biết nắng ở chỗ đó ra sao
+        expect(s.note, p.id).toBeNull()
+      }
+    }
   })
 })
 

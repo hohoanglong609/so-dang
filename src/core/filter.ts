@@ -24,9 +24,17 @@ const words = (text: string): string[] =>
 /** Chữ để tìm ra một dáng: tên, thẻ người dùng tự ghi, và món đồ dáng đó phải có */
 const wordsOf = (p: Pose): string[] => words([p.title, ...((p as Partial<CustomPose>).tags ?? []), ...(standsFree(p) ? [] : p.props.map((q) => PROP_NAME[q]))].join(' '))
 
+const COUNTS: Record<string, People> = { 1: 1, mot: 1, 2: 2, hai: 2, 3: 3, ba: 3 }
+/** Chữ đã gõ. "hai người", "3 người" là số người mẫu, không phải chữ trong tên dáng */
+function readText(text: string): { typed: string[]; count?: People } {
+  const all = words(text),
+    at = all.findIndex((w, i) => COUNTS[w] && all[i + 1] === 'nguoi')
+  return at < 0 ? { typed: all } : { typed: all.toSpliced(at, 2), count: COUNTS[all[at]!] }
+}
+
 /** Đúng mọi điều đã chọn, giữ thứ tự của bộ dáng */
 export function filterPoses(poses: readonly Pose[], states: PoseState[], f: LibraryFilter): Pose[] {
-  const typed = words(f.text ?? ''),
+  const { typed, count } = readText(f.text ?? ''),
     liked = new Set(states.filter((s) => s.favorite).map((s) => s.poseId)),
     named = (p: Pose) => {
       const known = wordsOf(p)
@@ -36,6 +44,7 @@ export function filterPoses(poses: readonly Pose[], states: PoseState[], f: Libr
     (p) =>
       !(p as Partial<CustomPose>).deletedAt &&
       (!f.people || p.people === f.people) &&
+      (!count || p.people === count) &&
       (!f.prop || p.props.includes(f.prop)) &&
       (!f.framing || p.photo.framing === f.framing) &&
       (!f.favorite || liked.has(p.id)) &&
