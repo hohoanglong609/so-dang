@@ -9,6 +9,7 @@ import { readResult, type AiScene } from '../src/ai/read-result'
 import { askAi, askLostOnes, finishAsking, isAnswered, NO_OFFER, runAnalysis, stopAsking, takeOffer, useRules, watchLostOnes } from '../src/app/analyze-scene'
 import { askingNow, onAsking, stopAll } from '../src/app/asking'
 import { recentErrors } from '../src/app/errors'
+import { pickPoses } from '../src/core/pick'
 import { createScene, db, deleteScene, getScene, markDone, setShots, updateShot } from '../src/data/db'
 import { shrink } from '../src/data/images'
 import { saveSettings } from '../src/data/settings'
@@ -122,6 +123,16 @@ describe('AI trả lời được', () => {
     expect(new Set(posesOf(shots)).size).toBe(3)
     // Vì sao bỏ chỗ nào thì nằm ở sổ lỗi, cho Long chép ra
     expect(recentErrors()[0]!.message).toContain('Chỗ 1: trùng dáng')
+  })
+  it('chỗ bù là những dáng hợp nhất trong số AI chưa chọn', async () => {
+    const at = { people: 1, place: sample.scene.place! } as const,
+      // AI chọn đúng dáng mà thư viện cũng xếp đầu
+      [first] = pickPoses(poses, at, [], Date.now()),
+      next = pickPoses(poses, at, [], Date.now(), [first!.id]).slice(0, 2)
+    ask.mockResolvedValue(answer({ shots: [{ ...sample.scene.shots[0]!, poseId: first!.id }] }))
+    const { id } = await newScene()
+    await run(id)
+    expect(posesOf((await read(id)).shots).sort()).toEqual([first!, ...next].map((p) => p.id).sort())
   })
 })
 
@@ -561,6 +572,22 @@ describe('tự hỏi lại đúng một lần', () => {
     expect(ask).toHaveBeenCalledTimes(2)
     expect(await read(id)).toMatchObject({ source: 'ai' })
     expect((await read(id)).offer).toBeUndefined()
+  })
+  it.each(['quota', 'bad_key', 'bad_result', 'cancelled'] as const)('đang hỏi mà app bị che rồi mở lại, có mạng lại, nhưng AI đã trả lời là %s: không hỏi thêm vòng nào', async (reason) => {
+    const give = held(),
+      { id } = await newScene(),
+      job = askAi(id)
+    await vi.waitFor(() => expect(ask).toHaveBeenCalled())
+    hide()
+    show()
+    online()
+    give(fail(reason))
+    await job.done
+    online()
+    show()
+    await settle()
+    expect(ask).toHaveBeenCalledTimes(1)
+    expect(await read(id)).toMatchObject({ source: 'quy_tac', reason })
   })
   it('lượt hỏi hỏng trong lúc app còn bị che: đợi app hiện lại mới hỏi', async () => {
     const give = held(),

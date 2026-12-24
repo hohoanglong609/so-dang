@@ -570,6 +570,36 @@ test.describe('chọn món đồ rồi làm tiếp liền tay', () => {
   })
 })
 
+test('còn đang đọc ảnh thì chưa bấm được Gợi ý cho tôi, dù đã có tấm đọc xong', async ({ page }) => {
+  await page.goto('/#/canh/moi')
+  await choose(page, PHOTOS.slice(0, 1))
+  await expect(button(page, 'Gợi ý cho tôi')).toBeEnabled()
+  // Từ giờ bước mở ảnh nằm đợi tới khi bài thử cho chạy tiếp
+  await page.evaluate(() => {
+    const real = window.createImageBitmap.bind(window) as (blob: Blob, how?: ImageBitmapOptions) => Promise<ImageBitmap>,
+      gate = new Promise((ok) => addEventListener('mo-anh', ok, { once: true }))
+    window.createImageBitmap = ((blob: Blob, how?: ImageBitmapOptions) => gate.then(() => real(blob, how))) as typeof createImageBitmap
+  })
+  await page.getByLabel('Ảnh của chỗ đó').setInputFiles(PHOTOS.slice(1))
+  await expect(page.locator('.cell[aria-busy="true"]')).toHaveCount(2)
+  await expect(button(page, 'Gợi ý cho tôi')).toBeDisabled()
+  await page.evaluate(() => dispatchEvent(new Event('mo-anh')))
+  await expect(button(page, 'Gợi ý cho tôi')).toBeEnabled()
+  await expect(page.locator('.cell[aria-busy="true"]')).toHaveCount(0)
+})
+
+test('trang Cảnh có sẵn ảnh thu nhỏ của tấm đầu, không phải mở lại ảnh gốc', async ({ page }) => {
+  await newScene(page)
+  await drawn(page, 3)
+  await page.evaluate(() => {
+    const real = window.createImageBitmap.bind(window) as (blob: Blob, how?: ImageBitmapOptions) => Promise<ImageBitmap>
+    window.createImageBitmap = ((blob: Blob, how?: ImageBitmapOptions) => ((document.body.dataset.decoded = 'roi'), real(blob, how))) as typeof createImageBitmap
+  })
+  await home(page)
+  await expect(page.getByRole('link', { name: /Đã chụp 0 trong 3 chỗ/ }).locator('img')).toHaveJSProperty('naturalHeight', 400)
+  await expect(page.locator('body')).not.toHaveAttribute('data-decoded')
+})
+
 test('ô ảnh: giữ thứ tự, đổi, xóa, quá năm tấm, ảnh hỏng, ảnh 0,5x', async ({ page }) => {
   await page.goto('/#/canh/moi')
   const [a, b, c] = PHOTOS as [(typeof PHOTOS)[0], (typeof PHOTOS)[0], (typeof PHOTOS)[0]],
