@@ -4,6 +4,7 @@ import { veTrenAnh, veDang, doChup, vungCaCanh, layDang, daCo, mayCuaAnh, theoId
 import { soanChup, veBuoc, coDongTay } from './may/chi-dan.js'
 import { soanDang } from './may/chi-dang.js'
 import { BO_CUC, benHop } from './may/bo-cuc.js'
+import * as boCuc from './may/bo-cuc.js'
 import { datTheoHop, coTheoSan, choMacDinh } from './may/dat-cho.js'
 import { o as choMau } from './may/canh.js'
 import { DANG } from './may/dang.js'
@@ -529,3 +530,13 @@ export const compositions: readonly Composition[] = Object.entries(BO_CUC).map((
     c = choMau(X, D, poseId)
   return { id, title: b.ten, dont: b.dung[1], dontWhy: b.dung[2], sample: { poseId, scene, x: c.x, y: c.y, scale: c.s } }
 })
+/** Dáng ở chỗ này thuộc bố cục nào trong chín bố cục. Chưa tính phần người dùng tự chỉnh cách chụp (shot) */
+export function compositionFor(spot: Spot): Composition {
+  const c = toSpot(spot),
+    p = theoId[c.id]
+  if (!p) throw new Error(`Không có dáng ${spot.poseId}`)
+  // bo-cuc.d.ts nằm trong thư mục khóa và chưa khai báo hàm này
+  const { chonBoCuc } = boCuc as unknown as { chonBoCuc: (pose: Pose, cho: ChoMay) => string },
+    id = chonBoCuc(p, c)
+  return compositions.find((q) => q.id === id)!
+}
