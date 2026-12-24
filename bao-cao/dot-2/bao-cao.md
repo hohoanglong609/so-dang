@@ -252,3 +252,92 @@ Ghi đủ ở mục "Đợt 2, phiếu 2-2" trong `TASKS.md`. Ba chỗ Long nên
 ### Ghi cho phiếu 2-4
 
 iPhone có thể ngắt kho dữ liệu của app khi app nằm nền, báo "Connection to Indexed Database server lost" mà không kèm sự kiện đóng. Thư viện Dexie tự nối lại được hai kiểu ngắt khác, kiểu này thì chưa, nên các lần đọc, ghi sau đó có thể hỏng cho tới khi mở lại app. Người soát nêu ra, máy cloud chưa dựng lại được.
+
+## Phiếu 2-3: thư viện và chọn nhanh
+
+Phiếu: `viec/2-3.md`. Làm ngày 24 và 25/12/2026, trên cloud.
+
+### Đã làm
+
+- Thư viện, `#/dang`. Lưới hai cột 32 dáng, lọc theo số người, đồ dựa, yêu thích, tìm không cần dấu, không phân biệt hoa thường. Bộ lọc, chữ đang tìm và chỗ đang cuộn còn nguyên khi xem một dáng rồi lùi về.
+- Hình nhỏ do app tự vẽ, ô đang nhìn thấy vẽ trước, vẽ xong thì cất trong máy. Trên bản đã đóng gói, mở lại là có đủ hình, không vẽ lại hình nào. App lên bản mới thì hình cũ tự bỏ và vẽ lại một lần.
+- "9 bố cục": mỗi thẻ một cặp hình đừng làm và nên làm, chạm vào chạy bài Cách chụp của bố cục đó trên hai ảnh mẫu.
+- Một dáng, `#/dang/:poseId`: Xem dáng (kéo ngang để xoay), Tạo dáng, Cách chụp, nút tim, nút "Đưa máy cho người chụp" ở cuối bài Tạo dáng.
+- Bài Cách chụp khi không có ảnh chỗ thật, SPEC mục 7: dáng đứng tự do đứng ở chỗ của bố cục toàn thân; dáng cần đồ dựa thì mượn người và chỗ của bố cục cùng cỡ khung. Khoảng cách, zoom, câu nói vẫn là của dáng đang xem.
+- Chọn nhanh, `#/chon-nhanh`: ba câu, mỗi câu một màn, có "Bỏ qua" và "Câu trước", ra 3 dáng, "Đổi 3 dáng khác" không lặp lại dáng vừa hiện cho tới khi hết dáng.
+
+### Ghép với phiếu 2-2
+
+Phiếu 2-2 gộp trước. Vướng ba file (`TASKS.md`, `App.tsx`, `SceneScreen.tsx`), giữ cả hai phần. Trang Cảnh thêm dòng "Không có mạng? Chọn nhanh một dáng" như mẫu `02`, đúng chỗ phiếu 2-2 dặn.
+
+### GitHub chạy lần đầu
+
+Bản trước khi ghép 2-2: xanh cả Chrome và WebKit. Bản sau khi ghép: Chrome đỏ một bài, "chạm đúp một thẻ". Lỗi ở bài thử: nó đợi app xử lý xong cú chạm đầu mới gửi cú sau, máy GitHub chậm nên hai cú luôn cách nhau 0,45 giây trở lên, không còn là chạm đúp. Ngón tay thật không đợi như vậy, và app tính theo giờ ngón tay chạm. Đã đổi cách gửi: giả làm máy chậm sáu lần thì hai cú cách nhau đúng 0,15 giây. Bỏ phần chặn trong app thì bài vẫn đỏ, tức là vẫn bắt được lỗi thật.
+
+Cũng sửa một chỗ hai file bài thử đóng gói app cùng lúc thì chặn nhau.
+
+### Đo được
+
+| Việc | Kết quả trên máy cloud, Chrome |
+| --- | --- |
+| Mất mạng, từ lúc mở app tới lúc thấy 3 dáng | 1,8 giây, tính cả ba lần bấm của bài thử. Phiếu đòi dưới 15 giây |
+| Hình đầu tiên của thư viện | 1,1 giây. Giả làm máy chậm bốn lần: 3,1 giây |
+| Vẽ đủ 32 dáng, chỉ lần đầu | 7,4 giây. Máy chậm bốn lần: 30 giây |
+| Vẽ đủ 18 hình của 9 bố cục, chỉ lần đầu | 5,7 giây. Máy chậm bốn lần: 24,6 giây |
+| Ba hình của Chọn nhanh, chỉ lần đầu | 1,3 giây. Máy chậm bốn lần: 3,8 giây |
+| Chỗ trống dùng để cất hình | 9,9 MB cho 32 dáng và 18 hình bố cục |
+
+### Soát chéo
+
+Một agent chưa viết phần này đọc lại mã và bấm thử trên bản đóng gói, ở 390, 360 và 375. Không có lỗi nặng. Lỗi nào sửa cũng có bài thử đỏ trước rồi mới sửa.
+
+| Lỗi | Mức | Đã sửa |
+| --- | --- | --- |
+| Mở ô tìm, rồi vào bài của "9 bố cục": bài nhảy tới bước 4 và đứng yên | vừa | Bài luôn chạy từ bước đầu |
+| Chọn nhanh, chạm đúp một câu trả lời thì câu sau cũng bị trả lời | vừa | Bỏ cú thứ hai nếu cách dưới 0,4 giây, cùng một chỗ. Nút "Câu trước" cũng vậy |
+| Chạm đúp một thẻ dáng: cú thứ hai trúng tim hoặc nút "Cách chụp" của màn vừa mở | vừa | Như trên, cho thẻ dáng, thẻ bố cục và ba dáng vừa ra |
+| Bài Cách chụp của ba dáng nói sai: hai dáng đôi ngồi bị bảo "nâng máy ngang mắt", dáng bậc thang bị đưa vào cột giữa | vừa | Dáng bậc thang nay đứng đúng cột trái. Hai dáng đôi có câu riêng: "Dáng này ngồi thì giơ máy cao hơn đầu, chúc xuống một chút." Bài thử so từng bước của cả 14 dáng mượn hình |
+| Mạng yếu, ảnh minh họa tải mãi không xong: mọi hình nhỏ đứng theo, bài học chỉ có khung tối | vừa | Hình khác vẽ trước. Sau 5 giây thì nói đang đợi gì, mở lại là tải lại |
+| "9 bố cục" không tải được ảnh: 18 ô trống, không câu nào | nhẹ | Có câu nói lý do và phải làm gì |
+| Máy đầy, chạm tim giữa danh sách: câu báo nằm ngoài màn | nhẹ | Câu báo dính ở mép trên |
+| Bật rồi tắt "Yêu thích", hoặc "Hủy" tìm sau khi đã xem một dáng: bộ lọc không về như trước | nhẹ | Về đúng như trước |
+| Gõ tay `/dang/constructor` thì báo "Kiểm tra mạng" | nhẹ | Báo không thấy dáng này |
+| Bài thử "chỗ đang cuộn" vẫn xanh khi bỏ phần nhớ chỗ cuộn, vì Chrome tự cuộn hộ | nhẹ | Tắt phần tự cuộn của Chrome trong bài thử, đã thấy bài đỏ khi bỏ phần của app |
+
+Lúc viết bài thử cho mấy lỗi trên thì lộ thêm một lỗi thật: gõ chữ xong chạm ngay sang màn khác mà máy mở màn đó chậm thì bị kéo ngược về danh sách. Đã sửa kèm bài thử.
+
+Để lại cho đợt 4, mục chữ phóng to: phóng chữ 130% trên máy rộng 360 thì chữ "Cách chụp" chờm khỏi nút 2 điểm, 150% trên máy rộng 390 thì 8 điểm. Vẫn đọc được, trang không tràn ngang.
+
+### Chỗ tự quyết
+
+Ghi đủ ở mục "Đợt 2, phiếu 2-3" trong `TASKS.md`. Ba chỗ Long nên biết:
+
+- Mẫu `11` có chữ "Thêm dáng" ở góc phải. Việc đó thuộc đợt 3, nên chỗ này đang là nút tìm.
+- 14 dáng cần đồ dựa phải mượn người của dáng khác trong bài Cách chụp, nên dưới tên bài có dòng "Người trong hình làm dáng khác. Chỗ đứng, zoom, cách canh là của dáng này." Riêng hai dáng đôi ngồi thì hình là hai người đứng, câu dưới tên bài nói phải giơ máy cao hơn.
+- Mọi bài chạy trên ảnh mẫu có nhãn nhỏ "Ảnh minh họa" ở góc hình, để khỏi tưởng là chỗ mình đang đứng.
+
+### So với mẫu
+
+`ghep/2-3-thu-vien.jpg` đặt cạnh mẫu `11`: tựa, hai nút 32 dáng và 9 bố cục, dải nút lọc, cỡ ô, tim, tên, cỡ khung, thanh dưới khớp. Khác ba chỗ: nút tìm thay "Thêm dáng"; nút lọc cao 44 thay vì 40 vì SPEC mục 12 đòi nút cao ít nhất 44, nên lưới thấp hơn mẫu 4 điểm; thứ tự dáng theo bộ gốc, còn mẫu chọn tay sáu dáng.
+
+`ghep/2-3-mot-dang-tao-dang.jpg` và `ghep/2-3-mot-dang-cach-chup.jpg` đặt cạnh mẫu `06`, `07` với đúng dáng trong mẫu. Nhờ đặt cạnh mới thấy dòng "Bố cục: nửa người" dính sát câu trên, đã sửa. `ghep/2-3-trang-canh.jpg` đặt cạnh mẫu `02`: dòng Chọn nhanh và thanh dưới khớp. Chín bố cục và chọn nhanh chưa có mẫu, đặt cạnh mẫu gần nhất. Đã nhìn ở 360, 390, 430 và máy thấp 375 × 667, có chừa thanh trạng thái và vạch dưới.
+
+### Bộ máy vẽ đang khóa, chỉ ghi lại
+
+- `src/ve/may/chi-dan.js` dòng 757: nhãn "Cầm máy ngang" dính sát hình điện thoại vàng bên trái nó.
+- `src/ve/may/bo-cuc.d.ts` thiếu khai báo `chonBoCuc`, nên `src/ve/index.ts` phải tự khai.
+
+### Lệnh đã chạy
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `npm run check` | xanh: 694 test trong 32 file, build được |
+| `npm run e2e` trên máy cloud, Chrome | xanh: 205 trên 205, 6,8 phút, sau khi ghép 2-2 |
+| `e2e/library.spec.ts` trên Chrome cỡ iPhone 14 | xanh: 33 trên 33. Trọn bộ 160 bài cũng xanh ở cỡ này, trước khi ghép 2-2 |
+| Tìm khóa và email trong mã và lịch sử của nhánh | không có khóa nào, chỉ có địa chỉ `noreply` |
+
+### Chưa thử được
+
+- iPhone thật: xoay hình bằng ngón tay, bàn phím hiện ngay khi bấm nút tìm, chế độ máy bay, tốc độ vẽ hình nhỏ.
+- Mạng yếu thật và máy hết chỗ thật. Ở đây chỉ giả lập.
+- WebKit chỉ chạy trên GitHub.

@@ -27,7 +27,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | [2-0](viec/2-0.md) | Chạy thử đường cloud bằng hai lỗi nhỏ | xong |
 | [2-1](viec/2-1.md) | App trên máy: cài lên iPhone, Cài đặt, Kiểm tra máy | xong |
 | [2-2](viec/2-2.md) | Vào cảnh, chờ AI, đường dự phòng | xong |
-| [2-3](viec/2-3.md) | Thư viện dáng, chín bố cục, chọn nhanh | đang làm |
+| [2-3](viec/2-3.md) | Thư viện dáng, chín bố cục, chọn nhanh | xong |
 | [2-5](viec/2-5.md) | Chiều sâu trên màn hình: thư viện, so hai cách, tắt được | chưa |
 | [2-4](viec/2-4.md) | Nối và soát, làm sau cùng | chưa |
 
@@ -171,6 +171,7 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Dáng cần đồ dựa thì trong bài Cách chụp, 14 dáng phải mượn người của dáng khác theo SPEC mục 7. Dưới tên bài có dòng nói rõ. Số bước, zoom, cột, câu nói lúc bấm vẫn là của dáng đang xem. Hai dáng đôi ngồi phải mượn hai người đứng nên bài nói "ngang mắt", câu dưới tên bài sửa lại chỗ đó.
 - Bài chạy trên ảnh minh họa có nhãn "Ảnh minh họa", không có dòng "Đứng" và câu "Ảnh cảnh chưa đủ rộng", vì đó không phải ảnh của người dùng. Đổi Trái, Giữa, Phải ở đây chỉ để xem thử, không lưu.
 - Chọn nhanh: bỏ qua câu "Mấy người?" thì tính 1 người. Nút "Câu trước" lùi từng câu. Xem một dáng rồi lùi về thì vẫn đúng ba dáng vừa ra.
+- Trang Cảnh của phiếu 2-2 nay đủ như mẫu `02`: có dòng "Không có mạng? Chọn nhanh một dáng" và thẻ "Dáng".
 - Hình nhỏ đã vẽ được cất theo bản app: mỗi lần app lên bản mới thì vẽ lại một lần, đổi lại không bao giờ gặp hình cũ.
 - Chín câu SPEC và mẫu chưa có: "Không có dáng nào khớp."; "Chưa có dáng yêu thích nào. Chạm vào tim trên hình để giữ lại."; "Chưa lưu được dáng yêu thích. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại."; "Không mở được ảnh minh họa. Kiểm tra mạng rồi mở lại."; "Ảnh minh họa chưa tải xong. Đợi thêm một chút, hoặc kiểm tra mạng rồi mở lại."; "Người trong hình làm dáng khác. Chỗ đứng, zoom, cách canh là của dáng này."; "Người trong hình đang đứng. Dáng này ngồi thì giơ máy cao hơn đầu, chúc xuống một chút."; "Không thấy dáng này trong máy."; "Thử 3 dáng này".
 
@@ -185,6 +186,7 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 
 ## Nhật ký
 
+- 25/12/2026, 7 giờ: Claude Code làm phiếu 2-3 trên cloud. Ba màn mới: Thư viện dáng (`src/app/screens/LibraryScreen.tsx`), một dáng (`PoseScreen.tsx`), Chọn nhanh (`QuickPickScreen.tsx`). Trang Cảnh có dòng "Không có mạng? Chọn nhanh một dáng". Mất mạng, từ lúc mở app tới lúc thấy 3 dáng: 1,8 giây trên máy cloud. Agent khác soát ra năm lỗi vừa, năm lỗi nhẹ, đã sửa hết, có bài thử. `npm run check` xanh 694 test, `npm run e2e` xanh 205 trên Chrome. Chưa thử: iPhone thật. Báo cáo ở `bao-cao/dot-2/bao-cao.md`, mục "Phiếu 2-3".
 - 25/12/2026, 0 giờ 18: Claude Code đọc lại toàn bộ thay đổi của phiếu 2-2 sau khi sửa 7 lỗi, chạy lại `npm run check` xanh, rồi mở yêu cầu gộp. Các chỗ biết mà chưa sửa nằm ở cuối phần 2-2 trong `bao-cao/dot-2/bao-cao.md`, chuyển sang phiếu 2-4 khi soát lần cuối.
 - 25/12/2026, 0 giờ 15: Claude Code sửa 7 lỗi mà một agent khác soát ra ở phiếu 2-2. Đáng kể nhất: chọn món đồ rồi chạm sàn liền tay thì người không còn nhảy về chỗ cũ (`src/app/screens/SceneScreen.tsx`, `src/ui/edit/SpotBoard.tsx`); mở app lần đầu rồi mất mạng vẫn dùng được; máy đầy thì không mất câu trả lời của AI, không tốn thêm lượt; xóa khóa là dừng hẳn mọi lượt đang hỏi. Lỗi nào cũng có bài thử đỏ trước rồi mới sửa. `npm run check` xanh 623 test, `npm run e2e` xanh 172 trên 172 trên Chrome. Chưa thử: iPhone thật, khóa AI thật, WebKit. Bảng lỗi và các chỗ biết mà chưa sửa ở `bao-cao/dot-2/bao-cao.md`.
 - 24/12/2026, 18 giờ 16: Claude Code làm phiếu 2-2 trên cloud. Bốn phần mới: trang Cảnh, Cảnh mới, Chờ AI, cảnh không có AI (`src/app/screens/`, `src/app/analyze-scene.ts`). Chọn ảnh, bấm một nút, AI im thì vẫn có người đứng trên ba tấm. Mất mạng thì tự hỏi lại một lần, AI về muộn thì hỏi có xem không. `npm run check` xanh 608 test, `npm run e2e` xanh 154 trên 154 trên Chrome. Tắt mạng từ đầu thì chưa tới 2 giây có đủ ba người, giả làm máy chậm 4 lần thì 4,9 tới 6,4 giây. Chưa thử: iPhone thật, khóa AI thật, ảnh HEIC thật, WebKit. Báo cáo ở `bao-cao/dot-2/bao-cao.md`.
