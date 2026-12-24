@@ -107,6 +107,8 @@ button {
   padding-top: var(--top);
 }
 .back {
+  /* Chỉ phần chữ bấm được. Màn xếp thành cột nên không nói thì nút tự trải hết bề ngang */
+  align-self: start;
   display: inline-flex;
   align-items: center;
   gap: 4px;

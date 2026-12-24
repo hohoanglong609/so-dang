@@ -644,6 +644,19 @@ test.describe('lỡ tay và sự cố', () => {
     expect(calls).toHaveLength(1)
   })
 
+  test('màn chờ: chạm khoảng trống bên phải chữ Dừng thì AI vẫn xem tiếp', async ({ page }) => {
+    await settle(page)
+    const { calls, give } = await holding(page)
+    await newScene(page)
+    await expect.poll(() => calls.length).toBe(1)
+    const { y, height } = (await button(page, 'Dừng').boundingBox())!
+    await page.mouse.click(page.viewportSize()!.width - 40, y + height / 2)
+    give()
+    // Dừng rồi thì chỉ có ba chỗ của thư viện
+    await expect(cards(page)).toHaveCount(5)
+    await expect(news(page)).toHaveCount(0)
+  })
+
   test('máy hết chỗ lúc lưu: ảnh còn trên màn, xóa bớt rồi bấm lại được', async ({ page }) => {
     await settle(page)
     await google(page, done)
