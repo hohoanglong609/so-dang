@@ -334,6 +334,20 @@ test('kho dữ liệu trong máy không trả lời: chọn nhanh vẫn ra 3 dá
   await expect(page.locator('.picked img')).toHaveCount(3)
 })
 
+test.describe('không tải được ảnh minh họa', () => {
+  test.use({ allowed: [/Failed to load resource/] })
+  test('nói phải làm gì, bài Tạo dáng vẫn xem được, có mạng lại thì mở lại là được', async ({ page }) => {
+    await page.route('**/canh-mau/*.jpg', (r) => r.abort())
+    await page.goto('/#/dang/ngoi-ghe-bat-cheo?hinh=chup')
+    await expect(page.getByText('Không mở được ảnh minh họa.\nKiểm tra mạng rồi mở lại.')).toBeVisible()
+    await button(page, 'Tạo dáng').click()
+    await atStep(page, 'pose-0')
+    await page.unroute('**/canh-mau/*.jpg')
+    await button(page, 'Cách chụp').click()
+    await atStep(page, 'shoot-0')
+  })
+})
+
 for (const width of [360, 390, 430])
   test(`rộng ${width}: không màn nào tràn ngang, nút đủ to để chạm`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
