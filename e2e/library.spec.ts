@@ -398,7 +398,7 @@ test('đường dẫn của dáng không có thì nói rõ và có lối về', 
   await button(page, 'Về thư viện dáng').click()
   await expect(cells(page)).toHaveCount(21)
   await page.goto('/#/khong-co-trang-nay')
-  await expect(page.getByRole('heading', { name: 'Sổ Dáng' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Cảnh', exact: true })).toBeVisible()
 })
 
 test('chọn nhanh: ba câu, lùi từng câu, đổi ba dáng khác, xem một dáng rồi quay lại vẫn ba dáng đó', async ({ page }) => {
@@ -434,7 +434,7 @@ test('chọn nhanh: ba câu, lùi từng câu, đổi ba dáng khác, xem một 
     await page.waitForTimeout(450)
   }
   await button(page, 'Cảnh').click()
-  await ask('Sổ Dáng')
+  await ask('Cảnh')
 })
 
 test('chọn nhanh: chạm đúp thì chỉ qua một câu, lùi cũng chỉ một câu', async ({ page }) => {

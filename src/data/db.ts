@@ -1,13 +1,15 @@
 // Cất và đọc dữ liệu trong máy. Mọi thay đổi ghi ngay, xóa là xóa mềm.
 import { Dexie, type Table } from 'dexie'
+import type { FailReason } from '../ai/analyze'
 import { groupByPhoto } from '../core/group-shots'
 import { newId } from '../core/id'
 import type { People } from '../ve'
-import { jpegSize, type NewPhoto } from './images'
-import { sampleScenes, type SampleScene } from './sample-scene'
-import type { CustomPose, PoseState, Scene, SceneShot, ScenePhoto, StoredImage } from './types'
+import { jpegSize, shrink, type NewPhoto } from './images'
+import { isSample, sampleScenes, type SampleScene } from './sample-scene'
+import type { AiOffer, CustomPose, PoseState, Scene, SceneCard, SceneShot, ScenePhoto, StoredImage } from './types'
 
-export type NewScene = { title?: string; people: People; note?: string; photos: NewPhoto[] }
+/** cover: ảnh thu nhỏ của tấm đầu cho danh sách cảnh, nếu người gọi đã có sẵn */
+export type NewScene = { title?: string; people: People; note?: string; photos: NewPhoto[]; cover?: Blob }
 export const SAMPLE_ID = 'mau'
 
 /* ---------- Dạng nằm trong kho ---------- */
@@ -20,6 +22,7 @@ interface Packed {
 type RawPhoto = Omit<ScenePhoto, 'blob'> & { blob: Packed }
 type RawScene = Omit<Scene, 'photos'> & { photos: RawPhoto[] }
 type RawImage = Omit<StoredImage, 'blob' | 'thumb'> & { blob: Packed; thumb: Packed }
+type RawCard = Omit<SceneCard, 'thumb'> & { thumb?: Packed; deleted: boolean }
 
 /** Đọc byte của Blob làm phiên ghi IndexedDB tự đóng, nên phải gọi xong trước khi mở transaction */
 const pack = async (blob: Blob): Promise<Packed> => ({ bytes: await blob.arrayBuffer(), type: blob.type })
@@ -33,9 +36,12 @@ export const db = new Dexie('so-dang') as Dexie & {
   customPoses: Table<CustomPose, string>
   poseStates: Table<PoseState, string>
   images: Table<RawImage, string>
+  cards: Table<RawCard, string>
 }
 // Chỉ kê khóa và cột cần tra. Đã phát hành rồi thì đổi khuôn phải thêm version mới, không sửa dòng này
 db.version(1).stores({ scenes: 'id, createdAt', customPoses: 'id', poseStates: 'poseId', images: 'id' })
+// cards dựng lại được từ scenes, không phải dữ liệu gốc: không cần đưa vào file sao lưu
+db.version(2).stores({ cards: 'id' })
 
 const now = () => new Date().toISOString()
 
@@ -53,7 +59,12 @@ export async function createScene(input: NewScene): Promise<Scene> {
       createdAt: at,
       updatedAt: at,
     }
-  await db.scenes.add({ ...scene, photos: await packPhotos(scene.photos) })
+  const raw: RawScene = { ...scene, photos: await packPhotos(scene.photos) },
+    thumb = input.cover && (await pack(input.cover))
+  await db.transaction('rw', db.scenes, db.cards, async () => {
+    await db.scenes.add(raw)
+    await db.cards.add({ ...cardOf(raw), thumb })
+  })
   return scene
 }
 export async function getScene(id: string): Promise<Scene | undefined> {
@@ -64,48 +75,100 @@ const liveScene = async (id: string): Promise<RawScene | undefined> => {
   const s = await db.scenes.get(id)
   return s?.deletedAt ? undefined : s
 }
-/** Mới tạo nhất trước. Đọc theo cột createdAt và dừng khi đủ, không kéo cả kho lên */
-export const recentScenes = async (limit = 10): Promise<Scene[]> =>
-  (
-    await db.scenes
-      .orderBy('createdAt')
-      .reverse()
-      .filter((s) => !s.deletedAt)
-      .limit(limit)
-      .toArray()
-  ).map(toScene)
 
 export async function deleteScene(id: string): Promise<void> {
   const at = now()
-  await db.scenes.where({ id }).modify((s) => {
-    if (!s.deletedAt) s.deletedAt = s.updatedAt = at
+  await db.transaction('rw', db.scenes, db.cards, async () => {
+    await db.scenes.where({ id }).modify((s) => {
+      if (!s.deletedAt) s.deletedAt = s.updatedAt = at
+    })
+    await db.cards.update(id, { deleted: true })
   })
 }
 
-/** Đọc rồi ghi trong cùng một lượt khóa bảng: hai lần sửa liền nhau xếp hàng, không đè mất của nhau. Làm thẳng trên dạng trong kho, không đụng tới ảnh */
-const editScene = (id: string, change: (s: RawScene) => Partial<RawScene>): Promise<void> =>
-  db.transaction('rw', db.scenes, async () => {
+export const SCENE_GONE = 'Không tìm thấy cảnh này, có thể đã bị xóa'
+/** Đọc rồi ghi trong cùng một lượt khóa bảng: hai lần sửa liền nhau xếp hàng, không đè mất của nhau. Làm thẳng trên dạng trong kho, không đụng tới ảnh. change trả null thì thôi */
+const editScene = (id: string, change: (s: RawScene) => Partial<RawScene> | null): Promise<void> =>
+  db.transaction('rw', db.scenes, db.cards, async () => {
     const s = await liveScene(id)
-    if (!s) throw new Error('Không tìm thấy cảnh này, có thể đã bị xóa')
-    await db.scenes.put({ ...s, ...change(s), updatedAt: now() })
+    if (!s) throw new Error(SCENE_GONE)
+    const changed = change(s)
+    if (!changed) return
+    const next = { ...s, ...changed, updatedAt: now() }
+    await db.scenes.put(next)
+    await db.cards.update(id, cardOf(next))
   })
 
-/** Thay toàn bộ chỗ đứng của cảnh. Phần nào không gửi thì giữ như cũ */
-export function setShots(
-  sceneId: string,
-  patch: Pick<Scene, 'source' | 'shots'> & Partial<Pick<Scene, 'title' | 'summary' | 'warning' | 'place'>> & { horizons?: number[] },
-): Promise<void> {
-  const { horizons = [], source, shots, title, summary, warning, place } = patch
-  return editScene(sceneId, (s) => ({
-    source,
-    shots: groupByPhoto(shots),
-    title: title ?? s.title,
-    summary: summary ?? s.summary,
-    warning: warning ?? s.warning,
-    place: place ?? s.place,
-    photos: s.photos.map((p, i) => ({ ...p, horizon: horizons[i] ?? p.horizon })),
-  }))
+/* ---------- Danh sách cảnh ---------- */
+// IndexedDB không đọc được nửa bản ghi: đọc tên một cảnh là kéo cả ảnh gốc của nó lên, mười cảnh là vài chục MB.
+// Nên mỗi cảnh có thêm một dòng nhỏ ở bảng cards, sửa cảnh thì dòng đổi theo trong cùng lượt ghi.
+const cardOf = (s: RawScene): RawCard => ({ id: s.id, title: s.title, photos: s.photos.length, total: s.shots.length, done: s.shots.filter((q) => q.doneAt).length, deleted: !!s.deletedAt })
+
+/** Mới tạo nhất trước, không có cảnh mẫu. Cảnh nào chưa có dòng hoặc chưa có ảnh thu nhỏ thì mới phải đọc, một lần */
+export async function recentScenes(limit = 10): Promise<SceneCard[]> {
+  const found: SceneCard[] = []
+  for (const id of await db.scenes.orderBy('createdAt').reverse().primaryKeys()) {
+    if (found.length === limit) break
+    if (isSample(id)) continue
+    const { deleted, thumb, ...line } = (await db.cards.get(id)) ?? (await addCard(id))
+    if (!deleted) found.push({ ...line, thumb: thumb ? unpack(thumb) : await addThumb(id) })
+  }
+  return found
 }
+/** Máy đầy thì chưa cất được, nhưng danh sách vẫn phải hiện: trả về thứ vừa tính, lần mở sau cất lại */
+async function addCard(id: string): Promise<RawCard> {
+  let card: RawCard | undefined
+  await db
+    .transaction('rw', db.scenes, db.cards, async () => {
+      card = cardOf((await db.scenes.get(id))!)
+      await db.cards.put(card)
+    })
+    .catch((e) => {
+      if (!card) throw e
+    })
+  return card!
+}
+async function addThumb(id: string): Promise<Blob | null> {
+  try {
+    const { blob } = await shrink(unpack((await db.scenes.get(id))!.photos[0]!.blob), 400, 0.8),
+      thumb = await pack(blob)
+    await db.cards.update(id, { thumb }).catch(() => undefined)
+    return blob
+  } catch {
+    // Dòng đó thiếu hình, lần mở sau thử lại. Ảnh hỏng thật thì mở cảnh ra app sẽ nói
+    return null
+  }
+}
+
+/* ---------- Chỗ đứng ---------- */
+/** Cảnh đúng như đang nằm trong kho, không kèm byte ảnh */
+export type StoredScene = Omit<Scene, 'photos'> & { photos: Omit<ScenePhoto, 'blob'>[] }
+/** shots thay toàn bộ chỗ đứng. Phần nào không gửi thì giữ như cũ; reason và offer gửi null thì bỏ hẳn */
+export type ScenePatch = Partial<Pick<Scene, 'source' | 'shots' | 'title' | 'summary' | 'warning' | 'place' | 'prop'>> & {
+  horizons?: number[]
+  reason?: FailReason | null
+  offer?: AiOffer | null
+}
+/** Cảnh sau khi đổi. Màn hình và kho cùng tính bằng hàm này nên hai bên không lệch nhau */
+export const withPatch = <S extends StoredScene>(s: S, p: ScenePatch): S => ({
+  ...s,
+  source: p.source ?? s.source,
+  shots: p.shots ? groupByPhoto(p.shots) : s.shots,
+  title: p.title ?? s.title,
+  summary: p.summary ?? s.summary,
+  warning: p.warning ?? s.warning,
+  place: p.place ?? s.place,
+  prop: p.prop ?? s.prop,
+  reason: p.reason === undefined ? s.reason : (p.reason ?? undefined),
+  offer: p.offer === undefined ? s.offer : (p.offer ?? undefined),
+  photos: s.photos.map((q, i) => ({ ...q, horizon: p.horizons?.[i] ?? q.horizon })),
+})
+/** Muốn sửa dựa trên các chỗ đang có thì đưa vào một hàm: nó chạy trên đúng bản trong kho, không ai chen vào giữa lúc đọc và lúc ghi. Trả null thì thôi */
+export const setShots = (sceneId: string, patch: ScenePatch | ((now: StoredScene) => ScenePatch | null)): Promise<void> =>
+  editScene(sceneId, (s) => {
+    const p = typeof patch === 'function' ? patch(s) : patch
+    return p && withPatch(s, p)
+  })
 export function updateShot(sceneId: string, shotId: string, patch: Partial<SceneShot>): Promise<void> {
   return editScene(sceneId, (s) => {
     findShot(s, shotId)
@@ -119,7 +182,7 @@ function findShot(s: RawScene, shotId: string): SceneShot {
 }
 /** Chụp xong một chỗ: ghi vào chỗ đó, và vào dáng để lần sau gợi ý dáng khác. Không gửi ảnh thì giữ ảnh cũ */
 export async function markDone(sceneId: string, shotId: string, resultImageId?: string): Promise<void> {
-  await db.transaction('rw', db.scenes, db.poseStates, async () => {
+  await db.transaction('rw', db.scenes, db.cards, db.poseStates, async () => {
     const doneAt = now()
     let poseId = ''
     await editScene(sceneId, (s) => {

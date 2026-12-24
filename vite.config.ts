@@ -29,7 +29,12 @@ export default defineConfig({
           { src: 'bieu-tuong-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,jpg,json}'], maximumFileSizeToCacheInBytes: 4_000_000 },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,woff2,png,jpg,json}'],
+        maximumFileSizeToCacheInBytes: 4_000_000,
+        // Cất đủ file xong thì nhận luôn trang đang mở. Không có dòng này thì lần mở đầu tiên mà mất mạng, màn nào chưa mở là không mở được
+        clientsClaim: true,
+      },
     }),
   ],
   test: { environment: 'node', include: ['tests/**/*.test.{ts,tsx}'], testTimeout: 60_000 },

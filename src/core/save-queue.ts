@@ -4,11 +4,16 @@ interface Item<T> {
   failed: boolean
   sending: boolean
 }
+/** Mã của món nền: các món khác nằm trên nó, nó chưa vào được máy thì chưa có chỗ để ghi chúng */
+export const BASE = 'cả bộ'
 /** tell(true): còn món chưa nằm trong máy */
 export function saveQueue<T>(write: (id: string, value: T) => Promise<void>, tell: (lost: boolean) => void): (id: string, value: T) => void {
   const waiting = new Map<string, Item<T>>()
   const send = async (id: string, item: Item<T>) => {
     item.sending = true
+    // Nền hỏng thì ghi bù nền trước. Nền vào được là nó kéo theo các món hỏng cũ, nên thứ tự ghi vẫn đúng thứ tự bấm
+    const base = waiting.get(BASE)
+    if (base?.failed && !base.sending && id !== BASE) await send(BASE, base)
     const ok = await write(id, item.value).then(
       () => true,
       () => false,

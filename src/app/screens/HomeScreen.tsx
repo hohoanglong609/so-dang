@@ -1,0 +1,96 @@
+// Trang Cảnh: lối vào chụp cảnh mới và mười cảnh gần đây (mẫu 02).
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { SAMPLE_ID, recentScenes } from '../../data/db'
+import type { SceneCard } from '../../data/types'
+import { TabBar } from '../../ui/TabBar'
+import { useBlobUrl } from '../../ui/use-blob-url'
+import { from } from '../../ui/use-leave'
+import { recordThrown } from '../errors'
+import { useAsking } from '../use-asking'
+
+const COVER = { backgroundImage: `url(${import.meta.env.BASE_URL}canh-mau/pho-3.jpg)`, backgroundPosition: '42% center' }
+
+export function HomeScreen({ takeNew }: { takeNew: (() => void) | null }) {
+  const [scenes, setScenes] = useState<SceneCard[] | 'broken' | null>(null),
+    asking = useAsking(),
+    // AI xem xong cảnh nào thì tên và số chỗ của cảnh đó vừa đổi
+    waiting = [...asking.keys()].join(),
+    navigate = useNavigate()
+  useEffect(() => {
+    let on = true
+    recentScenes().then(
+      (all) => on && setScenes(all),
+      (e) => {
+        recordThrown(e, 'Mở danh sách cảnh')
+        if (on) setScenes('broken')
+      },
+    )
+    return () => {
+      on = false
+    }
+  }, [waiting])
+  return (
+    <main className="screen">
+      <h1>Cảnh</h1>
+      {/* Tải bản mới là nạp lại trang, lượt đang hỏi AI sẽ mất: đợi xem xong mới mời */}
+      {takeNew && !asking.size && (
+        <button className="btn" style={{ marginTop: 12 }} onClick={takeNew}>
+          Tải bản mới
+        </button>
+      )}
+      <section className="finder" style={COVER}>
+        <h2>Thấy chỗ đẹp?</h2>
+        <p>Chụp 3 đến 5 tấm tổng quát, app chỉ chỗ đứng, dáng và cách chụp.</p>
+        <button className="btn main big" onClick={() => navigate('/canh/moi')}>
+          Chụp cảnh mới
+        </button>
+      </section>
+      {scenes === 'broken' ? (
+        <p className="warn" style={{ marginTop: 20 }}>
+          Không mở được danh sách cảnh. Đóng app rồi mở lại.
+        </p>
+      ) : scenes?.length ? (
+        <>
+          <h2 style={{ marginTop: 20 }}>Cảnh gần đây</h2>
+          <ul className="list" style={{ marginTop: 4 }}>
+            {scenes.map((s) => (
+              <Row key={s.id} scene={s} asking={asking.has(s.id)} />
+            ))}
+          </ul>
+        </>
+      ) : (
+        scenes && (
+          <Link className="btn big" style={{ marginTop: 20 }} to={`/canh/${SAMPLE_ID}?cho=1&hinh=canh`}>
+            Xem thử với cảnh mẫu
+          </Link>
+        )
+      )}
+      <Link className="link" to="/chon-nhanh" state={from('Cảnh')}>
+        Không có mạng? Chọn nhanh một dáng
+      </Link>
+      <div className="grow" />
+      <TabBar current="/" />
+    </main>
+  )
+}
+function Row({ scene: { id, title, photos, total, done, thumb }, asking }: { scene: SceneCard; asking: boolean }) {
+  const url = useBlobUrl(thumb)
+  return (
+    <li>
+      {/* Cảnh chưa có chỗ nào thì màn Chờ lo: AI đang xem, hoặc app bị tắt lúc đang hỏi */}
+      <Link to={total ? `/canh/${id}?cho=1&hinh=canh` : `/canh/${id}/dang-xem`}>
+        <img src={url} alt="" />
+        <span>
+          <b>{title}</b>
+          <span className="small">{total ? `Đã chụp ${done} trong ${total} chỗ` : asking ? `AI đang xem ${photos} tấm` : `${photos} tấm, chưa có gợi ý`}</span>
+        </span>
+        <span className="done" aria-hidden="true">
+          {Array.from({ length: total }, (_, i) => (
+            <i key={i} className={i < done ? 'on' : undefined} />
+          ))}
+        </span>
+      </Link>
+    </li>
+  )
+}
