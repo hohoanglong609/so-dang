@@ -11,6 +11,8 @@ interface Props {
   name: string
   width: number
   height: number
+  /** Thứ phải có rồi mới vẽ được. Chưa có thì chưa xếp hàng, để hình khác vẽ trước */
+  ready?: () => Promise<unknown>
   draw: Draw
 }
 interface Waiting extends Props {
@@ -39,8 +41,9 @@ async function drawAll(): Promise<void> {
       if (!image) continue
       void shelf.keep(next.name, image)
       next.show(shelf.at(next.name)!)
-    } catch {
+    } catch (e) {
       // Hỏng một hình thì ô đó để trống, các ô khác vẫn phải có hình. Mở lại màn là vẽ lại
+      reportError(e)
     }
   }
   // Trả bộ nhớ ngay, iPhone giữ canvas cũ rất lâu
@@ -58,13 +61,17 @@ export function Drawing(props: Props) {
     if (url) return
     let mine: Waiting | null = null,
       on = true
-    void shelf.find(name).then((found) => {
+    const line = async () => {
+      const found = await shelf.find(name)
+      if (found) return on && show(found)
+      await latest.current.ready?.()
       if (!on) return
-      if (found) return show(found)
       mine = { ...latest.current, cell: cell.current!, show }
       waiting.add(mine)
       void drawAll()
-    })
+    }
+    // Không có thứ cần để vẽ thì ô để trống, mở lại màn là hỏi lại. Bài học của hình đó mới nói rõ phải làm gì
+    line().catch(() => undefined)
     return () => {
       on = false
       if (mine) waiting.delete(mine)

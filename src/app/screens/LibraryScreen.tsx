@@ -184,13 +184,13 @@ function CompositionGrid() {
       {compositions.map((c) => {
         const { scene, spot } = compositionExample(c),
           // Bố cục nhóm chụp máy ngang thì hình cũng nằm ngang
-          size = isLandscape(spot) ? { width: 640, height: 480 } : { width: 480, height: 640 }
+          cell = { ...(isLandscape(spot) ? { width: 640, height: 480 } : { width: 480, height: 640 }), ready: () => openIllustration(scene) }
         return (
           <li key={c.id}>
             <Link to={`/dang?xem=bo-cuc&bai=${c.id}`} state={from(BACK_TO_NINE)}>
               <span>
-                <Drawing {...size} name={`bo-cuc/${c.id}/sai`} draw={async (ctx, w, h) => drawMistake(ctx, w, h, await openIllustration(scene), spot)} />
-                <Drawing {...size} name={`bo-cuc/${c.id}/dung`} draw={async (ctx, w, h) => drawResult(ctx, w, h, await openIllustration(scene), spot, { marks: true })} />
+                <Drawing {...cell} name={`bo-cuc/${c.id}/sai`} draw={async (ctx, w, h) => drawMistake(ctx, w, h, await openIllustration(scene), spot)} />
+                <Drawing {...cell} name={`bo-cuc/${c.id}/dung`} draw={async (ctx, w, h) => drawResult(ctx, w, h, await openIllustration(scene), spot, { marks: true })} />
               </span>
               <b>{c.title}</b>
             </Link>

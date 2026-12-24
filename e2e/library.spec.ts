@@ -410,6 +410,16 @@ test('kho dữ liệu trong máy không trả lời: chọn nhanh vẫn ra 3 dá
   await expect(page.locator('.picked img')).toHaveCount(3)
 })
 
+test('ảnh minh họa tải mãi chưa xong thì hình 32 dáng vẫn hiện', async ({ page }) => {
+  // Mạng yếu: đã hỏi mà không có câu trả lời, cũng không báo lỗi
+  await page.route('**/canh-mau/*.jpg', () => undefined)
+  await page.goto('/#/dang?xem=bo-cuc')
+  await expect(page.locator('.pairs li')).toHaveCount(9)
+  await page.waitForTimeout(500)
+  await button(page, '32 dáng').click()
+  await expect(cells(page).first().locator('img')).toBeVisible()
+})
+
 test.describe('không tải được ảnh minh họa', () => {
   test.use({ allowed: [/canh-mau|Failed to load resource/] })
   test('nói phải làm gì, bài Tạo dáng vẫn xem được, có mạng lại thì mở lại là được', async ({ page }) => {
