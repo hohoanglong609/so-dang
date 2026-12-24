@@ -166,7 +166,7 @@ export async function finishAsking(sceneId: string): Promise<void> {
   askLostOnes()
   await askingNow().get(sceneId)?.done
   const states = await poseStates(),
-    reason = lostScenes().includes(sceneId) ? 'network' : 'cancelled'
+    reason = !navigator.onLine && lostScenes().includes(sceneId) ? 'network' : 'cancelled'
   await setShots(sceneId, (now) => (now.shots.length ? null : { ...fromLibrary(now, states), reason }))
 }
 /** Canh lúc có mạng lại và lúc app hiện lại. Trả về hàm thôi canh */

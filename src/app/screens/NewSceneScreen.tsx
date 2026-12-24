@@ -44,6 +44,7 @@ export function NewSceneScreen() {
     alive = useRef(true),
     line = useRef(Promise.resolve()),
     dropped = useRef(new Set<string>()),
+    sent = useRef(false),
     navigate = useNavigate()
   useEffect(() => {
     alive.current = true
@@ -108,7 +109,9 @@ export function NewSceneScreen() {
 
   /* ---------- Bấm nút ---------- */
   const go = async (mayAsk: boolean) => {
-    if (saving) return
+    // Chạm đúp: lần thứ hai tới trước khi nút kịp tắt
+    if (sent.current) return
+    sent.current = true
     setAsking(false)
     setSaving(true)
     setUnsaved(false)
@@ -121,6 +124,7 @@ export function NewSceneScreen() {
       if (alive.current) navigate(quick ? `/canh/${id}?cho=1&hinh=canh` : `/canh/${id}/dang-xem`, { replace: true })
     } catch (e) {
       recordThrown(e, 'Tạo cảnh')
+      sent.current = false
       setSaving(false)
       setUnsaved(true)
     }

@@ -11,7 +11,7 @@ Cập nhật: 24/12/2026, 17 giờ 14 giờ Việt Nam.
 - [x] Trang Cảnh, Cảnh mới, Chờ AI: chạy trọn luồng với Google giả, đã nhìn ở 390 × 844
 - [x] Cảnh không có AI ở màn Chọn chỗ (`src/app/screens/NoAi.tsx`)
 - [x] Các trang thử dời xuống cuối màn Kiểm tra máy, bài thử cũ đã đổi theo
-- [ ] Bài thử `e2e/new-scene.spec.ts`
+- [x] Bài thử `e2e/new-scene.spec.ts`: 25 bài, đủ các nhánh của phiếu. Phần Google giả dùng chung nằm ở `e2e/fake-google.ts`
 - [ ] Bấm thử từng dòng của phiếu ở 360, 390, 430, thử dùng sai
 - [ ] Đo "trong 5 giây" trên bản đóng gói
 - [ ] Ảnh màn, báo cáo, bảng việc
@@ -25,13 +25,13 @@ Mẫu `02-canh.jpg` có hai thứ dẫn tới màn của phiếu 2-3, ở đây 
 
 ## Đang dở
 
-Viết `e2e/new-scene.spec.ts`.
+Bài thử mất mạng thật trên bản đóng gói (`e2e/new-version.spec.ts`) và đo "trong 5 giây".
 
 ## Bước tiếp theo
 
-Bài thử trình duyệt đủ các nhánh của phiếu, rồi bấm thử tay từng dòng ở ba bề rộng.
+Xong phần đang dở thì bấm thử tay từng dòng ở ba bề rộng, chụp màn, viết báo cáo.
 
 ## Kết quả lệnh gần nhất
 
-- `npx vitest run`: 27 file, 607 bài, xanh.
-- `npx playwright test` bốn file cũ có đụng tới (scene, depth, scene-mishaps, no-ai): 49/49 xanh.
+- `npx vitest run tests/analyze-scene.test.ts`: 49 bài, xanh.
+- `e2e/new-scene.spec.ts` 25/25, `ai-lab` và `settings` 46/46, `new-version` 7/7, bốn file scene, depth, scene-mishaps, no-ai 49/49.

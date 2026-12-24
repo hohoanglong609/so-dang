@@ -373,6 +373,14 @@ describe('một lượt hỏi sống ngoài màn hình', () => {
     await finishAsking(id)
     expect(await read(id)).toMatchObject({ source: 'ai', title: 'Phố tường vàng' })
   })
+  it('chỉ hỏng lần ghi của AI: vẫn có gợi ý từ thư viện, và không đổ oan là mất mạng', async () => {
+    ask.mockResolvedValue(answer())
+    const { id } = await newScene()
+    vi.spyOn(db.scenes, 'put').mockRejectedValueOnce(new DOMException('Hết chỗ', 'QuotaExceededError'))
+    askAi(id)
+    await finishAsking(id)
+    expect(await read(id)).toMatchObject({ source: 'quy_tac', reason: 'cancelled' })
+  })
 })
 
 describe('tự hỏi lại đúng một lần', () => {
