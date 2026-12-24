@@ -80,6 +80,10 @@ test('đang tìm mà bấm nút Dáng ở thanh dưới thì về thư viện nh
   // Chữ vừa gõ không được tự ghi lại lên đường dẫn
   await page.waitForTimeout(700)
   await expect(page).toHaveURL(/#\/dang$/)
+  // Không lọc, không tìm gì mà bấm lần nữa thì vẫn là về đầu trang
+  await page.evaluate(() => scrollTo(0, 600))
+  await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+  await expect.poll(() => scrolled(page)).toBe(0)
 })
 
 test('mở một dáng rồi lùi về: còn nguyên chữ đang tìm, nút lọc và chỗ đang cuộn', async ({ page }) => {
