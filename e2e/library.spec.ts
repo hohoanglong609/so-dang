@@ -15,7 +15,9 @@ const cells = (page: Page) => page.locator('.poses li'),
     await page.keyboard.type(text)
   },
   scrolled = (page: Page) => page.evaluate(() => Math.round(scrollY))
-const WALL = 'Tựa tường, một chân co'
+const WALL = 'Tựa tường, một chân co',
+  // Vẽ lần lượt cả lưới hình: máy chậm bốn lần thì 18 hình mất 20 giây, quá mức chờ 15 giây của một câu kiểm
+  WHOLE_GRID = { timeout: 60_000 }
 
 // Các bài không dùng chung gì với nhau, chạy song song cho nhanh
 test.describe.configure({ mode: 'parallel' })
@@ -114,6 +116,7 @@ test('mở một dáng rồi lùi về: còn nguyên chữ đang tìm, nút lọ
 })
 
 test('hình nhỏ: ô đang nhìn thấy vẽ trước, rồi mới tới các ô khác', async ({ page }) => {
+  test.slow()
   await page.goto('/#/dang')
   const last = cells(page).last()
   await last.scrollIntoViewIfNeeded()
@@ -121,7 +124,7 @@ test('hình nhỏ: ô đang nhìn thấy vẽ trước, rồi mới tới các �
   const drawn = await cells(page).evaluateAll((all) => all.map((li) => !!li.querySelector('img')))
   expect(drawn.slice(4, 12), 'ô giữa trang còn đang đợi').toContain(false)
   // Để yên thì vẽ hết. Mỗi dáng một hình, có người trong đó
-  await expect(cells(page).locator('img')).toHaveCount(21)
+  await expect(cells(page).locator('img')).toHaveCount(21, WHOLE_GRID)
   const pictures = await cells(page)
     .locator('img')
     .evaluateAll((all) =>
@@ -169,12 +172,13 @@ test('thả tim: không mở dáng, còn nguyên sau khi tải lại, lọc Yêu
 })
 
 test('chín bố cục: mỗi thẻ một cặp hình, chạm vào chạy bài Cách chụp của bố cục đó', async ({ page }) => {
+  test.slow()
   await page.goto('/#/dang')
   await button(page, '9 bố cục').click()
   await expect(page).toHaveURL(/xem=bo-cuc/)
   const cards = page.locator('.pairs li')
   await expect(cards.locator('b')).toHaveText(['Toàn thân cao hơn', 'Nửa người', 'Cận mặt', 'Ngồi ghế, bậc thềm', 'Ngồi xổm, ngồi bệt', 'Bước đi, nhìn sang bên', 'Cảnh rộng, người nhỏ', 'Hai người', 'Ba người'])
-  await expect(cards.locator('img')).toHaveCount(18)
+  await expect(cards.locator('img')).toHaveCount(18, WHOLE_GRID)
   const seats = cards.filter({ hasText: 'Ngồi ghế, bậc thềm' })
   await seats.scrollIntoViewIfNeeded()
   const before = await scrolled(page)
@@ -395,6 +399,7 @@ test.describe('bản đã đóng gói', () => {
   })
 
   test('mất mạng: từ lúc mở app tới lúc thấy 3 dáng dưới 15 giây, rồi xem được trọn bài', async ({ page }) => {
+    test.slow()
     await firstOpen(page, app)
     await page.goto('about:blank')
     app.offline = true
@@ -414,12 +419,13 @@ test.describe('bản đã đóng gói', () => {
     await button(page, 'Cách chụp').click()
     await atStep(page, 'shoot-0')
     await page.goto(`${app.home}#/dang?xem=bo-cuc`)
-    await expect(page.locator('.pairs img')).toHaveCount(18)
+    await expect(page.locator('.pairs img')).toHaveCount(18, WHOLE_GRID)
     // Chỉ còn câu hỏi "có bản mới chưa" là đi ra mạng
     expect(app.missed.filter((name) => name !== 'sw.js')).toEqual([])
   })
 
   test('hình nhỏ vẽ rồi thì lần sau mở là có ngay, không vẽ lại hình nào', async ({ page }) => {
+    test.slow()
     await page.addInitScript(() => {
       const draw = HTMLCanvasElement.prototype.toBlob
       Object.assign(window, { drawn: 0 })
@@ -435,7 +441,7 @@ test.describe('bản đã đóng gói', () => {
           return name ? (await (await caches.open(name)).keys()).length : 0
         })
     await page.goto(`${app.home}#/dang`)
-    await expect(cells(page).locator('img')).toHaveCount(21)
+    await expect(cells(page).locator('img')).toHaveCount(21, WHOLE_GRID)
     expect(await drawn()).toBe(21)
     await expect.poll(kept).toBe(21)
     await page.reload()
