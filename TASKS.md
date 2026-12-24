@@ -13,12 +13,12 @@
 
 ## Làm bằng điện thoại
 
-1. App Claude, thẻ Code, chọn kho `so-dang`, model Opus 5.6, chế độ Auto, gõ `Làm tiếp`.
+1. App Claude, thẻ Code, mở "Phiên chạy thử" (chạy trên cloud), gửi `Làm tiếp`.
 2. Claude Code làm một phiếu, GitHub kiểm, xanh thì gộp, trang web lên bản mới.
 3. Mở app trên iPhone, làm mục "Long thử" của phiếu đó. Có gì chưa ưng thì chụp màn hình gửi khung chat.
-4. Gõ `Làm tiếp` trong một phiên mới.
+4. Phiếu xong thì gửi `/clear`, rồi gửi `Làm tiếp`. Dùng mãi một phiên, `/clear` cho phiếu sau bắt đầu với đầu óc trống.
 
-Mỗi phiếu một phiên mới. Mức suy nghĩ để High là đủ cho các phiếu 2-0, 2-1, 2-3; phiếu 2-2, 2-4 thì xHigh. Ultracode tốn lượt nhất, để dành cho lúc ngồi laptop.
+Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc nào cần thử thì thử trên trang web bằng iPhone. Mức suy nghĩ để High là đủ cho các phiếu 2-0, 2-1, 2-3; phiếu 2-2, 2-4 thì xHigh. Ultracode tốn lượt nhất, để dành cho lúc ngồi laptop.
 
 ## Phiếu đang làm
 
@@ -72,10 +72,10 @@ Trạng thái: `chưa`, `đang làm`, `chờ kiểm thử`, `chờ soát`, `cầ
 
 ## Việc của Long
 
-- [ ] **Thử chỉnh ngay trên hình bằng iPhone** (làm trước đợt 1, 5 phút). Trên laptop bấm đúp `XEM-TREN-IPHONE.cmd` (lần đầu máy tự cài thư viện, khoảng một phút), đợi mã QR, lấy iPhone cùng Wi-Fi quét mã, bấm "Thử chỉnh ngay trên hình". Kéo thử tay, gối, bàn chân, đầu, hông; xoay 3D; kéo khung ngắm; kéo người chụp. Chỗ nào giật, khó nắm trúng, hay ra dáng kỳ thì chụp màn hình báo Claude.
+- [ ] **Thử chỉnh ngay trên hình bằng iPhone** (5 phút). Mở trang web, bấm "Thử chỉnh ngay trên hình". Kéo thử tay, gối, bàn chân, đầu, hông; xoay 3D; kéo khung ngắm; kéo người chụp. Chỗ nào giật, khó nắm trúng, hay ra dáng kỳ thì chụp màn hình báo Claude.
 - [ ] **Khóa AI** (cần khi chấm ở đợt 1). Vào aistudio.google.com bằng tài khoản Google cá nhân, mở API Keys, bấm Create API key, chép khóa. Khóa giống mật khẩu: chỉ dán vào ô khóa trong app, không gửi cho agent, không để trong thư mục này. Lộ thì vào chỗ cũ xóa khóa, tạo khóa mới.
 - [ ] **Chụp 10 cảnh** (cần khi chấm ở đợt 1). Mỗi cảnh 3 tấm tổng quát, để 1x, cầm máy thẳng ngang mắt, thấy mặt sàn, không có mặt người. Để ngoài thư mục này vì kho mã sẽ công khai. Muốn thử trước ở nhà thì dùng hai cảnh dựng sẵn trong `mau/anh-thu/`.
-- [x] **Kho GitHub.** Khung chat dựng xong ngày 24/12: https://github.com/hohoanglong609/so-dang (công khai), trang web https://hohoanglong609.github.io/so-dang/. Thư mục `so-dang` trên laptop chưa nối với kho này: lần tới ngồi laptop thì làm mục "Nối laptop với GitHub" bên dưới trước khi giao việc.
+- [x] **Kho GitHub.** Khung chat dựng xong ngày 24/12: https://github.com/hohoanglong609/so-dang (công khai), trang web https://hohoanglong609.github.io/so-dang/. Thư mục `so-dang` trên laptop chưa nối với kho này: chỉ khi nào Long muốn viết mã trên laptop trở lại thì mới làm mục "Nối laptop với GitHub".
 - [x] **Duyệt hình góc máy và chiều sâu.** Long duyệt 23/12, đã vào app.
 - [ ] **Thử góc máy, nắng và chiều sâu trên iPhone.** Mở trang web, bấm nút cùng tên, đi hết 7 chỗ. Rồi vào "Chấm thử AI" với ảnh thật, bấm "Mở cảnh này để chụp theo".
 - [ ] **Tên app.** "Sổ Dáng" là tên tạm.

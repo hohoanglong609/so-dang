@@ -48,9 +48,9 @@ Vai: Claude trong khung chat viết SPEC và phiếu rồi soát kết quả. Cl
 
 **Long nhắn ngắn, hiểu thế này:**
 
-- "Làm tiếp": lấy phiếu đầu tiên chưa `xong` trong bảng "Phiếu đang làm" của `TASKS.md`. Phiếu đang dở thì làm từ "Bước tiếp theo" trong file tiến độ, trên nhánh cũ. Mỗi phiên một phiếu, xong thì dừng.
+- "Làm tiếp": lấy phiếu đầu tiên chưa `xong` trong bảng "Phiếu đang làm" của `TASKS.md`. Phiếu đang dở thì làm từ "Bước tiếp theo" trong file tiến độ, trên nhánh cũ. Mỗi lần "Làm tiếp" một phiếu, xong thì dừng. Long dùng mãi một phiên, giữa hai phiếu gửi `/clear`.
 - "Tới đâu rồi?": trả lời tối đa 4 dòng, không làm gì thêm.
-- "Kiểm thử phiếu 2-1": làm theo mục "Kiểm thử" bên dưới trên nhánh của phiếu đó, ghi vào `bao-cao/dot-2/kiem-thu-2-1.md`. Phiên này không được là phiên đã viết phiếu đó.
+- "Kiểm thử phiếu 2-1": làm theo mục "Kiểm thử" bên dưới trên nhánh của phiếu đó, ghi vào `bao-cao/dot-2/kiem-thu-2-1.md`. Hội thoại này không được là hội thoại đã viết phiếu đó; đã `/clear` thì được.
 - "Đừng gộp": dừng ở yêu cầu gộp, đợi Long.
 
 **Cách làm:**
