@@ -29,7 +29,7 @@ test.describe.configure({ mode: 'parallel' })
 
 test('mở ra là dáng 1 người, bấm nút lọc nào thì ra đúng dáng đó', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'Thư viện dáng' }).click()
+  await page.getByRole('link', { name: 'Dáng', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Dáng', exact: true })).toBeVisible()
   await expect(cells(page)).toHaveCount(21)
   await expect(chips(page)).toHaveText(['1 người', 'Ghế', 'Tường', 'Cửa sổ', 'Bậc thềm', 'Lan can', 'Yêu thích'])
@@ -382,7 +382,50 @@ test.describe('không tải được ảnh minh họa', () => {
     await page.unroute('**/canh-mau/*.jpg')
     await button(page, 'Cách chụp').click()
     await atStep(page, 'shoot-0')
+    // Lý do hỏng nằm trong sổ lỗi, để Long chép gửi được
+    await fresh(page, '/cai-dat/may')
+    await expect(page.locator('.log')).toContainText('Mở ảnh minh họa')
   })
+})
+
+test('Cài đặt chọn không tự chạy bài thì cả ba bài của thư viện đứng yên chờ bấm', async ({ page }) => {
+  await page.goto('/#/cai-dat')
+  await button(page, 'Không').click()
+  for (const [path, step] of [
+    ['/dang/ngoi-ghe-bat-cheo?hinh=dang', 'pose-0'],
+    ['/dang/ngoi-ghe-bat-cheo?hinh=chup', 'shoot-0'],
+    ['/dang?xem=bo-cuc&bai=ngoi', 'shoot-0'],
+  ] as const) {
+    await page.goto(`/#${path}`)
+    await atStep(page, step)
+    await expect(button(page, 'Chạy tiếp'), path).toBeVisible()
+  }
+})
+
+test('iPhone tắt app lúc đang xem trong thư viện: mở lại đúng dáng, đúng bài, đúng bước', async ({ page }) => {
+  const closeAndOpen = () => page.goto('/')
+  for (const [path, step] of [
+    ['/dang/ngoi-ghe-bat-cheo?hinh=dang', 'pose-3'],
+    ['/dang/ngoi-ghe-bat-cheo?hinh=chup', 'shoot-2'],
+    ['/dang?xem=bo-cuc&bai=ngoi', 'shoot-4'],
+  ] as const) {
+    await fresh(page, path)
+    await steps(page).nth(+step.at(-1)!).click()
+    await atStep(page, step)
+    await closeAndOpen()
+    await atStep(page, step)
+    await expect(button(page, 'Chạy tiếp'), path).toBeVisible()
+    expect(page.url().endsWith(`#${path}`), path).toBe(true)
+  }
+  // Mở lại thì không còn biết đã vào từ đâu: nút lùi vẫn về đúng danh sách, không thoát app
+  await button(page, 'Về chín bố cục').click()
+  await expect(page.locator('.pairs li')).toHaveCount(9)
+  // Đang chọn nhanh thì vẫn ba dáng vừa ra
+  await fresh(page, '/chon-nhanh?noi=bien&dua=khong&nguoi=1')
+  await expect(page.locator('.picked img')).toHaveCount(3)
+  const shown = await page.locator('.picked b').allInnerTexts()
+  await closeAndOpen()
+  await expect(page.locator('.picked b')).toHaveText(shown)
 })
 
 for (const width of [360, 390, 430])

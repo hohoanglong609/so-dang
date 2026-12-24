@@ -5,7 +5,6 @@ import { alone, illustrate } from '../../core/illustration'
 import { FRAMING_TEXT, leansOnRailing, propOf } from '../../core/scene-text'
 import { poseById, poseLesson, type Pose, type Spot } from '../../ve'
 import { Heart } from '../../ui/Heart'
-import { IllustratedShoot } from '../../ui/IllustratedShoot'
 import { LessonPlayer } from '../../ui/LessonPlayer'
 import { Pick } from '../../ui/Pick'
 import { Stage } from '../../ui/Stage'
@@ -14,6 +13,8 @@ import { useBuilt } from '../../ui/use-built'
 import { useLeave } from '../../ui/use-leave'
 import { NOT_SAVED, usePoseStates } from '../../ui/use-pose-states'
 import { useScroll } from '../../ui/use-scroll'
+import { useLessonPlace } from '../use-lesson-place'
+import { IllustratedShoot } from './IllustratedShoot'
 
 type View = 'xem' | 'dang' | 'chup'
 const VIEWS = [
@@ -104,6 +105,7 @@ interface PoseLessonProps {
 }
 function PoseLesson({ spot, tabs, heart, safety, leave, children }: PoseLessonProps) {
   const built = useBuilt(spot),
+    { onStep, resume } = useLessonPlace(),
     lesson = useMemo(() => (built ? poseLesson(spot) : null), [built, spot])
   if (!lesson)
     return (
@@ -115,7 +117,16 @@ function PoseLesson({ spot, tabs, heart, safety, leave, children }: PoseLessonPr
       </>
     )
   return (
-    <LessonPlayer lesson={lesson} heading={lesson.title} link={heart} warnings={safety ? [safety] : []} between={tabs} {...leave}>
+    <LessonPlayer
+      lesson={lesson}
+      start={resume(lesson)}
+      onStep={onStep}
+      heading={lesson.title}
+      link={heart}
+      warnings={safety ? [safety] : []}
+      between={tabs}
+      {...leave}
+    >
       {children}
     </LessonPlayer>
   )

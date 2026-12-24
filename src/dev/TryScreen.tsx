@@ -1,5 +1,6 @@
 // Trang thử chỉnh ngay trên hình, chạy trên cảnh mẫu. Đợt 1 thay bằng màn cảnh thật, hai màn chỉnh trong src/ui/edit giữ nguyên.
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   buildFigure,
   changePose,
@@ -20,6 +21,7 @@ import { EditPose } from '../ui/edit/EditPose'
 import { EditShot } from '../ui/edit/EditShot'
 import { SpotBoard } from '../ui/edit/SpotBoard'
 import { useEditing } from '../ui/edit/use-editing'
+import { Stage } from '../ui/Stage'
 
 async function load(src: string, number: number): Promise<OverviewPhoto> {
   const image = new Image()
@@ -36,7 +38,8 @@ const VIEWS: [View, string][] = [
 ]
 
 export function TryScreen() {
-  const [photos, setPhotos] = useState<OverviewPhoto[]>([]),
+  const navigate = useNavigate(),
+    [photos, setPhotos] = useState<OverviewPhoto[]>([]),
     [spots, setSpots] = useState<Spot[]>(() => sampleScene.shots.map((s) => s.spot)),
     [index, setIndex] = useState(0),
     [view, setView] = useState<View>('spot'),
@@ -56,13 +59,13 @@ export function TryScreen() {
   if (!photo) return <main className="screen full" />
   return (
     <main className="screen full" style={{ paddingBottom: 24 }}>
-      <div className="stage">
+      <Stage onLeave={() => navigate('/')}>
         {view === 'spot' ? (
           <SpotBoard photo={photo} spots={mine} selected={here.indexOf(index)} firstNumber={here[0]! + 1} onSelect={(i) => setIndex(here[i]!)} onOpenPose={() => open('dang')} onOpenShot={() => open('chup')} onMove={(s) => (setTold(true), set(s))} />
         ) : (
           <LessonPreview key={view} photo={photo} spot={spot} kind={view} />
         )}
-      </div>
+      </Stage>
       <div className="pick" role="group" aria-label="Hình">
         {VIEWS.map(([id, name]) => (
           <button key={id} aria-pressed={id === view} onClick={() => setView(id)}>

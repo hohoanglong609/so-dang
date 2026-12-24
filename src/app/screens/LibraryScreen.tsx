@@ -11,12 +11,12 @@ import { compositions, drawMistake, drawResult, poseById, poses, type Compositio
 import { Drawing, PosePicture } from '../../ui/Drawing'
 import { Heart } from '../../ui/Heart'
 import { Icon } from '../../ui/Icon'
-import { IllustratedShoot } from '../../ui/IllustratedShoot'
 import { Pick } from '../../ui/Pick'
 import { TabBar } from '../../ui/TabBar'
 import { from, useLeave } from '../../ui/use-leave'
 import { NOT_SAVED, usePoseStates } from '../../ui/use-pose-states'
 import { useScroll } from '../../ui/use-scroll'
+import { IllustratedShoot } from './IllustratedShoot'
 
 type Tab = 'dang' | 'bo-cuc'
 const TABS = [

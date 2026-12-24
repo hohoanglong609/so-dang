@@ -1,14 +1,16 @@
 // Bài Cách chụp khi không có ảnh chỗ thật: chạy trên ảnh minh họa, SPEC mục 7. Dùng cho thư viện, chín bố cục và chọn nhanh.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { borrowed, illustratedFacts, type Illustration } from '../core/illustration'
-import { leansOnRailing } from '../core/scene-text'
-import { openIllustration } from '../data/illustration-photo'
-import { setSide, shootLesson, type OverviewPhoto, type Pose } from '../ve'
-import { fontsSoon } from './late-fonts'
-import { LessonPlayer } from './LessonPlayer'
-import { ShootDetails } from './ShootDetails'
-import { Stage } from './Stage'
-import { useBuilt } from './use-built'
+import { borrowed, illustratedFacts, type Illustration } from '../../core/illustration'
+import { leansOnRailing } from '../../core/scene-text'
+import { openIllustration } from '../../data/illustration-photo'
+import { setSide, shootLesson, type OverviewPhoto, type Pose } from '../../ve'
+import { fontsSoon } from '../../ui/late-fonts'
+import { LessonPlayer } from '../../ui/LessonPlayer'
+import { ShootDetails } from '../../ui/ShootDetails'
+import { Stage } from '../../ui/Stage'
+import { useBuilt } from '../../ui/use-built'
+import { recordThrown } from '../errors'
+import { useLessonPlace } from '../use-lesson-place'
 
 interface Props {
   /** Dáng đang xem. Người trong hình có thể mượn của dáng khác, xem at */
@@ -25,12 +27,16 @@ export function IllustratedShoot({ pose, at, between, children, onLeave, leaveNa
     // Đổi Trái, Giữa, Phải chỉ để xem thử, rời màn là về như cũ
     [spot, setSpot] = useState(at.spot),
     built = useBuilt(spot),
+    { onStep, resume } = useLessonPlace(),
     lesson = useMemo(() => (built && photo ? shootLesson(photo, spot) : null), [built, photo, spot])
   useEffect(() => {
     let on = true
     Promise.all([openIllustration(at.scene), fontsSoon()]).then(
       ([p]) => on && setPhoto(p),
-      () => on && setLost(true),
+      (e) => {
+        recordThrown(e, 'Mở ảnh minh họa')
+        if (on) setLost(true)
+      },
     )
     return () => {
       on = false
@@ -50,7 +56,8 @@ export function IllustratedShoot({ pose, at, between, children, onLeave, leaveNa
   return (
     <LessonPlayer
       lesson={lesson}
-      start={spot !== at.spot && column >= 0 ? { step: column, autoPlay: false } : null}
+      start={spot !== at.spot && column >= 0 ? { step: column, autoPlay: false } : resume(lesson)}
+      onStep={onStep}
       heading={`Bố cục: ${lesson.title.toLowerCase()}`}
       about={borrowed(at) ? 'Người trong hình làm dáng khác. Chỗ đứng, zoom, cách canh là của dáng này.' : undefined}
       warnings={warnings}

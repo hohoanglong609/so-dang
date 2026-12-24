@@ -1,6 +1,7 @@
 // Hỏi AI về một cảnh: ghép câu lệnh, gọi, đọc câu trả lời, đổi mọi lỗi thành một lý do nói được bằng lời.
 import type { People, Pose } from '../ve'
 import { askGemini, type Ask } from './gemini'
+import { hider, isSendable } from './hide-key'
 import { noteBusy } from './models'
 import { countCall, noteEmpty } from './quota'
 import { buildPrompt, buildSchema, SYSTEM_PROMPT } from './prompt'
@@ -35,6 +36,8 @@ const TEXTS: Record<FailReason, string> = {
   cancelled: 'Đã dừng hỏi AI. Đang gợi ý từ thư viện.',
 }
 export const failText = (reason: FailReason): string => TEXTS[reason]
+/** Chỉ phần chuyện gì xảy ra, cho những màn không có gợi ý nào để nói tiếp */
+export const failWhat = (reason: FailReason): string => TEXTS[reason].replace(' Đang gợi ý từ thư viện.', '')
 
 /** Một model không trả lời được, app sắp hỏi model next */
 export interface Skipped {
@@ -64,8 +67,7 @@ export async function analyzeScene(input: AnalyzeInput, o: AnalyzeOptions = {}):
     clean = (detail: string) => hide(detail).slice(0, MAX_DETAIL),
     fail = (reason: FailReason, detail = ''): Outcome => ({ ok: false, reason, detail: clean(detail), model })
   if (!apiKey) return fail('no_key')
-  // Khóa nằm trong header. Có dấu tiếng Việt hay khoảng trắng thì trình duyệt ném TypeError, dễ nhầm thành mất mạng
-  if (/[^\x21-\x7e]/.test(apiKey)) return fail('bad_key', 'Khóa có ký tự lạ')
+  if (!isSendable(apiKey)) return fail('bad_key', 'Khóa có ký tự lạ hoặc dài quá')
   if (o.signal?.aborted) return fail('cancelled')
 
   const ask = o.ask ?? askGemini,
@@ -144,7 +146,7 @@ export async function analyzeScene(input: AnalyzeInput, o: AnalyzeOptions = {}):
 }
 
 /** Gọi một lần, chạy đua với tín hiệu dừng và với giờ, để bấm Dừng là dừng ngay cả khi lần gọi không nghe tín hiệu */
-async function race(call: (signal: AbortSignal) => Promise<string>, outer: AbortSignal, ms: number | null): Promise<string> {
+export async function race(call: (signal: AbortSignal) => Promise<string>, outer: AbortSignal, ms: number | null): Promise<string> {
   const mine = new AbortController()
   let quit = () => {},
     clock: ReturnType<typeof setTimeout> | undefined
@@ -203,7 +205,7 @@ function layers(e: unknown): unknown[] {
   for (let q = e; q !== undefined && q !== null && all.length < 6 && !all.includes(q); q = loose(q).cause) all.push(q)
   return all
 }
-function describe(e: unknown): { status: number | null; names: string[]; detail: string; text: string } {
+export function describe(e: unknown): { status: number | null; names: string[]; detail: string; text: string } {
   const all = layers(e),
     // Google trả {"error":{"code","message"}}, thư viện cất nguyên vào error
     inner = all.flatMap((q) => [loose(q).error, loose(loose(q).error).error]).map(loose),
@@ -219,7 +221,7 @@ function describe(e: unknown): { status: number | null; names: string[]; detail:
     text: [...said, ...all.map((q) => loose(q).body).filter((t) => typeof t === 'string')].join(' '),
   }
 }
-function reasonOf(e: unknown): FailReason {
+export function reasonOf(e: unknown): FailReason {
   const { status, names, text } = describe(e)
   if (status !== null) {
     if (status === 401 || status === 403 || (status === 400 && isKeyProblem(text))) return 'bad_key'
@@ -236,24 +238,12 @@ function reasonOf(e: unknown): FailReason {
   return 'bad_result'
 }
 /** Lỗi của riêng một model: bận, hết lượt của nó, im quá lâu, hoặc Google đã bỏ nó. 402 là hết tiền của cả tài khoản nên không tính */
-const isModelProblem = (status: number | null): boolean => status !== null && (status === 404 || status === 408 || status === 429 || status >= 500)
+export const isModelProblem = (status: number | null): boolean => status !== null && (status === 404 || status === 408 || status === 429 || status >= 500)
 /** 429 có hai loại: hỏi dồn trong một phút thì lát sau hết, còn hết lượt trong ngày thì phải đợi tới lúc Google đếm lại */
-const isDailyLimit = (text: string): boolean => /per[ _-]?day|daily|retry in \d+ ?h/i.test(text)
+export const isDailyLimit = (text: string): boolean => /per[ _-]?day|daily|retry in \d+ ?h/i.test(text)
 const isKeyProblem = (text: string): boolean => /api[ _-]?key/i.test(text)
 /** 400 vì nội dung gửi đi, không phải vì khóa. Tài liệu ghi INVALID_ARGUMENT, máy chủ của Interactions API trả mã invalid_request */
 function isRejectedRequest(e: unknown): boolean {
   const { status, text } = describe(e)
   return status === 400 && !isKeyProblem(text) && /invalid[ _](argument|request)/i.test(text)
-}
-
-/* ---------- Che khóa ---------- */
-/** Che khóa bằng ***, kể cả khi khóa bị đổi dạng trong đường dẫn (%2B) hoặc trong JSON lồng nhau (\u002b, \/) */
-function hider(key: string): (text: string) => string {
-  if (!key) return (text) => text
-  const pattern = [...key].map((c) => {
-    const hex = c.charCodeAt(0).toString(16).padStart(2, '0')
-    return `(?:\\\\*${c.replace(/[^A-Za-z0-9]/, '\\$&')}|%(?:25)*${hex}|\\\\+u00${hex})`
-  })
-  const find = new RegExp(pattern.join(''), 'gi')
-  return (text) => text.replace(find, '***')
 }

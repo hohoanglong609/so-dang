@@ -1,11 +1,14 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import app from './package.json' with { type: 'json' }
 
 export default defineConfig({
   // Đường dẫn tương đối để chạy được trên GitHub Pages dưới tên kho bất kỳ
   base: './',
   build: { target: 'safari18', chunkSizeWarningLimit: 900 },
+  // Chỉ số bản, không kèm giờ build: thêm giờ thì lần đăng nào cũng ra file khác, máy cứ mời tải bản mới mà không có gì mới
+  define: { __APP_VERSION__: JSON.stringify(app.version) },
   plugins: [
     react(),
     VitePWA({

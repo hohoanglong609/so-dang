@@ -1,7 +1,9 @@
 // Trang thử cho người làm app: xem từng dáng, từng bước, từng giây của bộ máy vẽ. Không nằm trong luồng của người dùng.
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { drawSpots, poseById, poseLesson, poses, shootLesson, type OverviewPhoto, type Spot } from '../ve'
 import { sampleScene } from '../data/sample-scene'
+import { Stage } from '../ui/Stage'
 
 async function load(src: string, number: number): Promise<OverviewPhoto> {
   const image = new Image()
@@ -12,7 +14,8 @@ async function load(src: string, number: number): Promise<OverviewPhoto> {
 type View = 'spots' | 'pose' | 'shoot'
 
 export function EngineLab() {
-  const [photos, setPhotos] = useState<OverviewPhoto[]>([]),
+  const navigate = useNavigate(),
+    [photos, setPhotos] = useState<OverviewPhoto[]>([]),
     [index, setIndex] = useState(2),
     [poseId, setPoseId] = useState<string | null>(null),
     [view, setView] = useState<View>('spots'),
@@ -47,9 +50,9 @@ export function EngineLab() {
   const now = lesson?.steps[at]
   return (
     <main className="screen full">
-      <div className="stage">
+      <Stage onLeave={() => navigate('/')}>
         <canvas ref={canvas} />
-      </div>
+      </Stage>
       <div className="pick" role="group" aria-label="Hình">
         {(['spots', 'pose', 'shoot'] as const).map((v, i) => (
           <button key={v} aria-pressed={v === view} onClick={() => (setView(v), setAngle(null))}>

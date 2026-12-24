@@ -27,8 +27,8 @@ interface Hooks {
 }
 export type FreezeReason = 'tay' | 'che' | 'khuat' | 'an'
 
-/** Bài mới thì chạy lại từ đầu, hoặc từ start nếu có */
-export function useLesson(lesson: Lesson, start: LessonStart | null, hooks: Hooks) {
+/** Bài mới thì vào từ start */
+export function useLesson(lesson: Lesson, start: LessonStart, hooks: Hooks) {
   const reduced = useReducedMotion(),
     latest = useRef(hooks),
     reasons = useRef(new Set<FreezeReason>()),

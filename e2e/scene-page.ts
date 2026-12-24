@@ -1,11 +1,17 @@
 // Đồ nghề chung của các bài thử màn cảnh.
-import { expect, test as base, type Locator, type Page } from '@playwright/test'
+import { expect, test as base, type BrowserContext, type Locator, type Page } from '@playwright/test'
+
+/** WebKit của Playwright xưng tên là Safari trên iPhone. Không nói app đã cài thì trang đầu là màn Cách cài app */
+export const openedFrom = (context: BrowserContext, homeScreen: boolean) =>
+  context.addInitScript((on) => Object.defineProperty(navigator, 'standalone', { value: on, configurable: true }), homeScreen)
 
 /** Mọi bài đều kiểm bảng điều khiển của trình duyệt: có lỗi là đỏ. Bài nào cố ý làm hỏng thì ghi lỗi đó vào allowed */
-export const test = base.extend<{ allowed: RegExp[]; quietConsole: void }>({
+export const test = base.extend<{ allowed: RegExp[]; installed: boolean; quietConsole: void }>({
   allowed: async ({}, use) => use([]),
+  installed: async ({}, use) => use(true),
   quietConsole: [
-    async ({ page, allowed }, use) => {
+    async ({ context, page, allowed, installed }, use) => {
+      await openedFrom(context, installed)
       const errors: string[] = []
       page.on('pageerror', (e) => errors.push(e.message))
       page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
