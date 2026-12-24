@@ -35,7 +35,7 @@ Long thấy một chỗ đẹp, chụp 3 tới 5 tấm tổng quát. App chỉ c
 | --- | --- |
 | Duyệt hình, đổi hướng sản phẩm, xóa dữ liệu, tốn tiền, đưa thứ gì ra công khai | Long |
 | Điều phối phiên, kiểm thử, gom ý và lỗi, soạn nháp phiếu | Duet |
-| Bộ máy vẽ `src/ve/may/`, thư mục `mau/`, câu hỏi gửi AI, mục 5, 6, 7, 15 của SPEC | Khung chat |
+| Bộ máy vẽ `src/ve/may/`, thư mục `mau/`, câu hỏi gửi AI, mục 5, 6, 9, 15 của SPEC | Khung chat |
 | Viết mã theo phiếu | Claude Code |
 
 Duet soạn được phiếu mới: viết nháp theo khuôn `viec/2-5.md` (cần trước, đọc mục nào, file nào, việc, đạt khi, Long thử), gửi Long duyệt. Long duyệt rồi thì nhờ một phiên Claude Code đưa nguyên văn vào `viec/` và `TASKS.md`. Mỗi quyết định chỉ có một nơi ghi là kho này. Khung chat và Duet không nhớ giùm nhau: điều gì không nằm trong kho thì coi như chưa quyết.
