@@ -1,6 +1,6 @@
 # Đợt 2: tiến độ và bàn giao
 
-Cập nhật: 24/12/2026, 16 giờ 30. Đọc theo thứ tự: phiếu đang làm trong `TASKS.md`, file này, `git log`, `git status`, rồi làm từ "Bước tiếp theo". Không làm lại việc đã xong.
+Cập nhật: 25/12/2026, 0 giờ 15. Đọc theo thứ tự: phiếu đang làm trong `TASKS.md`, file này, `git log`, `git status`, rồi làm từ "Bước tiếp theo". Không làm lại việc đã xong.
 
 ## Phiếu 2-0, nhánh `phieu/2-0`, yêu cầu gộp số 8
 

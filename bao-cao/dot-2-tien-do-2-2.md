@@ -2,7 +2,7 @@
 
 Nhánh `phieu/2-2`, tách từ nhánh chính sau phiếu 2-1. Đọc theo thứ tự: `viec/2-2.md`, file này, `git log`, `git status`, rồi làm từ "Bước tiếp theo".
 
-Cập nhật: 24/12/2026, 21 giờ 35 giờ Việt Nam.
+Cập nhật: 25/12/2026, 0 giờ 15 giờ Việt Nam.
 
 ## Đã xong
 
@@ -39,16 +39,16 @@ Bài soát tìm ra 7 lỗi, mỗi lỗi một lần ghi riêng.
 - [x] Bài thử thêm, đã cố ý sửa hỏng từng dòng và thấy bài đỏ: AI báo hết lượt xong thì không hỏi thêm vòng nào; chỗ bù không trùng dáng AI đã chọn; "Gợi ý cho tôi" tắt khi còn đọc ảnh; ảnh thu nhỏ được truyền cho trang Cảnh.
 - [x] Ghi vào báo cáo những chỗ biết mà không sửa, vào `TASKS.md` việc ảnh của cảnh đã xóa, và ghi chú cho phiếu 2-4 về kho bị iPhone ngắt.
 - [x] Bấm tay lỗi 1 và 2 trên bản đóng gói, tốc độ thật và chậm 4 lần, mỗi mức ít nhất 8 lần. Không lượt nào lỗi, con số ở `bao-cao/dot-2/bao-cao.md`.
-- [ ] Chạy lại trọn bộ sau lần sửa cuối.
+- [x] Chạy lại trọn bộ sau lần sửa cuối, xanh hết.
 
 ## Bước tiếp theo
 
-Lỗi chưa đánh dấu đầu tiên ở danh sách trên. Lỗi nào cũng viết bài thử đỏ trước rồi mới sửa. Xong hết thì phiên chính mở yêu cầu gộp, đợi GitHub chạy WebKit, rồi gộp.
+Phần mã đã xong. Phiên chính mở yêu cầu gộp, đợi GitHub chạy WebKit, đọc lại thay đổi một lượt rồi gộp. WebKit đỏ thì xem trước các bài trong nhóm "chọn món đồ rồi làm tiếp liền tay": nhóm này gửi sự kiện chạm tự tạo, chưa chạy trên WebKit lần nào.
 
 ## Kết quả lệnh gần nhất
 
-Trước khi sửa theo bài soát:
+Sau lần sửa mã cuối cùng:
 
-- `npm run check`: xanh, 608 test trong 27 file.
-- `npm run e2e` trên Chrome: xanh, 154 trên 154, 5,3 phút.
-- Trọn bộ trên Chrome giả làm iPhone 14: xanh, 154 trên 154, 5,5 phút.
+- `npm run check`: xanh, 623 test trong 27 file.
+- `npm run e2e` trên Chrome: xanh, 172 trên 172, 5,5 phút.
+- Trọn bộ trên Chrome giả làm iPhone 14: xanh, 172 trên 172, 5,5 phút.

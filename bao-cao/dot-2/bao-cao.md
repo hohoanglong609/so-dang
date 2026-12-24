@@ -213,9 +213,9 @@ Ghi đủ ở mục "Đợt 2, phiếu 2-2" trong `TASKS.md`. Ba chỗ Long nên
 
 | Lệnh | Kết quả |
 | --- | --- |
-| `npm run check` | xanh, 608 test trong 27 file |
-| `npm run e2e` trên máy cloud, Chrome | xanh, 154 trên 154, 5,3 phút |
-| Trọn bộ trên Chrome giả làm iPhone 14 | xanh, 154 trên 154, 5,5 phút |
+| `npm run check` | xanh, 623 test trong 27 file |
+| `npm run e2e` trên máy cloud, Chrome | xanh, 172 trên 172, 5,5 phút |
+| Trọn bộ trên Chrome giả làm iPhone 14 | xanh, 172 trên 172, 5,5 phút |
 | Tìm khóa và email trong `dist/`, trong mã và trong lịch sử của nhánh | không có cái nào mới. Trong báo cáo đợt 1 có sẵn một khóa bịa, ghi rõ là khóa giả |
 
 ### Chưa thử được
@@ -233,11 +233,11 @@ Ghi đủ ở mục "Đợt 2, phiếu 2-2" trong `TASKS.md`. Ba chỗ Long nên
 - Bấm "Xem" để nhận gợi ý của AI khi đang có chỗ tự chỉnh: số thứ tự các chỗ giữ lại có thể đổi, vì các chỗ xếp lại theo tấm ảnh.
 - Bấm "Không" ở câu "Có gợi ý từ AI, xem không?": bỏ hẳn câu trả lời đó, muốn có lại thì phải hỏi AI thêm một lượt.
 - Bản cũ còn mở ở một thẻ khác lúc bản mới chạy lần đầu: sửa hay xóa cảnh trong thẻ cũ thì danh sách ở bản mới không đổi theo, cảnh vừa xóa vẫn còn tên. Chỉ gặp khi mở app bằng nhiều thẻ Safari. Đã dựng lại được bằng bản đang chạy trên web.
-- Xóa khóa ở một thẻ thì lượt đang hỏi ở thẻ khác chưa dừng, chạy nốt lượt đó mới thôi. Cũng chỉ gặp khi mở nhiều thẻ.
+- Xóa khóa ở một thẻ thì lượt đang hỏi ở thẻ khác chưa dừng, chạy nốt lượt đó mới thôi. Cũng chỉ gặp khi mở nhiều thẻ. Thấy khi đọc mã, chưa thử.
 - Bấm "Không gửi" rồi lùi ngay: trang Cảnh chưa hiện cảnh đó, vào lại trang Cảnh thì có.
 - Chọn một thẻ khác rồi bấm "Lật người" trong khoảng 0,2 giây, đúng lúc cảnh vừa mở và máy còn đang dựng người: người ở thẻ cũ bị lật. Gặp 1 trên 8 lượt, cách nhau 0,35 giây thì không gặp. Có từ phiếu 2-1.
 - Bấm món đồ rồi kéo xong một người trước khi máy kịp xử lý cú bấm, cũng chỉ lúc cảnh vừa mở trên máy chậm: người đó giữ dáng cũ ở chỗ vừa kéo tới, như mọi chỗ đã tự dời. Không mất gì, muốn đổi thì bấm "Đổi dáng".
 
 ### Ghi cho phiếu 2-4
 
-iPhone có thể ngắt kho dữ liệu của app khi app nằm nền, báo "Connection to Indexed Database server lost" mà không kèm sự kiện đóng. Thư viện Dexie tự nối lại được hai kiểu ngắt khác, kiểu này thì chưa. Gặp thì mọi lần đọc, ghi sau đó đều hỏng tới khi mở lại app. Máy cloud chưa dựng lại được cảnh này.
+iPhone có thể ngắt kho dữ liệu của app khi app nằm nền, báo "Connection to Indexed Database server lost" mà không kèm sự kiện đóng. Thư viện Dexie tự nối lại được hai kiểu ngắt khác, kiểu này thì chưa, nên các lần đọc, ghi sau đó có thể hỏng cho tới khi mở lại app. Người soát nêu ra, máy cloud chưa dựng lại được.
