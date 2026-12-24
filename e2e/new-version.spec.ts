@@ -60,6 +60,13 @@ const firstOpen = async (page: Page) => {
   await settled(page)
 }
 
+/** Các trang thử nằm ở cuối màn Kiểm tra máy */
+const tryPage = async (page: Page, name: string) => {
+  await page.getByRole('link', { name: 'Cài đặt' }).click()
+  await button(page, 'Kiểm tra máy').click()
+  await page.getByRole('link', { name }).click()
+}
+
 test('có bản mới thì màn đầu mời tải, không tự nạp lại, bấm mới đổi', async ({ page }) => {
   await firstOpen(page)
   await page.reload()
@@ -90,7 +97,8 @@ for (const [when, again] of [
 
 test('đang xem bài thì không chen vào, về màn đầu mới mời tải', async ({ page }) => {
   await firstOpen(page)
-  await page.getByRole('link', { name: 'Góc máy, nắng và chiều sâu' }).click()
+  await page.getByRole('link', { name: 'Xem thử với cảnh mẫu' }).click()
+  await button(page, 'Cách chụp').click()
   await atStep(page, 'shoot-1')
   site = 'moi'
   await button(page, 'Về trang Cảnh').click()
@@ -107,7 +115,7 @@ test.describe('mất mạng', () => {
     await firstOpen(page)
     site = 'mat-mang'
     await page.reload()
-    await page.getByRole('link', { name: 'Góc máy, nắng và chiều sâu' }).click()
+    await tryPage(page, 'Góc máy, nắng và chiều sâu')
     await atStep(page, 'shoot-1')
     await button(page, 'Chọn chỗ').click()
     await ready(page)
@@ -120,7 +128,7 @@ test.describe('mất mạng', () => {
     await firstOpen(page)
     site = 'mat-mang'
     await page.reload()
-    await page.getByRole('link', { name: 'Xem từng dáng, từng bước' }).click()
+    await tryPage(page, 'Xem từng dáng, từng bước')
     await button(page, 'Tạo dáng').click()
     const list = page.getByLabel('Dáng', { exact: true }),
       step = page.getByLabel(/^Bước/),

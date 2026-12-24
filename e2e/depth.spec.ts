@@ -23,8 +23,8 @@ const glance = (page: Page) =>
   })
 const apart = (a: number[], b: number[]) => a.reduce((n, v, i) => n + Math.abs(v - b[i]!), 0) / a.length
 
-test('trang đầu mở được cảnh góc máy, đủ bảy chỗ trên bốn tấm', async ({ page }) => {
-  await page.goto('/')
+test('màn Kiểm tra máy mở được cảnh góc máy, đủ bảy chỗ trên bốn tấm', async ({ page }) => {
+  await page.goto('/#/cai-dat/may')
   await page.getByRole('link', { name: 'Góc máy, nắng và chiều sâu' }).click()
   await atStep(page, 'shoot-0')
   await expect(title(page)).toHaveText(called(LESSONS[0]!))
@@ -34,7 +34,8 @@ test('trang đầu mở được cảnh góc máy, đủ bảy chỗ trên bốn
   await expect(page.locator('.results canvas[data-ready="1"]')).toHaveCount(7)
   await button(page, 'Về trang Cảnh').click()
   // Cảnh mẫu không nằm trong danh sách cảnh của người dùng
-  await expect(page.getByText('Cảnh đã mở')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Xem thử với cảnh mẫu' })).toBeVisible()
+  await expect(page.getByText('Cảnh gần đây')).toHaveCount(0)
 })
 
 for (const [i, name] of LESSONS.entries())

@@ -275,7 +275,7 @@ test.describe('mất mạng lúc mở màn', () => {
     await expect(page.locator('h1')).toHaveText('Không mở được màn này. Kiểm tra mạng rồi tải lại.')
     // Lùi ra thì trang trước vẫn dùng được
     await page.goBack()
-    await expect(page.getByRole('link', { name: 'Chấm thử AI' })).toBeVisible()
+    await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
     await page.goForward()
     await expect(page.locator('h1')).toHaveText('Không mở được màn này. Kiểm tra mạng rồi tải lại.')
     await page.unroute(/SceneScreen/)

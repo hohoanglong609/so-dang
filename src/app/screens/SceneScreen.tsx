@@ -1,7 +1,8 @@
 // Màn cảnh: Chọn chỗ, Tạo dáng, Cách chụp trên cùng một cảnh. Đường dẫn giữ chỗ và hình đang xem.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { buildFigure, changePose, isBuilt, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type Lesson, type OverviewPhoto, type Side, type Spot } from '../../ve'
+import { buildFigure, changePose, isBuilt, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type Lesson, type OverviewPhoto, type Prop, type Side, type Spot } from '../../ve'
+import { isChanged } from '../../core/kept'
 import { saveQueue } from '../../core/save-queue'
 import { leansOnRailing, neededProp, shootFacts } from '../../core/scene-text'
 import { NO_SAMPLE_PHOTOS, deleteScene, ensureSampleScene, getScene, markDone, updateShot } from '../../data/db'
@@ -19,8 +20,11 @@ import { PoseStrip } from '../../ui/PoseStrip'
 import { ResultStrip } from '../../ui/ResultStrip'
 import { Stage } from '../../ui/Stage'
 import type { LessonStart } from '../../ui/use-lesson'
+import { refuseOffer, stopAsking, takeOffer, useRules } from '../analyze-scene'
 import { recordThrown } from '../errors'
 import { rememberPlace, stepAtOpen, withStep } from '../resume'
+import { useAsking } from '../use-asking'
+import { AiNews, PropPick } from './NoAi'
 
 type View = 'canh' | 'dang' | 'chup'
 const VIEWS = [
@@ -78,8 +82,10 @@ export function SceneScreen() {
         if (isSample(id)) await ensureSampleScene(id)
         const [found] = await Promise.all([getScene(id), fonts()])
         if (!on) return
-        if (found?.shots.length) setScene(found)
-        else setProblem(found ? 'Cảnh này chưa có chỗ chụp nào.' : 'Không thấy cảnh này trong máy.')
+        if (!found) setProblem('Không thấy cảnh này trong máy.')
+        else if (found.shots.length) setScene(found)
+        // Chưa có gợi ý nào: AI còn đang xem, hoặc app bị tắt lúc đang hỏi
+        else navigate(`/canh/${id}/dang-xem`, { replace: true })
       } catch (e) {
         recordThrown(e, 'Mở cảnh')
         if (!on) return
@@ -92,7 +98,21 @@ export function SceneScreen() {
       on = false
     }
   }, [id])
-  if (scene?.id === id) return <SceneView key={id} scene={scene} onChange={setScene} />
+  // AI vừa xem xong trong lúc đang mở cảnh: chỉ lấy câu hỏi và lý do mới, các chỗ thì không đổi dưới tay người dùng
+  const asking = useAsking().has(id),
+    behind = useRef(false),
+    opened = scene?.id === id
+  if (asking) behind.current = true
+  useEffect(() => {
+    if (asking || !opened || !behind.current) return
+    behind.current = false
+    getScene(id).then(
+      (s) => setScene((now) => (s && now?.id === s.id ? { ...now, reason: s.reason, offer: s.offer } : now)),
+      (e) => recordThrown(e, 'Mở cảnh'),
+    )
+  }, [id, asking, opened])
+  // Nhận gợi ý của AI là thành cảnh khác hẳn, cả đường chân trời của ảnh cũng đổi: dựng lại từ đầu
+  if (opened) return <SceneView key={`${id} ${scene.source}`} scene={scene} onChange={setScene} />
   if (!problem)
     return (
       <main className="screen full" aria-busy="true">
@@ -183,7 +203,7 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
   /* ---------- Sửa chỗ đang chọn, lưu ngay ---------- */
   const [store] = useState(() => saveQueue<() => Promise<void>>((_, write) => write().catch(noteUnsaved), setUnsaved))
   const save = (spot: Spot, more: Partial<SceneShot> = {}): SceneShot => {
-    const next: SceneShot = { ...shot, ...spot, ...more },
+    const next: SceneShot = { ...shot, ...spot, ...more, mine: shot.mine || isChanged(shot, spot) },
       { id, ...patch } = next
     onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === id ? next : s)) })
     store(id, () => updateShot(scene.id, id, patch))
@@ -205,6 +225,30 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
   const saveEdit = (spot: Spot) => {
     learned()
     save(spot)
+  }
+
+  /* ---------- Cảnh không có AI ---------- */
+  /** Đổi gợi ý trong máy rồi đọc lại cảnh */
+  const swap = async (change: Promise<void>): Promise<SceneShot[]> => {
+    try {
+      await change
+      const fresh = await getScene(scene.id)
+      if (!fresh) return []
+      onChange((now) => (now?.id === fresh.id ? fresh : now))
+      return fresh.shots
+    } catch (e) {
+      recordThrown(e, 'Đổi gợi ý')
+      setUnsaved(true)
+      return []
+    }
+  }
+  const answerOffer = async (take: boolean) => {
+    const { offer } = scene
+    if (!take) return void swap(refuseOffer(scene.id))
+    const after = await swap(takeOffer(scene.id)),
+      first = after.findIndex((s) => offer?.shots.some((o) => o.id === s.id))
+    // Chỗ người dùng giữ lại đứng trước, nên phải chuyển tới chỗ đầu tiên của AI thì mới thấy có gì mới
+    if (first >= 0) goTo({ cho: first })
   }
 
   const tabs = <Pick label="Hình" options={VIEWS} value={view} onPick={(hinh) => goTo({ hinh })} ref={keepFocus} />,
@@ -232,9 +276,12 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
             save(s, { doubtful: false })
           }}
           onSave={save}
+          onProp={(prop) => void swap(useRules(scene.id, prop))}
+          onOffer={(take) => void answerOffer(take)}
           onDelete={async () => {
             try {
               await deleteScene(scene.id)
+              stopAsking(scene.id)
             } catch (e) {
               recordThrown(e, 'Xóa cảnh')
               return setUnsaved(true)
@@ -297,10 +344,15 @@ interface SpotViewProps {
   onOpen: (what: 'dang' | 'chup') => void
   onMove: (spot: Spot) => void
   onSave: (spot: Spot) => void
+  /** Cảnh không có AI: vừa chọn món đồ để dựa */
+  onProp: (prop: Prop) => void
+  /** Cảnh không có AI: xem hay không xem gợi ý AI vừa trả về */
+  onOffer: (take: boolean) => void
   onDelete: () => void
 }
-function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose, onChangingPose, load, onSelect, onLeave, onOpen, onMove, onSave, onDelete }: SpotViewProps) {
+function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose, onChangingPose, load, onSelect, onLeave, onOpen, onMove, onSave, onProp, onOffer, onDelete }: SpotViewProps) {
   const { shots } = scene,
+    noAi = scene.source === 'quy_tac',
     shot = shots[index]!,
     pose = poseById(shot.poseId)!,
     need = neededProp(shot),
@@ -318,6 +370,7 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
   }, [changingPose])
   return (
     <>
+      {noAi && <AiNews scene={scene} onOffer={onOffer} />}
       <Stage onLeave={onLeave}>
         {photo ? (
           <SpotBoard
@@ -329,15 +382,16 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
             onOpenPose={() => onOpen('dang')}
             onOpenShot={() => onOpen('chup')}
             onMove={onMove}
-            tapFloor={scene.source === 'quy_tac'}
+            tapFloor={noAi}
           />
         ) : (
           lost && <p className="lost">{PHOTO_LOST}</p>
         )}
-        {photo && hint && <div className="hint">{scene.source === 'quy_tac' ? 'Chạm vào sàn, chỗ muốn người mẫu đứng' : 'Kéo người để đổi chỗ, chạm người để chỉnh dáng'}</div>}
+        {photo && hint && <div className="hint">{noAi ? 'Chạm vào sàn, chỗ muốn người mẫu đứng' : 'Kéo người để đổi chỗ, chạm người để chỉnh dáng'}</div>}
       </Stage>
       {tabs}
       <ResultStrip shots={shots} selected={index} photoCount={scene.photos.length} load={load} onSelect={onSelect} />
+      {noAi && <PropPick value={scene.prop} onPick={onProp} />}
       <div className="row" style={{ marginTop: 4 }}>
         <button className="btn main" disabled={lost} onClick={() => onOpen('dang')}>
           Chỉnh dáng

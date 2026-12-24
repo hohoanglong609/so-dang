@@ -12,6 +12,7 @@ export type Decoded = ImageBitmap | HTMLImageElement
 const LONG_SIDE = 2048
 const QUALITY = 0.85
 const USUAL_FOCAL = 26
+const NO_MEMORY = 'Máy hết bộ nhớ khi thu nhỏ ảnh, đóng bớt ứng dụng rồi thử lại'
 
 export async function readPhoto(file: Blob): Promise<NewPhoto> {
   const focal35 = await readFocal(file)
@@ -34,7 +35,9 @@ async function redraw(blob: Blob, longSide: number, quality: number) {
     canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
-  const ctx = canvas.getContext('2d')!
+  const ctx = canvas.getContext('2d')
+  // Safari đang giữ quá nhiều canvas thì không cho thêm
+  if (!ctx) throw new Error(NO_MEMORY)
   ctx.imageSmoothingQuality = 'high'
   // JPEG không có nền trong, để trống thì PNG nền trong thành đen
   ctx.fillStyle = '#fff'
@@ -44,7 +47,7 @@ async function redraw(blob: Blob, longSide: number, quality: number) {
   const small = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', quality))
   // Trả bộ nhớ ngay, iPhone giữ canvas cũ rất lâu
   canvas.width = canvas.height = 0
-  if (!small) throw new Error('Máy hết bộ nhớ khi thu nhỏ ảnh, đóng bớt ứng dụng rồi thử lại')
+  if (!small) throw new Error(NO_MEMORY)
   return { blob: small, width, height }
 }
 

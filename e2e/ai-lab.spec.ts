@@ -275,6 +275,6 @@ test('AI trả lời xong thì mở được thành cảnh để chụp theo, v�
   await button(page, 'Chọn chỗ').click()
   await expect(page.locator('.results button')).toHaveCount(5)
   await button(page, 'Về trang Cảnh').click()
-  await page.getByRole('link', { name: 'Phố tường vàng', exact: true }).click()
+  await page.getByRole('link', { name: /^Phố tường vàng/ }).click()
   await expect(page.locator('.results button')).toHaveCount(5)
 })

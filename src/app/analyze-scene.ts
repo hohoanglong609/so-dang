@@ -3,6 +3,7 @@ import { analyzeScene, type FailReason, type Outcome } from '../ai/analyze'
 import { askOrder } from '../ai/models'
 import { placeShot, type AiScene } from '../ai/read-result'
 import { newId } from '../core/id'
+import { isKept } from '../core/kept'
 import { fillShots, pickPoses, type PlacedSpot } from '../core/pick'
 import { getScene, poseStates, SCENE_GONE, setShots, type ScenePatch, type StoredScene } from '../data/db'
 import { shrink, toBase64 } from '../data/images'
@@ -23,8 +24,6 @@ interface Options {
 const measures = (photos: StoredScene['photos'], horizons: number[] = []): OverviewPhoto[] =>
   photos.map(({ id, width, height, focal35, horizon }, i) => ({ id: `${id}@dat-cho`, image: null as never, width, height, focal35, horizon: horizons[i] ?? horizon, number: null }))
 const toShots = (spots: PlacedSpot[]): SceneShot[] => spots.map(({ spot, photo, doubtful }) => ({ ...spot, id: newId(), photo, doubtful }))
-/** Người dùng đã dời, đã chỉnh, hoặc đã chụp chỗ này */
-const isKept = (q: SceneShot): boolean => q.mine === true || q.doneAt !== undefined
 
 /* ---------- Gợi ý không cần AI ---------- */
 /** Ba chỗ từ thư viện. Chỗ phải giữ thì giữ đúng số thứ tự, chỗ mới lấp vào các số còn lại */
