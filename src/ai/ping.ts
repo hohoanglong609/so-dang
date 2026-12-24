@@ -40,7 +40,7 @@ export async function pingAi(apiKey: string, signal?: AbortSignal, { ask = askGe
       if (stop.aborted) return fail('cancelled')
       const { status, detail, text } = describe(e),
         reason = reasonOf(e)
-      onFail?.(hide([model, status, detail].filter(Boolean).join(' ')))
+      onFail?.(hide([model, detail.startsWith(`${status} `) ? null : status, detail].filter(Boolean).join(' ')))
       if (!isModelProblem(status)) return fail(reason)
       reasons.push(reason)
       if (status === 429 && isDailyLimit(text)) noteEmpty(model)

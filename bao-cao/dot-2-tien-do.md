@@ -17,12 +17,12 @@ Cập nhật: 24/12/2026, 11 giờ 15. Đọc theo thứ tự: phiếu đang là
 - [x] Hỏi thử khóa AI: `src/ai/ping.ts`
 - [x] Ba màn: Cài đặt, Kiểm tra máy, Cách cài app; nối đường dẫn
 - [x] Bài thử: `e2e/settings.spec.ts`, mất mạng đủ 32 dáng
-- [ ] Ảnh màn, báo cáo, bảng việc
+- [ ] Ảnh màn (đã có), báo cáo (thiếu soát chéo và bảng lệnh), bảng việc (thiếu trạng thái và nhật ký)
 - [ ] Agent khác đọc lại và bấm thử
 - [ ] Yêu cầu gộp, GitHub xanh, gộp
 
 ## Bước tiếp theo
 
-DỞ: ba màn, đường dẫn và bài thử đã xong, chưa chạy trọn bộ. Bước kế: `npm run check`, `npm run e2e`, chụp ảnh màn bằng cảnh mẫu, viết báo cáo, nhờ agent khác đọc lại. Kết quả lệnh gần nhất: `e2e/settings.spec.ts` 25/25, `e2e/new-version.spec.ts` 7/7 trên Chrome.
+DỞ: mã, bài thử, ảnh màn, báo cáo và chỗ tự quyết đã xong. Còn: một agent khác đọc lại và bấm thử, sửa lỗi tìm ra, điền "Soát chéo" và "Lệnh đã chạy" vào báo cáo, đánh dấu ô trong `viec/2-1.md`, đổi trạng thái và viết nhật ký trong `TASKS.md`, mở yêu cầu gộp. Kết quả lệnh gần nhất: `npm run check` xanh, `npm run e2e` 123/123 trên Chrome, và 124/124 trên Chrome giả làm iPhone 14.
 
 Trưa 24/12/2026 lịch sử kho được viết lại để gỡ email của Long, nội dung từng lần ghi giữ nguyên. Bản chép nào lấy trước lúc đó thì `git fetch --prune` rồi `git switch -C main origin/main`. Không gộp, không đẩy nhánh hay lần ghi cũ còn trong máy.

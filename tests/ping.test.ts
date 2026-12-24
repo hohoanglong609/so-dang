@@ -109,5 +109,8 @@ describe('hỏi thử khóa AI', () => {
     const said: string[] = []
     await pingAi(KEY, undefined, { ask: fake(busy(), failed(400, `API key ${KEY} not valid`)).ask, onFail: (detail) => said.push(detail) })
     expect(said).toEqual([`${FIRST} 503 The model is overloaded.`, `${SECOND} 400 API key *** not valid.`])
+    // Thư viện của Google để mã lỗi ngay đầu câu: không ghi hai lần
+    await pingAi(KEY, undefined, { ask: fake(failed(400, '400 API key not valid')).ask, onFail: (detail) => said.push(detail) })
+    expect(said.at(-1)).toBe(`${FIRST} 400 API key not valid.`)
   })
 })

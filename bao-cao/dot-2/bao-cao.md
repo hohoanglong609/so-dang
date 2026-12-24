@@ -47,3 +47,41 @@ Chưa có mẫu cho lúc ảnh hỏng, nên `ghep/2-0-anh-hong.jpg` đặt cạn
 ### Chưa thử được
 
 iPhone thật.
+
+## Phiếu 2-1: app trên máy
+
+Phiếu: `viec/2-1.md`. Làm ngày 24/12/2026, trên cloud.
+
+### Đã làm
+
+- Cài đặt, `#/cai-dat`. Ô khóa AI che chữ, dán xong là lưu, có nút "Xóa khóa" hỏi lại. Dưới ô là số lần đã hỏi AI trong ngày và giờ Google đếm lại, tính theo giờ của máy. Có chọn model, tự chạy bài hay không, phiên bản app, lối vào Kiểm tra máy.
+- Kiểm tra máy, `#/cai-dat/may`. Nút "Kiểm tra trước khi đi" chạy ba việc cùng lúc, dòng nào chưa được thì nói làm gì. Bên dưới là phiên bản iOS, đang mở từ đâu, mở được khi mất mạng chưa, dung lượng đã dùng, thời gian dựng một dáng, thử camera 5 giây, 20 lỗi gần nhất, nút "Chép báo cáo".
+- Cách cài app. Mở bằng Safari trên iPhone mà chưa cài thì màn này đứng thay trang Cảnh. Ba bước và dòng nhỏ đúng nguyên văn phiếu, đã đối chiếu với [hướng dẫn iPhone của Apple, iOS 27](https://support.apple.com/vi-vn/guide/iphone/iphea86e5236/ios). Bước 1 có hình thanh địa chỉ với nút ba vạch.
+- Mở lại app trong 2 giờ thì về đúng cảnh, chỗ, hình, bước. Đã so từng điểm ảnh ở một bước của Tạo dáng và một bước của Cách chụp: hình trước khi đóng và sau khi mở lại giống hệt nhau. Vuốt lùi là về trang Cảnh.
+- Trang chấm `#/thu/ai` dùng khóa trong Cài đặt nếu đã có.
+- Lỗi trong app vào một sổ 20 dòng, khóa AI đổi thành `***` trước khi ghi. Màn cảnh không mở được, không lưu được thì lý do cũng vào sổ.
+- Hai bài thử mới trên bản đóng gói, lúc mất mạng: đủ hình 32 dáng, và Kiểm tra máy nói đúng là mở được.
+
+### Hai chỗ phải đo khác cách thường
+
+Chỗ trống: con số trình duyệt báo là mức trần tính theo cả ổ đĩa, máy gần đầy nó vẫn nói còn cả chục GB ([WebKit](https://webkit.org/blog/14403/updates-to-storage-policy/)). App ghi thử thật 200 MB vào ngăn riêng của mình rồi xóa ngay. Trên Chrome ở máy cloud mất 0,9 giây và không sót file nào.
+
+Phiên bản iOS: từ iOS 26, Safari để con số iPhone OS đứng yên ở 18, số thật nằm ở chỗ khác ([WebKit 298473](https://bugs.webkit.org/show_bug.cgi?id=298473)). App đã cài có thể không có con số thật đó, khi ấy app dò xem máy có thứ chỉ Safari 27 mới có và ghi "27 trở lên".
+
+### Chỗ tự quyết
+
+Ghi đủ ở mục "Đợt 2, phiếu 2-1" trong `TASKS.md`. Ba chỗ Long nên biết:
+
+- Màn Cách cài app có thêm nút "Dùng tạm trong Safari", vì cảnh và điểm chấm Long đang có đều nằm trong Safari. Bấm một lần thì thẻ đó thôi hiện.
+- Thẻ "Dáng" ở thanh dưới chưa hiện, phiếu 2-3 làm màn đó xong thì thêm vào.
+- Mục Sao lưu trong Cài đặt để đợt 3, cùng lúc với phần xuất file.
+
+### So với mẫu
+
+Ba màn này chưa có mẫu. `ghep/2-1-*.jpg` đặt cạnh mẫu gần nhất: tựa, ô nhập, nhóm nút chọn, nút, số tròn, dấu được và chưa được, thanh dưới dùng đúng kiểu của mẫu. Đã nhìn ở 360, 390, 430, có chừa thanh trạng thái và vạch dưới, không màn nào tràn ngang.
+
+### Chưa thử được
+
+- iPhone thật: cài từ Safari, mở từ màn hình chính, chế độ máy bay, camera trong app đã cài, dòng phiên bản iOS.
+- Một lần hỏi thử khóa thật với Google. Bài thử dùng câu trả lời giả.
+- Cài đặt "Model" mới được nhớ, chưa nơi nào dùng: phần hỏi AI cho cảnh mới làm ở phiếu 2-2.
