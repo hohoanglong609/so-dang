@@ -115,17 +115,24 @@ export async function recentScenes(limit = 10): Promise<SceneCard[]> {
   }
   return found
 }
-const addCard = (id: string): Promise<RawCard> =>
-  db.transaction('rw', db.scenes, db.cards, async () => {
-    const card = cardOf((await db.scenes.get(id))!)
-    await db.cards.put(card)
-    return card
-  })
+/** Máy đầy thì chưa cất được, nhưng danh sách vẫn phải hiện: trả về thứ vừa tính, lần mở sau cất lại */
+async function addCard(id: string): Promise<RawCard> {
+  let card: RawCard | undefined
+  await db
+    .transaction('rw', db.scenes, db.cards, async () => {
+      card = cardOf((await db.scenes.get(id))!)
+      await db.cards.put(card)
+    })
+    .catch((e) => {
+      if (!card) throw e
+    })
+  return card!
+}
 async function addThumb(id: string): Promise<Blob | null> {
   try {
     const { blob } = await shrink(unpack((await db.scenes.get(id))!.photos[0]!.blob), 400, 0.8),
       thumb = await pack(blob)
-    await db.cards.update(id, { thumb })
+    await db.cards.update(id, { thumb }).catch(() => undefined)
     return blob
   } catch {
     // Dòng đó thiếu hình, lần mở sau thử lại. Ảnh hỏng thật thì mở cảnh ra app sẽ nói

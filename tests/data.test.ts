@@ -197,6 +197,21 @@ describe('danh sách cảnh', () => {
     expect((await getScene(id))!.shots).toEqual([shot('a', 0)])
     expect(await recentScenes()).toMatchObject([{ id, photos: 3, total: 1, done: 0 }])
   })
+  it('nâng từ bản trước đúng lúc máy đầy: chưa cất được gì mà danh sách vẫn hiện đủ, kèm hình. Máy có chỗ lại thì mới cất', async () => {
+    fakeCanvas()
+    const id = await withShots(shot('a', 0), shot('b', 1, { doneAt: '2026-12-22T11:00:00.000Z' })),
+      line = { id, photos: 3, total: 2, done: 1, thumb: expect.any(Blob) }
+    await db.cards.clear()
+    const full = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => {
+      throw new DOMException('Hết chỗ', 'QuotaExceededError')
+    })
+    expect(await recentScenes()).toMatchObject([line])
+    expect(full).toHaveBeenCalled()
+    expect(await db.cards.count()).toBe(0)
+    full.mockRestore()
+    expect(await recentScenes()).toMatchObject([line])
+    expect(await readsDuring(recentScenes)).toEqual([])
+  })
   it('cảnh mẫu không nằm trong danh sách', async () => {
     vi.stubGlobal('fetch', async (url: string) => new Response(new Uint8Array(await file(url.split('/').pop()!)), { headers: { 'content-type': 'image/jpeg' } }))
     await ensureSampleScene()
