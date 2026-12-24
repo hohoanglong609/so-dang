@@ -2,7 +2,7 @@
 
 **Mục tiêu:** Long cài app lên iPhone, ra ngoài chụp 3 đến 5 tấm và nhận gợi ý thật, kể cả khi AI không trả lời.
 
-Chia thành năm phiếu nhỏ, làm lần lượt. Mỗi phiếu một phiên Claude Code mới, làm trên laptop hoặc trên cloud đều được. Phiếu trước đã gộp vào nhánh chính thì mới làm phiếu sau.
+Chia thành năm phiếu nhỏ, làm lần lượt. Mỗi phiếu một hội thoại trống: phiên mới, hoặc `/clear` trong phiên cũ. Làm trên cloud, không cần laptop. Phiếu trước đã gộp vào nhánh chính thì mới làm phiếu sau.
 
 | Phiếu | Việc | Long thử gì trên iPhone |
 | --- | --- | --- |

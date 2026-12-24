@@ -100,6 +100,6 @@ failText(reason: FailReason): string   // câu ở bảng SPEC mục 9
 
 ## Long thử
 
-1. Bấm đúp `XEM-TREN-IPHONE.cmd`, quét mã bằng iPhone, xem cảnh mẫu, kéo người, xem hết hai bài, chỉnh một dáng và một khung rồi tắt mở lại. Chỗ nào giật hoặc khác trang mẫu thì nói.
-2. Mở app trên laptop bằng `npm run dev`, vào `#/thu/ai`, dán khóa AI, chấm 10 cảnh thật, mỗi cảnh 3 tấm: quán cà phê, phố, bậc thềm, bờ nước, công viên.
+1. Trên iPhone mở https://hohoanglong609.github.io/so-dang/, xem cảnh mẫu, kéo người, xem hết hai bài, chỉnh một dáng và một khung rồi tắt mở lại. Chỗ nào giật hoặc khác trang mẫu thì nói.
+2. Cũng trên iPhone, bấm "Chấm thử AI", dán khóa AI, chấm 10 cảnh thật, mỗi cảnh 3 tấm: quán cà phê, phố, bậc thềm, bờ nước, công viên.
 3. **Qua đợt 2 khi** ít nhất 8 trong 10 chỗ vừa "Đúng chỗ" vừa "Đúng cỡ", và 8 trong 10 cảnh có một chỗ Long muốn chụp theo. Chưa đạt thì thử model khác, rồi giao Claude Code sửa câu lệnh theo bảng chấm. Vẫn chưa đạt thì người dùng tự kéo người là chính, AI chỉ chọn dáng.
