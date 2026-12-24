@@ -6,10 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { analyzeScene, type AnalyzeInput, type AnalyzeOptions, type FailReason, type Outcome } from '../src/ai/analyze'
 import { MODELS, forgetBusy } from '../src/ai/models'
 import { readResult, type AiScene } from '../src/ai/read-result'
-import { askAi, askLostOnes, finishAsking, refuseOffer, runAnalysis, stopAsking, takeOffer, useRules, watchLostOnes } from '../src/app/analyze-scene'
+import { askAi, askLostOnes, finishAsking, NO_OFFER, runAnalysis, stopAsking, takeOffer, useRules, watchLostOnes } from '../src/app/analyze-scene'
 import { askingNow, onAsking } from '../src/app/asking'
 import { recentErrors } from '../src/app/errors'
-import { createScene, db, deleteScene, getScene, markDone, updateShot } from '../src/data/db'
+import { createScene, db, deleteScene, getScene, markDone, setShots, updateShot } from '../src/data/db'
 import { shrink } from '../src/data/images'
 import { saveSettings } from '../src/data/settings'
 import type { SceneShot } from '../src/data/types'
@@ -260,7 +260,7 @@ describe('AI về sau khi đã vào cảnh', () => {
       [moved, done, plain] = (await read(id)).shots as [SceneShot, SceneShot, SceneShot]
     await updateShot(id, moved.id, { x: 0.3, mine: true })
     await markDone(id, done.id)
-    await takeOffer(id)
+    await setShots(id, takeOffer)
     const s = await read(id),
       ids = s.shots.map((q) => q.id)
     expect(s).toMatchObject({ source: 'ai', title: 'Phố tường vàng', place: 'duong_pho' })
@@ -277,11 +277,11 @@ describe('AI về sau khi đã vào cảnh', () => {
   it('không xem thì bỏ, các chỗ đang có vẫn vậy, còn đường hỏi lại', async () => {
     const id = await late(),
       before = (await read(id)).shots
-    await refuseOffer(id)
+    await setShots(id, NO_OFFER)
     const s = await read(id)
     expect(s).toMatchObject({ source: 'quy_tac', reason: 'cancelled', shots: before })
     expect(s.offer).toBeUndefined()
-    await takeOffer(id)
+    await setShots(id, takeOffer)
     expect((await read(id)).shots).toEqual(before)
   })
   it('hỏi lại mà hỏng thì chỉ đổi lý do', async () => {

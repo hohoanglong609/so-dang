@@ -26,8 +26,8 @@ const measures = (photos: StoredScene['photos'], horizons: number[] = []): Overv
 const toShots = (spots: PlacedSpot[]): SceneShot[] => spots.map(({ spot, photo, doubtful }) => ({ ...spot, id: newId(), photo, doubtful }))
 
 /* ---------- Gợi ý không cần AI ---------- */
-/** Ba chỗ từ thư viện. Chỗ phải giữ thì giữ đúng số thứ tự, chỗ mới lấp vào các số còn lại */
-function fromLibrary(now: StoredScene, states: PoseState[], prop = now.prop): Pick<ScenePatch, 'source' | 'prop' | 'shots'> {
+/** Ba chỗ từ thư viện. Chỗ phải giữ thì giữ đúng số thứ tự, chỗ mới lấp vào các số còn lại. prop: món đồ người dùng vừa chọn để dựa */
+export function fromLibrary(now: StoredScene, states: PoseState[], prop = now.prop): Pick<ScenePatch, 'source' | 'prop' | 'shots'> {
   const kept = now.shots.filter(isKept),
     picks = pickPoses(poses, { people: now.people, place: now.place, prop }, states, Date.now(), kept.map((q) => q.poseId)),
     filled = fillShots(kept.map((q) => ({ spot: q, photo: q.photo, doubtful: q.doubtful })), picks, measures(now.photos), now.people),
@@ -115,17 +115,17 @@ async function place(scene: Scene, { title, summary, warning, place, horizons, s
 
 /* ---------- Gợi ý của AI về sau ---------- */
 /** Chịu xem: chỗ đã chỉnh, đã chụp ở lại phía trước, chỗ của AI nối vào sau */
-export const takeOffer = (sceneId: string): Promise<void> =>
-  setShots(sceneId, ({ offer, shots }) => {
-    if (!offer) return null
-    const kept = shots.filter(isKept).map((q) => {
-      // Từ giờ cảnh này nói được nắng ở đâu, nên chỗ giữ lại phải lấy hướng sáng AI đã thấy trên chính tấm đó
-      const seen = offer.shots.find((s) => s.photo === q.photo)
-      return seen ? { ...q, light: seen.light, sun: seen.sun } : q
-    })
-    return { ...offer, source: 'ai', reason: null, offer: null, shots: [...kept, ...offer.shots] }
+export function takeOffer({ offer, shots }: StoredScene): ScenePatch | null {
+  if (!offer) return null
+  const kept = shots.filter(isKept).map((q) => {
+    // Từ giờ cảnh này nói được nắng ở đâu, nên chỗ giữ lại phải lấy hướng sáng AI đã thấy trên chính tấm đó
+    const seen = offer.shots.find((s) => s.photo === q.photo)
+    return seen ? { ...q, light: seen.light, sun: seen.sun } : q
   })
-export const refuseOffer = (sceneId: string): Promise<void> => setShots(sceneId, { offer: null, reason: 'cancelled' })
+  return { ...offer, source: 'ai', reason: null, offer: null, shots: [...kept, ...offer.shots] }
+}
+/** Không xem */
+export const NO_OFFER: ScenePatch = { offer: null, reason: 'cancelled' }
 
 /* ---------- Các lượt đang hỏi ---------- */
 function start(sceneId: string): Asking {

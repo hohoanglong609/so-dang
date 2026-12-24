@@ -2,7 +2,7 @@
 
 Nhánh `phieu/2-2`, tách từ nhánh chính sau phiếu 2-1. Đọc theo thứ tự: `viec/2-2.md`, file này, `git log`, `git status`, rồi làm từ "Bước tiếp theo".
 
-Cập nhật: 24/12/2026, 18 giờ 16 giờ Việt Nam.
+Cập nhật: 24/12/2026, 21 giờ 35 giờ Việt Nam.
 
 ## Đã xong
 
@@ -25,15 +25,29 @@ Mẫu `02-canh.jpg` có hai thứ dẫn tới màn của phiếu 2-3, ở đây 
 
 Trang tạm `Start` trong `src/app/App.tsx` đã bỏ, `HomeScreen` thay nó. Phần 2-3 sửa trong `Start` thì bỏ theo, trừ dòng Chọn nhanh ở trên. Gộp thử hai nhánh thì vướng ở `TASKS.md`, `App.tsx`, `SceneScreen.tsx`, `LessonPlayer.tsx`, `app.css`. Năm file này đã vướng với nhánh chính từ sau phiếu 2-1.
 
-## Đang dở
+## Đang dở: sửa theo bài soát độc lập
 
-Không có.
+Bài soát tìm ra 7 lỗi, sửa xong lỗi nào thì commit và đẩy lỗi đó.
+
+- [x] 1. Chọn món đồ rồi chạm sàn liền tay thì mất chỗ vừa đặt. Giờ màn hình là bản đúng, kho chép theo (`SceneScreen.tsx`, `save-queue.ts`, `withPatch` trong `db.ts`).
+- [ ] 2. Lần mở app đầu tiên mà mất mạng thì "Không mở được màn này". Thêm `clientsClaim` trong `vite.config.ts`, xem lại `new-version.ts`.
+- [ ] 3. Nút lùi trải hết bề ngang (`.back` trong `app.css`).
+- [ ] 4. Máy đầy lúc nâng từ bản cũ thì trang Cảnh không hiện danh sách (`addCard` trong `db.ts`).
+- [ ] 5. Máy đầy lúc cất câu trả lời AI thì mất câu trả lời, làm lại tốn thêm lượt (`analyze-scene.ts`).
+- [ ] 6. Xóa khóa lúc AI đang xem mà app vẫn gửi ảnh cho các model sau (`SettingsScreen.tsx`, `asking.ts`).
+- [ ] 7. "Tải bản mới" ở trang Cảnh lúc AI đang xem (`HomeScreen.tsx`).
+- [ ] Bài thử thêm: AI báo hết lượt xong thì không hỏi thêm vòng nào; chỗ bù không trùng dáng AI đã chọn; "Gợi ý cho tôi" tắt khi còn đọc ảnh; ảnh thu nhỏ được truyền cho trang Cảnh.
+- [ ] Ghi vào báo cáo những chỗ biết mà không sửa, vào `TASKS.md` việc ảnh của cảnh đã xóa, và ghi chú cho phiếu 2-4 về kho bị iPhone ngắt.
+- [ ] Bấm tay lỗi 1 và 2 trên bản đóng gói, tốc độ thật và chậm 4 lần, mỗi mức ít nhất 8 lần.
+- [ ] Chạy lại trọn bộ sau lần sửa cuối.
 
 ## Bước tiếp theo
 
-Phiên chính giao agent khác soát chéo, mở yêu cầu gộp, đợi GitHub chạy WebKit, rồi gộp.
+Lỗi chưa đánh dấu đầu tiên ở danh sách trên. Lỗi nào cũng viết bài thử đỏ trước rồi mới sửa. Xong hết thì phiên chính mở yêu cầu gộp, đợi GitHub chạy WebKit, rồi gộp.
 
 ## Kết quả lệnh gần nhất
+
+Trước khi sửa theo bài soát:
 
 - `npm run check`: xanh, 608 test trong 27 file.
 - `npm run e2e` trên Chrome: xanh, 154 trên 154, 5,3 phút.

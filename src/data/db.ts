@@ -142,26 +142,26 @@ export type ScenePatch = Partial<Pick<Scene, 'source' | 'shots' | 'title' | 'sum
   reason?: FailReason | null
   offer?: AiOffer | null
 }
+/** Cảnh sau khi đổi. Màn hình và kho cùng tính bằng hàm này nên hai bên không lệch nhau */
+export const withPatch = <S extends StoredScene>(s: S, p: ScenePatch): S => ({
+  ...s,
+  source: p.source ?? s.source,
+  shots: p.shots ? groupByPhoto(p.shots) : s.shots,
+  title: p.title ?? s.title,
+  summary: p.summary ?? s.summary,
+  warning: p.warning ?? s.warning,
+  place: p.place ?? s.place,
+  prop: p.prop ?? s.prop,
+  reason: p.reason === undefined ? s.reason : (p.reason ?? undefined),
+  offer: p.offer === undefined ? s.offer : (p.offer ?? undefined),
+  photos: s.photos.map((q, i) => ({ ...q, horizon: p.horizons?.[i] ?? q.horizon })),
+})
 /** Muốn sửa dựa trên các chỗ đang có thì đưa vào một hàm: nó chạy trên đúng bản trong kho, không ai chen vào giữa lúc đọc và lúc ghi. Trả null thì thôi */
-export function setShots(sceneId: string, patch: ScenePatch | ((now: StoredScene) => ScenePatch | null)): Promise<void> {
-  return editScene(sceneId, (s) => {
+export const setShots = (sceneId: string, patch: ScenePatch | ((now: StoredScene) => ScenePatch | null)): Promise<void> =>
+  editScene(sceneId, (s) => {
     const p = typeof patch === 'function' ? patch(s) : patch
-    if (!p) return null
-    const { horizons = [] } = p
-    return {
-      source: p.source ?? s.source,
-      shots: p.shots ? groupByPhoto(p.shots) : s.shots,
-      title: p.title ?? s.title,
-      summary: p.summary ?? s.summary,
-      warning: p.warning ?? s.warning,
-      place: p.place ?? s.place,
-      prop: p.prop ?? s.prop,
-      reason: p.reason === undefined ? s.reason : (p.reason ?? undefined),
-      offer: p.offer === undefined ? s.offer : (p.offer ?? undefined),
-      photos: s.photos.map((q, i) => ({ ...q, horizon: horizons[i] ?? q.horizon })),
-    }
+    return p && withPatch(s, p)
   })
-}
 export function updateShot(sceneId: string, shotId: string, patch: Partial<SceneShot>): Promise<void> {
   return editScene(sceneId, (s) => {
     findShot(s, shotId)

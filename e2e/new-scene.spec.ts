@@ -2,14 +2,16 @@
 // Google ở đây luôn là giả, không bài nào gọi ra ngoài.
 import { expect, type Page, type Route } from '@playwright/test'
 import { badKey, done, google, json, KEY, PHOTOS, quota, says } from './fake-google'
-import { atStep, button, cards, onStage, stage, steps, test } from './scene-page'
+import { atStep, button, cards, dialog, onStage, stage, steps, still, test } from './scene-page'
 import { MODELS } from '../src/ai/models'
 
 const QUESTION = 'Ảnh cảnh sẽ được gửi cho Google và có thể được dùng để cải thiện sản phẩm của họ. Chỉ gửi ảnh không có mặt người.',
   OFFER = 'Có gợi ý từ AI, xem không?',
   BUSY = 'AI đang bận hoặc hết lượt miễn phí. Đang gợi ý từ thư viện.',
   LOST = 'Đang mất mạng. Đang gợi ý từ thư viện.',
-  STOPPED = 'Đã dừng hỏi AI. Đang gợi ý từ thư viện.'
+  STOPPED = 'Đã dừng hỏi AI. Đang gợi ý từ thư viện.',
+  UNSAVED = /Chưa lưu được thay đổi/,
+  FLOOR: [number, number] = [0.2, 0.93]
 /** Máy của người đã dán khóa và đã đồng ý gửi ảnh. Chỉ đặt lần đầu, tải lại trang thì giữ phần app đã sửa */
 const settle = (page: Page, more: object = {}) =>
   page.addInitScript((s) => {
@@ -45,6 +47,29 @@ const inStore = (page: Page) =>
       { photos, ...scene } = await getScene(location.hash.split(/[/?]/)[2])
     return scene
   })
+/** Máy đầy: từ giờ mọi lần ghi đều hỏng, cho tới khi xóa bớt */
+const fillUp = (page: Page) =>
+  page.evaluate(() => {
+    const p = IDBObjectStore.prototype,
+      put = p.put
+    p.put = () => {
+      throw new DOMException('Hết chỗ', 'QuotaExceededError')
+    }
+    addEventListener('xoa-bot', () => (p.put = put), { once: true })
+  })
+const freeUp = (page: Page) => page.evaluate(() => dispatchEvent(new Event('xoa-bot')))
+/** Chạm liền tay trong cùng một nhịp, không đợi màn vẽ lại, không đợi ghi xong: nút thì theo tên, chỗ trên hình thì theo phần bề ngang, bề dọc */
+const tapAtOnce = (page: Page, ...taps: (string | [x: number, y: number])[]) =>
+  page.evaluate((taps) => {
+    for (const tap of taps)
+      if (typeof tap === 'string') [...document.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent) === tap)!.click()
+      else {
+        const c = document.querySelector('.stage canvas')!,
+          r = c.getBoundingClientRect(),
+          at = { bubbles: true, isPrimary: true, pointerId: 1, clientX: r.left + r.width * tap[0], clientY: r.top + r.height * tap[1] }
+        for (const kind of ['pointerdown', 'pointerup']) c.dispatchEvent(new PointerEvent(kind, at))
+      }
+  }, taps)
 const home = async (page: Page) => {
   await button(page, 'Về trang Cảnh').click()
   await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
@@ -276,6 +301,22 @@ test('không chờ: vào cảnh ngay, AI về sau thì hỏi, chỗ đã chỉnh
   await expect(news(page)).toHaveCount(0)
 })
 
+test('bấm Xem rồi Lật người liền tay: lật đúng người AI vừa đặt', async ({ page }) => {
+  await settle(page)
+  const { give } = await holding(page)
+  await newScene(page)
+  await button(page, 'Không chờ, gợi ý không cần AI').click()
+  await drawn(page, 3)
+  give()
+  await expect(news(page)).toContainText(OFFER)
+  await tapAtOnce(page, 'Xem', 'Lật người')
+  await drawn(page, 5)
+  const { source, shots } = await inStore(page)
+  expect(source).toBe('ai')
+  expect(shots.map((s: { mine?: boolean }) => !!s.mine)).toEqual([true, false, false, false, false])
+  await expect(page.getByText(UNSAVED)).toHaveCount(0)
+})
+
 test('AI về lúc đang cuộn xuống dưới: vẫn thấy câu hỏi, bấm Xem thì về đầu trang xem chỗ mới', async ({ page }) => {
   await settle(page)
   const { give } = await holding(page)
@@ -366,6 +407,149 @@ test('chọn món đồ để dựa: đổi dáng, chỗ đã dời thì giữ',
       return x >= 0 && x + width <= page.viewportSize()!.width
     })
     .toBe(true)
+})
+
+test.describe('chọn món đồ rồi làm tiếp liền tay', () => {
+  /** Cảnh không có AI, đã mở dải đổi dáng. Trả về các chỗ lúc đầu */
+  const start = async (page: Page) => {
+    await newScene(page)
+    await drawn(page, 3)
+    await button(page, 'Đổi dáng').click()
+    return (await inStore(page)).shots
+  }
+  const select = async (page: Page, i: number) => {
+    await cards(page).nth(i).click()
+    await expect(cards(page).nth(i)).toHaveAttribute('aria-pressed', 'true')
+  }
+  /** Không có câu đỏ, và mở lại thì thấy y như đang thấy. Trả về cảnh trong máy */
+  const saved = async (page: Page) => {
+    const title = page.locator('h2'),
+      seen = (await title.textContent())!,
+      scene = await inStore(page)
+    await expect(page.getByText(UNSAVED)).toHaveCount(0)
+    await page.reload()
+    await expect(title).toHaveText(seen)
+    expect((await inStore(page)).shots).toEqual(scene.shots)
+    return scene
+  }
+
+  test('chạm sàn: dáng mới đứng đúng chỗ vừa chạm', async ({ page }) => {
+    const before = await start(page)
+    await tapAtOnce(page, 'Ghế', FLOOR)
+    const { prop, shots } = await saved(page)
+    expect(prop).toBe('ghe')
+    expect(shots[0].poseId).not.toBe(before[0].poseId)
+    expect(shots[0]).toMatchObject({ mine: true })
+    expect(shots[0].x).toBeLessThan(before[0].x - 0.15)
+    expect(shots.slice(1).map((s: { poseId: string }) => s.poseId)).not.toContain(before[1].poseId)
+  })
+  test('Lật người, Đổi dáng, Chỉnh dáng: đều là trên dáng mới', async ({ page }) => {
+    const before = await start(page)
+    await tapAtOnce(page, 'Ghế', 'Lật người')
+    const seated = (await saved(page)).shots
+    expect(seated[0].poseId).not.toBe(before[0].poseId)
+    expect(seated[0]).toMatchObject({ mine: true, mirrored: true })
+
+    await select(page, 1)
+    await button(page, 'Đổi dáng').click()
+    const pose = (await page.locator('.strip button[aria-pressed="false"]').last().getAttribute('aria-label'))!
+    await tapAtOnce(page, 'Tường', pose)
+    await expect(page.locator('h2')).toHaveText(pose)
+    const { prop, shots } = await saved(page)
+    expect(prop).toBe('tuong')
+    expect(shots.map((s: { id: string }) => s.id)).not.toContain(seated[1].id)
+    expect(shots[1]).toMatchObject({ mine: true })
+
+    await select(page, 2)
+    await tapAtOnce(page, 'Lan can', 'Chỉnh dáng')
+    await still(page)
+    await button(page, 'Tay').click()
+    await dialog(page).locator('.chips button[aria-pressed="false"]').first().click()
+    await button(page, 'Xong').click()
+    await expect(page.locator('h2')).toContainText(', đã chỉnh')
+    const last = (await saved(page)).shots
+    expect(last[2].poseId).not.toBe(shots[2].poseId)
+    expect(last[2].edit.basePoseId).toBe(last[2].poseId)
+  })
+  test('máy đang ghi rất chậm: dáng vẫn đổi ngay, chạm sàn lúc chưa ghi xong thì chỗ đó vẫn còn', async ({ page }) => {
+    const before = await start(page)
+    // Giữ kho cảnh cho tới khi thả: mọi lần đọc và ghi khác phải đợi
+    await page.evaluate(
+      () =>
+        new Promise<void>((held) => {
+          const opening = indexedDB.open('so-dang')
+          let on = true
+          addEventListener('tha-kho', () => (on = false))
+          opening.onsuccess = () => {
+            const scenes = opening.result.transaction('scenes', 'readwrite').objectStore('scenes'),
+              beat = () => {
+                scenes.count().onsuccess = () => {
+                  held()
+                  if (on) beat()
+                  else opening.result.close()
+                }
+              }
+            beat()
+          }
+        }),
+    )
+    const title = page.locator('h2'),
+      old = (await title.textContent())!
+    await button(page, 'Ghế').click()
+    await expect(button(page, 'Ghế')).toHaveAttribute('aria-pressed', 'true')
+    await expect(title).not.toHaveText(old)
+    await page.mouse.click(...(await onStage(page, ...FLOOR)))
+    await page.evaluate(() => dispatchEvent(new Event('tha-kho')))
+    const { prop, shots } = await saved(page)
+    expect(prop).toBe('ghe')
+    expect(shots[0].poseId).not.toBe(before[0].poseId)
+    expect(shots[0].x).toBeLessThan(before[0].x - 0.15)
+  })
+  test('máy đầy: câu đỏ hiện cho tới khi ghi được, rồi một lần bấm là mọi thứ nằm trong máy', async ({ page }) => {
+    await start(page)
+    await fillUp(page)
+    // Bấm Xong mà không chỉnh gì thì vẫn là chỗ của app, lát nữa gợi ý mới thay chỗ này
+    await select(page, 2)
+    await button(page, 'Chỉnh dáng').click()
+    await button(page, 'Xong').click()
+    await expect(page.getByText(UNSAVED)).toBeVisible()
+    await select(page, 0)
+    await tapAtOnce(page, 'Ghế', FLOOR)
+    await select(page, 1)
+    await button(page, 'Cách chụp').click()
+    await button(page, 'Tôi chụp xong rồi').click()
+    await expect(cards(page).nth(1)).toHaveClass(/shot/)
+    const seated = (await page.locator('h2').textContent())!
+    await button(page, 'Tường').click()
+    await expect(page.getByText(UNSAVED)).toBeVisible()
+    expect((await inStore(page)).prop).toBeUndefined()
+
+    await freeUp(page)
+    await button(page, 'Lật người').click()
+    await expect(page.getByText(UNSAVED)).toHaveCount(0)
+    // Chỗ đã dời và chỗ đã chụp giữ dáng ngồi, chỗ còn lại theo món chọn sau
+    await expect(page.locator('h2')).toHaveText(seated)
+    const { prop, shots } = await saved(page)
+    expect(prop).toBe('tuong')
+    expect(shots[0]).toMatchObject({ mine: true })
+    expect(shots[1]).toMatchObject({ mine: true, mirrored: true, doneAt: expect.any(String) })
+    const shotAt = await page.evaluate(async (poseId) => {
+      const path = '/src/data/db.ts',
+        { poseStates } = await import(/* @vite-ignore */ path)
+      return (await poseStates()).find((s: { poseId: string }) => s.poseId === poseId)?.shotAt
+    }, shots[1].poseId)
+    expect(shotAt).toEqual(expect.any(String))
+  })
+  test('chọn liền hai món: món sau được dùng', async ({ page }) => {
+    await start(page)
+    await tapAtOnce(page, 'Ghế', 'Tường')
+    await expect(button(page, 'Tường')).toHaveAttribute('aria-pressed', 'true')
+    const both = (await saved(page)).shots
+    await button(page, 'Tường').click()
+    await expect.poll(async () => (await inStore(page)).shots[0].id).not.toBe(both[0].id)
+    // Chọn thẳng Tường cũng ra đúng ba dáng đó
+    expect((await inStore(page)).shots.map((s: { poseId: string }) => s.poseId)).toEqual(both.map((s: { poseId: string }) => s.poseId))
+  })
 })
 
 test('ô ảnh: giữ thứ tự, đổi, xóa, quá năm tấm, ảnh hỏng, ảnh 0,5x', async ({ page }) => {
@@ -486,17 +670,10 @@ test.describe('lỡ tay và sự cố', () => {
     const { calls, give } = await holding(page)
     await newScene(page)
     await expect.poll(() => calls.length).toBe(1)
-    await page.evaluate(() => {
-      const p = IDBObjectStore.prototype,
-        put = p.put
-      p.put = () => {
-        throw new DOMException('Hết chỗ', 'QuotaExceededError')
-      }
-      addEventListener('xoa-bot', () => (p.put = put))
-    })
+    await fillUp(page)
     give()
     await expect(page.locator('h1')).toHaveText('Không lưu được gợi ý. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại.')
-    await page.evaluate(() => dispatchEvent(new Event('xoa-bot')))
+    await freeUp(page)
     await button(page, 'Làm lại').click()
     await expect(cards(page)).toHaveCount(5)
   })
