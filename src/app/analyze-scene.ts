@@ -1,5 +1,5 @@
 // Nối ảnh, AI, phần bù và cơ sở dữ liệu. AI im hay hỏng thì cảnh vẫn có ba chỗ đứng, và chỗ người dùng đã chỉnh thì không gợi ý nào được thay.
-import { analyzeScene, type FailReason, type Outcome } from '../ai/analyze'
+import { analyzeScene, type FailReason } from '../ai/analyze'
 import { askOrder } from '../ai/models'
 import { placeShot, type AiScene } from '../ai/read-result'
 import { newId } from '../core/id'
@@ -70,18 +70,32 @@ export async function runAnalysis(sceneId: string, o: Options): Promise<{ source
   await setShots(sceneId, (now) => ({ ...(now.shots.length ? {} : fromLibrary(now, states)), reason }))
   return { source: 'quy_tac', reason }
 }
-async function askOnce(sceneId: string, { aiKey, aiModel, aiConsentAt }: Settings, o: Options): Promise<'ai' | FailReason> {
+/** Câu trả lời của AI mà máy đầy nên chưa cất được. Hỏi lại là cất lại câu này, không tốn thêm lượt */
+const unwritten = new Map<string, AiOffer>()
+export const isAnswered = (sceneId: string): boolean => unwritten.has(sceneId)
+
+async function askOnce(sceneId: string, settings: Settings, o: Options): Promise<'ai' | FailReason> {
+  const found = unwritten.get(sceneId) ?? (await getAnswer(sceneId, settings, o))
+  if (typeof found === 'string') return found
+  // Đã có chỗ đứng là người dùng đã vào cảnh rồi: đợi họ chịu xem mới thay
+  await setShots(sceneId, (now) => (now.shots.length ? { offer: found, reason: null } : { ...found, source: 'ai', reason: null })).catch((e: unknown) => {
+    unwritten.set(sceneId, found)
+    throw e
+  })
+  unwritten.delete(sceneId)
+  return 'ai'
+}
+async function getAnswer(sceneId: string, { aiKey, aiModel, aiConsentAt }: Settings, o: Options): Promise<AiOffer | FailReason> {
   if (!aiKey) return 'no_key'
   // Chưa ai đồng ý gửi ảnh thì ảnh không rời máy, dù màn nào gọi
   if (!aiConsentAt || o.signal.aborted) return 'cancelled'
   if (!navigator.onLine) return 'network'
   const scene = await getScene(sceneId)
   if (!scene) throw new Error(SCENE_GONE)
-  let r: Outcome, found: AiOffer
   try {
     const photos: { base64: string }[] = []
     for (const p of scene.photos) if (!o.signal.aborted) photos.push({ base64: await toBase64((await shrink(p.blob, 1024, 0.8)).blob) })
-    r = await analyzeScene(
+    const r = await analyzeScene(
       { apiKey: aiKey, models: askOrder(aiModel), photos, people: scene.people, note: scene.note, poses },
       { signal: o.signal, onSkip: () => o.onStep('AI này đang bận, đang hỏi AI khác') },
     )
@@ -90,14 +104,11 @@ async function askOnce(sceneId: string, { aiKey, aiModel, aiConsentAt }: Setting
       return r.reason
     }
     if (r.scene.dropped.length) recordError(r.scene.dropped.join('. '), 'AI trả về chỗ không dùng được')
-    found = await place(scene, r.scene)
+    return await place(scene, r.scene)
   } catch (e) {
     recordThrown(e, 'Hỏi AI')
     return 'bad_result'
   }
-  // Đã có chỗ đứng là người dùng đã vào cảnh rồi: đợi họ chịu xem mới thay
-  await setShots(sceneId, (now) => (now.shots.length ? { offer: found, reason: null } : { ...found, source: 'ai', reason: null }))
-  return 'ai'
 }
 /** Đặt từng chỗ AI chọn vào ảnh, thiếu thì bù cho đủ ba */
 async function place(scene: Scene, { title, summary, warning, place, horizons, shots }: AiScene): Promise<AiOffer> {
@@ -137,7 +148,8 @@ function start(sceneId: string): Asking {
       done: runAnalysis(sceneId, { signal: stop.signal, onStep: (step) => setAsking(sceneId, { ...job, step }) })
         .catch((e: unknown) => {
           // Cảnh vừa bị xóa thì không còn gì để làm
-          if (!(e instanceof Error && e.message === SCENE_GONE)) recordThrown(e, 'Gợi ý cho cảnh')
+          if (e instanceof Error && e.message === SCENE_GONE) unwritten.delete(sceneId)
+          else recordThrown(e, 'Gợi ý cho cảnh')
         })
         .then(() => setAsking(sceneId, null)),
     }
@@ -153,6 +165,7 @@ export function askAi(sceneId: string): Asking {
 }
 /** Cảnh đã xóa: thôi hỏi, cũng không tự hỏi lại */
 export function stopAsking(sceneId: string): void {
+  unwritten.delete(sceneId)
   crossOff(sceneId)
   askingNow().get(sceneId)?.stop()
 }
@@ -163,6 +176,8 @@ export function askLostOnes(): void {
 }
 /** Cho màn Chờ: đợi tới khi cảnh có chỗ đứng. App vừa bị tắt giữa chừng thì hỏi lại, không hỏi lại được nữa thì dùng thư viện. Ném lỗi khi máy không cho ghi */
 export async function finishAsking(sceneId: string): Promise<void> {
+  // Lần trước cất không được, giờ bấm "Làm lại"
+  if (isAnswered(sceneId)) askAi(sceneId)
   askLostOnes()
   await askingNow().get(sceneId)?.done
   const states = await poseStates(),

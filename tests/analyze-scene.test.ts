@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { analyzeScene, type AnalyzeInput, type AnalyzeOptions, type FailReason, type Outcome } from '../src/ai/analyze'
 import { MODELS, forgetBusy } from '../src/ai/models'
 import { readResult, type AiScene } from '../src/ai/read-result'
-import { askAi, askLostOnes, finishAsking, NO_OFFER, runAnalysis, stopAsking, takeOffer, useRules, watchLostOnes } from '../src/app/analyze-scene'
+import { askAi, askLostOnes, finishAsking, isAnswered, NO_OFFER, runAnalysis, stopAsking, takeOffer, useRules, watchLostOnes } from '../src/app/analyze-scene'
 import { askingNow, onAsking } from '../src/app/asking'
 import { recentErrors } from '../src/app/errors'
 import { createScene, db, deleteScene, getScene, markDone, setShots, updateShot } from '../src/data/db'
@@ -368,7 +368,6 @@ describe('một lượt hỏi sống ngoài màn hình', () => {
     await expect(finishAsking(id)).rejects.toThrow('Hết chỗ')
     expect(askingNow().has(id)).toBe(false)
     expect(recentErrors()[0]!.message).toContain('Hết chỗ')
-    // Chưa có gì được ghi, nên bấm làm lại là hỏi lại từ đầu
     full.mockRestore()
     await finishAsking(id)
     expect(await read(id)).toMatchObject({ source: 'ai', title: 'Phố tường vàng' })
@@ -380,6 +379,67 @@ describe('một lượt hỏi sống ngoài màn hình', () => {
     askAi(id)
     await finishAsking(id)
     expect(await read(id)).toMatchObject({ source: 'quy_tac', reason: 'cancelled' })
+  })
+})
+
+describe('máy đầy đúng lúc cất câu trả lời của AI', () => {
+  const fill = () => vi.spyOn(db.scenes, 'put').mockRejectedValue(new DOMException('Hết chỗ', 'QuotaExceededError'))
+  beforeEach(() => void ask.mockResolvedValue(answer()))
+  it('màn Chờ: "Làm lại" bao nhiêu lần cũng là cất lại câu đó, không hỏi thêm, lúc mất mạng cũng được', async () => {
+    const { id } = await newScene(),
+      full = fill()
+    askAi(id)
+    for (let i = 0; i < 4; i++) await expect(finishAsking(id)).rejects.toThrow('Hết chỗ')
+    expect(ask).toHaveBeenCalledTimes(1)
+    offline()
+    full.mockRestore()
+    await finishAsking(id)
+    expect(await read(id)).toMatchObject({ source: 'ai', title: 'Phố tường vàng' })
+    expect(ask).toHaveBeenCalledTimes(1)
+  })
+  it('đã vào cảnh: "Hỏi AI lại" là cất lại câu đó, xóa khóa rồi cũng được. Cất xong thì lần sau hỏi là hỏi thật', async () => {
+    const { id } = await newScene()
+    await useRules(id)
+    const full = fill()
+    for (let i = 0; i < 3; i++) await askAi(id).done
+    expect([ask.mock.calls.length, isAnswered(id), (await read(id)).offer]).toEqual([1, true, undefined])
+    full.mockRestore()
+    saveSettings({ aiKey: '' })
+    await askAi(id).done
+    expect((await read(id)).offer!.title).toBe('Phố tường vàng')
+    expect([ask.mock.calls.length, isAnswered(id)]).toEqual([1, false])
+    saveSettings({ aiKey: 'khoa-bia-de-thu' })
+    await askAi(id).done
+    expect(ask).toHaveBeenCalledTimes(2)
+  })
+  it('đi xóa bớt rồi quay lại app: tự cất lại câu đó, không hỏi thêm', async () => {
+    const off = watchLostOnes(),
+      { id } = await newScene(),
+      full = fill()
+    askAi(id)
+    await expect(finishAsking(id)).rejects.toThrow('Hết chỗ')
+    hide()
+    full.mockRestore()
+    show()
+    await askingNow().get(id)!.done
+    expect((await read(id)).source).toBe('ai')
+    expect(ask).toHaveBeenCalledTimes(1)
+    off()
+  })
+  it('xóa cảnh thì bỏ câu đang giữ, xóa đúng lúc đang cất cũng vậy', async () => {
+    const [a, b] = [await newScene(), await newScene()],
+      full = fill()
+    await askAi(a.id).done
+    await deleteScene(a.id)
+    stopAsking(a.id)
+    full.mockRestore()
+    const give = held(),
+      job = askAi(b.id)
+    await vi.waitFor(() => expect(ask).toHaveBeenCalledTimes(2))
+    await deleteScene(b.id)
+    give(answer())
+    await job.done
+    expect([isAnswered(a.id), isAnswered(b.id)]).toEqual([false, false])
   })
 })
 

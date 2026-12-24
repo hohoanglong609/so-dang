@@ -685,10 +685,35 @@ test.describe('lỡ tay và sự cố', () => {
     await expect.poll(() => calls.length).toBe(1)
     await fillUp(page)
     give()
-    await expect(page.locator('h1')).toHaveText('Không lưu được gợi ý. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại.')
-    await freeUp(page)
-    await button(page, 'Làm lại').click()
+    // Vẫn còn đầy mà cứ bấm Làm lại: chỉ là cất lại câu trả lời đã có, không tốn thêm lượt hỏi nào
+    for (let i = 0; i < 3; i++) {
+      await expect(page.locator('h1')).toHaveText('Không lưu được gợi ý. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại.')
+      if (i === 2) await freeUp(page)
+      await button(page, 'Làm lại').click()
+    }
     await expect(cards(page)).toHaveCount(5)
+    expect(calls).toHaveLength(1)
+  })
+
+  test('máy hết chỗ lúc đã vào cảnh: câu đỏ hiện, Hỏi AI lại là cất lại câu trả lời đã có, không hỏi thêm', async ({ page }) => {
+    await settle(page)
+    const { calls, give } = await holding(page)
+    await newScene(page)
+    await button(page, 'Không chờ, gợi ý không cần AI').click()
+    await drawn(page, 3)
+    await fillUp(page)
+    give()
+    for (let i = 0; i < 3; i++) {
+      await expect(page.getByText(UNSAVED)).toBeVisible()
+      await expect(news(page)).toContainText(STOPPED)
+      if (i === 2) await freeUp(page)
+      await button(page, 'Hỏi AI lại').click()
+    }
+    await expect(news(page)).toContainText(OFFER)
+    await expect(page.getByText(UNSAVED)).toHaveCount(0)
+    await button(page, 'Xem').click()
+    await drawn(page, 5)
+    expect(calls).toHaveLength(1)
   })
 
   test('xóa cảnh lúc AI đang xem: về trang Cảnh, AI trả lời cũng không dựng lại', async ({ page }) => {

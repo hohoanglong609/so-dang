@@ -5,7 +5,7 @@ import { failText } from '../../ai/analyze'
 import { loadSettings } from '../../data/settings'
 import type { Scene } from '../../data/types'
 import type { Prop } from '../../ve'
-import { askAi } from '../analyze-scene'
+import { askAi, isAnswered } from '../analyze-scene'
 import { Consent } from '../Consent'
 import { useAsking } from '../use-asking'
 
@@ -59,10 +59,11 @@ export function AiNews({ scene: { id, photos, reason, offer }, onOffer }: NewsPr
     )
   const again = () => {
     const { aiKey, aiConsentAt } = loadSettings()
+    // Câu trả lời lần trước máy đầy chưa cất được thì chỉ việc cất lại, không gửi gì đi
+    if (isAnswered(id) || (aiKey && aiConsentAt)) askAi(id)
     // Chưa có khóa thì hỏi cũng như không: đưa tới chỗ dán khóa
-    if (!aiKey) navigate('/cai-dat')
-    else if (!aiConsentAt) setConsenting(true)
-    else askAi(id)
+    else if (!aiKey) navigate('/cai-dat')
+    else setConsenting(true)
   }
   return (
     <div className="news">

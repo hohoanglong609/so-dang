@@ -33,7 +33,7 @@ Bài soát tìm ra 7 lỗi, sửa xong lỗi nào thì commit và đẩy lỗi �
 - [x] 2. Lần mở app đầu tiên mà mất mạng thì "Không mở được màn này". Đã thêm `clientsClaim` trong `vite.config.ts`, ghi chú trong `new-version.ts` đã sửa theo.
 - [x] 3. Nút lùi trải hết bề ngang. Đã thu lại bằng phần chữ (`.back` trong `app.css`), vẫn cao 44, hình đầu màn không đổi một điểm ảnh nào ở 360, 390 và 430.
 - [x] 4. Máy đầy lúc nâng từ bản cũ thì trang Cảnh không hiện danh sách. Giờ không cất được dòng phụ hay ảnh thu nhỏ thì vẫn dùng thứ vừa tính (`addCard`, `addThumb` trong `db.ts`).
-- [ ] 5. Máy đầy lúc cất câu trả lời AI thì mất câu trả lời, làm lại tốn thêm lượt (`analyze-scene.ts`).
+- [x] 5. Máy đầy lúc cất câu trả lời AI thì mất câu trả lời, làm lại tốn thêm lượt. Giờ câu đó được giữ trong bộ nhớ (`unwritten` trong `analyze-scene.ts`), "Làm lại" và "Hỏi AI lại" chỉ cất lại, không gọi AI. Trong lúc chưa cất được thì màn cảnh hiện câu đỏ.
 - [ ] 6. Xóa khóa lúc AI đang xem mà app vẫn gửi ảnh cho các model sau (`SettingsScreen.tsx`, `asking.ts`).
 - [ ] 7. "Tải bản mới" ở trang Cảnh lúc AI đang xem (`HomeScreen.tsx`).
 - [ ] Bài thử thêm: AI báo hết lượt xong thì không hỏi thêm vòng nào; chỗ bù không trùng dáng AI đã chọn; "Gợi ý cho tôi" tắt khi còn đọc ảnh; ảnh thu nhỏ được truyền cho trang Cảnh.

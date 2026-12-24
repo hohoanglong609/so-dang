@@ -21,7 +21,7 @@ import { PoseStrip } from '../../ui/PoseStrip'
 import { ResultStrip } from '../../ui/ResultStrip'
 import { Stage } from '../../ui/Stage'
 import type { LessonStart } from '../../ui/use-lesson'
-import { fromLibrary, NO_OFFER, stopAsking, takeOffer } from '../analyze-scene'
+import { fromLibrary, isAnswered, NO_OFFER, stopAsking, takeOffer } from '../analyze-scene'
 import { recordThrown } from '../errors'
 import { rememberPlace, stepAtOpen, withStep } from '../resume'
 import { useAsking } from '../use-asking'
@@ -153,7 +153,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
     index = Math.max(0, Math.min(shots.length - 1, (Number.parseInt(params.get('cho') ?? '1', 10) || 1) - 1)),
     shot = shots[index]!,
     // Nhận gợi ý của AI thì đường chân trời của ảnh đổi theo
-    { horizon } = scene.photos[shot.photo]!,
+    horizon = scene.photos[shot.photo]?.horizon,
     view = VIEWS.find(([v]) => v === params.get('hinh'))?.[0] ?? 'canh'
 
   /* ---------- Ảnh ---------- */
@@ -274,7 +274,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
   const tabs = <Pick label="Hình" options={VIEWS} value={view} onPick={(hinh) => goTo({ hinh })} ref={keepFocus} />,
     trouble = (
       <>
-        {unsaved && <p className="warn">Chưa lưu được thay đổi vừa rồi. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại.</p>}
+        {(unsaved || isAnswered(scene.id)) && <p className="warn">Chưa lưu được thay đổi vừa rồi. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại.</p>}
         {photoLost && view === 'dang' && <p className="warn">{PHOTO_LOST}</p>}
       </>
     )
