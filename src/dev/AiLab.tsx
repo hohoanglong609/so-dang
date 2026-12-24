@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import sampleAnswer from '../../mau/ket-qua-ai-mau.json'
-import { analyzeScene, failText, type FailReason } from '../ai/analyze'
+import { analyzeScene, failWhat, type FailReason } from '../ai/analyze'
 import { askOrder, AUTO, MODELS } from '../ai/models'
 import { placeShot, readResult, type AiScene, type AiShot } from '../ai/read-result'
 import { groupByPhoto } from '../core/group-shots'
@@ -11,6 +11,7 @@ import { newId } from '../core/id'
 import { createScene, setShots } from '../data/db'
 import { decode, readPhoto, release, shrink, sizeOf, type Decoded, type NewPhoto } from '../data/images'
 import { sampleScene } from '../data/sample-scene'
+import { loadSettings } from '../data/settings'
 import { SpotBoard } from '../ui/edit/SpotBoard'
 import { Stage } from '../ui/Stage'
 import { poseById, poses, type DepthKind, type Light, type OverviewPhoto, type People, type Spot, type Sun } from '../ve'
@@ -159,7 +160,8 @@ export function AiLab() {
     [people, setPeople] = useState<People>(1),
     [remark, setRemark] = useState(''),
     [model, setModel] = useState<string>(AUTO),
-    [key, setKey] = useState(() => recall(KEY_PLACE, () => sessionStorage)),
+    [ownKey] = useState(() => loadSettings().aiKey),
+    [key, setKey] = useState(() => ownKey || recall(KEY_PLACE, () => sessionStorage)),
     [agreed, setAgreed] = useState(() => recall(AGREED_PLACE, () => localStorage) !== ''),
     [confirming, setConfirming] = useState(false),
     [work, setWork] = useState<{ text: string; since?: number } | null>(null),
@@ -415,25 +417,34 @@ export function AiLab() {
           ))}
         </select>
       </label>
-      <label style={{ marginTop: 16 }}>
-        <h3>Khóa AI</h3>
-        <input
-          className="field"
-          style={{ marginTop: 6 }}
-          type="password"
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          value={key}
-          onChange={(e) => {
-            setKey(e.target.value)
-            remember(KEY_PLACE, e.target.value.trim(), () => sessionStorage)
-          }}
-        />
-      </label>
-      <p className="small" style={{ marginTop: 6 }}>
-        Khóa chỉ nằm trong thẻ này, đóng thẻ là mất.
-      </p>
+      {ownKey ? (
+        <>
+          <h3 style={{ marginTop: 16 }}>Khóa AI</h3>
+          <p>Đang dùng khóa trong Cài đặt.</p>
+        </>
+      ) : (
+        <>
+          <label style={{ marginTop: 16 }}>
+            <h3>Khóa AI</h3>
+            <input
+              className="field"
+              style={{ marginTop: 6 }}
+              type="password"
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              value={key}
+              onChange={(e) => {
+                setKey(e.target.value)
+                remember(KEY_PLACE, e.target.value.trim(), () => sessionStorage)
+              }}
+            />
+          </label>
+          <p className="small" style={{ marginTop: 6 }}>
+            Khóa chỉ nằm trong thẻ này, đóng thẻ là mất.
+          </p>
+        </>
+      )}
 
       {work ? (
         <div className="row" style={{ marginTop: 16, alignItems: 'center' }}>
@@ -497,7 +508,7 @@ export function AiLab() {
   )
 }
 /** Câu lỗi trong SPEC, thay "Đang gợi ý từ thư viện" bằng việc làm tiếp ở trang này */
-const tell = (r: FailReason, asked = 1) => `${failText(r).replace(' Đang gợi ý từ thư viện.', '')} ${r === 'quota' && asked > 1 ? `Đã hỏi cả ${asked} model đều vậy. Đợi chừng 10 phút rồi hỏi lại.` : NEXT[r]}`
+const tell = (r: FailReason, asked = 1) => `${failWhat(r)} ${r === 'quota' && asked > 1 ? `Đã hỏi cả ${asked} model đều vậy. Đợi chừng 10 phút rồi hỏi lại.` : NEXT[r]}`
 
 function Elapsed({ since }: { since: number }) {
   const [now, setNow] = useState(Date.now)

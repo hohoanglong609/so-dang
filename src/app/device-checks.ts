@@ -76,12 +76,12 @@ export async function opensOffline(patience = 30_000): Promise<'yes' | 'loading'
 }
 
 /* ---------- Tốc độ ---------- */
-/** Dựng một dáng một người chưa dựng lần nào, trả về mili giây. null: dáng nào cũng dựng sẵn rồi */
+/** Dựng một dáng một người chưa dựng lần nào, trả về mili giây. null: dáng nào cũng dựng sẵn rồi, kể cả bản lật */
 export function timeOneFigure(): number | null {
-  const pose = poses.find((p) => p.people === 1 && !isBuilt(p.id))
-  if (!pose) return null
+  const next = poses.filter((p) => p.people === 1).flatMap(({ id }) => [false, true].map((mirrored) => ({ id, mirrored }))).find((f) => !isBuilt(f.id, f.mirrored))
+  if (!next) return null
   const from = performance.now()
-  buildFigure(pose.id)
+  buildFigure(next.id, next.mirrored)
   return performance.now() - from
 }
 
@@ -113,4 +113,54 @@ export function judgeCamera(samples: readonly CameraSample[]): CameraResult {
   if (lastFresh < 0) return { ok: false, how: 'nothing', seconds: 0 }
   if (end - since(lastGood) < GAP) return { ok: true }
   return { ok: false, how: end - since(lastFresh) < GAP ? 'dark' : 'frozen', seconds: since(lastGood) / 1000 }
+}
+
+const WHY = { NotAllowedError: 'refused', NotFoundError: 'missing', NotReadableError: 'busy' } as const,
+  EVERY = 250,
+  /** Sáng hơn mức này ở một điểm bất kỳ thì là có hình */
+  BLACK = 10
+/** Mở camera sau, chiếu lên video chừng này mili giây rồi tắt hẳn. null: rời màn giữa chừng */
+export async function tryCamera(video: HTMLVideoElement, signal: AbortSignal, ms = 5000): Promise<CameraResult | null> {
+  // Mở qua http trong nhà thì không có phần này
+  const media = navigator.mediaDevices as MediaDevices | undefined
+  if (!media?.getUserMedia) return { ok: false, how: 'unsupported', detail: '' }
+  let stream: MediaStream
+  try {
+    stream = await media.getUserMedia({ video: { facingMode: 'environment' } })
+  } catch (e) {
+    const { name = '', message = '' } = (e ?? {}) as Partial<DOMException>
+    return { ok: false, how: WHY[name as keyof typeof WHY] ?? 'failed', detail: `${name} ${message}`.trim() }
+  }
+  const tracks = stream.getTracks(),
+    stop = () => tracks.forEach((t) => t.stop())
+  // Rời màn trong lúc máy còn đang hỏi cho phép
+  if (signal.aborted) return stop(), null
+  const samples: CameraSample[] = [],
+    size = 16,
+    look = Object.assign(document.createElement('canvas'), { width: size, height: size }).getContext('2d', { willReadFrequently: true })!
+  let frame = 0,
+    watching = 0
+  const count = () => {
+    frame++
+    watching = video.requestVideoFrameCallback(count)
+  }
+  try {
+    video.srcObject = stream
+    watching = video.requestVideoFrameCallback(count)
+    // Không chờ: camera hỏng thì lời hứa này có khi không bao giờ xong
+    video.play().catch(() => undefined)
+    for (const from = performance.now(); performance.now() - from < ms && !signal.aborted; ) {
+      await sleep(EVERY)
+      look.drawImage(video, 0, 0, size, size)
+      const dots = look.getImageData(0, 0, size, size).data,
+        ended = tracks.every((t) => t.readyState === 'ended')
+      samples.push({ at: Math.round(performance.now() - from), frame, dark: !dots.some((v, i) => i % 4 < 3 && v > BLACK), ended })
+      if (ended) break
+    }
+    return signal.aborted ? null : judgeCamera(samples)
+  } finally {
+    video.cancelVideoFrameCallback(watching)
+    video.srcObject = null
+    stop()
+  }
 }

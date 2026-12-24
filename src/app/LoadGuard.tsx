@@ -1,4 +1,6 @@
 import { Component, type ReactNode } from 'react'
+import { recordThrown } from './errors'
+import { rememberPlace } from './resume'
 
 interface Props {
   /** Đường dẫn đang mở. Đổi đường dẫn thì thử vẽ lại */
@@ -10,6 +12,11 @@ export class LoadGuard extends Component<Props, { broken: boolean }> {
   override state = { broken: false }
   static getDerivedStateFromError() {
     return { broken: true }
+  }
+  override componentDidCatch(error: unknown) {
+    recordThrown(error)
+    // Mở lại app mà chui đúng vào màn hỏng thì không còn đường ra
+    rememberPlace('/')
   }
   override componentDidUpdate(before: Props) {
     if (this.state.broken && before.at !== this.props.at) this.setState({ broken: false })

@@ -66,11 +66,15 @@ function describe(e: unknown): string {
     return String(e)
   }
 }
+/** Đường dẫn đang mở */
+const here = () => location.hash || '#/'
+/** Ghi một lỗi đã có người bắt: màn hình chỉ nói câu chung, còn chuyện gì thật sự hỏng thì nằm ở sổ lỗi */
+export const recordThrown = (e: unknown, where = here()): void => recordError(describe(e), where)
 /** Ghi mọi lỗi không ai bắt. Trả về hàm thôi canh */
-export function watchErrors(target: EventTarget = window, where: () => string = () => location.hash || '#/'): () => void {
+export function watchErrors(target: EventTarget = window, where = here): () => void {
   const off = new AbortController(),
     { signal } = off
-  target.addEventListener('error', (e) => recordError(describe((e as ErrorEvent).error ?? (e as ErrorEvent).message), where()), { signal })
-  target.addEventListener('unhandledrejection', (e) => recordError(describe((e as PromiseRejectionEvent).reason), where()), { signal })
+  target.addEventListener('error', (e) => recordThrown((e as ErrorEvent).error ?? (e as ErrorEvent).message, where()), { signal })
+  target.addEventListener('unhandledrejection', (e) => recordThrown((e as PromiseRejectionEvent).reason, where()), { signal })
   return () => off.abort()
 }

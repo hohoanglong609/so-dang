@@ -1,11 +1,17 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
-import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { SAMPLE_ID, recentScenes } from '../data/db'
 import { isSample } from '../data/sample-scene'
+import { TabBar } from '../ui/TabBar'
+import { canInstall, installDue, skipInstall } from './install'
 import { LoadGuard } from './LoadGuard'
 import { useNewVersion } from './new-version'
+import { rememberPlace, stillHere } from './resume'
+import { InstallScreen } from './screens/InstallScreen'
 
 const SceneScreen = lazy(() => import('./screens/SceneScreen').then((m) => ({ default: m.SceneScreen })))
+const SettingsScreen = lazy(() => import('./screens/SettingsScreen').then((m) => ({ default: m.SettingsScreen })))
+const DiagnosticsScreen = lazy(() => import('./screens/DiagnosticsScreen').then((m) => ({ default: m.DiagnosticsScreen })))
 const AiLab = lazy(() => import('../dev/AiLab').then((m) => ({ default: m.AiLab })))
 const EngineLab = lazy(() => import('../dev/EngineLab').then((m) => ({ default: m.EngineLab })))
 const TryScreen = lazy(() => import('../dev/TryScreen').then((m) => ({ default: m.TryScreen })))
@@ -63,21 +69,41 @@ function Start({ takeNew }: { takeNew: (() => void) | null }) {
       <Link className="link" style={link} to="/thu/ve">
         Xem từng dáng, từng bước
       </Link>
+      <div className="grow" />
+      <TabBar current="/" />
     </main>
   )
 }
 export function App() {
-  const { pathname } = useLocation(),
-    takeNew = useNewVersion(pathname === '/')
+  const { pathname, search } = useLocation(),
+    here = pathname + search,
+    takeNew = useNewVersion(pathname === '/'),
+    [install, setInstall] = useState(installDue)
+  // Trước mọi useEffect của màn bên trong: bài đang xem ghi thêm bước vào sau, không bị dòng này đè mất
+  useLayoutEffect(() => rememberPlace(here), [here])
+  useEffect(() => {
+    const see = () => stillHere()
+    document.addEventListener('visibilitychange', see)
+    return () => document.removeEventListener('visibilitychange', see)
+  }, [])
+  const skip = () => {
+    skipInstall()
+    setInstall(false)
+  }
   return (
     <LoadGuard at={pathname}>
       <Suspense>
         <Routes>
-          <Route path="/" element={<Start takeNew={takeNew} />} />
+          <Route path="/" element={install ? <InstallScreen onSkip={skip} /> : <Start takeNew={takeNew} />} />
           <Route path="/canh/:id" element={<SceneScreen />} />
+          <Route path="/cai-dat" element={<SettingsScreen />} />
+          <Route path="/cai-dat/may" element={<DiagnosticsScreen />} />
+          <Route path="/cai-app" element={canInstall() ? <InstallScreen /> : <Navigate to="/" replace />} />
           <Route path="/thu/ai" element={<AiLab />} />
           <Route path="/thu/chinh" element={<TryScreen />} />
           <Route path="/thu/ve" element={<EngineLab />} />
+          {/* Chỗ đang xem dở có thể là một trang bản mới đã bỏ. App đã cài không có thanh địa chỉ để tự thoát ra */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
     </LoadGuard>

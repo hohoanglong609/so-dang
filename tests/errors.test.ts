@@ -140,3 +140,10 @@ describe('bắt lỗi của cả app', () => {
     expect(messages()).toEqual([])
   })
 })
+
+it('lỗi đã có người bắt cũng ghi được, có tên lỗi và chỗ hỏng như lỗi không ai bắt', () => {
+  const e = new RangeError('ngoài hình')
+  e.stack = 'at draw (https://a.b/so-dang/assets/SceneScreen-Bq1xZ_9k.js:1:2345)'
+  app.recordThrown(e, 'Mở cảnh')
+  expect(app.recentErrors()).toMatchObject([{ where: 'Mở cảnh', message: 'RangeError: ngoài hình (SceneScreen-Bq1xZ_9k.js:1:2345)' }])
+})

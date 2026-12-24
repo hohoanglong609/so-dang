@@ -1,7 +1,7 @@
 // Trang chấm AI (#/thu/ai). Không bài nào gọi ra ngoài: mọi lời gọi tới Google đều được trả lời giả ngay trong trình duyệt.
 import { readFileSync } from 'node:fs'
 import { expect, test as base, type Page, type Route } from '@playwright/test'
-import { holdsSwipe } from './scene-page'
+import { holdsSwipe, openedFrom } from './scene-page'
 import { MODELS } from '../src/ai/models'
 
 const KEY = 'khoa-gia+e2e/123'
@@ -14,7 +14,8 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers
 const test = base.extend<{ allowed: RegExp[]; quietConsole: void }>({
   allowed: async ({}, use) => use([]),
   quietConsole: [
-    async ({ page, allowed }, use) => {
+    async ({ context, page, allowed }, use) => {
+      await openedFrom(context, true)
       const errors: string[] = []
       page.on('pageerror', (e) => errors.push(e.message))
       page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && errors.push(m.text()))

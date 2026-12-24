@@ -24,19 +24,20 @@ describe('nhận ra Safari trên iPhone', () => {
 
 describe('phiên bản iOS', () => {
   it('Safari từ iOS 26: lấy số thật ở Version, không lấy số 18.7 đã đứng yên', () => {
-    expect(iosVersion(SAFARI_27, true)).toBe('27.0')
-    expect(iosVersion(EDGE, true)).toBe('26.0')
+    expect(iosVersion(SAFARI_27, 27)).toBe('27.0')
+    expect(iosVersion(EDGE, 26)).toBe('26.0')
   })
   it('Safari đời trước và các trình duyệt khác: lấy số iPhone OS', () => {
-    expect(iosVersion(SAFARI_18, false)).toBe('18.5')
-    expect(iosVersion(CHROME, true)).toBe('26.0.0')
-    expect(iosVersion(FIREFOX, true)).toBe('26.1')
+    expect(iosVersion(SAFARI_18, 0)).toBe('18.5')
+    expect(iosVersion(CHROME, 26)).toBe('26.0.0')
+    expect(iosVersion(FIREFOX, 26)).toBe('26.1')
   })
   it('app đã cài không cho biết số thật: chỉ nói tới mức chắc chắn', () => {
-    expect(iosVersion(INSTALLED, true)).toBe('26 trở lên')
-    expect(iosVersion(INSTALLED, false)).toBe('18.7')
+    expect(iosVersion(INSTALLED, 27)).toBe('27 trở lên')
+    expect(iosVersion(INSTALLED, 26)).toBe('26 trở lên')
+    expect(iosVersion(INSTALLED, 0)).toBe('18.7')
   })
   it('không phải iPhone thì không có', () => {
-    for (const ua of [WINDOWS, MAC, '']) expect(iosVersion(ua, true), ua).toBeNull()
+    for (const ua of [WINDOWS, MAC, '']) expect(iosVersion(ua, 27), ua).toBeNull()
   })
 })

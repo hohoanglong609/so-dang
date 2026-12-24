@@ -36,6 +36,8 @@ const TEXTS: Record<FailReason, string> = {
   cancelled: 'Đã dừng hỏi AI. Đang gợi ý từ thư viện.',
 }
 export const failText = (reason: FailReason): string => TEXTS[reason]
+/** Chỉ phần chuyện gì xảy ra, cho những màn không có gợi ý nào để nói tiếp */
+export const failWhat = (reason: FailReason): string => TEXTS[reason].replace(' Đang gợi ý từ thư viện.', '')
 
 /** Một model không trả lời được, app sắp hỏi model next */
 export interface Skipped {

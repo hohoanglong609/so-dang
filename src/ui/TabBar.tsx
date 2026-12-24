@@ -3,7 +3,7 @@ import { Icon, type IconName } from './Icon'
 
 const TABS = [
   ['/', 'scene', 'Cảnh'],
-  ['/dang', 'pose', 'Dáng'],
+  // Phiếu 2-3 làm màn Dáng xong thì thêm lại vào giữa: ['/dang', 'pose', 'Dáng']
   ['/cai-dat', 'gear', 'Cài đặt'],
 ] as const satisfies readonly (readonly [string, IconName, string])[]
 /** Thanh dưới của ba màn gốc */

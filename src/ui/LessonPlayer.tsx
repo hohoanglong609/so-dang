@@ -23,6 +23,10 @@ interface Props {
   lesson: Lesson
   /** Bài soạn lại vì đổi một chi tiết: vào thẳng bước này, giữ nguyên góc đang nhìn */
   start?: LessonStart | null
+  /** false: bài đứng yên ở bước đầu, bấm nút tròn mới chạy */
+  autoPlay?: boolean
+  /** Đang ở bước mấy. Gọi lúc mở bài và mỗi lần qua bước */
+  onStep?: (step: number) => void
   /** Màn khác đang phủ lên: đồng hồ đứng lại */
   covered?: boolean
   heading: string
@@ -36,7 +40,7 @@ interface Props {
   children?: ReactNode
   onLeave?: () => void
 }
-export function LessonPlayer({ lesson, start = null, covered = false, heading, link, warnings = [], between, children, onLeave }: Props) {
+export function LessonPlayer({ lesson, start = null, autoPlay = true, onStep, covered = false, heading, link, warnings = [], between, children, onLeave }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null),
     bars = useRef<HTMLDivElement>(null),
     view = useRef({ lesson, angle: lesson.angle }),
@@ -52,7 +56,7 @@ export function LessonPlayer({ lesson, start = null, covered = false, heading, l
       c.dataset.step = `${lesson.kind}-${p.step}`
       c.dataset.angle = view.current.angle.toFixed(1)
     },
-    { player, freeze, go, toggle, settle } = useLesson(lesson, start, {
+    { player, freeze, go, toggle, settle } = useLesson(lesson, start ?? { step: 0, autoPlay }, {
       draw,
       idle: (p) => !!canvas.current?.width && lesson.prepare(p.step, canvas.current.width, canvas.current.height, { angle: view.current.angle }),
       progress: (p) => bars.current?.querySelectorAll('i').forEach((bar, i) => (bar.style.transform = `scaleX(${p.progress(i)})`)),
@@ -60,6 +64,7 @@ export function LessonPlayer({ lesson, start = null, covered = false, heading, l
     now = lesson.steps[player.step]!,
     button = BUTTON[player.button]
 
+  useEffect(() => onStep?.(player.step), [player.step, onStep])
   useEffect(() => freeze('che', covered), [covered, freeze])
   useEffect(() => {
     const watch = new IntersectionObserver(([e]) => freeze('khuat', !e!.isIntersecting), { threshold: 0.15 })
