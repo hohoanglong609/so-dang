@@ -168,7 +168,8 @@ export function LessonPlayer({ lesson, start = null, covered = false, heading, a
           {w}
         </p>
       ))}
-      <div className="head" style={{ marginTop: 2 }}>
+      {/* Bài không có liên kết bên phải thì tên bài vẫn cách câu trên một khoảng như mẫu */}
+      <div className="head" style={{ marginTop: 2, minHeight: 44 }}>
         <h3>{heading}</h3>
         {link}
       </div>
