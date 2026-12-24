@@ -27,7 +27,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | [2-0](viec/2-0.md) | Chạy thử đường cloud bằng hai lỗi nhỏ | xong |
 | [2-1](viec/2-1.md) | App trên máy: cài lên iPhone, Cài đặt, Kiểm tra máy | chưa |
 | [2-2](viec/2-2.md) | Vào cảnh, chờ AI, đường dự phòng | chưa |
-| [2-3](viec/2-3.md) | Thư viện dáng, chín bố cục, chọn nhanh | chưa |
+| [2-3](viec/2-3.md) | Thư viện dáng, chín bố cục, chọn nhanh | đang làm |
 | [2-5](viec/2-5.md) | Chiều sâu trên màn hình: thư viện, so hai cách, tắt được | chưa |
 | [2-4](viec/2-4.md) | Nối và soát, làm sau cùng | chưa |
 
