@@ -455,6 +455,11 @@ test.describe('chọn món đồ rồi làm tiếp liền tay', () => {
     await cards(page).nth(i).click()
     await expect(cards(page).nth(i)).toHaveAttribute('aria-pressed', 'true')
   }
+  /** Mở dải đổi dáng là trang cuộn xuống, màn thấp thì hình nằm khuất phía trên: về đầu trang rồi mới đặt tay */
+  const inPicture = async (page: Page, x: number, y: number) => {
+    await page.evaluate(() => scrollTo(0, 0))
+    return onStage(page, x, y)
+  }
   /** Không có câu đỏ, và mở lại thì thấy y như đang thấy. Trả về cảnh trong máy */
   const saved = async (page: Page) => {
     const title = page.locator('h2'),
@@ -501,7 +506,7 @@ test.describe('chọn món đồ rồi làm tiếp liền tay', () => {
   test('máy đang bận, kéo người liền sau món đồ: dáng mới đi theo tay', async ({ page }) => {
     const before = await start(page),
       { width } = (await stage(page).boundingBox())!,
-      from = await onStage(page, before[0].x, 0.6)
+      from = await inPicture(page, before[0].x, 0.6)
     await page.mouse.move(...from)
     await page.mouse.down()
     await page.mouse.move(from[0] - 30, from[1])
@@ -571,7 +576,7 @@ test.describe('chọn món đồ rồi làm tiếp liền tay', () => {
     await button(page, 'Ghế').click()
     await expect(button(page, 'Ghế')).toHaveAttribute('aria-pressed', 'true')
     await expect(title).not.toHaveText(old)
-    await page.mouse.click(...(await onStage(page, ...FLOOR)))
+    await page.mouse.click(...(await inPicture(page, ...FLOOR)))
     await page.evaluate(() => dispatchEvent(new Event('tha-kho')))
     const { prop, shots } = await saved(page)
     expect(prop).toBe('ghe')

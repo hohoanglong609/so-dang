@@ -152,6 +152,10 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Ảnh không mở được thì báo ngay trong ô của nó. Các tấm khác vẫn gửi được. Tấm hỏng không có số, vì số trên ô phải trùng số tấm mà hai bài sẽ nói.
 - Ghi chú dài tối đa 200 chữ cái.
 - Thêm bảng `cards` trong máy, mỗi cảnh một dòng nhỏ có tên, số chỗ và ảnh thu nhỏ. Trình duyệt không đọc được nửa bản ghi, nên mở danh sách mười cảnh mà không có bảng này là kéo vài chục MB ảnh gốc lên. Bảng dựng lại được từ cảnh, không cần vào file sao lưu.
+- Chọn món đồ rồi chạm sàn, lật, đổi dáng hay chỉnh liền tay: việc sau áp lên dáng mới. Màn hình là bản đúng, máy ghi theo đúng thứ tự bấm. Câu đỏ "Chưa lưu được" chỉ còn khi có thứ thật sự chưa nằm trong máy.
+- AI trả lời mà máy đầy, chưa cất được: app giữ câu trả lời tới khi cất được hoặc tới khi đóng app. "Làm lại" và "Hỏi AI lại" chỉ cất lại, không hỏi AI thêm lượt nào. Vào cảnh trong lúc đó thì thấy câu đỏ.
+- Xóa khóa trong Cài đặt, kể cả xóa trống ô khóa: mọi lượt đang hỏi dừng ngay, không tự hỏi lại.
+- AI đang xem thì trang Cảnh chưa mời "Tải bản mới", vì tải là mất lượt đang hỏi. AI xem xong thì nút hiện.
 - Các câu ngắn SPEC và phiếu chưa viết: "Tối đa 5 tấm, app lấy 5 tấm đầu."; "3 tấm, chưa có gợi ý"; "Không lưu được cảnh này. Máy có thể đã hết chỗ trống, xóa bớt rồi bấm lại."; "Không lưu được gợi ý. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại."; "Không mở được danh sách cảnh. Đóng app rồi mở lại."; và các nút "Đổi tấm 1", "Xóa tấm 1", "Không gửi", "Không", "Xem", "Làm lại".
 
 ## Ý để sau
@@ -160,6 +164,7 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Xin iPhone giữ dữ liệu của app (`navigator.storage.persist()`), để lúc máy đầy không tự xóa cảnh. SPEC chưa nói nên phiếu 2-1 chưa làm.
 - AI có trả về lời nhắc và câu tóm tắt cho cả cảnh. SPEC chưa nói hiện ở đâu nên app chưa hiện.
 - Cảnh bốn, năm tấm mà không có AI thì chỉ ba tấm đầu có người, vì SPEC mục 7 chỉ lấy ba dáng. Muốn xem hai tấm sau thì phải đợi AI. Nên có cách tự thêm một chỗ vào tấm đang trống.
+- Cảnh đã xóa vẫn giữ ảnh trong máy, vì SPEC ghi xóa mềm. Chưa nơi nào dọn, nên xóa cảnh không trả lại chỗ trống. Cần Long quyết: giữ bao lâu rồi xóa hẳn.
 
 ## Nhật ký
 
