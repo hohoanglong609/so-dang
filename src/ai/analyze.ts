@@ -1,6 +1,7 @@
 // Hỏi AI về một cảnh: ghép câu lệnh, gọi, đọc câu trả lời, đổi mọi lỗi thành một lý do nói được bằng lời.
 import type { People, Pose } from '../ve'
 import { askGemini, type Ask } from './gemini'
+import { hider } from './hide-key'
 import { noteBusy } from './models'
 import { countCall, noteEmpty } from './quota'
 import { buildPrompt, buildSchema, SYSTEM_PROMPT } from './prompt'
@@ -244,16 +245,4 @@ const isKeyProblem = (text: string): boolean => /api[ _-]?key/i.test(text)
 function isRejectedRequest(e: unknown): boolean {
   const { status, text } = describe(e)
   return status === 400 && !isKeyProblem(text) && /invalid[ _](argument|request)/i.test(text)
-}
-
-/* ---------- Che khóa ---------- */
-/** Che khóa bằng ***, kể cả khi khóa bị đổi dạng trong đường dẫn (%2B) hoặc trong JSON lồng nhau (\u002b, \/) */
-function hider(key: string): (text: string) => string {
-  if (!key) return (text) => text
-  const pattern = [...key].map((c) => {
-    const hex = c.charCodeAt(0).toString(16).padStart(2, '0')
-    return `(?:\\\\*${c.replace(/[^A-Za-z0-9]/, '\\$&')}|%(?:25)*${hex}|\\\\+u00${hex})`
-  })
-  const find = new RegExp(pattern.join(''), 'gi')
-  return (text) => text.replace(find, '***')
 }
