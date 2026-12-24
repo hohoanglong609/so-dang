@@ -1,6 +1,6 @@
 # Đợt 2: tiến độ và bàn giao
 
-Cập nhật: 24/12/2026, 10 giờ 03. Đọc theo thứ tự: phiếu đang làm trong `TASKS.md`, file này, `git log`, `git status`, rồi làm từ "Bước tiếp theo". Không làm lại việc đã xong.
+Cập nhật: 24/12/2026, 11 giờ 15. Đọc theo thứ tự: phiếu đang làm trong `TASKS.md`, file này, `git log`, `git status`, rồi làm từ "Bước tiếp theo". Không làm lại việc đã xong.
 
 ## Phiếu 2-0, nhánh `phieu/2-0`, yêu cầu gộp số 8
 
@@ -9,8 +9,20 @@ Cập nhật: 24/12/2026, 10 giờ 03. Đọc theo thứ tự: phiếu đang là
 - [x] `npm run check` xanh 456 test. `npm run e2e` xanh 96 trên 96 trên Chrome và WebKit.
 - [x] Một agent khác đọc lại mã và bấm thử. Kết quả và cách xử lý ở `bao-cao/dot-2/bao-cao.md`.
 
+## Phiếu 2-1, nhánh `phieu/2-1`
+
+- [ ] Cài đặt trong máy: `src/data/settings.ts`
+- [ ] Sổ lỗi: `src/app/errors.ts`
+- [ ] Mở lại đúng chỗ đang xem: `src/app/resume.ts`
+- [ ] Hỏi thử khóa AI: `src/ai/ping.ts`
+- [ ] Ba màn: Cài đặt, Kiểm tra máy, Cách cài app; nối đường dẫn
+- [ ] Bài thử: `e2e/settings.spec.ts`, mất mạng đủ 32 dáng
+- [ ] Ảnh màn, báo cáo, bảng việc
+- [ ] Agent khác đọc lại và bấm thử
+- [ ] Yêu cầu gộp, GitHub xanh, gộp
+
 ## Bước tiếp theo
 
-Phiếu 2-0 đã gộp, trang web đã lên bản mới. Làm `viec/2-1.md` trên nhánh `phieu/2-1`.
+Làm tiếp phiếu 2-1 từ ô chưa đánh dấu đầu tiên ở trên. Kết quả lệnh gần nhất: chưa chạy lại từ sau phiếu 2-0.
 
 Trưa 24/12/2026 lịch sử kho được viết lại để gỡ email của Long, nội dung từng lần ghi giữ nguyên. Bản chép nào lấy trước lúc đó thì `git fetch --prune` rồi `git switch -C main origin/main`. Không gộp, không đẩy nhánh hay lần ghi cũ còn trong máy.
