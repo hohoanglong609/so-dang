@@ -7,7 +7,7 @@ import { isKept } from '../core/kept'
 import { fillShots, pickPoses, type PlacedSpot } from '../core/pick'
 import { getScene, poseStates, SCENE_GONE, setShots, type ScenePatch, type StoredScene } from '../data/db'
 import { shrink, toBase64 } from '../data/images'
-import { loadSettings, type Settings } from '../data/settings'
+import { loadSettings } from '../data/settings'
 import type { AiOffer, PoseState, Scene, SceneShot } from '../data/types'
 import { quiet } from '../ui/quiet'
 import { poses, type OverviewPhoto, type Prop } from '../ve'
@@ -51,11 +51,10 @@ const canAskNow = () => navigator.onLine && document.visibilityState === 'visibl
 
 /** Hỏi AI về một cảnh rồi ghi kết quả vào máy. AI không trả lời được thì ghi gợi ý từ thư viện, kèm lý do. Chỉ ném lỗi khi cảnh không còn hoặc máy không cho ghi */
 export async function runAnalysis(sceneId: string, o: Options): Promise<{ source: 'ai' | 'quy_tac'; reason?: FailReason }> {
-  const settings = loadSettings()
   let reason: FailReason
   for (;;) {
     const started = performance.now(),
-      r = await askOnce(sceneId, settings, o)
+      r = await askOnce(sceneId, o)
     if (r === 'ai') {
       crossOff(sceneId)
       return { source: 'ai' }
@@ -74,8 +73,8 @@ export async function runAnalysis(sceneId: string, o: Options): Promise<{ source
 const unwritten = new Map<string, AiOffer>()
 export const isAnswered = (sceneId: string): boolean => unwritten.has(sceneId)
 
-async function askOnce(sceneId: string, settings: Settings, o: Options): Promise<'ai' | FailReason> {
-  const found = unwritten.get(sceneId) ?? (await getAnswer(sceneId, settings, o))
+async function askOnce(sceneId: string, o: Options): Promise<'ai' | FailReason> {
+  const found = unwritten.get(sceneId) ?? (await getAnswer(sceneId, o))
   if (typeof found === 'string') return found
   // Đã có chỗ đứng là người dùng đã vào cảnh rồi: đợi họ chịu xem mới thay
   await setShots(sceneId, (now) => (now.shots.length ? { offer: found, reason: null } : { ...found, source: 'ai', reason: null })).catch((e: unknown) => {
@@ -85,7 +84,8 @@ async function askOnce(sceneId: string, settings: Settings, o: Options): Promise
   unwritten.delete(sceneId)
   return 'ai'
 }
-async function getAnswer(sceneId: string, { aiKey, aiModel, aiConsentAt }: Settings, o: Options): Promise<AiOffer | FailReason> {
+async function getAnswer(sceneId: string, o: Options): Promise<AiOffer | FailReason> {
+  const { aiKey, aiModel, aiConsentAt } = loadSettings()
   if (!aiKey) return 'no_key'
   // Chưa ai đồng ý gửi ảnh thì ảnh không rời máy, dù màn nào gọi
   if (!aiConsentAt || o.signal.aborted) return 'cancelled'

@@ -7,7 +7,7 @@ import { analyzeScene, type AnalyzeInput, type AnalyzeOptions, type FailReason, 
 import { MODELS, forgetBusy } from '../src/ai/models'
 import { readResult, type AiScene } from '../src/ai/read-result'
 import { askAi, askLostOnes, finishAsking, isAnswered, NO_OFFER, runAnalysis, stopAsking, takeOffer, useRules, watchLostOnes } from '../src/app/analyze-scene'
-import { askingNow, onAsking } from '../src/app/asking'
+import { askingNow, onAsking, stopAll } from '../src/app/asking'
 import { recentErrors } from '../src/app/errors'
 import { createScene, db, deleteScene, getScene, markDone, setShots, updateShot } from '../src/data/db'
 import { shrink } from '../src/data/images'
@@ -576,6 +576,36 @@ describe('tự hỏi lại đúng một lần', () => {
     await settle()
     expect(ask).toHaveBeenCalledTimes(2)
     expect((await read(id)).offer).toBeDefined()
+  })
+  it('xóa khóa lúc AI đang xem: dừng mọi lượt, có mạng lại hay dán khóa mới cũng không tự hỏi cảnh nào', async () => {
+    const missed = await lose(),
+      [a, b] = [await newScene(), await newScene()]
+    ask.mockImplementation((_, o) => new Promise((r) => o!.signal!.addEventListener('abort', () => r(fail('cancelled')))))
+    askAi(a.id)
+    askAi(b.id)
+    await vi.waitFor(() => expect(ask).toHaveBeenCalledTimes(3))
+    saveSettings({ aiKey: '' })
+    stopAll()
+    await settle()
+    for (const { id } of [a, b]) expect(await read(id)).toMatchObject({ source: 'quy_tac', reason: 'cancelled' })
+    saveSettings({ aiKey: 'khoa-moi-cung-bia' })
+    online()
+    show()
+    expect(askingNow().size).toBe(0)
+    expect(ask).toHaveBeenCalledTimes(3)
+    expect(await read(missed)).toMatchObject({ reason: 'network' })
+  })
+  it('đổi khóa trong lúc mất mạng: hỏi tiếp bằng khóa đang có, không dùng khóa cũ', async () => {
+    const give = held(),
+      { id } = await newScene(),
+      job = askAi(id)
+    await vi.waitFor(() => expect(ask).toHaveBeenCalled())
+    saveSettings({ aiKey: 'khoa-moi-cung-bia' })
+    online()
+    ask.mockResolvedValue(answer())
+    give(fail('network'))
+    await job.done
+    expect(ask.mock.calls.map(([q]) => q.apiKey)).toEqual(['khoa-bia-de-thu', 'khoa-moi-cung-bia'])
   })
   it('xóa cảnh rồi thì không hỏi lại nữa', async () => {
     const id = await lose()

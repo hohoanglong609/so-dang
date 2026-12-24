@@ -189,6 +189,24 @@ test.describe('AI không trả lời được', () => {
     await drawn(page, 3)
   })
 
+  test('xóa khóa lúc AI đang xem: thôi hỏi luôn, không gửi ảnh kèm khóa đã xóa cho model sau', async ({ page }) => {
+    await settle(page)
+    const { calls, give } = await holding(page, (r) => json(r, 503, { error: { code: 'service_unavailable', message: 'high demand' } }))
+    await newScene(page)
+    await expect.poll(() => calls.length).toBe(1)
+    await page.goto('/#/cai-dat')
+    await button(page, 'Xóa khóa').click()
+    await button(page, 'Xóa khóa').click()
+    await expect(page.getByLabel('Khóa AI')).toHaveValue('')
+    give()
+    await page.evaluate(() => dispatchEvent(new Event('online')))
+    await page.goto('/#/')
+    await page.getByRole('link', { name: /Đã chụp 0 trong 3 chỗ/ }).click()
+    await expect(news(page)).toContainText(STOPPED)
+    await drawn(page, 3)
+    expect(calls).toHaveLength(1)
+  })
+
   test('quá 90 giây thì thôi chờ', async ({ page }) => {
     await page.clock.install()
     await settle(page, { aiModel: MODELS[0] })

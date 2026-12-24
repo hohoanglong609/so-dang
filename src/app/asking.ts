@@ -56,6 +56,11 @@ export function lostScenes(): string[] {
   return Object.keys(all)
 }
 export const noteAsked = (sceneId: string): void => write({ ...lost(), [sceneId]: Date.now() })
+/** Khóa AI vừa bị xóa: dừng mọi lượt đang hỏi, gạch hết tên. Không dừng thì lượt đang chạy vẫn cầm khóa cũ gửi ảnh cho các model sau */
+export function stopAll(): void {
+  write({})
+  for (const job of jobs.values()) job.stop()
+}
 /** false: không có tên */
 export function crossOff(sceneId: string): boolean {
   const { [sceneId]: at, ...rest } = lost()
