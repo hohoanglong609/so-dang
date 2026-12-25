@@ -45,7 +45,7 @@ export const CANH = {
       o(0.72, 2.7, 'hai-nguoi-cham-dau', { cho: 'Đứng trước bàn tròn', vi: 'Nền ghế xanh một màu, không vướng đồ.' }),
     ],
     3: [
-      o(0.05, 2.95, 'ba-nguoi-buoc-toi', { cho: 'Đi từ ghế dài về phía máy', vi: 'Sàn trống, đủ chỗ cho ba người dàn hàng.' }),
+      o(0.05, 2.95, 'ba-nguoi-buoc-toi', { cho: 'Đi từ ghế dài về phía máy', vi: 'Sàn trống, đủ chỗ cho ba người đi cạnh nhau.' }),
       o(-0.5, 2.8, 'ba-nguoi-vai-chong-vai', { cho: 'Đứng gần cửa sổ, quay lưng về ghế dài', vi: 'Ba mặt cùng hướng về cửa sổ.' }),
       o(0.62, 2.7, 'ba-nguoi-chum-dau', { cho: 'Đứng trước bàn tròn', vi: 'Nền ghế xanh một màu.' }),
     ],

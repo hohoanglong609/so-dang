@@ -35,7 +35,7 @@ export function borrowedNote(pose: Pose, at: Illustration): string | null {
   if (!borrowed(at)) return null
   // Bộ máy lấy độ cao máy theo người trong hình. Hai người ngồi thì mượn hai người đứng, bài thành ra nói "ngang mắt"
   if (pose.people === 2 && pose.posture === 'ngoi' && pose.photo.framing !== 'can_mat')
-    return 'Người trong hình đang đứng. Dáng này ngồi thì giơ máy cao hơn đầu, chúc xuống một chút.'
+    return 'Người trong hình đang đứng. Dáng này ngồi thì giơ máy ngang mắt mình, chúc xuống một chút.'
   return 'Người trong hình làm dáng khác. Chỗ đứng, zoom, cách canh là của dáng này.'
 }
 

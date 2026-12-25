@@ -64,6 +64,18 @@ export const CACH = {
     sau: (t) => [`Để mép ${t} nằm giữa khung`, 'Nửa trên là cảnh, nửa dưới là bóng. Nước động thì đợi cho lặng.'],
   },
 }
+/**
+ * Vật ở xa mà cao: nhà thờ, tòa nhà, ngọn tháp đứng gần. Lùi xa rồi zoom thì đỉnh của nó ra khỏi khung, nên dạy cách khác:
+ * để 1x, ngồi xuống, ngửa máy cho thấy trọn nó phía trên người
+ */
+export const NEN_CAO = {
+  nhan: 'Lấy trọn phía sau',
+  ha: true,
+  cao: 'ngang_goi',
+  dung: (t) => ['matdinh', `Đừng cắt mất đỉnh ${t}`, 'Thiếu đỉnh thì không ai nhận ra đó là đâu.'],
+  may: ['ngồi xuống, để máy ngang gối', 'Máy thấp thì vừa lấy được đỉnh, vừa thấy chân dài.', 'Ngang gối'],
+  sau: (t, g) => [`Canh cho thấy trọn ${t}`, `Chừa một chút trời trên đỉnh. ${g ? `Nhích sang ngang cho nó nằm ở khoảng trống bên ${g}.` : 'Thiếu thì lùi thêm nửa bước.'}`],
+}
 /** Bước lấy sáng, chỉ có khi nắng ở chỗ khó */
 export const buocSang = (c) =>
   c.nang === 'toi'
@@ -148,12 +160,29 @@ export function khungSau(S, { b, m, a, ha }) {
   }
   return { x: m.x - (h * a) / 2, y, w: h * a, h }
 }
+/** Đường chạy về phía xa thì chụm lại ở giữa ảnh, trừ khi cả con đường nằm hẳn một bên. hop: [trái, trên, phải, dưới] */
+export const diemTu = ([x0, , x1], rong) => kep(rong / 2, x0 + 0.1 * (x1 - x0), x1 - 0.1 * (x1 - x0))
 /** Mép nước: dưới đường này là bóng. Máy hạ xuống sát nước thì khoảng sàn từ chân người tới mép nước ngắn lại */
 export const mepNuoc = (S, { bao: b, ha }) => b[3] + max(0, S.hop[1] - b[3]) * ha
 /** Người chụp lùi xa thì vật ở rất xa to lên bao nhiêu lần so với người */
-export const phongNen = (cachCu, cachMoi) => kep(cachMoi / cachCu, 1, 3.6)
-// Kéo nền lại gần thì đặt người ở cột nào cho thấy vật nhiều nhất mà không bị người che
-export function cotNen(S, { b, m, rong, phong }) {
+export const phongNen = (cachCu, cachMoi, it = 1) => kep(cachMoi / cachCu, it, 3.6)
+/** Thu nền nhỏ lại thì tấm ảnh phải còn phủ kín khung V. lat: được nối thêm mấy phần tấm ảnh ở hai bên và ở phía trên cho liền */
+export const thuDuoc = (m, V, anh, [nx, ch], ch2, lat) =>
+  m >= 1 ? m : min(1, max(m, (nx - V[0]) / (nx + lat[0] * anh.w), (V[2] - nx) / (anh.w * (1 + lat[0]) - nx), (ch2 - V[1]) / (ch + anh.h * lat[1])))
+export const LAT_NEN_CAO = [0.25, 0.7]
+/** Đỉnh của vật ở xa có nằm ngoài mép trên của khung không */
+export function matDinh({ sau: S, khung: k, mat, ha }, anh, chup) {
+  const N = nenMoi([mat.x, (anh.chanTroi ?? 0.5) * anh.h, chup.y * anh.h], S.phong, ha)
+  return N.xa(0, S.hop[1])[1] < k.y + 0.015 * k.h
+}
+/** Khung phải cao bao nhiêu điểm ảnh mới lấy trọn vật cao phía sau, khi chân người sát mép dưới. nay: vật ở xa cao thêm mấy điểm ảnh khi khung cao thêm một điểm */
+export function khungLayDinh(S, { chan, ch, ha, nay }) {
+  const con = 0.9 - (ch - S.hop[1]) * nay
+  return con < 0.1 ? Infinity : ((chan - ch) * ha) / con
+}
+// Kéo nền lại gần thì đặt người ở cột nào cho thấy vật nhiều nhất mà không bị người che.
+// rongAnh: có thì tránh cả cột làm khung thò ra ngoài tấm ảnh, và nghiêng về cột chừa chỗ cho vật ở phía bên kia người
+export function cotNen(S, { b, m, rong, phong, rongAnh = 0 }) {
   if (!S.hop) return null
   const o = [m.x + (S.hop[0] - m.x) * phong, m.x + (S.hop[2] - m.x) * phong],
     chung = (p, q) => max(0, min(p[1], q[1]) - max(p[0], q[0]))
@@ -164,7 +193,9 @@ export function cotNen(S, { b, m, rong, phong }) {
     ['phai', 2 / 3],
   ]) {
     const k = [m.x - rong * f, m.x + rong * (1 - f)],
-      thay = (chung(o, k) - 0.9 * chung(o, [max(b[0], k[0]), min(b[2], k[1])])) / (o[1] - o[0])
+      thay =
+        (chung(o, k) - 0.9 * chung(o, [max(b[0], k[0]), min(b[2], k[1])])) / (o[1] - o[0]) -
+        (rongAnh ? (1.4 * (max(0, m.x - m.x * phong - k[0]) + max(0, k[1] - m.x - (rongAnh - m.x) * phong))) / rong + 0.5 * abs((o[0] + o[1]) / 2 - (k[0] + k[1]) / 2) / rong : 0)
     if (!tot || thay > tot.thay + 0.06) tot = { ben, thay }
   }
   return tot.ben
@@ -232,27 +263,28 @@ export function nenMoi([nx, ch, chan], m = 1, ha = 1) {
     },
   }
 }
-export function vePhong(x, anh, V, kv, m, neo, ha = 1) {
+// tron: { lat, hop } khi phải lấy trọn vật cao phía sau. hop là khung của vật, theo điểm ảnh
+export function vePhong(x, anh, V, kv, m, neo, ha = 1, tron = null) {
   const [nx, ch, chan] = neo,
     ti = anh.ti ?? 1 // tờ hình nhỏ hơn ảnh thật mấy lần, chỉ tờ đã làm mờ mới có
-  // Thu nhỏ quá thì hết ảnh ở hai bên: dừng ở mức ảnh còn phủ kín khung
-  if (m < 1) m = min(1, max(m, (nx - V[0]) / nx, (V[2] - nx) / (anh.w - nx), (ch - V[1]) / ch))
   const F = max(1, chan - ch),
-    ch2 = chan - F * ha,
-    W = V[2] - V[0]
+    ch2 = chan - F * ha
+  // Thu nhỏ quá thì hết ảnh ở hai bên: dừng ở mức ảnh còn phủ kín khung
+  m = tron ? thuDuoc(m, V, anh, neo, ch2, tron.lat) : thuDuoc(m, V, anh, neo, ch, [0, 0])
+  const W = V[2] - V[0]
   // một dải ngang: hàng y1 của ảnh nằm vào hàng y2 của khung, phóng k lần quanh nx. Thò ra ngoài hai mép ảnh thì lật gương cho liền
-  const ve = (y1, h1, y2, h2, k) => {
+  const ve = (y1, h1, y2, h2, k, hinh = anh.hinh, co = ti) => {
     const a = nx + (V[0] - nx) / k,
       b = a + W / k,
       dat = (p, q, lat) => {
         if (q - p < 0.5) return
         const u = (nx + (p - nx) * k - V[0]) * kv,
           w = (q - p) * k * kv
-        if (!lat) return x.drawImage(anh.hinh, p * ti, y1 * ti, (q - p) * ti, h1 * ti, u, (y2 - V[1]) * kv, w, h2 * kv + 0.7)
+        if (!lat) return x.drawImage(hinh, p * co, y1 * co, (q - p) * co, h1 * co, u, (y2 - V[1]) * kv, w, h2 * kv + 0.7)
         x.save()
         x.translate(u + w, 0)
         x.scale(-1, 1)
-        x.drawImage(anh.hinh, (lat < 0 ? -q : 2 * anh.w - q) * ti, y1 * ti, (q - p) * ti, h1 * ti, 0, (y2 - V[1]) * kv, w, h2 * kv + 0.7)
+        x.drawImage(hinh, (lat < 0 ? -q : 2 * anh.w - q) * co, y1 * co, (q - p) * co, h1 * co, 0, (y2 - V[1]) * kv, w, h2 * kv + 0.7)
         x.restore()
       }
     if (h1 <= 0) return
@@ -260,13 +292,30 @@ export function vePhong(x, anh, V, kv, m, neo, ha = 1) {
     if (a < -0.5) dat(max(a, -anh.w), 0, -1)
     if (b > anh.w + 0.5) dat(anh.w, min(b, 2 * anh.w), 1)
   }
+  const goc = anh.goc ?? anh // tấm ảnh thật, khi đang vẽ bằng tờ đã làm mờ
+  // Từ mép trên khung tới hàng y2 là trời: tô bằng màu trời ngay trên nóc vật, tan dần vào trời thật ở quãng them phía dưới
+  const keoTroi = (y2, them) => {
+    const day = (y2 + them - V[1]) * kv,
+      G = x.createLinearGradient(0, 0, 0, day),
+      [r, g, b] = mauTroi(goc, tron.hop),
+      mau = (k, a) => `rgba(${round(r * k)},${round(g * k)},${round(b * k)},${a})`,
+      het = kep(((y2 - V[1]) * kv) / day, 0, 1)
+    G.addColorStop(0, mau(0.95, 1))
+    G.addColorStop(het, mau(1, 1))
+    G.addColorStop(1, mau(1, 0))
+    x.fillStyle = G
+    x.fillRect(0, 0, W * kv, day)
+  }
   // Trên đường chân trời: vật ở xa, dời theo đường chân trời và to lên m lần
   if (V[1] < ch2) {
     const tren = ch + (V[1] - ch2) / m,
       duoi = min(ch, ch + (min(V[3], ch2) - ch2) / m),
       t0 = max(0, tren)
     if (duoi > t0) ve(t0, duoi - t0, ch2 + (t0 - ch) * m, (duoi - t0) * m, m)
-    if (tren < 0) {
+    if (tren < 0 && tron)
+      // vật cao có khi nằm sát mép trên ảnh, lật lên là thấy nó lộn ngược: kéo dài hàng trời trên cùng
+      keoTroi(ch2 - ch * m, kep(tron.hop[1] * 0.7, anh.h * 0.02, anh.h * 0.09) * m)
+    else if (tren < 0) {
       // hết ảnh ở phía trên: lật phần trời lên cho liền
       const h = min(-tren, anh.h * 0.5)
       x.save()
@@ -275,13 +324,25 @@ export function vePhong(x, anh, V, kv, m, neo, ha = 1) {
       ve(0, h, ch2 - ch * m, h * m, m)
       x.restore()
     }
+    // Hai bên hết ảnh, lật gương thì ngọn tháp thành hai ngọn: cho phần lật mờ dần đi
+    if (tron)
+      for (const ben of [-1, 1]) {
+        const w = anh.w / 2,
+          p = ben < 0 ? -w : anh.w,
+          u = (nx + (p - nx) * m - V[0]) * kv
+        if (ben < 0 ? u + w * m * kv > 1 : u < W * kv - 1) {
+          const B = bangMep(goc, ben)
+          x.drawImage(B, 0, 0, B.width, (ch / anh.h) * B.height, u, (ch2 - ch * m - V[1]) * kv, w * m * kv, ch * m * kv)
+        }
+      }
   }
   // Mặt sàn: r là khoảng cách cũ từ máy tới hàng sàn này, chia cho khoảng cách cũ tới người
   const dai = max(1.5 / kv, (V[3] - V[1]) / 260),
     day = anh.h - ch - 1,
     // Từ hàng này trở xuống là chỗ sát chân máy, tấm ảnh không chụp tới: lật mặt sàn lại, giữ nguyên nhịp ở mép ảnh nên đường gạch vẫn thẳng
     het = F / day + m - 1 > 0 ? (F * ha * m) / (F / day + m - 1) : 1e6,
-    nhip = (day * day * ha * m) / (het * het)
+    nhip = (day * day * ha * m) / (het * het),
+    M = tron ? anhMo(goc, anh.w, 0.03) : null
   for (let y = max(V[1], ch2); y < V[3]; y += dai) {
     const o = y + dai / 2 - ch2
     let cu = o < het ? F / ((F * ha * m) / o + 1 - m) : (o - het) * nhip
@@ -290,7 +351,51 @@ export function vePhong(x, anh, V, kv, m, neo, ha = 1) {
     const k = kep(o / (cu * ha), min(m, 0.4), max(m, 4)),
       h1 = max(0.6, min(dai / (k * ha), 12 * dai))
     ve(kep(ch + cu - h1 / 2, 0, anh.h - h1), h1, y, dai, k)
+    // Vài hàng của ảnh bị phóng ra cả một vạt sàn thì thành vệt như tia: phóng càng nhiều thì phủ tờ mờ càng dày
+    if (M) {
+      const a = kep((k / m - 1.7) / 2, 0, 1)
+      if (a > 0.03) {
+        x.globalAlpha = a
+        ve(kep(ch + cu - 2, 0, anh.h - 4), 4, y, dai, k, M.hinh, M.ti)
+        x.globalAlpha = 1
+      }
+    }
   }
+}
+/** Màu trời ngay trên nóc vật. hop: khung của vật, theo điểm ảnh */
+function mauTroi(anh, hop) {
+  return nho(`troi|${anh.id}|${soV(hop)}`, () => {
+    const c = giay(12, 6),
+      x = c.getContext('2d', { willReadFrequently: true }),
+      w = hop[2] - hop[0],
+      cao = max(3, hop[1] * 0.75)
+    x.imageSmoothingQuality = 'high'
+    x.drawImage(anh.hinh, max(0, hop[0] + w * 0.2), 0, min(anh.w - max(0, hop[0] + w * 0.2), w * 0.6), cao, 0, 0, 12, 6)
+    const D = x.getImageData(0, 0, 12, 6).data,
+      s = [0, 0, 0]
+    for (let i = 0; i < D.length; i += 4) for (let j = 0; j < 3; j++) s[j] += D[i + j]
+    return s.map((v) => (v * 4) / D.length)
+  })
+}
+/** Nửa tấm ảnh lật gương, đã làm mờ, tan dần về phía mép ảnh. ben: -1 mép trái, 1 mép phải */
+function bangMep(anh, ben) {
+  return nho(`mep|${anh.id}|${ben}`, () => {
+    const T = anhMo(anh, anh.w, 0.05).hinh,
+      w = round(T.width / 2),
+      c = giay(w, T.height),
+      x = c.getContext('2d'),
+      G = x.createLinearGradient(ben < 0 ? w : 0, 0, ben < 0 ? 0 : w, 0)
+    x.translate(w, 0)
+    x.scale(-1, 1)
+    x.drawImage(T, ben < 0 ? 0 : T.width - w, 0, w, T.height, 0, 0, w, T.height)
+    x.setTransform(1, 0, 0, 1, 0, 0)
+    G.addColorStop(0, 'rgba(0,0,0,0)')
+    G.addColorStop(0.16, '#000')
+    x.globalCompositeOperation = 'destination-in'
+    x.fillStyle = G
+    x.fillRect(0, 0, w, T.height)
+    return c
+  })
 }
 const khoMo = new Map()
 /** Làm mờ một vùng của hình đang có. Trả về một tờ nhỏ, phóng lên là mờ mịn. r: bán kính mờ, phần của chiều rộng */
@@ -374,7 +479,7 @@ export function toNhap(ten, w, h) {
 /** Cả tấm ảnh cảnh đã làm mờ, làm một lần cho mỗi khung ngắm rồi giữ lại. rong: khung ngắm rộng bao nhiêu điểm ảnh của ảnh. r: bán kính mờ, phần của chiều rộng khung */
 function anhMo(anh, rong, r) {
   const W = kep(round((kep(5 / r, 150, 330) * anh.w) / rong), 150, 640)
-  return nho(`mo|${anh.id}|${W}|${round(rong / 20)}|${r}`, () => ({ hinh: toMo(anh.hinh, max((r * rong) / anh.w, 1 / W), W, anh), w: anh.w, h: anh.h, ti: W / anh.w }))
+  return nho(`mo|${anh.id}|${W}|${round(rong / 20)}|${r}`, () => ({ hinh: toMo(anh.hinh, max((r * rong) / anh.w, 1 / W), W, anh), w: anh.w, h: anh.h, ti: W / anh.w, goc: anh }))
 }
 /**
  * Nền mờ dần theo khoảng cách: chỗ chân người vẫn nét, càng ra xa càng mờ. t: 0..1
@@ -431,13 +536,25 @@ export function tienCanh(anh, S) {
     const mau = [0, 1, 2].map((k) => vien.map((q) => D[q + k]).sort((a, b) => a - b)[vien.length >> 1])
     let xanh = 0
     for (let q = 0; q < D.length; q += 4) if (D[q + 1] > D[q] * 1.08 && D[q + 1] > D[q + 2] * 1.12) xanh++
-    const cay = xanh / (W * H) > 0.16 // lá cây: giữ màu xanh cho chắc
+    const cay = xanh / (W * H) > 0.16, // lá cây: giữ màu xanh cho chắc
+      // Vật khác thì màu nền lọt vào góc hộp thành một mảng vuông: giữ phần nằm trong hình bầu dục, tâm ở mép đã bị ảnh cắt
+      lech = (t, a, b) => (a && !b ? t : b && !a ? 1 - t : abs(t - 0.5) * 2),
+      bauDuc = (i, j) => kep((1.02 - hypot(lech(i / W, cat[0], cat[2]), lech(j / H, cat[1], cat[3]))) / 0.3, 0, 1),
+      R = new Float32Array(W * H)
+    let phu = 0
     for (let j = 0; j < H; j++)
       for (let i = 0; i < W; i++) {
         const q = (j * W + i) * 4,
           khac = hypot(D[q] - mau[0], D[q + 1] - mau[1], D[q + 2] - mau[2]) / 90,
-          la = (D[q + 1] - max(D[q] * 0.98, D[q + 2])) / 22,
-          ra = kep(cay ? la : khac - 0.25, 0, 1),
+          la = (D[q + 1] - max(D[q] * 0.98, D[q + 2])) / 22
+        phu += R[j * W + i] = kep(cay ? la : khac - 0.25, 0, 1) * (cay ? 1 : bauDuc(i, j))
+      }
+    // Vật lẫn màu với nền thì tách không ra: lấy cả vùng, mép tan dần. Đã nhòe thì mắt chỉ cần thấy một mảng màu ở góc
+    const tron = phu / (W * H) < 0.24
+    for (let j = 0; j < H; j++)
+      for (let i = 0; i < W; i++) {
+        const q = (j * W + i) * 4,
+          ra = tron ? bauDuc(i, j) : R[j * W + i],
           // mép hộp thì mờ dần cho khỏi thấy cạnh thẳng, trừ mép ảnh đã cắt sẵn
           e = min(1, cat[0] ? 1 : i / 14, cat[2] ? 1 : (W - 1 - i) / 14, cat[1] ? 1 : j / 12, cat[3] ? 1 : (H - 1 - j) / 12)
         D[q + 3] = 255 * ra * e

@@ -195,7 +195,7 @@ export function phanKhung(t) {
 }
 export const MAY_CAO = {
   ngang_goi: ['ngồi xuống, để máy ngang gối', 'Ngửa máy lên một chút, chân sẽ dài ra.', 'Ngang gối'],
-  ngang_hong: ['hạ máy ngang hông', 'Quỳ một gối, ngửa máy lên một chút là đủ.', 'Ngang hông'],
+  ngang_hong: ['hạ máy ngang hông', 'Quỳ một gối là vừa tầm, máy chỉ hơi ngửa.', 'Ngang hông'],
   ngang_nguc: ['cầm máy ngang ngực', 'Giữ máy thẳng, đừng ngửa đừng cúi.', 'Ngang ngực'],
   ngang_mat: ['nâng máy ngang mắt', 'Đứng thẳng, giữ máy không nghiêng.', 'Ngang mắt'],
 }

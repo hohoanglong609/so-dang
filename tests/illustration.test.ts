@@ -56,7 +56,7 @@ describe('dáng cần đồ để dựa', () => {
   })
   it('mọi bước giống bài của chính dáng đó. Hình mượn làm khác chỗ nào thì câu dưới tên bài nói rõ chỗ đó', () => {
     const steps = (spot: Spot) => shootLesson(photo, spot).steps.map((s) => [s.kind, s.lines[0]]),
-      higher = 'giơ máy cao hơn đầu',
+      higher = 'giơ máy ngang mắt mình',
       told: string[] = []
     for (const { p, e } of drawn) {
       const shown = steps(e.spot),

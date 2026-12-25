@@ -99,9 +99,9 @@
       "kind": "may",
       "part": null,
       "lines": [
-       "Tiến 2 bước, giơ máy cao hơn đầu người mẫu"
+       "Tiến 2 bước, giơ máy ngang mắt mình"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,7 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Cao hơn đầu người mẫu một chút, chúc xuống cho dáng thon. Còn cách khoảng 1,7 m.",
       "seconds": 2,
       "holdMs": 6536
      },
@@ -256,7 +256,7 @@
       "lines": [
        "Tiến 2 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 1,8 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối là vừa tầm, máy chỉ hơi ngửa. Còn cách khoảng 1,8 m.",
       "seconds": 2,
       "holdMs": 5786
      },
@@ -328,7 +328,7 @@
   "ngoi-bac-thang-duoi-chan": {
    "tuLat": "phai",
    "baiDang": {
-    "title": "Ngồi bậc thang, duỗi một chân",
+    "title": "Ngồi bậc thềm, duỗi một chân",
     "steps": [
      {
       "kind": "sai",
@@ -409,9 +409,9 @@
       "kind": "may",
       "part": null,
       "lines": [
-       "Tiến 2 bước, giơ máy cao hơn đầu người mẫu"
+       "Tiến 2 bước, giơ máy ngang mắt mình"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,7 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Cao hơn đầu người mẫu một chút, chúc xuống cho dáng thon. Còn cách khoảng 1,7 m.",
       "seconds": 2,
       "holdMs": 6536
      },
@@ -539,7 +539,7 @@
       "kind": "mat",
       "part": "Mặt",
       "lines": [
-       "Nhìn sang bên đường, cười nhẹ"
+       "Nhìn sang một bên, cười nhẹ"
       ],
       "note": null,
       "seconds": 1.9,
@@ -566,7 +566,7 @@
       "lines": [
        "Lùi 1 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 3,6 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối là vừa tầm, máy chỉ hơi ngửa. Còn cách khoảng 3,6 m.",
       "seconds": 2,
       "holdMs": 5750
      },
@@ -721,7 +721,7 @@
       "lines": [
        "Tiến 2 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 1,8 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối là vừa tầm, máy chỉ hơi ngửa. Còn cách khoảng 1,8 m.",
       "seconds": 2,
       "holdMs": 5786
      },
@@ -876,7 +876,7 @@
       "lines": [
        "Tiến 2 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 1,8 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối là vừa tầm, máy chỉ hơi ngửa. Còn cách khoảng 1,8 m.",
       "seconds": 2,
       "holdMs": 5786
      },
@@ -1019,11 +1019,11 @@
       "kind": "dung",
       "part": null,
       "lines": [
-       "Đừng ngồi thụp xuống rồi chĩa máy lên"
+       "Đừng để máy sát đất rồi chĩa ngược lên"
       ],
       "note": "Chân phình to, đầu nhỏ lại.",
       "seconds": 2.3,
-      "holdMs": 3321
+      "holdMs": 3357
      },
      {
       "kind": "may",
@@ -1031,7 +1031,7 @@
       "lines": [
        "Tiến 2 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 1,8 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối là vừa tầm, máy chỉ hơi ngửa. Còn cách khoảng 1,8 m.",
       "seconds": 2,
       "holdMs": 5786
      },
@@ -1069,11 +1069,11 @@
       "kind": "bam",
       "part": null,
       "lines": [
-       "Nói \"Dồn vào chân sau, thả tay ra\""
+       "Nói \"Dồn vào chân sau, tay kia thả lỏng\""
       ],
       "note": "Rồi bấm liền 5 tấm.",
       "seconds": 1.6,
-      "holdMs": 2929
+      "holdMs": 3143
      }
     ],
     "facts": {
@@ -1649,9 +1649,9 @@
       "kind": "may",
       "part": null,
       "lines": [
-       "Tiến 2 bước, giơ máy cao hơn đầu người mẫu"
+       "Tiến 2 bước, giơ máy ngang mắt mình"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,5 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Cao hơn đầu người mẫu một chút, chúc xuống cho dáng thon. Còn cách khoảng 1,5 m.",
       "seconds": 2,
       "holdMs": 6536
      },
@@ -2033,7 +2033,7 @@
   "ngoi-bac-thang-chong-cam": {
    "tuLat": "giua",
    "baiDang": {
-    "title": "Ngồi bậc thang, chống cằm",
+    "title": "Ngồi bậc thềm, chống cằm",
     "steps": [
      {
       "kind": "sai",
@@ -2114,9 +2114,9 @@
       "kind": "may",
       "part": null,
       "lines": [
-       "Tiến 2 bước, giơ máy cao hơn đầu người mẫu"
+       "Tiến 2 bước, giơ máy ngang mắt mình"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 1,5 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Cao hơn đầu người mẫu một chút, chúc xuống cho dáng thon. Còn cách khoảng 1,5 m.",
       "seconds": 2,
       "holdMs": 6536
      },
@@ -3299,11 +3299,11 @@
       "kind": "chan",
       "part": "Chân",
       "lines": [
-       "Cùng đưa một chân lên trước"
+       "Cùng đưa chân phía trong lên trước"
       ],
       "note": null,
       "seconds": 1.2,
-      "holdMs": 2100
+      "holdMs": 2250
      },
      {
       "kind": "nguoi",
@@ -3356,7 +3356,7 @@
       "lines": [
        "Lùi 1 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 3,6 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối là vừa tầm, máy chỉ hơi ngửa. Còn cách khoảng 3,6 m.",
       "seconds": 2,
       "holdMs": 5750
      },
@@ -3511,7 +3511,7 @@
       "lines": [
        "Tiến 2 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 1,7 m.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối là vừa tầm, máy chỉ hơi ngửa. Còn cách khoảng 1,7 m.",
       "seconds": 2,
       "holdMs": 5786
      },
@@ -3669,9 +3669,9 @@
       "kind": "may",
       "part": null,
       "lines": [
-       "Tiến 1 bước, giơ máy cao hơn đầu người mẫu"
+       "Tiến 1 bước, giơ máy ngang mắt mình"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 2,2 m. Cầm máy ngang.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Cao hơn đầu người mẫu một chút, chúc xuống cho dáng thon. Còn cách khoảng 2,2 m. Cầm máy ngang.",
       "seconds": 2,
       "holdMs": 7071
      },
@@ -3824,9 +3824,9 @@
       "kind": "may",
       "part": null,
       "lines": [
-       "Tiến 2 bước, giơ máy cao hơn đầu người mẫu"
+       "Tiến 2 bước, giơ máy ngang mắt mình"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Đứng thẳng, chúc máy xuống một chút cho dáng thon. Còn cách khoảng 2,0 m. Cầm máy ngang.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Cao hơn đầu người mẫu một chút, chúc xuống cho dáng thon. Còn cách khoảng 2,0 m. Cầm máy ngang.",
       "seconds": 2,
       "holdMs": 7071
      },
@@ -4208,7 +4208,7 @@
   "ba-nguoi-buoc-toi": {
    "tuLat": "giua",
    "baiDang": {
-    "title": "Ba người dàn hàng bước tới",
+    "title": "Ba người cùng bước tới",
     "steps": [
      {
       "kind": "sai",
@@ -4224,11 +4224,11 @@
       "kind": "cho",
       "part": "Chỗ",
       "lines": [
-       "Dàn hàng cách nhau một gang tay, đi về phía máy"
+       "Cách nhau một gang tay, đi về phía máy"
       ],
       "note": null,
       "seconds": 1.2,
-      "holdMs": 2714
+      "holdMs": 2393
      },
      {
       "kind": "chan",
@@ -4291,7 +4291,7 @@
       "lines": [
        "Tiến 1 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 2,5 m. Cầm máy ngang.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối là vừa tầm, máy chỉ hơi ngửa. Còn cách khoảng 2,5 m. Cầm máy ngang.",
       "seconds": 2,
       "holdMs": 6321
      },
@@ -4611,7 +4611,7 @@
       "lines": [
        "Tiến 1 bước, hạ máy ngang hông"
       ],
-      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối, ngửa máy lên một chút là đủ. Còn cách khoảng 2,5 m. Cầm máy ngang.",
+      "note": "Đứng lại chỗ đã chụp tấm 2 rồi mới đi. Quỳ một gối là vừa tầm, máy chỉ hơi ngửa. Còn cách khoảng 2,5 m. Cầm máy ngang.",
       "seconds": 2,
       "holdMs": 6321
      },
