@@ -1,20 +1,22 @@
 # Bàn giao dự án Sổ Dáng cho Claude Duet
 
-Bản 3, sửa 10 giờ 35 ngày 25/12/2026, bởi Claude trong khung chat. Trạng thái cũ đi rất nhanh: xem lại `TASKS.md` trên `main`, các nhánh `phieu/*` và yêu cầu gộp đang mở trước khi tin.
+Bản 4, sửa 18 giờ 35 ngày 25/12/2026, bởi Claude trong khung chat. Trạng thái cũ đi rất nhanh: xem lại `TASKS.md` trên `main`, các nhánh `phieu/*` và yêu cầu gộp đang mở trước khi tin.
 
 ## Việc cho Duet
 
 Làm từ trên xuống. Việc 1 và 2 làm được ngay, cùng lúc với phiên Claude Code.
 
-**1. Canh "Phiên chạy thử".** Nó đang làm phiếu 2-5, gộp xong tự sang phiếu kế. Thứ tự mới từ sáng nay: 2-5, 2-6, 2-4, rồi đợt 3: 3-1, 3-2, 3-3, 3-4, 3-5. Phiếu 2-6 vừa thêm. Đợt 3 Long đã cho làm luôn, không đợi thử xong đợt 2.
+**1. Canh "Phiên chạy thử".** Nó đang làm phiếu 2-6, gộp xong tự sang phiếu kế. Thứ tự: 2-6, 2-4, rồi 2-7 nếu Long đã duyệt hình, rồi đợt 3: 3-1, 3-2, 3-3, 3-4, 3-5. Đợt 3 Long đã cho làm luôn, không đợi thử xong đợt 2.
 
-- Nó định làm 2-4 mà 2-6 chưa gộp thì nhắn: `Có phiếu mới 2-6, làm trước 2-4. Đọc lại TASKS.md trên nhánh chính.`
+- Trước khi nó bắt đầu 2-4, nhắn: `Phiếu 2-4 vừa thêm bảng "Quyết sẵn". Lấy nhánh chính mới nhất về rồi đọc lại viec/2-4.md.` Bảng đó trả lời từng mục trong bản kiểm thử của Duet, nên phiên không phải hỏi Long.
 - Mỗi phiếu gộp xong, đợi trang web lên bản mới rồi báo Long tối đa 4 dòng: xong gì, mở app bấm "Tải bản mới", thử một việc gì.
 - Hết lượt thì đợi đúng giờ có lại, gửi `Làm liền`.
 - Hai lần chạy Long đã dặn: 2 giờ 12 và 7 giờ 15 ngày 26/12/2026, giờ Việt Nam. Phiên đang dừng hoặc dở thì gửi `Làm liền`. Đang chạy thì thôi.
 - 2-4 gộp xong mà phiên dừng lại thì gửi `Làm liền`, nó làm tiếp đợt 3. Mục "Long báo" có lỗi thì lỗi đi trước, phiếu đi sau. Hết 3-5 thì dừng, báo Long. Đợt 4 chưa được làm.
 
-**2. Thử bản đang chạy bằng mắt người mới.** Theo `viec/thu-dot-2.md`: chín bài, có sẵn lệnh để thử đúng cỡ iPhone và thử lúc mất mạng. Làm trong việc riêng của Duet, đừng nhờ phiên Claude Code, để khỏi hao lượt của nó. Xong thì gửi Long 5 lỗi đáng sửa nhất, và gửi nguyên văn cả danh sách cho "Phiên chạy thử", nhờ ghi vào `bao-cao/dot-2/kiem-thu-duet.md` trước khi làm phiếu 2-4.
+**2. Thử nốt phần còn thiếu.** Bản kiểm thử 20 mục rất dùng được: khung chat đã sửa các mục 2, 3, 4, 5, 13, 18 và một phần mục 20, phần còn lại đã vào phiếu 2-4. Còn thiếu: phần của phiếu 2-5, lúc mất mạng, và cỡ 390, 360. Thử thêm màn mới ở dưới. Làm trong việc riêng của Duet, đừng nhờ phiên Claude Code.
+
+- Màn "Chọn vật tạo chiều sâu": Cài đặt, Kiểm tra máy, cuối trang bấm "Thử chỉnh ngay trên hình", rồi "Chọn vật tạo chiều sâu". Đổi qua cảnh Phố đèn lồng, chạm và khoanh chừng 20 thứ khác nhau. Ghi: chạm gì, app gọi là gì, viền có ôm đúng không, hình ra có hợp lý không. Ảnh dựng thôi, không dùng ảnh có người thật. Khung chat đo 40 lần chạm: ảnh dựng đúng 21 trên 22, ảnh chụp thật đúng 12 trên 18. Đã biết hay sai ở hoa chụp gần, bóng cây ngược nắng, cửa kính, nên tìm chỗ sai khác.
 
 **3. Đi cùng Long lúc chụp thật.** Khi Long nhắn đang ở chỗ chụp, hỏi từng câu, mỗi tin một câu:
 
@@ -27,9 +29,9 @@ Làm từ trên xuống. Việc 1 và 2 làm được ngay, cùng lúc với phi
 
 Xin ảnh chụp màn hình của app, đừng xin ảnh có mặt người. Gom thành danh sách, gửi Long xem, rồi gửi phiên Claude Code ghi vào mục "Long báo" của `TASKS.md`.
 
-**4. Bàn một ý với Long lúc rảnh.** Không có AI thì app chỉ biết cách "Tách khỏi nền". Ý mới: Long chạm vào cổng, lối đi, khóm hoa, vũng nước hay tòa tháp ngay trên ảnh, app soạn bài chiều sâu theo đúng vật đó. Hỏi Long ba câu: lúc AI im có hay gặp không; thích chạm một cái hay khoanh tay; có muốn dùng cả khi AI chọn nhầm vật không. Ghi lại câu trả lời để Long gửi khung chat viết phiếu.
+**4. Xin Long duyệt hình màn chọn vật.** Việc 4 cũ (chạm vật để soạn chiều sâu) Duet đã hỏi xong, khung chat đã làm xong màn và viết phiếu 2-7. Còn một bước: Long xem đoạn quay trong khung chat, hoặc thử trên iPhone theo đường ở việc 2, rồi nhắn khung chat "duyệt" hoặc nói chỗ chưa ưng. Chưa duyệt thì phiên bỏ qua 2-7, làm 3-1 trước. Duet không duyệt thay.
 
-**Duet không làm:** sửa mã, gộp, sửa SPEC và phiếu, trả lời thay Long ở việc xóa dữ liệu, tốn tiền, đưa thứ gì ra công khai. Hiện không còn việc nào đợi Long quyết. Ngày 25/12 Long đã đồng ý hai việc: xóa cảnh thì app bỏ hẳn ảnh của cảnh đó, và làm luôn đợt 3.
+**Duet không làm:** sửa mã, gộp, sửa SPEC và phiếu, trả lời thay Long ở việc xóa dữ liệu, tốn tiền, đưa thứ gì ra công khai. Hiện chỉ còn một việc đợi Long: duyệt hình ở việc 4. Ngày 25/12 Long đã đồng ý hai việc: xóa cảnh thì app bỏ hẳn ảnh của cảnh đó, và làm luôn đợt 3.
 
 ## App này là gì
 
@@ -50,11 +52,11 @@ Long thấy một chỗ đẹp, chụp 3 tới 5 tấm tổng quát. App chỉ c
 3. `TASKS.md`: bảng việc, chỗ đã tự quyết, ý để sau.
 4. `viec/`: các phiếu. `bao-cao/dot-2/bao-cao.md`: kết quả và lỗi đã biết.
 
-## Đang ở đâu, lúc 10 giờ 25 ngày 25/12
+## Đang ở đâu, lúc 18 giờ 35 ngày 25/12
 
-- Đã lên web: đợt 0, đợt 1, phiếu 2-0, 2-1, 2-2, 2-3. Từ sáng nay app đi được trọn đường từ chụp cảnh tới bài Cách chụp.
-- 2-5 (chiều sâu trên màn hình): mã xong, đang chạy trọn bộ thử, chưa mở yêu cầu gộp.
-- 2-6 (không mất gì khi ra ngoài, không AI vẫn có chiều sâu), 2-4 (nối và soát): chưa.
+- Đã lên web: đợt 0, đợt 1, phiếu 2-0, 2-1, 2-2, 2-3, 2-5, màn "Chọn vật tạo chiều sâu" ở trang thử, các chỗ sửa lời và hình theo bản kiểm thử của Duet (yêu cầu gộp #14, 245 trên 245 bài ở cả Chrome và WebKit).
+- 2-6 (không mất gì khi ra ngoài, không AI vẫn có chiều sâu): mã gần xong, đang soát.
+- 2-4 (nối và soát), 2-7 (chạm vật trong cảnh thật, đợi Long duyệt hình): chưa.
 - Sau đó: đợt 3, năm phiếu ở `viec/dot-3.md`, đã được làm. Đợt 4 ở `viec/dot-4.md`, chưa.
 
 ## Ai quyết gì
@@ -70,7 +72,7 @@ Duet soạn được phiếu nháp theo khuôn `viec/2-5.md` (cần trước, đ
 
 ## Cách điều phối
 
-- Tối đa hai phiên Claude Code, mỗi phiên một phiếu. Lúc này một phiên là đủ, vì 2-5, 2-6, 2-4 phải đi lần lượt. Tới đợt 3 thì 3-3 (sao lưu) chạy cùng lúc với 3-1 hoặc 3-2 được.
+- Tối đa hai phiên Claude Code, mỗi phiên một phiếu. Lúc này một phiên là đủ, vì 2-6, 2-4, 2-7 phải đi lần lượt. Tới đợt 3 thì 3-3 (sao lưu) chạy cùng lúc với 3-1 hoặc 3-2 được.
 - Trước khi nhắn vào phiên nào phải xem nó đang chạy hay đã dừng. Đang chạy thì chỉ nhắn hai loại tin ở việc 1 và 2.
 - Phiên hỏi Long thì chuyển câu hỏi cho Long, không trả lời thay.
 - Phiên bị đóng hẳn: báo Long mở phiên mới, đám mây, kho so-dang, gửi `Làm liền`. Phần đã đẩy lên GitHub còn nguyên.
@@ -83,7 +85,7 @@ Duet soạn được phiếu nháp theo khuôn `viec/2-5.md` (cần trước, đ
 - `src/ve/may/*.js` phải giống từng chữ với `mau/trang-mau/*.js`.
 - Trong lúc chạy `npm run e2e` thì không sửa file nguồn, bài thử sẽ đỏ oan.
 - GitHub báo xanh mà nhật ký có bài phải chạy lại (`flaky`) thì chưa chắc xanh. Phiếu 2-3 lọt một lỗi thật vì vậy.
-- Chạy trên Chrome chưa chắc chạy trên iPhone. Phải có WebKit trên GitHub và Long thử máy thật.
+- Chạy trên Chrome chưa chắc chạy trên iPhone. Tối 25/12 WebKit trên GitHub bắt được một lỗi thật: Safari thu nhỏ ảnh kiểu khác nên nhận nhầm cửa thành cổng. Phải có WebKit và Long thử máy thật.
 
 ## Chưa ai thử
 
