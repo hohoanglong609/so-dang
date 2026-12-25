@@ -1100,7 +1100,8 @@ test('năm ảnh 12 triệu điểm ảnh, thêm một ảnh HEIC máy không m�
   await page.getByLabel('Ảnh thay cho tấm này').setInputFiles({ name: 'a.heic', mimeType: 'image/heic', buffer: Buffer.from('\0\0\0\x18ftypheic\0\0\0\0mif1heic hỏng') })
   await expect(cells(page).nth(4)).toHaveText('Không mở được ảnh này, thử ảnh JPEG hoặc PNG')
   await button(page, 'Gợi ý cho tôi').click()
-  await drawn(page, 3)
+  // Ba chỗ của app, và thẻ Thêm chỗ của tấm thứ tư
+  await drawn(page, 4)
 })
 
 test.describe('lỡ tay và sự cố', () => {

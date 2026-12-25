@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 18 giờ 10 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 21 giờ 44 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -32,7 +32,7 @@ Không có.
 
 ## Bước tiếp theo
 
-Bài mới với `pw.cham-tay` và `pw.slow`, bấm thử ở 360, 390, 430 và 390 × 664, rồi viết báo cáo, ảnh, `TASKS.md`. Sau lần sửa mã cuối: `npm run check`, trọn bộ Chrome, trọn bộ WebKit.
+Bài mới với `pw.cham-tay`. Tự bấm thử trên bản đóng gói (`tay-bai.cjs`) ở 360, 390, 430, 390 × 664. Tắt thật kho của WebKit trên bản cuối. Ảnh màn, báo cáo, `TASKS.md`. Sau lần sửa mã cuối: `npm run check`, trọn bộ Chrome, trọn bộ WebKit.
 
 ## Số đo để ghi vào báo cáo
 
@@ -73,6 +73,7 @@ Nâng từ bản cũ lên bản mới ở cùng địa chỉ, kho có hai cảnh
 - `tests/data.test.ts` "cất ảnh thu nhỏ hỏng" và `e2e/new-scene.spec.ts` "máy hết chỗ lúc lưu" làm hỏng `add`. Tạo cảnh nay ghi bằng `put` theo phiếu, nên bài làm hỏng `put`.
 - `tests/data.test.ts` "xóa mềm: không thấy nữa nhưng dữ liệu còn" thành "cảnh đã xóa thì không thấy, không sửa được nữa", và bỏ khúc xóa ở bài "sửa cảnh thì ghi lại nguyên byte cũ": phiếu bảo xóa hẳn ảnh. Hai bài so byte bằng `toEqual` nay so bằng `toStrictEqual`, vì `toEqual` coi hai `ArrayBuffer` khác nội dung là bằng nhau.
 - `tests/analyze-scene.test.ts` "không xem thì bỏ" thành "không xem thì cất đi chứ không vứt", và `e2e/new-scene.spec.ts` "mất mạng giữa chừng rồi có lại" đổi khúc bấm "Không": phiếu bảo giữ câu trả lời của AI và đổi dòng chữ.
+- `e2e/new-scene.spec.ts` "năm ảnh 12 triệu điểm ảnh…" đợi đúng 3 thẻ. Cảnh đó có bốn tấm, nên nay có thêm thẻ "Thêm chỗ" của tấm thứ tư. Các lượt trước bài vẫn xanh vì may: số thẻ đi qua 3 rồi mới tới 4. Nay bài đợi 4.
 
 ## Lỗi tự tìm ra lúc soát
 
@@ -87,4 +88,4 @@ Làm hỏng thử 104 chỗ trong bản chép riêng: lượt đầu 96 chỗ đ
 
 ## Kết quả lệnh gần nhất
 
-`npm run check` xanh, 855 test. Trọn bộ e2e trên Chrome: 279 trên 279, không bài nào phải chạy lại (9,3 phút), trước khi thêm bốn bài sau cùng. Trọn bộ trên WebKit lượt đầu: 278 trên 282, bốn bài đỏ đã sửa, phải chạy lại trọn bộ sau lần sửa cuối.
+Đã lấy nhánh chính về nhánh này (`1c4f2af`, SPEC bản 8, bộ máy vẽ mới), không vướng chỗ nào. Sau đó: `npm run check` xanh 967 test. Trọn bộ e2e trên Chrome 290 trên 291, bài đỏ đã rõ nguyên nhân và đã sửa, xem mục "Bài cũ phải đổi". Bài mới chạy lặp 6 lượt: Chrome 354 trên 354, WebKit 352 trên 354, hai lượt đỏ cùng một bài đọc danh sách sớm quá, đã sửa rồi chạy lại 24 trên 24. Chrome chạy mã chậm (`pw.slow`): 59 trên 59.
