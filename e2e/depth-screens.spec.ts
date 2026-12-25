@@ -35,20 +35,21 @@ const DEEP = 'Có chiều sâu',
         { getScene } = await import(/* @vite-ignore */ db)
       return JSON.parse(JSON.stringify((await getScene('mau-sau')).shots[i]))
     }, cho - 1),
-  /** Hình trên một canvas thu còn 16 × 20 ô, để biết hai hình có khác nhau thật không */
+  /** Hình trên một canvas thu còn 48 × 60 ô, để so hai hình ở máy nét nào cũng như nhau */
   glance = (page: Page, selector: string) =>
     page.locator(selector).evaluate((c: HTMLCanvasElement) => {
       const s = document.createElement('canvas')
-      s.width = 16
-      s.height = 20
+      s.width = 48
+      s.height = 60
       const x = s.getContext('2d')!
       x.imageSmoothingQuality = 'high'
-      x.drawImage(c, 0, 0, 16, 20)
-      return [...x.getImageData(0, 0, 16, 20).data]
+      x.drawImage(c, 0, 0, 48, 60)
+      return [...x.getImageData(0, 0, 48, 60).data]
     }),
   /** Phông tới sau thì chữ rộng khác: đo bề rộng chữ phải đợi */
   lettered = (page: Page) => page.evaluate(() => document.fonts.ready.then(() => undefined)),
-  apart = (a: number[], b: number[]) => a.reduce((n, v, i) => n + Math.abs(v - b[i]!), 0) / a.length
+  /** Bao nhiêu trong 2880 ô đổi hẳn màu. Vẽ lại đúng hình cũ thì là 0 */
+  apart = (a: number[], b: number[]) => a.filter((_, i) => i % 4 === 0 && [0, 1, 2].some((k) => Math.abs(a[i + k]! - b[i + k]!) > 10)).length
 
 for (const [cho, name, plain] of WAYS)
   test(`${name}: tắt thì ra bài thường, bật lại đúng bài cũ, tải lại vẫn nhớ`, async ({ page }) => {
@@ -112,8 +113,9 @@ test('đang tắt thì dải thẻ, khung vàng và màn chỉnh đều theo cá
   const off = await seen()
   expect(off).toMatchObject({ name: 'Toàn thân', why: 0 })
   expect(off.tell).toContain('bấm 2x')
-  expect(apart(on.card, off.card)).toBeGreaterThan(4)
-  expect(apart(on.board, off.board)).toBeGreaterThan(0.3)
+  expect(apart(on.card, off.card)).toBeGreaterThan(1000)
+  // Trên tấm ảnh chỉ có khung vàng đổi, nét mảnh nên ít ô hơn
+  expect(apart(on.board, off.board)).toBeGreaterThan(20)
 })
 
 test('đang tắt mà kéo người, lật người, chỉnh dáng, chỉnh khung: chiều sâu trong máy còn nguyên, bật lại vẫn dùng được', async ({ page }) => {
@@ -214,7 +216,7 @@ test('so hai cách: trái là chụp thường, phải là có chiều sâu, ch�
   await expect(picks(page).locator('b')).toHaveText([PLAIN, DEEP])
   await expect(picks(page).locator('span')).toHaveText(['Cách 3 bước, bấm 1x', 'Cách 8 bước, bấm 3x'])
   await expect(picks(page).nth(1)).toHaveAttribute('aria-pressed', 'true')
-  expect(apart(await glance(page, '.both button:nth-child(1) canvas'), await glance(page, '.both button:nth-child(2) canvas'))).toBeGreaterThan(4)
+  expect(apart(await glance(page, '.both button:nth-child(1) canvas'), await glance(page, '.both button:nth-child(2) canvas'))).toBeGreaterThan(1000)
   await picks(page).nth(0).click()
   await expect(sheet(page)).toHaveCount(0)
   await expect(title(page)).toHaveText(called('Toàn thân cao hơn'))

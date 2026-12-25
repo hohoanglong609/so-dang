@@ -347,3 +347,90 @@ Ghi đủ ở mục "Đợt 2, phiếu 2-3" trong `TASKS.md`. Ba chỗ Long nên
 - iPhone thật: xoay hình bằng ngón tay, bàn phím hiện ngay khi bấm nút tìm, chế độ máy bay, tốc độ vẽ hình nhỏ.
 - Mạng yếu thật và máy hết chỗ thật. Ở đây chỉ giả lập.
 - WebKit chỉ chạy trên GitHub.
+
+## Phiếu 2-5: chiều sâu trên màn hình
+
+Phiếu: `viec/2-5.md`. Làm ngày 25/12/2026, trên cloud.
+
+### Đã làm
+
+- Màn Cách chụp, dưới tên bài, có hai nút "Có chiều sâu" và "Chụp thường". Chỉ chỗ nào có cách tạo chiều sâu mới có hai nút này. Bấm là bài đổi và lưu ngay, tải lại vẫn nhớ. Tắt chỉ là một dấu, cách và vật AI tìm ra còn nguyên, nên bật lại ra đúng bài cũ từng chữ.
+- Đang chụp thường thì dải thẻ, khung vàng ở Chọn chỗ và màn Chỉnh cách chụp cũng theo cách thường, hình và lời không lệch nhau.
+- "So hai cách" mở một tấm trượt từ dưới lên: trái là chụp thường, phải là có chiều sâu, dưới mỗi hình là số bước và số zoom, như "Cách 8 bước, bấm 3x". Chạm hình nào thì chụp theo cách đó. Nút lùi, "Đóng", chạm ra ngoài đều chỉ đóng tấm này, bài vẫn ở bước đang xem.
+- Thư viện có bốn nút: 32 dáng, 9 bố cục, Chiều sâu, Góc máy. "Chiều sâu" có sáu thẻ. "Góc máy" có tám thẻ, và bốn thẻ nắng nằm dưới tựa "Nắng". Mỗi thẻ có hình đã duyệt, tên, một câu nói việc cần làm. Thẻ "Tách khỏi nền" là một cặp sai và đúng.
+- Chạm một thẻ chiều sâu thì bài Cách chụp chạy trên cảnh Phố đèn lồng, đúng chỗ dạy cách đó. Đã cho chạy hết cả sáu bài, thêm bài "Góc máy thấp", bảng điều khiển không có lỗi.
+- Chỗ đã chỉnh dáng, đổi zoom, đổi cỡ khung, đổi độ cao máy, kéo khung, đổi trái phải, lật người vẫn tắt, bật được. Bài thử đi qua đủ sáu cách, mỗi cách mười kiểu.
+
+### Hai cách khác nhau tới đâu
+
+Bảy chỗ của cảnh Phố đèn lồng, chỗ 6 dạy góc máy thấp nên không có hai cách.
+
+| Chỗ | Chụp thường | Có chiều sâu |
+| --- | --- | --- |
+| 1 | Toàn thân cao hơn, cách 3 bước, 1x | Kéo nền lại gần, cách 8 bước, 3x |
+| 2 | Bước đi, nhìn sang bên, cách 5 bước, 2x | Đường dẫn vào người, cách 4 bước, 1x |
+| 3 | Cận mặt, cách 1 bước, 2x | Khung trong khung, cách 4 bước, 1x |
+| 4 | Cận mặt, cách 1 bước, 2x | Tiền cảnh che góc, cách 3 bước, 3x |
+| 5 | Nửa người, cách 3 bước, 2x | Tách khỏi nền, cách 3 bước, 2x |
+| 7 | Cảnh rộng, người nhỏ, cách 5 bước, 1x | Soi bóng nước, cách 4 bước, 1x |
+
+Chỗ 5 khác ít nhất: hai hình ghi cùng một dòng, chỉ khác nền mờ, vì cách này là đưa người ra trước ba bước rồi chuyển qua Chân dung.
+
+### Đo được
+
+| Việc | Kết quả trên máy cloud, Chrome |
+| --- | --- |
+| Bấm "So hai cách" tới lúc đủ hai hình | 0,2 tới 0,6 giây. Giả làm máy chậm bốn lần: 0,7 tới 2,5 giây |
+| Bấm đổi cách tới lúc có bài mới | dưới 0,15 giây. Máy chậm bốn lần: dưới 0,7 giây |
+| Phần app cất sẵn trong máy để chạy khi mất mạng | trước 62 file, 3,48 MB. Sau 80 file, 4,64 MB, vì thêm 18 ảnh |
+| Ảnh nặng nhất trong 18 ảnh | 99 KB, phiếu cho tới 120 KB |
+
+### Lỗi tự tìm ra, đã sửa
+
+- Đang chụp thường mà màn Chọn chỗ vẫn hiện lý do của AI, viết cho cách có chiều sâu. Nay ẩn đi. Bài thử bắt được.
+- Thẻ cặp sai và đúng: hình sai cũng mang dấu tích xanh. Nhìn ảnh chụp mới thấy. Nay có dấu X đỏ, có bài thử xem màu.
+- Hàng hai nút dính sát tên bài khi tên xuống hai dòng, và chữ trong nút lệch sang phải ở máy rộng 360. Cũng nhờ nhìn ảnh. Đã chỉnh, có bài thử đo khoảng cách.
+- Bài thử chạm đúp vào "So hai cách" vẫn xanh khi bỏ phần chặn trong app, vì hai cú gửi quá sát nhau, tấm so sánh chưa kịp mở. Nay hai cú cách nhau 0,2 giây, bỏ phần chặn thì bài đỏ.
+- Một bài thử của phiếu này xanh ở cỡ thường mà đỏ ở cỡ iPhone 14. App không sai: khung vàng có đổi, nhưng bài thử lấy trung bình màu cả tấm hình rồi so với một mức quá sát. Nay đếm số ô đổi hẳn màu: 50 tới 70 ô ở mọi cỡ máy, cố tình làm hỏng app thì là 0.
+
+### Dùng sai thử
+
+Bấm qua lại hai nút chín lần liền lúc bài đang chạy. Mở "So hai cách" rồi đóng ngay khi hình chưa vẽ xong. Chạm đúp vào nút mở, vào nút Đóng, vào thẻ của thư viện. Tải lại trang lúc đang so, và đóng app rồi mở lại từ màn hình chính lúc đang so. Đang chụp thường mà kéo người ra khỏi lối đi, rồi kéo về. Đường dẫn trỏ tới thẻ không có, thẻ của tab khác, chỗ không có hai cách. Mất mạng ngay lần mở đầu tiên. Ảnh của thẻ tải hỏng. Bật Giảm chuyển động trên màn 360 × 664.
+
+### Soát chéo
+
+Chưa có. Phiên chính giao một agent khác soát trước khi gộp.
+
+### Chỗ tự quyết
+
+Ghi đủ ở mục "Đợt 2, phiếu 2-5" trong `TASKS.md`. Ba chỗ Long nên biết:
+
+- Chỗ nào đang chụp thường thì tính là chỗ Long đã chọn: hỏi AI lại cũng không bị thay.
+- Kéo người ra khỏi lối đi hay đổi sang dáng không hợp thì app tự về bài thường và hai nút ẩn đi. Kéo về thì có lại. Nếu lúc đó đang tắt sẵn thì dưới hai nút có câu nói trước là bật lên cũng chưa có chiều sâu.
+- Tab "Góc máy" chỉ có thẻ "Máy ngang gối" là có bài mẫu, vì cảnh mẫu chỉ có chỗ đó dạy góc máy. Các thẻ còn lại chỉ để xem.
+
+### So với mẫu
+
+Phần này chưa có mẫu màn, nên đặt cạnh mẫu gần nhất và hình đã duyệt trong `mau/goc-may/`.
+
+- `ghep/2-5-cach-chup.jpg` cạnh mẫu `07`: mọi thứ phía trên giữ nguyên chỗ, thêm đúng một hàng hai nút dưới tên bài, cùng kiểu nút với ba nút Chọn chỗ, Tạo dáng, Cách chụp. Các bước của bài vì vậy nằm thấp hơn một hàng.
+- `ghep/2-5-so-hai-cach.jpg` cạnh cặp hình 1x và 3x đã duyệt: tháp to hẳn lên, người giữ nguyên cỡ, đúng ý hình duyệt.
+- `ghep/2-5-thu-vien-bon-nut.jpg` cạnh mẫu `11`: hai nút thành bốn, phần dưới không đổi.
+- `ghep/2-5-chieu-sau.jpg` và `ghep/2-5-goc-may.jpg`: ảnh trong app là bản chép y nguyên từ `mau/goc-may/`.
+
+Đã nhìn ở 360, 390, 430 và màn thấp 390 × 664: bốn nút vừa một hàng, không cắt chữ, nút cao 44, trang không tràn ngang.
+
+### Lệnh đã chạy
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `npm run check` | xanh: 790 test trong 34 file, build được |
+| `npm run e2e` trên máy cloud, Chrome, sau lần sửa cuối | xanh: 236 trên 236, 7,0 phút |
+| Trọn bộ trên Chrome giả làm iPhone 14 | IPHONE_RUN |
+| Bỏ thử từng phần của app xem bài thử có bắt được không | bắt được cả sáu chỗ: dấu tắt, dải thẻ, khung vàng, giữ cách của AI khi lưu, chặn chạm đúp, khoảng cách hai nút |
+
+### Chưa thử được
+
+- iPhone thật: đi hết 7 chỗ có giật không, "So hai cách" hiện nhanh tới đâu, hình có khác nhau rõ dưới nắng không.
+- Một cảnh thật do AI gắn chiều sâu. Ở đây chỉ thử bằng câu trả lời giả.
+- WebKit chỉ chạy trên GitHub. Chỗ đáng xem nhất: mất mạng ngay lần mở đầu tiên thì 18 ảnh có hiện không. Đã làm sẵn đường lui là app tự lấy lại ảnh một lần, và có bài thử cho việc này.
