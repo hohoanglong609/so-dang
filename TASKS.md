@@ -30,6 +30,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | [2-3](viec/2-3.md) | Thư viện dáng, chín bố cục, chọn nhanh | xong |
 | [2-5](viec/2-5.md) | Chiều sâu trên màn hình: thư viện, so hai cách, tắt được | xong |
 | [2-7](viec/2-7.md) | Chạm vật ngay trong cảnh thật. Sau 2-4, khi Long đã duyệt hình | chưa |
+| [2-8](viec/2-8.md) | Biết máy nghiêng bao nhiêu lúc chụp. Sau 2-6, trước 2-4 | chưa |
 | [2-4](viec/2-4.md) | Nối và soát, làm sau cùng | chưa |
 | [2-6](viec/2-6.md) | Không mất gì khi ra ngoài, không AI vẫn có chiều sâu. Làm trước 2-4 | chưa |
 | [3-1](viec/3-1.md) | So ảnh vừa chụp với mẫu | chưa |
@@ -213,6 +214,7 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 
 ## Nhật ký
 
+- 25/12/2026, 19 giờ: khung chat tìm ra vì sao chụp ngửa máy thì người mẫu thành khổng lồ, đứng lơ lửng: app luôn coi như máy cầm thẳng. iPhone ghi sẵn độ nghiêng trong ảnh, `src/core/tilt.ts` đọc được, đang chạy ở trang thử. Phiếu 2-8 nối vào cảnh thật. Màn chọn vật: nhãn tên nằm hẳn trên nóc tháp, mặt tiền nhà thờ không còn bị gọi là cửa. Đã soát 16 cặp hình đợt 2 đặt cạnh mẫu: đúng thứ tự, chữ, màu, khoảng cách.
 - 25/12/2026, 18 giờ 30: khung chat làm việc 4 Duet chuyển sang, gộp ở #14: `npm run check` 889 bài, bấm thử 245 trên 245 ở Chrome và ở WebKit. Màn "Chọn vật tạo chiều sâu" (`src/ui/edit/EditDepth.tsx`): chạm một cái hoặc khoanh quanh vật, app đoán đó là gì ngay trên máy, dời người, soạn lại bài. 40 lần chạm trên 17 tấm thì 33 lần ra đúng vật hoặc đúng loại (ảnh dựng 21 trên 22, ảnh chụp thật 12 trên 18), Chrome và WebKit ra như nhau. WebKit trên GitHub bắt được một lỗi thật: Safari thu nhỏ ảnh khác Chrome nên nhận nhầm cửa thành cổng, đã sửa bằng cách app tự thu nhỏ. Bộ máy vẽ có thêm bài "Lấy trọn phía sau" cho vật cao, trước đây zoom vào là mất đỉnh. Trang thử có thêm cảnh Phố đèn lồng và nút "Ảnh của tôi". Viết phiếu 2-7 để nối vào cảnh thật. Chưa thử trên iPhone.
 - 25/12/2026, 12 giờ 45: Claude Code sửa các chỗ một agent khác soát ra ở phiếu 2-5, không có lỗi nặng hay vừa. Câu trên thẻ "Kéo nền lại gần" nay khớp với hình. Thêm bài thử cho 8 chỗ trước đây làm hỏng app mà không bài nào thấy. Bài thử chạm đúp đỏ trên GitHub là do cách bài thử gửi hai cú chạm, app không sai. `npm run check` xanh 791 test, `npm run e2e` xanh 237 trên 237 trên Chrome. 20 lỗi Duet gặp trên app đang chạy nằm ở `bao-cao/dot-2/kiem-thu-duet.md`, để phiếu 2-4 sửa.
 - 25/12/2026, 11 giờ 04: Claude Code làm phiếu 2-5 trên cloud. Màn Cách chụp có hai nút "Có chiều sâu" và "Chụp thường", tắt rồi bật lại ra đúng bài cũ (`src/core/depth-off.ts`), và "So hai cách" đặt hai hình cạnh nhau (`src/ui/Compare.tsx`). Thư viện thêm hai tab "Chiều sâu" và "Góc máy", 18 thẻ, thẻ chiều sâu nào cũng chạy được bài mẫu (`src/core/depth-cards.ts`). Phần app cất sẵn trong máy tăng 1,16 MB vì thêm 18 ảnh. `npm run check` xanh 790 test, `npm run e2e` xanh 236 trên 236 trên Chrome, cả cỡ thường lẫn cỡ iPhone 14. Chưa thử: iPhone thật, một cảnh thật do AI gắn chiều sâu, WebKit. Báo cáo ở `bao-cao/dot-2/bao-cao.md`, mục "Phiếu 2-5".

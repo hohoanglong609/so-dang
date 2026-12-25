@@ -145,7 +145,7 @@ const { editing, open, close } = useEditing()   // đọc ?chinh= trên đườn
 **Chọn vật tạo chiều sâu** (`EditDepth`, `?chinh=sau`). Long yêu cầu ngày 25/12/2026: ra ngoài hay gặp lúc AI im, muốn có cả hai cách chọn, và muốn chạm lại vật đúng khi AI chọn nhầm.
 
 - Chạm một cái vào vật, hoặc khoanh quanh nó. App đoán đó là gì, khoanh viền vàng kèm tên, dời người tới chỗ hợp, soạn lại bài, vẽ ảnh sẽ ra. Chạm hay khoanh lần nữa thì vật mới thay vật cũ. Quẹt một nét ngang qua vật tính như chạm vào giữa nét.
-- Đoán theo cạnh và màu của tấm ảnh thu nhỏ, ngay trên máy: không cần AI, không cần mạng, không tốn lượt. Thử 40 lần chạm trên 17 tấm (9 tấm dựng, 8 tấm chụp thật) thì 33 lần ra đúng vật hoặc đúng loại vật: ảnh dựng 21 trên 22, ảnh chụp thật 12 trên 18. Chrome và WebKit ra giống nhau cả 40 lần. Cổng, cửa, lối đi, tháp thì chạm lệch vài milimét vẫn đúng; hoa chụp gần, bóng cây ngược nắng, cửa kính thì hay sai. Mức đo được chỉnh trên chính những tấm này nên ra ngoài có thể kém hơn. Đoán sai thì chọn tên ở hàng "Đó là": cùng loại thì chỉ đổi chữ, khác loại thì đo lại từ chỗ chạm, vật đã khoanh thì giữ nét khoanh.
+- Đoán theo cạnh và màu của tấm ảnh thu nhỏ, ngay trên máy: không cần AI, không cần mạng, không tốn lượt. Thử 40 lần chạm trên 17 tấm (9 tấm dựng, 8 tấm chụp thật) thì 33 lần ra đúng vật hoặc đúng loại vật: ảnh dựng 21 trên 22, ảnh chụp thật 12 trên 18. Khi chưa biết đường chân trời, là lúc không có AI và ảnh không ghi độ nghiêng, ảnh chụp thật còn 11 trên 18. Chrome và WebKit ra giống nhau cả 40 lần. Cổng, cửa, lối đi, tháp thì chạm lệch vài milimét vẫn đúng; hoa chụp gần, bóng cây ngược nắng, cửa kính thì hay sai. Mức đo được chỉnh trên chính những tấm này nên ra ngoài có thể kém hơn. Đoán sai thì chọn tên ở hàng "Đó là": cùng loại thì chỉ đổi chữ, khác loại thì đo lại từ chỗ chạm, vật đã khoanh thì giữ nét khoanh.
 - 19 tên vật, xếp theo cách chụp: lối đi, con đường, bậc thang, cây cầu, bờ biển (`duong_dan`); cổng, khung cửa, vòm cây (`khung_trong_khung`); khóm hoa, cành lá, lan can, cái bàn (`tien_canh`); tòa nhà, ngọn núi, ngọn tháp, cái cây (`nen_xa`); bức tường (`tach_nen`); vũng nước, sàn bóng (`phan_chieu`).
 - Dời người: ra giữa đường; qua khỏi cổng chừng một mét rưỡi; đứng ngay ngưỡng cửa, vì cánh cửa có khi đang đóng; đứng chỗ khô sau mép nước; bước sang bên khi đang che ngọn tháp hẹp; bước ra xa tường. Đang đứng đúng chỗ sẵn thì đứng yên.
 - Hai cách nhìn "Cả cảnh" và "Ảnh sẽ ra". Bảng dưới có ảnh sẽ ra bản nhỏ và ba ý: tên cách chụp, đứng đâu cầm máy sao, canh vật thế nào.
@@ -188,6 +188,7 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 - Dáng tự thêm mượn hình 3D của một dáng gốc cùng số người, hoặc mang hình riêng đã chỉnh trong `figure` (`registerPose`). Màn thêm dáng cho chọn hình gần giống nhất. Mở app thì đăng ký cả dáng đã xóa mềm, chỉ ẩn khỏi thư viện, vì cảnh cũ có thể đang dùng.
 - Ảnh cảnh lưu JPEG cạnh dài 2048, chất lượng 0,85, đứng đúng chiều, bỏ EXIF. Ảnh mẫu của dáng và ảnh vừa chụp lưu cạnh dài 1600, ảnh thu nhỏ 400. Ảnh gốc vẫn nằm trong thư viện ảnh của iPhone.
 - Đọc tiêu cự `FocalLengthIn35mmFormat` bằng exifr từ file gốc trước khi thu nhỏ. Không có thì 26. Dưới 20 thì nhắc "Tấm này chụp 0,5x, chụp lại ở 1x sẽ chuẩn hơn", vẫn cho dùng.
+- Độ nghiêng của máy: iPhone ghi hướng trọng lực trong ghi chú riêng của Apple (EXIF MakerNote, thẻ 8). `readGravity` đọc từ file gốc trước khi thu nhỏ, `floorHorizon` đổi ra đường chân trời. Số đo này thắng số AI đoán. Ảnh không có ghi chú thì coi như cầm thẳng. Đường chân trời ra ngoài khoảng 0,15 đến 0,85 thì nhắc chụp thẳng hơn, vẫn cho dùng. Đã đối chiếu với hai ảnh iPhone thật, chưa thử với ảnh chọn từ thư viện trên iOS 27.
 - Phần đã chỉnh nằm trong `edit` và `shot` của từng chỗ. Là JSON thuần, lưu thẳng, đưa thẳng vào file sao lưu. App chỉ cất, không đọc bên trong `edit.figure`.
 - `figure` đọc từ file ngoài phải qua `isFigure`. Hỏng thì bỏ phần chỉnh, giữ dáng gốc, không làm hỏng cả cảnh.
 - Mọi thay đổi lưu ngay khi xảy ra. Xóa dáng là xóa mềm. Xóa cảnh thì bỏ hẳn ảnh và chỗ đứng để trả chỗ trống, kể cả các cảnh đã xóa từ trước, chỉ giữ một dòng có `deletedAt` để bản sao lưu cũ không làm cảnh sống lại. Ảnh gốc trong thư viện ảnh của iPhone không bị đụng tới. **[L]**
@@ -215,7 +216,7 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 - Ảnh gửi đi: cạnh dài 1024, JPEG 0,8, không EXIF. Gửi theo thứ tự tấm 1, 2, 3.
 - Mỗi chỗ AI trả thêm `sun`, `depth`, `low` (mục 15). Sai mục nào thì bỏ riêng mục đó.
 - Kết quả sai khuôn thì gọi lại model đó một lần, vẫn sai thì sang model khác. Khóa sai, mất mạng, tài khoản hết tiền thì dừng luôn, không hỏi model khác. Tất cả gói trong 90 giây.
-- `horizons` của AI lưu vào `ScenePhoto.horizon`. Mỗi chỗ đi qua `placeShot`, làm từng chỗ một để màn hình không đứng.
+- `horizons` của AI lưu vào `ScenePhoto.horizon`, trừ tấm đã đo được độ nghiêng (mục 8). Mỗi chỗ đi qua `placeShot`, làm từng chỗ một để màn hình không đứng.
 
 | Tình huống | Câu hiện ra |
 | --- | --- |
@@ -253,6 +254,7 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 | Dữ liệu trong app đã cài tách khỏi Safari | Mở bằng Safari trên iPhone thì hiện cách cài app trước, cài xong mới dùng |
 | Quay lại từ app Camera, iOS có thể nạp lại app | Nhớ đường dẫn đang mở và chỗ, hình, bước đang xem; mở lại trong 2 giờ thì về đúng đó |
 | App nằm nền vài phút, Safari có thể cắt kết nối IndexedDB: mọi lần đọc, ghi báo "Connection to Indexed Database server lost" (WebKit 197050, 273827; Dexie 2008) | Mọi hàm của `db.ts` đi qua `withRevive`: mở lại kho, chạy lại một lần. App hiện lại thì đọc thử trước. Mở lại không được thì tải lại trang |
+| Ảnh qua Zalo, Messenger, ảnh chụp màn hình mất tiêu cự và độ nghiêng của máy | Coi như 1x, cầm thẳng. Không báo lỗi |
 | Mỗi trình duyệt thu nhỏ ảnh một kiểu: `drawImage` xuống 180 px, WebKit ra nhiều hơn Chrome 10 đến 50% cạnh giả, nên cùng một cú chạm mà Safari đoán ra vật khác | Cần đọc điểm ảnh để đoán thì tự lấy trung bình từng ô bằng `average` trong `src/core/depth-object.ts` |
 | Canvas quá 16.777.216 điểm ảnh thì trắng trơn | Thu nhỏ ảnh khi giải mã, không tạo canvas bằng cỡ ảnh gốc |
 | Ảnh chọn từ thư viện có thể là HEIC, có thể bị xoay. Từ Safari 27, ảnh HEIC không còn tự đổi sang JPEG khi chọn | Luôn vẽ lại thành JPEG đứng đúng chiều trước khi lưu |
