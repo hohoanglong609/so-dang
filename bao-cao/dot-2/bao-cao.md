@@ -426,8 +426,8 @@ Phần này chưa có mẫu màn, nên đặt cạnh mẫu gần nhất và hìn
 | Lệnh | Kết quả |
 | --- | --- |
 | `npm run check` | xanh: 790 test trong 34 file, build được |
-| `npm run e2e` trên máy cloud, Chrome, sau lần sửa cuối | xanh: 236 trên 236, 7,0 phút |
-| Trọn bộ trên Chrome giả làm iPhone 14 | IPHONE_RUN |
+| `npm run e2e` trên máy cloud, Chrome, sau lần sửa cuối | xanh: 236 trên 236, 7,2 phút |
+| Trọn bộ trên Chrome giả làm iPhone 14, sau lần sửa cuối | xanh: 236 trên 236, 7,2 phút. Hai lượt trước đó đỏ mỗi lượt một bài thử của phiếu này, nguyên nhân ghi ở trên |
 | Bỏ thử từng phần của app xem bài thử có bắt được không | bắt được cả bảy chỗ: dấu tắt, dải thẻ, khung vàng, hai hình so sánh, giữ cách của AI khi lưu, chặn chạm đúp, khoảng cách hai nút |
 
 ### Chưa thử được
