@@ -1,5 +1,6 @@
 // Sân chọn vật tạo chiều sâu: chạm một cái hoặc khoanh quanh vật, app đoán đó là gì, dời người tới chỗ hợp rồi soạn lại bài.
 import {
+  average,
   boxFromLoop,
   boxFromTap,
   edgesOf,
@@ -69,14 +70,15 @@ const STANDING: Record<number, string> = { 1: 'dung-tay-dut-tui', 2: 'hai-nguoi-
 function readEdges(photo: OverviewPhoto): Edges | null {
   const c = document.createElement('canvas'),
     width = 180,
-    height = Math.round((width * photo.height) / photo.width)
-  c.width = width
-  c.height = height
+    height = Math.round((width * photo.height) / photo.width),
+    k = Math.max(1, Math.min(8, Math.floor(photo.width / width)))
+  c.width = width * k
+  c.height = height * k
   try {
     const x = c.getContext('2d', { willReadFrequently: true })!
     x.imageSmoothingQuality = 'high'
-    x.drawImage(photo.image, 0, 0, width, height)
-    return edgesOf(x.getImageData(0, 0, width, height).data, width, height)
+    x.drawImage(photo.image, 0, 0, c.width, c.height)
+    return edgesOf(average(x.getImageData(0, 0, c.width, c.height).data, width, height, k), width, height)
   } catch {
     return null
   } finally {
@@ -178,7 +180,7 @@ export function editDepth(photo: OverviewPhoto, from: Spot): DepthEditor {
         moved = Math.max(...points.map((p) => Math.hypot(p.x - points[0]!.x, p.y - points[0]!.y))) > SLOP,
         box = moved && isLoop(all) ? boxFromLoop(all) : null
       if (box) {
-        const id = guessFromLoop(photo, pose, box)
+        const id = guessFromLoop(photo, pose, box, find())
         return push({ picked: { id, box: reachDown(photo, objectById(id).kind, box), at: null }, pose })
       }
       // Quẹt một nét ngang hay dọc qua vật: tính như chạm vào giữa nét

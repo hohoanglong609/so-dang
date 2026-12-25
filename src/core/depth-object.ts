@@ -50,6 +50,22 @@ export interface Edges {
   gy: Float32Array
   leaf: Uint8Array
 }
+/**
+ * Thu ảnh nhỏ lại k lần: mỗi điểm mới là trung bình của một ô k x k điểm cũ. Không để trình duyệt tự thu nhỏ:
+ * mỗi trình duyệt bỏ qua một số điểm khác nhau, vân gạch vân lá thành cạnh giả, và Safari nhận ra vật khác với Chrome
+ */
+export function average(rgba: Uint8ClampedArray, width: number, height: number, k: number): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(width * height * 4),
+    row = width * k * 4
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      for (let c = 0; c < 4; c++) {
+        let sum = 0
+        for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) sum += rgba[(y * k + j) * row + (x * k + i) * 4 + c]!
+        out[(y * width + x) * 4 + c] = sum / (k * k)
+      }
+  return out
+}
 export function edgesOf(rgba: Uint8ClampedArray, width: number, height: number): Edges {
   const gx = new Float32Array(width * height),
     gy = new Float32Array(width * height),
@@ -77,24 +93,26 @@ function greenIn({ width: w, height: h, leaf }: Edges, [top, left, bottom, right
   return n / max(1, all)
 }
 const around = ({ x, y }: Point, r: number): Box => box(y - r, x - r, y + r, x + r)
+/** Màu trung bình của ô vuông quanh một điểm ảnh, mỗi phía k điểm */
+function tone({ width: w, height: h, rgba }: Edges, cx: number, cy: number, k: number): number[] {
+  const sum = [0, 0, 0]
+  let n = 0
+  for (let y = max(0, cy - k); y <= min(h - 1, cy + k); y++)
+    for (let x = max(0, cx - k); x <= min(w - 1, cx + k); x++) {
+      n++
+      for (let c = 0; c < 3; c++) sum[c]! += rgba[(y * w + x) * 4 + c]!
+    }
+  return sum.map((v) => v / max(1, n))
+}
+const apart = (a: number[], b: number[]) => max(...a.map((v, c) => abs(v - b[c]!)))
 /** Mặt nước soi trời: màu ở chỗ chạm cùng sắc với màu ở chỗ đối xứng qua đường chân trời, chỉ tối hơn chút */
-function reflects({ width: w, height: h, rgba }: Edges, at: Point, horizon: number): boolean {
-  const mean = (cx: number, cy: number) => {
-      const sum = [0, 0, 0]
-      let n = 0
-      for (let y = max(0, cy - 4); y <= min(h - 1, cy + 4); y++)
-        for (let x = max(0, cx - 4); x <= min(w - 1, cx + 4); x++) {
-          n++
-          for (let c = 0; c < 3; c++) sum[c]! += rgba[(y * w + x) * 4 + c]!
-        }
-      return sum.map((v) => v / max(1, n))
-    },
-    cx = round((at.x / 1000) * w),
-    cy = round((at.y / 1000) * h),
-    up = round((horizon / 500) * h) - cy
+function reflects(e: Edges, at: Point, horizon: number): boolean {
+  const cx = round((at.x / 1000) * e.width),
+    cy = round((at.y / 1000) * e.height),
+    up = round((horizon / 500) * e.height) - cy
   if (up < 4) return false
-  const here = mean(cx, cy),
-    there = mean(cx, up)
+  const here = tone(e, cx, cy, 4),
+    there = tone(e, cx, up, 4)
   // Bê tông xám dưới trời xám cũng giống nhau, nên chỉ tính khi cả hai cùng ngả xanh da trời
   const blue = (c: number[]) => c[2]! - c[0]! > 12,
     sum = (c: number[]) => c[0]! + c[1]! + c[2]!,
@@ -180,20 +198,26 @@ export function findOpening(e: Edges, at: Point, horizon: number): Opening | nul
       const span = r.x - l.x,
         from = round(l.x + span * 0.35),
         to = round(l.x + span * 0.65),
-        straight = min(l.top, r.top)
-      let top = straight,
-        power = 0
-      // Vòm cong: đỉnh nằm cao hơn chỗ hai trụ hết thẳng, nhiều nhất nửa bề ngang
-      for (let y = max(2, round(straight - span * 0.52)); y <= straight + h * 0.03; y++) {
-        let sum = 0
-        for (let x = from; x <= to; x++) sum += min(gy[y * w + x]!, 90)
-        // Trên cửa thường còn mái hiên, đường gờ: cạnh nào gần đầu trụ hơn thì được tính nặng hơn
-        const here = (sum / (to - from + 1)) * (1 - (0.55 * abs(straight - y)) / span)
-        if (here > power) {
-          power = here
-          top = y
-        }
-      }
+        crest = (straight: number) => {
+          let top = straight,
+            power = 0
+          // Vòm cong: đỉnh nằm cao hơn chỗ hai trụ hết thẳng, nhiều nhất nửa bề ngang
+          for (let y = max(2, round(straight - span * 0.52)); y <= straight + h * 0.03; y++) {
+            let sum = 0
+            for (let x = from; x <= to; x++) sum += min(gy[y * w + x]!, 90)
+            // Trên cửa thường còn mái hiên, đường gờ: cạnh nào gần đầu trụ hơn thì được tính nặng hơn
+            const here = (sum / (to - from + 1)) * (1 - (0.55 * abs(straight - y)) / span)
+            if (here > power) {
+              power = here
+              top = y
+            }
+          }
+          return { top, power }
+        },
+        // Dây treo đèn, ống nước hay nối dài một bên mép cửa lên tới mái: tin bên ngắn hơn, trừ khi trên đầu nó trống trơn
+        low = crest(max(l.top, r.top)),
+        high = crest(min(l.top, r.top)),
+        { top, power } = high.power > low.power * 1.5 ? high : low
       // Vòm thì có cạnh nằm dọc theo nửa vòng tròn. Cửa đầu vuông thì chỗ đó trống
       let curve = 0
       const mid = (l.x + r.x) / 2,
@@ -216,9 +240,18 @@ export function findOpening(e: Edges, at: Point, horizon: number): Opening | nul
     area = box((top / h) * 1000 - margin * 0.75, (l.x / w) * 1000 - margin, base * 1000 + 4, (r.x / w) * 1000 + margin),
     near = base - horizon / 1000,
     wide = (((r.x - l.x) / h) * EYE) / near
+  // Cửa vuông thì góc trên cùng màu với phần trong lòng, vòm thì góc trên cùng màu với tường bên ngoài. Vân gỗ trên cánh cửa cũng thành cạnh nằm dọc vòng cung, nên chỉ nhìn cạnh thì nhầm
+  const span = r.x - l.x,
+    corner = (x: number, inward: 1 | -1) => {
+      const at = (dx: number, dy: number) => tone(e, round(x + inward * span * dx), round(top + span * dy), max(1, round(span * 0.04))),
+        here = at(0.09, 0.09),
+        wall = apart(here, at(-0.1, 0.09))
+      return wall / max(1, wall + apart(here, at(0.09, 0.5)))
+    },
+    square = corner(l.x, 1) + corner(r.x, -1) > 1
   // Chắc là cổng hay cửa: có thanh ngang nối hai đầu trụ, chỗ chạm nằm trong lòng nó, và chân ở gần. Cửa sổ thì chân lơ lửng, trông như một cái cổng ở xa.
   // Hai bức tường hai bên phố cũng thành một cặp cạnh, nhưng rộng hơn cổng và phía trên là trời
-  return { area, door: wide < 1.2 || (curve < 0.93 * min(l.mean, r.mean) && wide < 2.6), sure: power > (wide < 3.2 ? 45 : 60) && near > 0.18 && at.y > area[0] && at.y < area[2] }
+  return { area, door: wide < 1.2 || (wide < 2.6 && (square || curve < 0.93 * min(l.mean, r.mean))), sure: power > (wide < 3.2 ? 45 : 60) && near > 0.18 && at.y > area[0] && at.y < area[2] }
 }
 
 /** Mép nước: hàng ngang rõ nhất nằm ngay trên chỗ chạm */
@@ -232,11 +265,18 @@ export function findBase(e: Edges, at: Point, horizon: number): number | null {
   return strongRow(e, at.x, first, round((horizon / 1000 + 0.42) * e.height), true)
 }
 
+export interface Landmark {
+  area: Box
+  /** Là tường chứ không phải vật ở xa. front: nhà ngay trước mặt. side: tường chạy dọc bên phố, mái dốc lên tới mép ảnh */
+  wall: 'front' | 'side' | null
+  /** Phần lá cây, 0..1 */
+  green: number
+}
 /**
  * Vật cao in lên nền trời: từ mép trên ảnh đi xuống, chỗ gặp cạnh rõ đầu tiên là nóc. Từ chỗ chạm lần sang hai bên, tới cột nào nóc thấp hơn chỗ chạm là hết vật.
  * null khi phía trên không có trời trống
  */
-export function findLandmark(e: Edges, at: Point, horizon: number): { area: Box; house: boolean; green: number } | null {
+export function findLandmark(e: Edges, at: Point, horizon: number): Landmark | null {
   const { width: w, height: h, rgba, gx, gy, leaf } = e,
     hz = round((horizon / 1000) * h),
     tx = clamp(round((at.x / 1000) * w), 2, w - 3),
@@ -262,24 +302,27 @@ export function findLandmark(e: Edges, at: Point, horizon: number): { area: Box;
     if (!leaf[i] && (cb >= cr - 12 || cr + cg + cb > 420)) sky++
   }
   if (sky < (peak - 1) * 0.7) return null
+  const trace = (level: number) => {
+      let left = start,
+        right = start,
+        top = start
+      while (left > 0 && roof[left - 1]! < level) if (roof[--left]! < roof[top]!) top = left
+      while (right < w - 1 && roof[right + 1]! < level) if (roof[++right]! < roof[top]!) top = right
+      return { left, right, top, level }
+    },
+    low = clamp(ty, peak + h * 0.05, hz),
+    whole = trace(low),
+    alone = () => roof[seen.top]! >= peak - h * 0.012
   // Lần ở ngang tầm chỗ chạm trước. Vướng thứ cao hơn nóc của vật này thì đã lần sang nhà bên cạnh: nâng lên gần nóc hơn rồi lần lại
-  const low = clamp(ty, peak + h * 0.05, hz)
-  let left = start,
-    right = start
-  for (let k = 0; k < 6; k++) {
-    const level = low + ((peak + h * 0.05 - low) * k) / 5
-    let top = peak
-    left = right = start
-    while (left > 0 && roof[left - 1]! < level) top = min(top, roof[--left]!)
-    while (right < w - 1 && roof[right + 1]! < level) top = min(top, roof[++right]!)
-    if (top >= peak - h * 0.012) break
-    if (k === 5) {
-      left = max(left, start - round(w * 0.08))
-      right = min(right, start + round(w * 0.08))
-    }
-  }
-  const spare = max(14, (80 - ((right - left) / w) * 1000) / 2),
-    line = roof.slice(left, right + 1).sort()
+  let seen = whole
+  for (let k = 1; k <= 5 && !alone(); k++) seen = trace(low + ((peak + h * 0.05 - low) * k) / 5)
+  // Lên sát nóc mà vẫn dính với thứ cao hơn thì chỗ chạm là thân của chính nó, như nhà thờ có mái vòm ở giữa: lấy trọn
+  if (!alone()) seen = whole
+  const { left, right, top, level } = seen,
+    crest = roof[top]!,
+    spare = max(14, (80 - ((right - left) / w) * 1000) / 2),
+    line = roof.slice(left, right + 1).sort(),
+    usual = line[line.length >> 1]! - crest // phần lớn mái thấp hơn nóc chừng này
   let green = 0,
     all = 0
   for (let x = left; x <= right; x++)
@@ -288,9 +331,8 @@ export function findLandmark(e: Edges, at: Point, horizon: number): { area: Box;
       green += leaf[y * w + x]!
     }
   return {
-    area: box((peak / h) * 1000 - 12, (left / w) * 1000 - spare, horizon + 10, (right / w) * 1000 + spare),
-    // Mái chạy gần ngang hết bề rộng ảnh: nhà ở ngay trước mặt, dùng làm tường
-    house: right - left > w * 0.9 && line[line.length >> 1]! - peak < h * 0.1,
+    area: box((crest / h) * 1000 - 12, (left / w) * 1000 - spare, horizon + 10, (right / w) * 1000 + spare),
+    wall: right - left > w * 0.9 && usual < h * 0.1 ? 'front' : (top < w * 0.05 || top > w * 0.95 || crest < h * 0.025) && usual > (level - crest) * 0.25 ? 'side' : null,
     green: green / max(1, all),
   }
 }
@@ -311,7 +353,8 @@ export function guessFromTap(photo: OverviewPhoto, spot: Spot, at: Point, edges:
   }
   // Đứng riêng trên nền trời thì là vật ở xa
   const tall = edges && findLandmark(edges, at, hz)
-  if (tall && !tall.house) {
+  if (tall?.wall === 'side' && !green) return 'buc_tuong'
+  if (tall && !tall.wall) {
     const [top, left, bottom, right] = tall.area,
       slim = (right - left) * photo.width < (bottom - top) * photo.height * 0.62
     return tall.green > 0.3 ? 'cai_cay' : slim ? 'ngon_thap' : 'toa_nha'
@@ -320,7 +363,7 @@ export function guessFromTap(photo: OverviewPhoto, spot: Spot, at: Point, edges:
   return 'buc_tuong'
 }
 /** Khoanh thì biết cả bề ngang, bề cao, chân vật nằm ở đâu */
-export function guessFromLoop(photo: OverviewPhoto, spot: Spot, [top, left, bottom, right]: Box): string {
+export function guessFromLoop(photo: OverviewPhoto, spot: Spot, [top, left, bottom, right]: Box, edges: Edges | null): string {
   const hz = photo.horizon * 1000,
     w = right - left,
     h = bottom - top,
@@ -329,7 +372,10 @@ export function guessFromLoop(photo: OverviewPhoto, spot: Spot, [top, left, bott
     if (edge && w < 520 && bottom > feet(spot) - 40) return 'khom_hoa'
     return w > h * 1.5 && h < 330 && top > hz + 60 ? 'vung_nuoc' : 'loi_di'
   }
-  if (bottom > hz + 70 && h > 300 && w > 180 && !(edge && w < 430)) return 'cong'
+  if (bottom > hz + 70 && h > 300 && w > 180 && !(edge && w < 430)) {
+    const opening = edges && findOpening(edges, { x: (left + right) / 2, y: (top + bottom) / 2 }, hz)
+    return opening?.sure && opening.door ? 'khung_cua' : 'cong'
+  }
   if (top < 40 || (edge && bottom > feet(spot))) return top < 40 ? 'canh_la' : 'khom_hoa'
   return 'toa_nha'
 }

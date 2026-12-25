@@ -17,12 +17,11 @@ const open = async (page: Page) => {
   await expect(page.getByRole('dialog', { name: 'Chọn vật tạo chiều sâu' })).toBeVisible()
   await still(page)
 }
-/** Điểm (x, y) phần nghìn của tấm ảnh đang nằm ở đâu trên màn hình. Ảnh 3:4 nằm giữa hình, thấy trọn bề ngang */
+/** Điểm (x, y) phần nghìn của tấm ảnh đang nằm ở đâu trên màn hình. Ảnh 3:4 nằm giữa hình, luôn thấy trọn bề ngang. Màn thấp thì mép trên, mép dưới bị cắt bớt */
 const onPhoto = async (page: Page, x: number, y: number): Promise<[number, number]> => {
   const b = (await page.locator('.board canvas').boundingBox())!,
-    wide = Math.min(b.width, b.height * 0.75),
-    high = wide / 0.75
-  return [b.x + (b.width - wide) / 2 + (x / 1000) * wide, b.y + (b.height - high) / 2 + (y / 1000) * high]
+    high = b.width / 0.75
+  return [b.x + (x / 1000) * b.width, b.y + (b.height - high) / 2 + (y / 1000) * high]
 }
 /** Màu trung bình của hình nhỏ "ảnh sẽ ra": đổi vật thì hình phải đổi theo */
 const small = (page: Page) =>
@@ -62,7 +61,7 @@ test('chạm cửa: app nhận ra khung cửa, dời người vào, lưu lại t
 test('đổi tên, khoanh, hoàn tác, về gốc, rồi Hủy thì không lưu gì', async ({ page }) => {
   const errors = watch(page)
   await open(page)
-  await page.mouse.click(...(await onPhoto(page, 400, 930)))
+  await page.mouse.click(...(await onPhoto(page, 400, 800))) // thấp hơn nữa thì ở màn Safari 390 × 664 trúng nút Cả cảnh
   await expect(button(page, 'Lối đi')).toHaveAttribute('aria-pressed', 'true')
   await button(page, 'Bậc thang').click()
   await expect(tell(page)).toContainText('Để bậc thang chạy tới chân người')
@@ -78,13 +77,13 @@ test('đổi tên, khoanh, hoàn tác, về gốc, rồi Hủy thì không lưu 
     await page.waitForTimeout(12)
   }
   await page.mouse.up()
-  await expect(button(page, 'Cổng')).toHaveAttribute('aria-pressed', 'true')
+  await expect(button(page, 'Khung cửa')).toHaveAttribute('aria-pressed', 'true')
   await still(page)
 
   await button(page, 'Hoàn tác').click()
   await expect(button(page, 'Bậc thang')).toHaveAttribute('aria-pressed', 'true')
   await button(page, 'Làm lại').click()
-  await expect(button(page, 'Cổng')).toHaveAttribute('aria-pressed', 'true')
+  await expect(button(page, 'Khung cửa')).toHaveAttribute('aria-pressed', 'true')
   await button(page, 'Bỏ hết chỉnh sửa, về như app gợi ý').click()
   await expect(tell(page)).toContainText('Chọn một vật trong ảnh')
   await button(page, 'Hoàn tác').click()
@@ -93,7 +92,7 @@ test('đổi tên, khoanh, hoàn tác, về gốc, rồi Hủy thì không lưu 
   await button(page, 'Chạm lần nữa để bỏ phần vừa chỉnh').click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await button(page, 'Cách chụp').click()
-  await expect(page.locator('.caption')).not.toContainText('cổng')
+  await expect(page.locator('.caption')).not.toContainText('khung cửa')
   expect(errors).toEqual([])
 })
 

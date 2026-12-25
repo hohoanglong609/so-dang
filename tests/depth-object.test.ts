@@ -1,6 +1,7 @@
 // Chạm hoặc khoanh một vật trên ảnh: app đoán đó là gì, vật nằm từ đâu tới đâu, người đứng đâu. Ảnh thử được tô bằng tay ngay trong file này.
 import { describe, expect, it } from 'vitest'
 import {
+  average,
   boxFromLoop,
   boxFromTap,
   edgesOf,
@@ -62,6 +63,29 @@ const all = () => true,
 const GATE: Box = [270, 270, 745, 730],
   street = draw([WALL, all], [FLOOR, (_, y) => y > 745], [SKY, arch(GATE)], [FLOOR, (x, y) => arch(GATE)(x, y) && y > 500])
 
+describe('thu nhỏ ảnh', () => {
+  /** Ảnh to gấp k lần, tô từng điểm bằng một hàm */
+  const big = (w: number, h: number, k: number, shade: (x: number, y: number) => number) => {
+    const d = new Uint8ClampedArray(w * k * h * k * 4)
+    for (let y = 0; y < h * k; y++)
+      for (let x = 0; x < w * k; x++) {
+        const v = shade(x, y)
+        d.set([v, v, v, 255], (y * w * k + x) * 4)
+      }
+    return d
+  }
+  it('mỗi điểm là trung bình của ô k x k', () => {
+    const d = average(big(3, 2, 4, (x, y) => (x < 4 ? 10 : x < 8 ? 100 : 200) + (y < 4 ? 0 : 20)), 3, 2, 4)
+    expect(d).toHaveLength(3 * 2 * 4)
+    expect(Array.from(d).filter((_, i) => i % 4 === 0)).toEqual([10, 100, 200, 30, 120, 220])
+    expect(Array.from(d).filter((_, i) => i % 4 === 3)).toEqual([255, 255, 255, 255, 255, 255])
+  })
+  it('vân nhỏ hơn một ô thì tan đi, không thành cạnh giả', () => {
+    const e = edgesOf(average(big(20, 20, 8, (x, y) => ((x >> 1) + (y >> 1)) % 2 ? 230 : 20), 20, 20, 8), 20, 20)
+    expect(Math.max(...e.gx, ...e.gy)).toBe(0)
+  })
+})
+
 describe('tìm cổng, cửa', () => {
   it('chạm chỗ nào trong lòng cổng cũng ra đúng cái cổng đó', () => {
     for (const at of [
@@ -80,6 +104,26 @@ describe('tìm cổng, cửa', () => {
     const o = findOpening(draw([WALL, all], [FLOOR, (_, y) => y > 740], [DARK, rect(door)]), { x: 640, y: 560 }, HZ)
     near(o!.area, door, 24)
     expect(o).toMatchObject({ sure: true, door: true })
+  })
+  it('cánh cửa gỗ chạm nhiều ô, nhiều vân: vẫn là cửa, không thành cổng vòm', () => {
+    const door: Box = [290, 520, 740, 780],
+      carved = (x: number, y: number) => rect(door)(x, y) && (Math.floor(x / 22) + Math.floor(y / 22)) % 2 === 0
+    const o = findOpening(draw([WALL, all], [FLOOR, (_, y) => y > 740], [DARK, rect(door)], [[150, 108, 74], carved]), { x: 650, y: 480 }, HZ)
+    near(o!.area, door, 26)
+    expect(o).toMatchObject({ sure: true, door: true })
+  })
+  it('dây treo đèn lồng nối dài mép cửa lên tới mái: khung vẫn dừng ở đầu cửa', () => {
+    const door: Box = [290, 520, 740, 760],
+      house = (...more: [Color, (x: number, y: number) => boolean][]) => draw([SKY, all], [WALL, (_, y) => y > 90], [FLOOR, (_, y) => y > 740], [DARK, rect(door)], ...more)
+    for (const string of [rect([90, 512, 300, 524]), rect([90, 756, 300, 768])]) {
+      const o = findOpening(house([DARK, string]), { x: 640, y: 480 }, HZ)
+      near(o!.area, door, 26)
+      expect(o).toMatchObject({ sure: true, door: true })
+    }
+  })
+  it('một bên trụ bị cây che một khúc: vẫn lấy tới thanh ngang phía trên', () => {
+    const o = findOpening(draw([WALL, all], [FLOOR, (_, y) => y > 745], [SKY, rect(GATE)], [WALL, rect([400, 260, 440, 330])]), { x: 500, y: 450 }, HZ)
+    near(o!.area, GATE, 38)
   })
   it('chạm ngoài cổng thì không lấy cái cổng đó', () => {
     expect(findOpening(street, { x: 120, y: 450 }, HZ)).toBeNull()
@@ -109,8 +153,28 @@ describe('tìm vật cao in lên nền trời', () => {
   })
   it('nhà ngay trước mặt, mái chạy hết bề rộng ảnh', () => {
     const e = draw([SKY, (_, y) => y < 120], [WALL, (_, y) => y >= 120], [FLOOR, (_, y) => y > 740])
-    expect(findLandmark(e, { x: 400, y: 300 }, HZ)).toMatchObject({ house: true })
-    expect(findLandmark(alley, { x: 500, y: 420 }, HZ)).toMatchObject({ house: false })
+    expect(findLandmark(e, { x: 400, y: 300 }, HZ)).toMatchObject({ wall: 'front' })
+    expect(findLandmark(alley, { x: 500, y: 420 }, HZ)).toMatchObject({ wall: null })
+  })
+  it('tường nhà chạy dọc bên phố, mái cao dần ra mép ảnh: là tường, không cắt ra một khúc làm tháp', () => {
+    for (const x of [60, 120, 200, 850, 930])
+      for (const y of [330, 400, 460]) {
+        expect(findLandmark(alley, { x, y }, HZ), `${x},${y}`).toMatchObject({ wall: 'side' })
+        expect(guessFromTap(photo, spot(), { x, y }, alley), `${x},${y}`).toBe('buc_tuong')
+      }
+  })
+  it('chạm thân nhà thờ có mái vòm cao hơn ở giữa: lấy trọn cả nhà thờ', () => {
+    const church = draw([SKY, all], [WALL, rect([300, 200, 560, 800])], [WALL, (x, y) => y > 120 + Math.abs(x - 500) * 1.05 && y < 320], [FLOOR, (_, y) => y > 560])
+    for (const at of [
+      { x: 260, y: 420 },
+      { x: 700, y: 380 },
+      { x: 500, y: 450 },
+    ]) {
+      const o = findLandmark(church, at, HZ)!
+      near(o.area, [120, 200, 510, 800], 26)
+      expect(o.wall).toBeNull()
+      expect(guessFromTap(photo, spot(), at, church)).toBe('toa_nha')
+    }
   })
   it('không thấy trời thì thôi', () => {
     expect(findLandmark(draw([WALL, all], [DARK, rect([0, 300, 500, 500])], [FLOOR, (_, y) => y > 740]), { x: 400, y: 300 }, HZ)).toBeNull()
@@ -194,7 +258,15 @@ describe('khoanh quanh vật', () => {
     ['góc dưới', [700, 0, 1000, 300], 'khom_hoa'],
     ['góc trên', [0, 600, 260, 1000], 'canh_la'],
   ])('%s', (_, box, want) => {
-    expect(guessFromLoop(photo, spot(), box)).toBe(want)
+    expect(guessFromLoop(photo, spot(), box, null)).toBe(want)
+  })
+  it('khoanh quanh cửa thì là khung cửa, quanh cổng vòm thì là cổng, khoanh rộng ra ngoài cũng vậy', () => {
+    const door: Box = [380, 520, 740, 760],
+      e = draw([WALL, all], [FLOOR, (_, y) => y > 740], [DARK, rect(door)])
+    expect(guessFromLoop(photo, spot(), door, e)).toBe('khung_cua')
+    expect(guessFromLoop(photo, spot(), [330, 460, 790, 820], e)).toBe('khung_cua')
+    expect(guessFromLoop(photo, spot(), GATE, street)).toBe('cong')
+    expect(guessFromLoop(photo, spot(), [230, 220, 780, 790], street)).toBe('cong')
   })
 })
 
