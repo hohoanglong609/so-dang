@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import {
   buildFigure,
   changePose,
+  defaultSpots,
   drawPoseThumb,
   isBuilt,
   mirrorSpot,
@@ -16,7 +17,9 @@ import {
   type Prop,
   type Spot,
 } from '../ve'
+import { floorHorizon, tiltText } from '../core/tilt'
 import { decode, readPhoto, release, type Decoded } from '../data/images'
+import { readGravity } from '../data/read-tilt'
 import { depthScene, sampleScene, type SampleScene, type SampleShot } from '../data/sample-scene'
 import { EditDepth } from '../ui/edit/EditDepth'
 import { EditPose } from '../ui/edit/EditPose'
@@ -32,9 +35,7 @@ async function load(src: string, number: number, { focal35, horizon }: SampleSce
   return { id: src, image, width: image.naturalWidth, height: image.naturalHeight, focal35, horizon, number }
 }
 /** Người đứng giữa tấm ảnh vừa chọn, chờ được kéo đi */
-const alone: SampleShot[] = [
-  { photo: 0, spot: { poseId: 'dung-tay-dut-tui', x: 0.5, y: 0.8, scale: 0.2, mirrored: false, side: null, light: 'trai', stand: null, camera: null, why: null, clean: [] } },
-]
+const alone = (photo: OverviewPhoto): SampleShot[] => [{ photo: 0, spot: { ...defaultSpots(1, photo)[0]!, light: 'trai' } }]
 type View = 'spot' | 'pose' | 'shoot'
 const NEEDS: Partial<Record<Prop, string>> = { ghe: 'ghế', tuong: 'bức tường', cau_thang: 'bậc thềm', cua_so: 'cửa sổ', lan_can: 'lan can' }
 const VIEWS: [View, string][] = [
@@ -48,6 +49,7 @@ export function TryScreen() {
   const [source, setSource] = useState<Source>('pho'),
     [photos, setPhotos] = useState<{ of: Source; list: OverviewPhoto[] } | null>(null),
     [failed, setFailed] = useState<string | null>(null),
+    [tilt, setTilt] = useState(''),
     picker = useRef<HTMLInputElement>(null),
     count = useRef(0)
   useEffect(() => {
@@ -69,17 +71,20 @@ export function TryScreen() {
     if (!file) return
     setFailed(null)
     try {
-      const p = await readPhoto(file),
+      const g = await readGravity(file),
+        p = await readPhoto(file),
         image = await decode(p.blob)
-      setPhotos({ of: 'may', list: [{ id: `may-${++count.current}`, image, width: p.width, height: p.height, focal35: p.focal35, horizon: 0.5, number: null }] })
+      setPhotos({ of: 'may', list: [{ id: `may-${++count.current}`, image, width: p.width, height: p.height, focal35: p.focal35, horizon: floorHorizon(g, p), number: null }] })
+      setTilt(tiltText(g, p))
       setSource('may')
     } catch (e) {
       setFailed(e instanceof Error ? e.message : 'Không mở được ảnh này')
     }
   }
+  const solo = useMemo(() => (photos?.of === 'may' ? alone(photos.list[0]!) : []), [photos])
   if (photos?.of !== source) return <main className="screen full" />
   return (
-    <TryScene key={source === 'may' ? photos.list[0]!.id : source} photos={photos.list} shots={source === 'pho' ? sampleScene.shots : source === 'den' ? depthScene.shots : alone}>
+    <TryScene key={source === 'may' ? photos.list[0]!.id : source} photos={photos.list} shots={source === 'pho' ? sampleScene.shots : source === 'den' ? depthScene.shots : solo}>
       <div className="chips" style={{ marginTop: 14 }} role="group" aria-label="Cảnh để thử">
         <button aria-pressed={source === 'pho'} onClick={() => setSource('pho')}>
           Phố tường vàng
@@ -92,7 +97,7 @@ export function TryScreen() {
         </button>
       </div>
       <p className="small" style={{ marginTop: 6 }}>
-        {failed ?? 'Ảnh của tôi: chọn một tấm chụp cầm máy thẳng, không có người. Ảnh chỉ nằm trên máy này, rời trang là hết.'}
+        {failed ?? (source === 'may' ? tilt : 'Ảnh của tôi: chọn một tấm chụp cầm máy thẳng, không có người. Ảnh chỉ nằm trên máy này, rời trang là hết.')}
       </p>
       <input
         ref={picker}
