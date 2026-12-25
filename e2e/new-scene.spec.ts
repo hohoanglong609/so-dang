@@ -1,7 +1,7 @@
 // Vào cảnh: từ trang Cảnh, chọn ảnh, bấm một nút, nhận gợi ý. AI trả lời, bận, hỏng, mất mạng, về muộn thì luồng vẫn không cụt.
 // Google ở đây luôn là giả, không bài nào gọi ra ngoài.
 import { expect, type Page, type Route } from '@playwright/test'
-import { badKey, done, google, json, KEY, PHOTOS, quota, says } from './fake-google'
+import { ANSWER, badKey, done, google, json, KEY, PHOTOS, quota, says } from './fake-google'
 import { atStep, button, cards, dialog, middle, onStage, stage, steps, still, test } from './scene-page'
 import { MODELS } from '../src/ai/models'
 
@@ -86,6 +86,23 @@ const tapAtOnce = (page: Page, taps: Tap[], busy = false) =>
     },
     { taps, busy },
   )
+/** Chạm đúp đúng một điểm: mỗi cú rơi vào thứ đang nằm ở đó lúc ấy. Trả về chữ của thứ nhận cú cuối, và app có bỏ qua cú đó không */
+const tapTwice = async (page: Page, name: string, order: readonly string[] = ['pointerdown', 'pointerup', 'click', 'pointerdown', 'pointerup', 'click']) => {
+  const [x, y] = await middle(button(page, name))
+  return page.evaluate(
+    async ({ order, x, y }) => {
+      let end = { under: '', ignored: false }
+      for (const kind of order) {
+        const target = document.elementFromPoint(x, y)!,
+          finger = { bubbles: true, cancelable: true, isPrimary: true, pointerId: 1, detail: 1, clientX: x, clientY: y }
+        end = { under: target.textContent!, ignored: !target.dispatchEvent(kind === 'click' ? new MouseEvent(kind, finger) : new PointerEvent(kind, finger)) }
+        await new Promise((next) => setTimeout(next))
+      }
+      return end
+    },
+    { order, x, y },
+  )
+}
 const home = async (page: Page) => {
   await button(page, 'Về trang Cảnh').click()
   await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
@@ -139,6 +156,32 @@ test('từ trang Cảnh tới bài Cách chụp của cả 5 chỗ', async ({ pa
   await button(page, 'Gợi ý cho tôi').click()
   await expect.poll(() => calls.length).toBe(2)
   await expect(page.getByText(QUESTION)).toHaveCount(0)
+})
+
+test('AI nhắc về ảnh: dải chữ trên cùng màn Chọn chỗ, bấm Đã hiểu là hết hẳn. Câu tả cảnh không hiện ở đâu', async ({ page }) => {
+  const answer = JSON.parse(ANSWER),
+    { summary } = answer.scene,
+    told = (answer.scene.warning = 'Ảnh hơi tối, chụp lại lúc sáng hơn thì đặt người chuẩn hơn')
+  await settle(page)
+  await google(page, (r) => says(r, JSON.stringify(answer)))
+  await newScene(page)
+  await expect(news(page).locator('p')).toHaveText(told)
+  await expect(news(page).getByRole('button')).toHaveText(['Đã hiểu'])
+  await expect(page.locator('main')).not.toContainText(summary)
+  for (const view of ['Tạo dáng', 'Cách chụp']) {
+    await button(page, view).click()
+    await expect(steps(page).first()).toBeVisible()
+    await expect(page.locator('main')).not.toContainText(told)
+    await expect(page.locator('main')).not.toContainText(summary)
+  }
+  await button(page, 'Chọn chỗ').click()
+  // Dải chữ mất thì tấm ảnh dồn lên: cú thứ hai của chạm đúp không được rơi vào người trên ảnh
+  expect((await tapTwice(page, 'Đã hiểu')).ignored).toBe(true)
+  await expect(news(page)).toHaveCount(0)
+  await expect.poll(async () => (await inStore(page)).warning).toBe('')
+  await page.reload()
+  await drawn(page, 5)
+  await expect(news(page)).toHaveCount(0)
 })
 
 test.describe('AI không trả lời được', () => {
@@ -278,21 +321,7 @@ test.describe('AI không trả lời được', () => {
       await drawn(page, 3)
       give()
       await expect(news(page)).toContainText(OFFER)
-      const under = await page.evaluate(
-        async ({ order, x, y }) => {
-          let under = ''
-          for (const kind of order) {
-            const target = document.elementFromPoint(x, y)!,
-              finger = { bubbles: true, cancelable: true, isPrimary: true, pointerId: 1, detail: 1, clientX: x, clientY: y }
-            under = target.textContent!
-            target.dispatchEvent(kind === 'click' ? new MouseEvent(kind, finger) : new PointerEvent(kind, finger))
-            await new Promise((next) => setTimeout(next))
-          }
-          return under
-        },
-        await middle(button(page, 'Không')).then(([x, y]) => ({ order, x, y })),
-      )
-      expect(under).toBe('Xem gợi ý AI')
+      expect(await tapTwice(page, 'Không', order)).toEqual({ under: 'Xem gợi ý AI', ignored: true })
       await expect.poll(async () => (await inStore(page)).offerHidden).toBe(true)
       await expect(button(page, 'Xem gợi ý AI')).toBeVisible()
       await drawn(page, 3)

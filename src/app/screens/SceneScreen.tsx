@@ -15,6 +15,7 @@ import type { PoseState, Scene, SceneShot } from '../../data/types'
 import { Compare, useComparing } from '../../ui/Compare'
 import { EditPose } from '../../ui/edit/EditPose'
 import { EditShot } from '../../ui/edit/EditShot'
+import { screenChanged } from '../../ui/edit/second-tap'
 import { SpotBoard } from '../../ui/edit/SpotBoard'
 import { useEditing } from '../../ui/edit/use-editing'
 import { fontsSoon } from '../../ui/late-fonts'
@@ -264,12 +265,13 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
       }),
     )
   }
+  /** Ghi lại một câu người dùng vừa trả lời, không đụng tới chỗ nào */
+  const mark = (what: string, patch: ScenePatch) => {
+    onChange((now) => now && withPatch(now, patch))
+    store(what, () => setShots(scene.id, patch))
+  }
   const answerOffer = (take: boolean) => {
-    if (!take) {
-      const no = { offerHidden: true }
-      onChange((now) => now && withPatch(now, no))
-      return store('không xem', () => setShots(scene.id, no))
-    }
+    if (!take) return mark('không xem', { offerHidden: true })
     const patch = takeOffer(scene)
     if (!patch) return
     swap(patch)
@@ -307,6 +309,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
           onSave={save}
           onProp={(prop) => swap(fromLibrary(scene, states.current, prop))}
           onOffer={answerOffer}
+          onHeard={() => mark('đã hiểu', { warning: '' })}
           onDelete={async () => {
             try {
               await deleteScene(scene.id)
@@ -381,9 +384,11 @@ interface SpotViewProps {
   onProp: (prop: Prop) => void
   /** Cảnh không có AI: xem hay không xem gợi ý AI vừa trả về */
   onOffer: (take: boolean) => void
+  /** Đã đọc lời AI nhắc về ảnh */
+  onHeard: () => void
   onDelete: () => void
 }
-function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose, onChangingPose, load, onSelect, onLeave, onOpen, onMove, onSave, onProp, onOffer, onDelete }: SpotViewProps) {
+function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose, onChangingPose, load, onSelect, onLeave, onOpen, onMove, onSave, onProp, onOffer, onHeard, onDelete }: SpotViewProps) {
   const { shots } = scene,
     noAi = scene.source === 'quy_tac',
     shot = shots[index]!,
@@ -404,6 +409,15 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
   return (
     <>
       {noAi && <AiNews scene={scene} onOffer={onOffer} />}
+      {!noAi && scene.warning && (
+        <div className="news">
+          <p role="status">{scene.warning}</p>
+          {/* Dải này mất thì tấm ảnh dồn lên dưới ngón tay: chạm đúp thì cú sau bỏ qua */}
+          <button className="link" onClick={() => (screenChanged(), onHeard())}>
+            Đã hiểu
+          </button>
+        </div>
+      )}
       <Stage onLeave={onLeave}>
         {photo ? (
           <SpotBoard
