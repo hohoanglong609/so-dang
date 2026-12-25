@@ -190,6 +190,29 @@ test('đứt rồi mới chạm thẻ của tấm phải mở lại: vẫn thấ
   await ready(page, 1)
 })
 
+test('đứt đúng lúc đang mở một tấm: tấm đó vẫn hiện ra', async ({ page }) => {
+  await page.goto('/#/canh/moi')
+  await page.getByLabel('Ảnh của chỗ đó').setInputFiles([...PHOTOS, ...PHOTOS.slice(0, 2)])
+  await button(page, 'Gợi ý cho tôi').click()
+  // Vẽ xong năm thẻ thì tấm 2 đã bị đóng, chạm vào là phải mở lại
+  await expect(page.locator('.results canvas[data-ready="1"]')).toHaveCount(5, { timeout: 30_000 })
+  // Trình duyệt vừa nhận tấm ảnh thì kho chết, kéo theo nội dung của chính tấm đang mở
+  await page.evaluate(() => {
+    const { store } = window as unknown as { store: Store },
+      decode = createImageBitmap
+    window.createImageBitmap = async (...asked: any[]) => {
+      window.createImageBitmap = decode
+      for (const c of store.opened) store.dead.add(c)
+      store.cuts++
+      return decode(...(asked as [Blob]))
+    }
+  })
+  await cards(page).nth(1).click()
+  await expect(cards(page).nth(1)).toHaveAttribute('aria-pressed', 'true')
+  await ready(page, 1)
+  await expect(page.getByText(RED)).toHaveCount(0)
+})
+
 test('đứt hai lần liền, lần nào cũng đang làm dở: cả hai việc vào máy', async ({ page }) => {
   await open(page)
   const { mirrored } = await stored(page)
@@ -247,11 +270,29 @@ test('đứt rồi mới bấm Tôi chụp xong rồi ở một dáng mở từ 
   await page.locator('.picked a').first().click()
   await button(page, 'Cách chụp').click()
   await atStep(page, 'shoot-0')
+  // Kho thật mở lại phải mất một lúc, màn Chọn nhanh hiện ra và hỏi kho ngay trong lúc đó
+  await page.evaluate(() => {
+    const { open } = IDBFactory.prototype
+    IDBFactory.prototype.open = function (...asked) {
+      const request = open.apply(this, asked)
+      Object.defineProperty(request, 'onsuccess', { set: (done) => request.addEventListener('success', (e) => setTimeout(() => done.call(request, e), 500)) })
+      return request
+    }
+  })
+  // Đọc phải bản chưa có lần ghi này thì dấu tích hiện ra rồi mất
+  await page.evaluate(() =>
+    new MutationObserver((all) => {
+      const gone = all.flatMap((m) => [...m.removedNodes]).filter((n) => n instanceof Element && n.matches('[aria-label="Đã chụp"]'))
+      if (gone.length) document.body.dataset.tickLost = '1'
+    }).observe(document.body, { childList: true, subtree: true }),
+  )
   await cut(page)
   await button(page, 'Tôi chụp xong rồi').click()
   const tick = page.getByRole('img', { name: 'Đã chụp' })
   await expect(tick).toHaveCount(1)
   await expect.poll(async () => (await rows(page, 'poseStates')).length).toBe(1)
+  await expect(tick).toHaveCount(1)
+  await expect(page.locator('body')).not.toHaveAttribute('data-tick-lost')
   await expect(page.getByText(RED)).toHaveCount(0)
   await page.reload()
   await expect(tick).toHaveCount(1)

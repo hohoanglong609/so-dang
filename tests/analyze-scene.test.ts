@@ -138,14 +138,16 @@ describe('AI trả lời được', () => {
 
 it('ghi xong rồi kho mới đứt, chưa kịp báo: chạy lại không đẻ ra câu "Có gợi ý từ AI" thừa', async () => {
   const { id } = await newScene(),
-    write = db.transaction.bind(db) as (...a: unknown[]) => Promise<unknown>
+    start = db.transaction.bind(db) as (...a: unknown[]) => Promise<unknown>
+  let writes = 0
   ask.mockResolvedValue(answer())
-  const writing = vi.spyOn(db, 'transaction').mockImplementationOnce((async (...a: unknown[]) => {
-    await write(...a)
-    throw new DOMException('Connection to Indexed Database server lost. Refresh the page to try again', 'UnknownError')
+  vi.spyOn(db, 'transaction').mockImplementation((async (...a: unknown[]) => {
+    const done = await start(...a)
+    if (a[0] === 'rw' && ++writes === 1) throw new DOMException('Connection to Indexed Database server lost. Refresh the page to try again', 'UnknownError')
+    return done
   }) as never)
   expect(await run(id)).toEqual({ source: 'ai' })
-  expect(writing).toHaveBeenCalledTimes(2)
+  expect(writes).toBe(2)
   const { source, shots, offer } = await read(id)
   expect([source, shots.length, offer ?? null]).toEqual(['ai', 5, null])
 })

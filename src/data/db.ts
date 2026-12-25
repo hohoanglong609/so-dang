@@ -71,9 +71,10 @@ export async function createScene(input: NewScene): Promise<Scene> {
   )
   return scene
 }
+// Đọc cũng mở phiên như lúc ghi. Đọc trần thì Dexie cho đi trước phiên ghi vừa gọi một nhịp, ra bản chưa có lần ghi đó
 export const getScene = (id: string): Promise<Scene | undefined> =>
   withRevive(async () => {
-    const s = await liveScene(id)
+    const s = await db.transaction('r', db.scenes, () => liveScene(id))
     return s && toScene(s)
   })
 const liveScene = async (id: string): Promise<RawScene | undefined> => {
@@ -237,7 +238,8 @@ const editState = (poseId: string, change: Partial<PoseState>): Promise<void> =>
 export const setFavorite = (poseId: string, on: boolean): Promise<void> => withRevive(() => editState(poseId, { favorite: on }))
 /** Chụp xong một dáng không thuộc cảnh nào: mở từ thư viện, từ Chọn nhanh */
 export const markPoseShot = (poseId: string): Promise<void> => withRevive(() => editState(poseId, { shotAt: now() }))
-export const poseStates = (): Promise<PoseState[]> => withRevive(() => db.poseStates.toArray())
+/** Mở phiên như getScene: bấm "Tôi chụp xong rồi" là màn trước đọc lại ngay, phải thấy lần vừa ghi */
+export const poseStates = (): Promise<PoseState[]> => withRevive(() => db.transaction('r', db.poseStates, () => db.poseStates.toArray()))
 
 /* ---------- Ảnh mẫu của dáng và ảnh vừa chụp ---------- */
 export async function saveImage(image: StoredImage): Promise<void> {

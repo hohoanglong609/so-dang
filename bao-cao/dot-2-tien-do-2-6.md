@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 22 giờ 09 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 22 giờ 31 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -32,7 +32,7 @@ Không có.
 
 ## Bước tiếp theo
 
-Tắt thật kho của WebKit trên bản cuối (`that-2.cjs`, `that-3.cjs`). Ảnh màn vào `man/`, `ghep/` (đã chụp thử và nhìn, đúng). Báo cáo, `TASKS.md`. Sau lần sửa mã cuối: `npm run check`, trọn bộ Chrome, trọn bộ WebKit.
+Tắt thật kho của WebKit thêm một lượt đủ 21 ca trên bản đã sửa. Làm hỏng thử lại cả danh sách (109 chỗ). Ảnh màn vào `man/`, `ghep/` (đã chụp thử và nhìn, đúng). Báo cáo, `TASKS.md`. Sau lần sửa mã cuối: `npm run check`, trọn bộ Chrome, trọn bộ WebKit.
 
 ## Số đo để ghi vào báo cáo
 
@@ -74,6 +74,7 @@ Nâng từ bản cũ lên bản mới ở cùng địa chỉ, kho có hai cảnh
 - `tests/data.test.ts` "xóa mềm: không thấy nữa nhưng dữ liệu còn" thành "cảnh đã xóa thì không thấy, không sửa được nữa", và bỏ khúc xóa ở bài "sửa cảnh thì ghi lại nguyên byte cũ": phiếu bảo xóa hẳn ảnh. Hai bài so byte bằng `toEqual` nay so bằng `toStrictEqual`, vì `toEqual` coi hai `ArrayBuffer` khác nội dung là bằng nhau.
 - `tests/analyze-scene.test.ts` "không xem thì bỏ" thành "không xem thì cất đi chứ không vứt", và `e2e/new-scene.spec.ts` "mất mạng giữa chừng rồi có lại" đổi khúc bấm "Không": phiếu bảo giữ câu trả lời của AI và đổi dòng chữ.
 - `e2e/new-scene.spec.ts` "năm ảnh 12 triệu điểm ảnh…" đợi đúng 3 thẻ. Cảnh đó có bốn tấm, nên nay có thêm thẻ "Thêm chỗ" của tấm thứ tư. Các lượt trước bài vẫn xanh vì may: số thẻ đi qua 3 rồi mới tới 4. Nay bài đợi 4.
+- `tests/analyze-scene.test.ts` "ghi xong rồi kho mới đứt, chưa kịp báo" làm hỏng phiên đầu tiên. Nay phiên đầu là phiên đọc, nên bài nhắm đúng phiên ghi đầu tiên.
 
 ## Lỗi tự tìm ra lúc soát
 
@@ -85,6 +86,11 @@ Trọn bộ trên WebKit lượt đầu: 278 xanh, 4 đỏ, cả bốn là bài 
 - "máy đầy: câu đỏ hiện…": chọn thẻ của tấm khác rồi chạm ngay lúc khung ảnh đang được thay. Cho ảnh mở chậm 0,3 giây thì bài cũ đỏ 4 trên 4, bài mới xanh 4 trên 4.
 
 Làm hỏng thử 104 chỗ trong bản chép riêng: lượt đầu 96 chỗ đỏ, 8 chỗ không bài nào thấy. Đã thêm bài hoặc sửa bài cho cả tám, làm hỏng lại thì đỏ hết. Bỏ lần lượt 15 chỗ bọc `withRevive` trong `src/data/db.ts`: chỗ nào cũng có bài đỏ. Tám chỗ đó: còn lượt ghi mà vẫn tải lại trang; lượt đã bỏ về sau vẫn được tính; việc mới không đợi lượt mở lại; ảnh gửi AI đọc từ Blob cũ; rời Cảnh mới thì thôi đọc ảnh; chỉ có ghi chú vẫn mời tải bản mới; chỉ đổi số người thì không mời; thẻ của tấm ngang vẽ khung dọc.
+
+Tắt thật kho của WebKit trên bản cuối, 21 ca: dữ liệu không mất ca nào, nhưng màn hình nói sai ở hai chỗ. Đã sửa cả hai, có bài thử, tắt thật lại ba lượt đều đúng:
+
+- Kho đứt rồi bấm "Tôi chụp xong rồi" ở một dáng mở từ Chọn nhanh: dấu tích vào máy mà màn Chọn nhanh không hiện, tải lại mới thấy. Dexie mở phiên đọc sớm hơn phiên ghi một nhịp, nên lần đọc ngay sau lần ghi lấy phải bản cũ. Đọc cảnh cũng vậy: đọc phải bản cũ thì lần kéo sau ghi đè chỗ cũ lên chỗ mới. Nay đọc cảnh và đọc dáng đã chụp cũng mở phiên như lúc ghi.
+- Kho đứt đúng lúc trình duyệt đang mở một tấm ảnh: màn báo "Không mở được tấm ảnh này" dù ảnh còn nguyên. Nay app dựng lại tấm đó rồi mở thêm một lần.
 
 ## Kết quả lệnh gần nhất
 

@@ -182,6 +182,20 @@ describe('mọi hàm của kho sống qua một lần đứt', () => {
     await deleteScene(id)
     expect(await getScene(id)).toBeUndefined()
   })
+  it.each([
+    ['kho đang mở', () => {}],
+    ['kho đứt', () => cut()],
+    // Safari báo trước là đã cắt thì Dexie tự đóng, việc sau tự mở lại, không việc nào hỏng cả
+    ['Dexie đã tự đóng kho', () => db.close({ disableAutoOpen: false })],
+  ])('ghi rồi đọc liền, %s: đọc ra đúng thứ vừa ghi', async (_, stop) => {
+    const id = await withShots(shot('a'))
+    stop()
+    const [, scene] = await Promise.all([updateShot(id, 'a', { x: 0.7 }), getScene(id)])
+    expect(scene!.shots[0]!.x).toBe(0.7)
+    stop()
+    const [, states] = await Promise.all([markPoseShot('ngoi'), poseStates()])
+    expect(states.map((s) => s.poseId)).toEqual(['ngoi'])
+  })
   it('cảnh mẫu: đứt trước khi tải ảnh, đứt trong lúc tải, chỉ tải một lượt', async () => {
     const { readFile } = await import('node:fs/promises'),
       get = vi.fn(async (url: string) => {

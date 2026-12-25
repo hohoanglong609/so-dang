@@ -67,12 +67,11 @@ async function redraw(blob: Blob, longSide: number, quality: number) {
 
 /** Mở ảnh, đã xoay đúng chiều theo EXIF. Dùng xong thì gọi release */
 export async function decode(blob: Blob): Promise<Decoded> {
-  const readable = fresh(blob)
   try {
-    return await createImageBitmap(readable, { imageOrientation: 'from-image' })
+    return await createImageBitmap(fresh(blob), { imageOrientation: 'from-image' })
   } catch {
-    // Có ảnh, có máy chỉ mở được bằng thẻ <img>
-    const url = URL.createObjectURL(readable)
+    // Có ảnh, có máy chỉ mở được bằng thẻ <img>. Dựng lại lần nữa: kho đứt đúng lúc đang mở thì bản vừa đưa cũng hỏng theo
+    const url = URL.createObjectURL(fresh(blob))
     try {
       const image = new Image()
       image.src = url
