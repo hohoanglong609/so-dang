@@ -13,12 +13,14 @@ const isLost = (e: unknown): boolean => {
   return name === 'DatabaseClosedError' || name === 'InvalidStateError' || LOST.test(message ?? '')
 }
 /** Đếm từng nhịp ngắn, không hẹn một lần: máy đang bận vẽ, hay iPhone dừng trang giữa chừng, thì không tính oan cho kho */
-const within = <T>(ms: number, work: PromiseLike<T>): Promise<T> =>
-  new Promise<T>((ok, no) => {
+const within = <T>(ms: number, work: PromiseLike<T>): Promise<T> => {
+  let beat: ReturnType<typeof setInterval>
+  return new Promise<T>((ok, no) => {
     let left = ms / TICK
-    const beat = setInterval(() => --left || no(new DOMException('Kho trong máy không trả lời', 'TimeoutError')), TICK)
-    work.then(ok, no).then(() => clearInterval(beat))
-  })
+    beat = setInterval(() => --left || no(new DOMException('Kho trong máy không trả lời', 'TimeoutError')), TICK)
+    work.then(ok, no)
+  }).finally(() => clearInterval(beat))
+}
 
 /* ---------- Việc đang chạy ---------- */
 interface Work {

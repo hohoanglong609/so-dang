@@ -496,6 +496,7 @@ test.describe('Tôi chụp xong rồi, dáng không thuộc cảnh nào', () => 
     await page.goto('/#/dang')
     await heart(page, WALL).click()
     await button(page, 'Tường').click()
+    await expect(cells(page)).toHaveCount(4)
     const listed = await names(page).allInnerTexts()
     await page.getByRole('link', { name: WALL }).click()
     await button(page, 'Cách chụp').click()

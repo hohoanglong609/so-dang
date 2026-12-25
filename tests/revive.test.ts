@@ -383,6 +383,8 @@ describe('app hiện lại', () => {
       await back()
       await pass(12_000)
       expect(reload).toHaveBeenCalledTimes(1)
+      // Hết hạn thì thôi đếm, đừng để nhịp nào chạy mãi
+      expect(vi.getTimerCount()).toBe(0)
     })
     it('không nhớ được là vừa tải lại thì thôi không tải, kẻo lặp mãi', async () => {
       blocked = true
