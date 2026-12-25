@@ -57,22 +57,26 @@ test.beforeEach(({ page }) =>
     URL.createObjectURL = (b) => address(gone(b) ? new Real([]) : b)
   }, 'Connection to Indexed Database server lost. Refresh the page to try again'),
 )
-const cut = async (page: Page, until?: 'tới lúc tải lại trang' | 'mãi') => {
-    const cutOff = await page.evaluate((until) => {
+/** App đã mở kho mấy lần */
+const openings = (page: Page) => page.evaluate(() => (window as unknown as { store: Store }).store.opened.size),
+  // Có màn hiện ra trước khi đọc kho: chưa mở kho thì chưa có gì để cắt
+  opened = (page: Page) => expect.poll(() => openings(page)).toBeGreaterThan(0),
+  cut = async (page: Page, until?: 'tới lúc tải lại trang' | 'mãi') => {
+    await opened(page)
+    await page.evaluate((until) => {
       const { store } = window as unknown as { store: Store }
       for (const c of store.opened) store.dead.add(c)
       store.cuts++
       store.allDead = !!until
       if (until === 'mãi') sessionStorage.setItem('kho-chet', until)
-      return store.opened.size
     }, until)
-    expect(cutOff, 'app chưa mở kho thì không có gì để cắt').toBeGreaterThan(0)
   },
   /** Ghi được một dòng của phiên ghi tới thì đứt */
-  cutMidWrite = (page: Page) => page.evaluate(() => void ((window as unknown as { store: Store }).store.puts = 1)),
+  cutMidWrite = async (page: Page) => {
+    await opened(page)
+    await page.evaluate(() => void ((window as unknown as { store: Store }).store.puts = 1))
+  },
   repair = (page: Page) => page.evaluate(() => void ((window as unknown as { store: Store }).store.allDead = false)),
-  /** App đã mở kho mấy lần */
-  openings = (page: Page) => page.evaluate(() => (window as unknown as { store: Store }).store.opened.size),
   /** Đọc thẳng trong kho bằng kết nối riêng: đọc qua app thì chính lần đọc đó làm kho mở lại */
   rows = (page: Page, table: 'scenes' | 'poseStates') =>
     page.evaluate(
