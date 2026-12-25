@@ -134,6 +134,24 @@ export async function doubleTap(page: Page, wait: number, arrange: () => Promise
   // Đủ lâu để cú thứ hai, nếu lọt, kịp đổi màn
   await page.waitForTimeout(500)
 }
+/**
+ * Kho trả lời chậm: đọc trọn một bảng thì 2 giây sau mới xong. Phiên đọc phải còn mở suốt lúc đợi, như kho chậm thật.
+ * Chỉ giữ lại câu trả lời thì phiên đã đóng mất, trình duyệt không bao giờ làm vậy và Dexie báo lỗi
+ */
+export const slowReads = (page: Page) =>
+  page.addInitScript(() => {
+    const { getAll } = IDBObjectStore.prototype
+    IDBObjectStore.prototype.getAll = function (...asked) {
+      const late = {} as IDBRequest,
+        until = performance.now() + 2000,
+        wait = () => {
+          if (performance.now() < until) this.count().onsuccess = wait
+          else getAll.apply(this, asked).onsuccess = (e) => late.onsuccess!(e)
+        }
+      wait()
+      return late
+    }
+  })
 export const middle = async (it: Locator) => {
   const { x, y, width, height } = (await it.boundingBox())!
   return [x + width / 2, y + height / 2] as const

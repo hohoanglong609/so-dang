@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 23 giờ 10 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 23 giờ 37 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -32,7 +32,7 @@ Không có.
 
 ## Bước tiếp theo
 
-Báo cáo, `TASKS.md`. Rồi chạy lần cuối: `npm run check`, trọn bộ Chrome, trọn bộ WebKit.
+Chạy lại lần cuối trên commit mới nhất: tự bấm thử và tắt thật kho trên bản đóng gói mới, trọn bộ Chrome, trọn bộ WebKit. Ghi số vào báo cáo, `TASKS.md`.
 
 ## Số đo để ghi vào báo cáo
 
@@ -75,6 +75,7 @@ Nâng từ bản cũ lên bản mới ở cùng địa chỉ, kho có hai cảnh
 - `tests/analyze-scene.test.ts` "không xem thì bỏ" thành "không xem thì cất đi chứ không vứt", và `e2e/new-scene.spec.ts` "mất mạng giữa chừng rồi có lại" đổi khúc bấm "Không": phiếu bảo giữ câu trả lời của AI và đổi dòng chữ.
 - `e2e/new-scene.spec.ts` "năm ảnh 12 triệu điểm ảnh…" đợi đúng 3 thẻ. Cảnh đó có bốn tấm, nên nay có thêm thẻ "Thêm chỗ" của tấm thứ tư. Các lượt trước bài vẫn xanh vì may: số thẻ đi qua 3 rồi mới tới 4. Nay bài đợi 4.
 - `tests/analyze-scene.test.ts` "ghi xong rồi kho mới đứt, chưa kịp báo" làm hỏng phiên đầu tiên. Nay phiên đầu là phiên đọc, nên bài nhắm đúng phiên ghi đầu tiên.
+- `e2e/library.spec.ts` "kho dữ liệu trong máy trả lời chậm mà đã chạm tim" (phiếu 2-3) và `e2e/new-scene.spec.ts` "cảnh đã vào máy mà màn sau chưa mở ra" giữ lại câu trả lời của kho 2 giây rồi mới đưa cho app. Từ khi app đọc trong một phiên thì cách giả đó làm phiên đóng trước khi có câu trả lời, Dexie báo `PrematureCommitError`. Trình duyệt thật không bao giờ làm vậy. Nay hai bài dùng chung `slowReads` trong `e2e/scene-page.ts`: phiên đọc còn mở suốt 2 giây. Cách giả mới xanh với cả cách đọc cũ lẫn mới, bỏ khúc đọc lại hay bỏ ảnh sớm thì đỏ.
 
 ## Lỗi tự tìm ra lúc soát
 
@@ -104,3 +105,5 @@ Bản cuối, tắt thật kho đủ 23 ca, soi cả kho lẫn màn hình: 23 tr
 Đã lấy nhánh chính về nhánh này (`1c4f2af`, SPEC bản 8, bộ máy vẽ mới), không vướng chỗ nào. Sau đó: `npm run check` xanh 967 test. Trọn bộ e2e trên Chrome 290 trên 291, bài đỏ đã rõ nguyên nhân và đã sửa, xem mục "Bài cũ phải đổi". Bài mới chạy lặp 6 lượt: Chrome 354 trên 354, WebKit 352 trên 354, hai lượt đỏ cùng một bài đọc danh sách sớm quá, đã sửa rồi chạy lại 24 trên 24. Chrome chạy mã chậm (`pw.slow`): 59 trên 59.
 
 Bài mới và bài vừa đổi với tay chậm (`pw.cham-tay`): 1,1 giây 59 trên 59. 0,25 giây 58 trên 59: bài "từ Chọn nhanh" chạm "Tạo dáng" gần đúng chỗ vừa chạm thẻ, chưa tới 0,4 giây, app coi là chạm đúp nên bỏ qua. Đã thêm dòng đợi vào bài thử, rồi dò cả nhóm bài mới bằng cách kéo hạn 0,4 giây lên 3 giây trong bản chép: không còn bài nào như vậy. 1,8 giây 58 trên 59: bài cũ "ô đang nhìn thấy vẽ trước" đo các ô chưa thấy còn đang đợi, chậm tới vậy thì đã vẽ xong cả, đỏ là tự nhiên. Tự bấm thử trên bản đóng gói ở 360, 390, 430, 390 × 664 và lúc giảm chuyển động: 137 điều mỗi cỡ, đúng hết.
+
+Trọn bộ trên mã đã chốt (`2159b44`): Chrome 291 trên 293, WebKit 291 trên 293, cùng hai bài đỏ vì cách giả kho chậm ghi ở mục "Bài cũ phải đổi". Đã sửa bài thử, app không đổi. Hai bài đó chạy lặp 6 lượt: 12 trên 12 ở mỗi trình duyệt. Ba bài thêm sau cùng: lặp 6 lượt 18 trên 18 ở mỗi trình duyệt, tay chậm 3 trên 3. `npm run check` xanh 971 test.

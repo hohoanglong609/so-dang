@@ -1,7 +1,7 @@
 // Thư viện dáng, chín bố cục, một dáng và chọn nhanh: lọc, tìm, xem rồi lùi về, yêu thích, hai bài trên ảnh minh họa.
 import { expect, type Page } from '@playwright/test'
 import { firstOpen, serveBuilt, type BuiltApp } from './built-app'
-import { atStep, button, doubleTap, drag, holdsSwipe, middle, onStage, say, stage, steps, test } from './scene-page'
+import { atStep, button, doubleTap, drag, holdsSwipe, middle, onStage, say, slowReads, stage, steps, test } from './scene-page'
 
 const cells = (page: Page) => page.locator('.poses li'),
   names = (page: Page) => cells(page).locator('a > b'),
@@ -648,14 +648,7 @@ test('kho dữ liệu trong máy trả lời chậm mà đã chạm tim: tim cũ
   await heart(page, WALL).click()
   await expect(heart(page, WALL)).toHaveAttribute('aria-pressed', 'true')
   // Từ đây mỗi lần đọc trọn kho thì 2 giây sau mới có câu trả lời
-  await page.addInitScript(() => {
-    const getAll = IDBObjectStore.prototype.getAll
-    IDBObjectStore.prototype.getAll = function (...asked) {
-      const request = getAll.apply(this, asked)
-      Object.defineProperty(request, 'onsuccess', { set: (done: (e: Event) => void) => request.addEventListener('success', (e) => setTimeout(done, 2000, e)) })
-      return request
-    }
-  })
+  await slowReads(page)
   await page.reload()
   const other = heart(page, 'Đứng xoay người, một tay đưa lên')
   await other.click()

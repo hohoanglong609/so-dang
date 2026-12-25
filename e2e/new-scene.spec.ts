@@ -2,7 +2,7 @@
 // Google ở đây luôn là giả, không bài nào gọi ra ngoài.
 import { expect, type Page, type Route } from '@playwright/test'
 import { ANSWER, badKey, done, google, json, KEY, PHOTOS, quota, says } from './fake-google'
-import { adders, atStep, button, cards, dialog, middle, onStage, stage, steps, still, test } from './scene-page'
+import { adders, atStep, button, cards, dialog, middle, onStage, slowReads, stage, steps, still, test } from './scene-page'
 import { MODELS } from '../src/ai/models'
 
 const QUESTION = 'Ảnh cảnh sẽ được gửi cho Google và có thể được dùng để cải thiện sản phẩm của họ. Chỉ gửi ảnh không có mặt người.',
@@ -977,14 +977,7 @@ test('rời Cảnh mới, ghé màn khác rồi quay lại: ảnh, thứ tự, s
 
 test('cảnh đã vào máy mà màn sau chưa mở ra: ảnh vẫn nằm yên trên màn, nút tắt, không chớp màn trống', async ({ page }) => {
   // Kho trả lời chậm hai giây mỗi khi app đọc trạng thái các dáng để chọn gợi ý
-  await page.addInitScript(() => {
-    const { getAll } = IDBObjectStore.prototype
-    IDBObjectStore.prototype.getAll = function (...asked) {
-      const request = getAll.apply(this, asked)
-      Object.defineProperty(request, 'onsuccess', { set: (done: (e: Event) => void) => request.addEventListener('success', (e) => setTimeout(done, 2000, e)) })
-      return request
-    }
-  })
+  await slowReads(page)
   await newScene(page)
   const inPhone = () =>
     page.evaluate(async () => {
