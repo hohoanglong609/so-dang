@@ -1,6 +1,6 @@
 // Màn cảnh lúc lỡ tay hoặc gặp sự cố: chạm đúp, nhấc từng ngón, máy không cho lưu, mất mạng, iOS tải lại app.
 import { expect, type Page } from '@playwright/test'
-import { atStep, button, cards, dialog, holdsSwipe, lesson, open, places, ready, stage, steps, still, stored, test } from './scene-page'
+import { atStep, button, cards, dialog, hide, holdsSwipe, lesson, open, places, ready, stage, steps, still, stored, test } from './scene-page'
 
 type Finger = [kind: 'pointerdown' | 'pointermove' | 'pointerup', id: number, x: number, y: number]
 /** Ngón tay giả trên hình: chuột của Playwright chỉ có một ngón */
@@ -32,12 +32,6 @@ const tapAgain = (page: Page, x: number, y: number, ms: number) =>
     },
     [x, y, ms] as const,
   )
-const hide = (page: Page, hidden: boolean) =>
-  page.evaluate((hidden) => {
-    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (hidden ? 'hidden' : 'visible') })
-    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
-    document.dispatchEvent(new Event('visibilitychange'))
-  }, hidden)
 const handOnHip = async (page: Page) => {
   await button(page, 'Tay').click()
   await button(page, 'Chống hông').click()

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { watchStore } from '../data/revive'
 import { recordThrown } from './errors'
 import { canInstall, installDue, skipInstall } from './install'
 import { LoadGuard } from './LoadGuard'
@@ -32,6 +33,7 @@ export function App() {
     document.addEventListener('visibilitychange', see)
     return () => document.removeEventListener('visibilitychange', see)
   }, [])
+  useEffect(watchStore, [])
   // Cảnh nào hỏi AI hụt thì tự hỏi lại. Phần này kéo theo bộ máy vẽ nên tải sau khi trang đầu đã hiện
   useEffect(() => {
     let on = true,

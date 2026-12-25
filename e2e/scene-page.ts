@@ -30,6 +30,13 @@ export const button = (page: Page, name: string) => page.getByRole('button', { n
   dialog = (page: Page) => page.getByRole('dialog'),
   still = (page: Page) => page.waitForSelector('.board canvas[data-state="fine"]'),
   atStep = (page: Page, step: string) => expect(stage(page)).toHaveAttribute('data-step', step)
+/** Sang app khác, hoặc quay lại */
+export const hide = (page: Page, hidden: boolean) =>
+  page.evaluate((hidden) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (hidden ? 'hidden' : 'visible') })
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, hidden)
 /** Mọi người trên tấm này đã đứng vào hình */
 export const ready = (page: Page, people = 2) => expect(stage(page)).toHaveAttribute('data-ready', String(people))
 export const open = async (page: Page, cho = 1) => {

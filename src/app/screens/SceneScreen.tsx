@@ -9,6 +9,7 @@ import { BASE, saveQueue } from '../../core/save-queue'
 import { leansOnRailing, neededProp, shootFacts } from '../../core/scene-text'
 import { NO_SAMPLE_PHOTOS, deleteScene, ensureSampleScene, getScene, markDone, poseStates, setShots, updateShot, withPatch, type ScenePatch } from '../../data/db'
 import { openPhoto } from '../../data/overview'
+import { hold } from '../../data/revive'
 import { isSample } from '../../data/sample-scene'
 import type { PoseState, Scene, SceneShot } from '../../data/types'
 import { Compare, useComparing } from '../../ui/Compare'
@@ -207,7 +208,17 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
   const leave = () => navigate('/')
 
   /* ---------- Sửa chỗ đang chọn, lưu ngay ---------- */
-  const [store] = useState(() => saveQueue<() => Promise<void>>((_, write) => write().catch(noteUnsaved), setUnsaved))
+  const [store] = useState(() =>
+    saveQueue<() => Promise<void>>(
+      (_, write) => write().catch(noteUnsaved),
+      (lost, again) => {
+        setUnsaved(lost)
+        hold(scene.id, lost ? again : null)
+      },
+    ),
+  )
+  // Cảnh vừa đọc lại từ kho: món hỏng của lần mở trước không còn trên màn, để nó ghi bù là đè lên thứ sắp sửa
+  useEffect(() => hold(scene.id, null), [])
   const save = (spot: Spot, more: Partial<SceneShot> = {}): SceneShot => {
     // Đang chụp thường thì các màn chỉnh nhận chỗ đứng đã bỏ chiều sâu: cách AI tìm ra vẫn phải nằm nguyên để bật lại được
     const next: SceneShot = { ...shot, ...spot, depth: shot.depth, ...more, mine: shot.mine || isChanged(shot, spot) },

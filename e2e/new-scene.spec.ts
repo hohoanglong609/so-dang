@@ -791,10 +791,9 @@ test.describe('lỡ tay và sự cố', () => {
     await choose(page)
     await page.evaluate(() => {
       const p = IDBObjectStore.prototype,
-        add = p.add
-      p.add = function (this: IDBObjectStore, ...a: Parameters<typeof add>) {
-        p.add = add
-        void a
+        put = p.put
+      p.put = () => {
+        p.put = put
         throw new DOMException('Hết chỗ', 'QuotaExceededError')
       }
     })

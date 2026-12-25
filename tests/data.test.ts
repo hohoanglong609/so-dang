@@ -230,7 +230,7 @@ describe('danh sách cảnh', () => {
     expect(await readsDuring(recentScenes)).toEqual([])
   })
   it('cất ảnh thu nhỏ hỏng thì cả cảnh không được tạo dở', async () => {
-    vi.spyOn(db.cards, 'add').mockRejectedValueOnce(new DOMException('Hết chỗ', 'QuotaExceededError'))
+    vi.spyOn(db.cards, 'put').mockRejectedValueOnce(new DOMException('Hết chỗ', 'QuotaExceededError'))
     await expect(createScene(input({ cover: cover() }))).rejects.toThrow('Hết chỗ')
     expect(await db.scenes.count()).toBe(0)
   })
