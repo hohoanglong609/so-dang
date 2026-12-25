@@ -465,6 +465,36 @@ test('chọn nhanh: chạm đúp thì chỉ qua một câu, lùi cũng chỉ m�
   })
   await ask('Có gì để dựa vào?')
 })
+for (const [where, path, card] of [
+  ['thư viện', '/dang', '.poses li'],
+  ['chín bố cục', '/dang?xem=bo-cuc', '.pairs li'],
+  ['chọn nhanh', '/chon-nhanh?noi=bien&dua=khong&nguoi=1', '.picked li'],
+] as const)
+  test(`${where}: đang đặt tay lên thẻ thì hình vừa vẽ xong, nhấc tay ra vẫn mở được`, async ({ page }) => {
+    type Gate = { give: () => void; drawn?: boolean }
+    await page.addInitScript(() => {
+      // Hình vẽ xong nhưng chưa hiện, tới lúc gọi give
+      const toBlob = HTMLCanvasElement.prototype.toBlob,
+        open = new Promise<void>((r) => ((window as unknown as Gate).give = r))
+      HTMLCanvasElement.prototype.toBlob = function (done, ...rest) {
+        const hold = (image: Blob | null) => {
+          ;(window as unknown as Gate).drawn = true
+          void open.then(() => done(image))
+        }
+        toBlob.call(this, hold, ...rest)
+      }
+    })
+    await page.goto(`/#${path}`)
+    // Tay đang đặt thì app không vẽ hình mới, nên đợi hình đầu vẽ xong rồi mới đặt tay
+    await page.waitForFunction(() => (window as unknown as Gate).drawn)
+    const first = page.locator(card).first()
+    await page.mouse.move(...(await middle(first.locator('canvas').first())))
+    await page.mouse.down()
+    await page.evaluate(() => (window as unknown as Gate).give())
+    await expect(first.locator('img').first()).toBeVisible()
+    await page.mouse.up()
+    await expect(page.locator('.stage')).toBeVisible()
+  })
 test('chạm đúp một thẻ: màn vừa mở vẫn nguyên như lúc mở, không bấm nhầm nút nằm dưới ngón tay', async ({ page }) => {
   test.slow()
   const like = page.getByRole('button', { name: /^Yêu thích/ }),
