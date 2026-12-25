@@ -376,7 +376,7 @@ interface SpotViewProps {
   onLeave: () => void
   onOpen: (what: 'dang' | 'chup') => void
   onMove: (spot: Spot) => void
-  onSave: (spot: Spot) => void
+  onSave: (spot: Spot, more?: Partial<SceneShot>) => void
   /** Cảnh không có AI: vừa chọn món đồ để dựa */
   onProp: (prop: Prop) => void
   /** Cảnh không có AI: xem hay không xem gợi ý AI vừa trả về */
@@ -456,7 +456,15 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
       </div>
       {changingPose && (
         <div ref={strip} style={{ scrollMarginBottom: 'calc(var(--bottom) + 8px)' }}>
-          <PoseStrip poses={choices} selected={shot.poseId} onPick={(id) => onSave(changePose(shot, id))} />
+          <PoseStrip
+            poses={choices}
+            selected={shot.poseId}
+            onPick={(id) => {
+              const next = changePose(shot, id)
+              // Dáng mới không dùng được cách cũ thì bỏ luôn dấu chụp thường, vì không còn gì để tắt
+              onSave(next, next.depth ? {} : { depth: null, depthOff: undefined })
+            }}
+          />
         </div>
       )}
       {asking ? (

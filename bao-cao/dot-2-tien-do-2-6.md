@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 16 giờ 16 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 16 giờ 25 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -16,13 +16,15 @@ Việc 4: `src/app/draft.ts` giữ ảnh, số người, ghi chú ngoài màn h�
 
 Việc 5: `offerHidden` trong `Scene`, `withPatch` mang theo và tự bỏ khi có gợi ý khác hoặc đã nhận. Dòng trên cùng "Đang gợi ý từ thư viện." với nút "Xem gợi ý AI". Hai nút nằm đúng một chỗ nên chạm đúp "Không" phải bỏ cú thứ hai. `src/ui/edit/second-tap.ts` có lỗi thật: máy đang bận thì trình duyệt giao cả hai lần đặt tay rồi mới tới hai click, cú thứ hai lọt qua. Đã sửa, kèm bài thử cho cả hai thứ tự. Bài thử: `tests/analyze-scene.test.ts`, `e2e/new-scene.spec.ts`.
 
+Việc 6: `fillShots` ghi `tach_nen` cho dáng nửa người, cận mặt đứng tự do; `changePose` bỏ `tach_nen` khi dáng mới phải có ghế, tường, lan can. Đổi dáng mà cách cũ bị bỏ thì `SceneScreen.tsx` bỏ luôn dấu `depthOff`. Dáng "Xoay tay đưa lên" không ghi đồ dựa nào: `fillShots` không kèm chiều sâu (đúng chữ của phiếu), còn đổi sang nó thì giữ. Bài thử: `tests/pick.test.ts`, `tests/depth.test.ts`, `e2e/depth-screens.spec.ts`. Đã nhìn bằng mắt ở 390: thẻ 2, 3 nền mờ, bài có bước "Đưa người mẫu ra trước ba bước", "So hai cách" mở được.
+
 ## Đang dở
 
 Không có.
 
 ## Bước tiếp theo
 
-Việc 6 của `viec/2-6.md`: chiều sâu khi không có AI. `fillShots` ghi `depth` kiểu `tach_nen` cho dáng nửa người và cận đứng tự do; `changePose` bỏ `tach_nen` khi dáng mới cần chỗ dựa; `save` trong `SceneScreen.tsx` đang chép `depth: shot.depth` đè lại nên phải sửa cùng.
+Việc 7 của `viec/2-6.md`: dải chữ `warning` của AI trên cùng màn Chọn chỗ, nút "Đã hiểu".
 
 ## Số đo để ghi vào báo cáo
 
@@ -66,4 +68,4 @@ Nâng từ bản cũ lên bản mới ở cùng địa chỉ, kho có hai cảnh
 
 ## Kết quả lệnh gần nhất
 
-`npm run check` xanh, 840 test. Bài e2e của việc 5 lặp 6 lượt: Chrome 18 trên 18, WebKit 18 trên 18. Mọi bài chạm đúp cũ: Chrome 22 trên 22, WebKit 11 trên 11.
+`npm run check` xanh, 844 test. `new-scene`, `depth-screens`, `no-ai` trên Chrome: 80 xanh. Bài mới của việc 6: Chrome 3 trên 3, WebKit 4 trên 4.

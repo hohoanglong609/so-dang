@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { fillShots, pickPoses, type PickQuery } from '../src/core/pick'
 import type { CustomPose, PoseState } from '../src/data/types'
-import { defaultSpots, floorMatch, poseById, poses, type OverviewPhoto, type People, type Pose, type Spot } from '../src/ve'
+import { defaultSpots, floorMatch, poseById, poses, shootLesson, type OverviewPhoto, type People, type Pose, type Spot } from '../src/ve'
 
 const NOW = Date.parse('2026-12-22T12:00:00Z')
 const HOUR = 3_600_000
@@ -167,6 +167,40 @@ describe('bù cho đủ ba chỗ', () => {
         }
       }
     }
+  })
+  describe('nửa người, cận mặt đứng tự do thì kèm cách tách khỏi nền', () => {
+    const alone = (p: Pose): Spot => fillShots([], [p], one, p.people)[0]!.spot,
+      lesson = (s: Spot) => {
+        const { title, steps, facts } = shootLesson(one[0]!, s)
+        return { title, steps, facts }
+      }
+    it('toàn thân thì không, để còn thấy cảnh. Dáng phải có ghế, có tường cũng không', () => {
+      const deep = poses.filter((p) => alone(p).depth)
+      expect(ids(deep)).toEqual([
+        'di-roi-ngoai-lai',
+        'nghieng-mat-phia-sang',
+        'gio-thoi-toc',
+        'nhin-qua-vai',
+        'hai-nguoi-khoac-vai',
+        'hai-nguoi-cham-dau',
+        'ba-nguoi-vai-chong-vai',
+        'ba-nguoi-chum-dau',
+      ])
+      for (const p of deep) expect(alone(p).depth).toEqual({ kind: 'tach_nen', label: 'nền phía sau', box: null })
+    })
+    it('một người: bài có bước đưa ra trước ba bước. Chỗ đã có sẵn thì không thêm gì', () => {
+      const got = fillShots([placed(0, { poseId: 'nhin-qua-vai' })], pickPoses(poses, { people: 1 }, [], NOW), three, 1),
+        says = got.map((g) => lesson(g.spot).steps.some((s) => s.lines.join(' ') === 'Đưa người mẫu ra trước ba bước'))
+      expect(got.map((g) => poseById(g.spot.poseId)!.photo.framing)).toEqual(['can_mat', 'toan_than', 'nua_nguoi'])
+      expect(says).toEqual([false, false, true])
+    })
+    it('hai, ba người cầm máy ngang: bộ máy tự bỏ, bài ra y như khi không có', () => {
+      for (const p of poses.filter((p) => p.people > 1 && p.photo.orientation === 'ngang')) {
+        const spot = alone(p)
+        expect(lesson(spot)).toEqual(lesson({ ...spot, depth: null }))
+        expect(lesson(spot).facts.depth).toBeNull()
+      }
+    })
   })
   it('người bù đứng đúng cỡ theo mặt sàn của tấm đó', () => {
     const tilted = [photo(0), { ...photo(1), horizon: 0.42 }, { ...photo(2), width: 2200, height: 1650 }]

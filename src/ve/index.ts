@@ -229,7 +229,12 @@ export const setSide = (s: Spot, side: Side): Spot => ({
   ...(s.shot?.frame ? { shot: { ...s.shot, frame: { ...s.shot.frame, faceX: { trai: 1 / 3, giua: 1 / 2, phai: 2 / 3 }[side] } } } : {}),
 })
 /** Đổi dáng tại chỗ. Lời AI viết riêng cho dáng cũ và những gì đã chỉnh trên dáng cũ thì bỏ, chỗ cần dọn thì giữ */
-export const changePose = (s: Spot, poseId: string): Spot => ({ ...s, poseId, mirrored: false, side: null, stand: null, camera: null, why: null, edit: null, shot: null })
+export function changePose(s: Spot, poseId: string): Spot {
+  const props = poseById(poseId)?.props ?? [],
+    // Ghế, tường không dời ra trước nền được: dáng phải có chúng thì thôi tách khỏi nền
+    fixed = props.length > 0 && !props.includes('khong') && !props.includes('loi_di')
+  return { ...s, poseId, mirrored: false, side: null, stand: null, camera: null, why: null, edit: null, shot: null, ...(fixed && s.depth?.kind === 'tach_nen' ? { depth: null } : {}) }
+}
 /** Đổi khung bao AI trả về thành chỗ đứng: dò tới khi người mẫu 3D vừa khít khung */
 export function fitToBox(photo: OverviewPhoto, spot: Spot, box: Box): Spot {
   const c = datTheoHop(toPhoto(photo), toSpot(spot), box)

@@ -1,6 +1,7 @@
 // Gợi ý không cần AI: chọn ba dáng hợp chỗ, rồi đặt vào ảnh cho đủ ba chỗ đứng. Luật chấm điểm ở SPEC mục 7.
-import { defaultSpots, type Framing, type OverviewPhoto, type People, type Place, type Pose, type Prop, type Spot } from '../ve'
+import { defaultSpots, poseById, type Depth, type Framing, type OverviewPhoto, type People, type Place, type Pose, type Prop, type Spot } from '../ve'
 import type { CustomPose, PoseState } from '../data/types'
+import { standsFree } from './scene-text'
 
 export interface PickQuery {
   people: People
@@ -37,6 +38,10 @@ export function pickPoses(poses: readonly Pose[], q: PickQuery, states: PoseStat
   return [...best, ...ranked.filter((p) => !best.includes(p))].slice(0, ENOUGH)
 }
 
+/** Cách tạo chiều sâu duy nhất không cần biết trong ảnh có vật gì. Toàn thân thì thôi, để còn thấy cảnh. Ghế, tường thì không dời người ra trước được */
+const depthFor = (pose: Pose): { depth?: Depth } =>
+  (pose.photo.framing === 'nua_nguoi' || pose.photo.framing === 'can_mat') && standsFree(pose) ? { depth: { kind: 'tach_nen', label: 'nền phía sau', box: null } } : {}
+
 /** Giữ nguyên các chỗ đã có, bù cho đủ ba, tấm nào ít chỗ nhất thì bù trước. Chỗ bù lấy hướng sáng AI đã thấy trên chính tấm đó */
 export function fillShots(valid: PlacedSpot[], picks: Pose[], photos: OverviewPhoto[], people: People): PlacedSpot[] {
   const out = [...valid],
@@ -52,7 +57,7 @@ export function fillShots(valid: PlacedSpot[], picks: Pose[], photos: OverviewPh
       room = (s: Spot) => Math.round(100 * Math.min(1, ...on(photo).map((v) => Math.abs(v.spot.x - s.x)))),
       spot = defaultSpots(people, photos[photo]!, [id, id, id]).reduce((best, s) => (room(s) > room(best) ? s : best)),
       seen = valid.find((v) => v.photo === photo)?.spot
-    out.push({ spot: { ...spot, light: seen?.light ?? spot.light, ...(seen?.sun ? { sun: seen.sun } : {}) }, photo, doubtful: false })
+    out.push({ spot: { ...spot, ...depthFor(poseById(id)!), light: seen?.light ?? spot.light, ...(seen?.sun ? { sun: seen.sun } : {}) }, photo, doubtful: false })
   }
   return out
 }
