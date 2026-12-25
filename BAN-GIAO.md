@@ -1,14 +1,15 @@
 # Bàn giao dự án Sổ Dáng cho Claude Duet
 
-Bản 5, sửa 19 giờ 20 ngày 25/12/2026, bởi Claude trong khung chat. Trạng thái cũ đi rất nhanh: xem lại `TASKS.md` trên `main`, các nhánh `phieu/*` và yêu cầu gộp đang mở trước khi tin.
+Bản 6, sửa 22 giờ ngày 25/12/2026, bởi Claude trong khung chat. Khác bản 5: phiếu 2-8 do khung chat làm, phiên Claude Code đi thẳng từ 2-6 sang 2-4. Trạng thái cũ đi rất nhanh: xem lại `TASKS.md` trên `main`, các nhánh `phieu/*` và yêu cầu gộp đang mở trước khi tin.
 
 ## Việc cho Duet
 
 Làm từ trên xuống. Việc 1 và 2 làm được ngay, cùng lúc với phiên Claude Code.
 
-**1. Canh "Phiên chạy thử".** Nó đang làm phiếu 2-6, gộp xong tự sang phiếu kế. Thứ tự: 2-6, 2-8 (phiếu mới), 2-4, rồi 2-7 nếu Long đã duyệt hình, rồi đợt 3: 3-1, 3-2, 3-3, 3-4, 3-5. Đợt 3 Long đã cho làm luôn, không đợi thử xong đợt 2.
+**1. Canh "Phiên chạy thử".** Nó đang làm phiếu 2-6, gộp xong tự sang phiếu kế. Thứ tự: 2-6, 2-4, rồi 2-7 nếu Long đã duyệt hình, rồi đợt 3: 3-1, 3-2, 3-3, 3-4, 3-5. Đợt 3 Long đã cho làm luôn, không đợi thử xong đợt 2.
 
-- Lúc 2-6 vừa gộp xong, nhắn: `Có phiếu mới 2-8, làm trước 2-4. Phiếu 2-4 vừa thêm bảng "Quyết sẵn". Lấy nhánh chính mới nhất về rồi đọc lại TASKS.md và hai phiếu đó.` Bảng "Quyết sẵn" trả lời từng mục trong bản kiểm thử của Duet, nên phiên không phải hỏi Long.
+- 2-8 khung chat đang làm trên nhánh `phieu/2-8`, tự gộp. Phiên không đụng tới phiếu đó, không đợi nó.
+- Lúc 2-6 vừa gộp xong, nhắn: `Phiếu 2-4 vừa thêm bảng "Quyết sẵn". Lấy nhánh chính mới nhất về rồi đọc lại TASKS.md và phiếu đó. 2-8 do khung chat làm, bỏ qua.` Đã lỡ nhắn câu cũ ở bản 5 thì nhắn lại câu này. Bảng "Quyết sẵn" trả lời từng mục trong bản kiểm thử của Duet, nên phiên không phải hỏi Long.
 - Mỗi phiếu gộp xong, đợi trang web lên bản mới rồi báo Long tối đa 4 dòng: xong gì, mở app bấm "Tải bản mới", thử một việc gì.
 - Hết lượt thì đợi đúng giờ có lại, gửi `Làm liền`.
 - Hai lần chạy Long đã dặn: 2 giờ 12 và 7 giờ 15 ngày 26/12/2026, giờ Việt Nam. Phiên đang dừng hoặc dở thì gửi `Làm liền`. Đang chạy thì thôi.
@@ -52,11 +53,11 @@ Long thấy một chỗ đẹp, chụp 3 tới 5 tấm tổng quát. App chỉ c
 3. `TASKS.md`: bảng việc, chỗ đã tự quyết, ý để sau.
 4. `viec/`: các phiếu. `bao-cao/dot-2/bao-cao.md`: kết quả và lỗi đã biết.
 
-## Đang ở đâu, lúc 19 giờ 20 ngày 25/12
+## Đang ở đâu, lúc 22 giờ ngày 25/12
 
 - Đã lên web: đợt 0, đợt 1, phiếu 2-0, 2-1, 2-2, 2-3, 2-5, màn "Chọn vật tạo chiều sâu" ở trang thử, các chỗ sửa lời và hình theo bản kiểm thử của Duet (yêu cầu gộp #14, 245 trên 245 bài ở cả Chrome và WebKit).
-- 2-6 (không mất gì khi ra ngoài, không AI vẫn có chiều sâu): mã gần xong, đang soát.
-- 2-8 (biết máy nghiêng bao nhiêu lúc chụp, để chụp ngửa máy thì người mẫu không thành khổng lồ): phần đọc ảnh khung chat đã xong, đang chạy ở trang thử. Còn nối vào cảnh thật.
+- 2-6 (không mất gì khi ra ngoài, không AI vẫn có chiều sâu): mã xong, phiên đang thử lần cuối rồi mở yêu cầu gộp.
+- 2-8 (biết máy nghiêng bao nhiêu lúc chụp, để chụp ngửa máy thì người mẫu không thành khổng lồ): khung chat đã làm xong mã, đang thử, đợi 2-6 vào `main` thì gộp.
 - 2-4 (nối và soát), 2-7 (chạm vật trong cảnh thật, đợi Long duyệt hình): chưa.
 - Sau đó: đợt 3, năm phiếu ở `viec/dot-3.md`, đã được làm. Đợt 4 ở `viec/dot-4.md`, chưa.
 
@@ -73,7 +74,7 @@ Duet soạn được phiếu nháp theo khuôn `viec/2-5.md` (cần trước, đ
 
 ## Cách điều phối
 
-- Tối đa hai phiên Claude Code, mỗi phiên một phiếu. Lúc này một phiên là đủ, vì 2-6, 2-8, 2-4, 2-7 phải đi lần lượt. Tới đợt 3 thì 3-3 (sao lưu) chạy cùng lúc với 3-1 hoặc 3-2 được.
+- Tối đa hai phiên Claude Code, mỗi phiên một phiếu. Lúc này một phiên là đủ, vì 2-6, 2-4, 2-7 phải đi lần lượt, còn 2-8 đã có khung chat làm song song. Tới đợt 3 thì 3-3 (sao lưu) chạy cùng lúc với 3-1 hoặc 3-2 được.
 - Trước khi nhắn vào phiên nào phải xem nó đang chạy hay đã dừng. Đang chạy thì chỉ nhắn hai loại tin ở việc 1 và 2.
 - Phiên hỏi Long thì chuyển câu hỏi cho Long, không trả lời thay.
 - Phiên bị đóng hẳn: báo Long mở phiên mới, đám mây, kho so-dang, gửi `Làm liền`. Phần đã đẩy lên GitHub còn nguyên.
