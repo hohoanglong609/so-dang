@@ -392,6 +392,7 @@ Chỗ 5 khác ít nhất: hai hình ghi cùng một dòng, chỉ khác nền m�
 - Hàng hai nút dính sát tên bài khi tên xuống hai dòng, và chữ trong nút lệch sang phải ở máy rộng 360. Cũng nhờ nhìn ảnh. Đã chỉnh, có bài thử đo khoảng cách.
 - Bài thử chạm đúp vào "So hai cách" vẫn xanh khi bỏ phần chặn trong app, vì hai cú gửi quá sát nhau, tấm so sánh chưa kịp mở. Nay hai cú cách nhau 0,2 giây, bỏ phần chặn thì bài đỏ.
 - Một bài thử của phiếu này xanh ở cỡ thường mà đỏ ở cỡ iPhone 14. App không sai: khung vàng có đổi, nhưng bài thử lấy trung bình màu cả tấm hình rồi so với một mức quá sát. Nay đếm số ô đổi hẳn màu: 50 tới 70 ô ở mọi cỡ máy, cố tình làm hỏng app thì là 0.
+- Một bài thử khác lúc xanh lúc đỏ, 2 trên 24 lượt: nó bấm phím mũi tên khi hình của Chọn chỗ chưa hiện ra. Nay đợi hình rồi mới bấm, 24 trên 24. Các bài của phiếu đã chạy lặp thêm 238 lượt lúc máy quá tải, không đỏ lượt nào.
 
 ### Dùng sai thử
 
@@ -427,7 +428,7 @@ Phần này chưa có mẫu màn, nên đặt cạnh mẫu gần nhất và hìn
 | `npm run check` | xanh: 790 test trong 34 file, build được |
 | `npm run e2e` trên máy cloud, Chrome, sau lần sửa cuối | xanh: 236 trên 236, 7,0 phút |
 | Trọn bộ trên Chrome giả làm iPhone 14 | IPHONE_RUN |
-| Bỏ thử từng phần của app xem bài thử có bắt được không | bắt được cả sáu chỗ: dấu tắt, dải thẻ, khung vàng, giữ cách của AI khi lưu, chặn chạm đúp, khoảng cách hai nút |
+| Bỏ thử từng phần của app xem bài thử có bắt được không | bắt được cả bảy chỗ: dấu tắt, dải thẻ, khung vàng, hai hình so sánh, giữ cách của AI khi lưu, chặn chạm đúp, khoảng cách hai nút |
 
 ### Chưa thử được
 

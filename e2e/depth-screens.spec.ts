@@ -162,6 +162,8 @@ test('đang tắt mà kéo người ra khỏi lối đi: nói trước là bật
   await button(page, PLAIN).click()
   await expect(button(page, 'So hai cách')).toBeVisible()
   await button(page, 'Chọn chỗ').click()
+  // Đợi đúng hình của Chọn chỗ: đặt con trỏ vào hình của bài sắp bị gỡ thì phím mũi tên không tới người
+  await expect(stage(page)).toHaveAttribute('data-ready', '2')
   await stage(page).focus()
   // Đi hẳn khỏi lối đi lát đá
   for (let i = 0; i < 22; i++) await page.keyboard.press('ArrowRight')
@@ -174,6 +176,7 @@ test('đang tắt mà kéo người ra khỏi lối đi: nói trước là bật
   await button(page, DEEP).click()
   await expect(ways(page)).toHaveCount(0)
   await button(page, 'Chọn chỗ').click()
+  await expect(stage(page)).toHaveAttribute('data-ready', '2')
   await stage(page).focus()
   for (let i = 0; i < 22; i++) await page.keyboard.press('ArrowLeft')
   await expect.poll(async () => (await kept(page, 2)).x).toBeLessThan(0.55)
