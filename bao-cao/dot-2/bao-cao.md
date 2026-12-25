@@ -400,7 +400,19 @@ Bấm qua lại hai nút chín lần liền lúc bài đang chạy. Mở "So hai
 
 ### Soát chéo
 
-Chưa có. Phiên chính giao một agent khác soát trước khi gộp.
+Một agent chưa viết phần này đọc lại mã và bấm thử trên bản đóng gói, năm cỡ màn, máy thường và máy ghì chậm 4 lần. Không có lỗi nặng, không có lỗi vừa. Đã so 390 lượt bật tắt trên các chỗ đã chỉnh dáng, khung, zoom, đã dời, đã lật: lượt nào bật lại cũng ra đúng bài cũ.
+
+- Nhẹ: thẻ "Kéo nền lại gần" bảo người mẫu đứng lệch, mà trong hình đã duyệt người đứng chính giữa. Nay câu là "Người mẫu đứng yên, người chụp lùi xa rồi bấm 3x cho vật ở xa to lên."
+- Nhẹ, để nguyên: hai hình của "So hai cách" ghi cùng một dòng ở nhiều chỗ hơn chỗ 5, ví dụ chỗ 1 khi đã chỉnh sang 2x. Phiếu dặn dòng này chỉ ghi số bước và số zoom. Đã ghi vào "Ý để sau".
+- Agent đó cố tình làm hỏng app ở 29 chỗ, 10 chỗ không bài thử nào thấy. Đã thêm bài cho 8 chỗ và làm hỏng lại từng chỗ, chỗ nào cũng đỏ. Hai chỗ còn lại: màn Chỉnh dáng không dùng tới chiều sâu, và phần chặn lúc mở tấm so sánh thì bản để viết mã tự chạy hai lần nên che mất.
+- Bài `e2e/library.spec.ts` có từ phiếu 2-3 đọc danh sách ngay sau cú bấm, 40 lượt thì đỏ 1. Nay đợi danh sách đổi rồi mới đọc.
+
+GitHub đỏ một lần trước khi gộp, ở bài thử chạm đúp vào thẻ, ba lượt liền trên Chrome. App không sai. GitHub ghi lại màn hình trong lúc thử, nên cú chạm thứ hai phải đợi trang rảnh, tới nơi thì đã quá 0,4 giây, không còn là chạm đúp. Máy cloud không ghi nên không thấy. Nay bài thử gửi hai cú chạm thẳng tới Chrome.
+
+### Lỗi đã biết, chưa sửa
+
+- Chỗ 1 của Phố đèn lồng, màn Chỉnh cách chụp, chọn 1x: bài vừa dặn "Đừng đứng gần rồi để 1x" vừa bảo "Để 1x". Câu nằm trong bộ máy vẽ đang khóa, để khung chat sửa. Có từ trước phiếu này.
+- Đóng app lúc đang so hai cách rồi mở lại: vuốt lùi thì về trang Cảnh, không về bài. Nút "Đóng" trên tấm vẫn đúng. Màn chỉnh cũng vậy từ trước.
 
 ### Chỗ tự quyết
 
@@ -425,13 +437,13 @@ Phần này chưa có mẫu màn, nên đặt cạnh mẫu gần nhất và hìn
 
 | Lệnh | Kết quả |
 | --- | --- |
-| `npm run check` | xanh: 790 test trong 34 file, build được |
-| `npm run e2e` trên máy cloud, Chrome, sau lần sửa cuối | xanh: 236 trên 236, 7,2 phút |
-| Trọn bộ trên Chrome giả làm iPhone 14, sau lần sửa cuối | xanh: 236 trên 236, 7,2 phút. Hai lượt trước đó đỏ mỗi lượt một bài thử của phiếu này, nguyên nhân ghi ở trên |
+| `npm run check`, sau khi soát | xanh: 791 test trong 34 file, build được |
+| `npm run e2e` trên máy cloud, Chrome, sau khi soát | xanh: 237 trên 237, 6,8 phút |
+| Trọn bộ trên Chrome giả làm iPhone 14, trước khi soát | xanh: 236 trên 236, 7,2 phút. Hai lượt trước đó đỏ mỗi lượt một bài thử của phiếu này, nguyên nhân ghi ở trên |
 | Bỏ thử từng phần của app xem bài thử có bắt được không | bắt được cả bảy chỗ: dấu tắt, dải thẻ, khung vàng, hai hình so sánh, giữ cách của AI khi lưu, chặn chạm đúp, khoảng cách hai nút |
 
 ### Chưa thử được
 
 - iPhone thật: đi hết 7 chỗ có giật không, "So hai cách" hiện nhanh tới đâu, hình có khác nhau rõ dưới nắng không.
 - Một cảnh thật do AI gắn chiều sâu. Ở đây chỉ thử bằng câu trả lời giả.
-- WebKit chỉ chạy trên GitHub. Chỗ đáng xem nhất: mất mạng ngay lần mở đầu tiên thì 18 ảnh có hiện không. Đã làm sẵn đường lui là app tự lấy lại ảnh một lần, và có bài thử cho việc này.
+- WebKit chỉ chạy trên GitHub, và ở đó xanh, gồm cả bài mất mạng ngay lần mở đầu tiên mà 18 ảnh vẫn hiện.
