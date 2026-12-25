@@ -28,7 +28,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | [2-1](viec/2-1.md) | App trên máy: cài lên iPhone, Cài đặt, Kiểm tra máy | xong |
 | [2-2](viec/2-2.md) | Vào cảnh, chờ AI, đường dự phòng | xong |
 | [2-3](viec/2-3.md) | Thư viện dáng, chín bố cục, chọn nhanh | xong |
-| [2-5](viec/2-5.md) | Chiều sâu trên màn hình: thư viện, so hai cách, tắt được | chưa |
+| [2-5](viec/2-5.md) | Chiều sâu trên màn hình: thư viện, so hai cách, tắt được | xong |
 | [2-4](viec/2-4.md) | Nối và soát, làm sau cùng | chưa |
 | [2-6](viec/2-6.md) | Không mất gì khi ra ngoài, không AI vẫn có chiều sâu. Làm trước 2-4 | chưa |
 | [3-1](viec/3-1.md) | So ảnh vừa chụp với mẫu | chưa |
@@ -181,8 +181,25 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Hình nhỏ đã vẽ được cất theo bản app: mỗi lần app lên bản mới thì vẽ lại một lần, đổi lại không bao giờ gặp hình cũ.
 - Chín câu SPEC và mẫu chưa có: "Không có dáng nào khớp."; "Chưa có dáng yêu thích nào. Chạm vào tim trên hình để giữ lại."; "Chưa lưu được dáng yêu thích. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại."; "Không mở được ảnh minh họa. Kiểm tra mạng rồi mở lại."; "Ảnh minh họa chưa tải xong. Đợi thêm một chút, hoặc kiểm tra mạng rồi mở lại."; "Người trong hình làm dáng khác. Chỗ đứng, zoom, cách canh là của dáng này."; "Người trong hình đang đứng. Dáng này ngồi thì giơ máy cao hơn đầu, chúc xuống một chút."; "Không thấy dáng này trong máy."; "Thử 3 dáng này".
 
+**Đợt 2, phiếu 2-5**
+
+- Chỗ nào đang chụp thường thì tính là chỗ người dùng đã chọn, gợi ý mới của AI không thay. Bật chiều sâu lại mà chưa dời, chưa đổi gì khác thì lại là chỗ của app.
+- Đang chụp thường thì ẩn dòng "Đứng" trong bảng và câu lý do ở Chọn chỗ. AI viết hai câu đó cho cách có chiều sâu, ví dụ "Đứng ngay sau khóm lá".
+- Đổi cách thì bài chạy lại từ đầu. Bấm lại nút đang chọn thì bài vẫn ở bước đang xem.
+- Đang chụp thường mà kéo người, đổi dáng, đổi khung tới mức cách kia không dùng được nữa: dưới hai nút có câu nói trước, và "So hai cách" ẩn đi vì hai hình sẽ giống nhau. Bật lên thì hai nút ẩn, đúng điều kiện phiếu ghi. Kéo người về thì cách có chiều sâu tự trở lại.
+- "So hai cách" là một tấm trượt từ dưới lên, nút lùi thì đóng tấm đó trước. Dòng dưới mỗi hình rút còn "Cách 8 bước, bấm 3x" cho vừa một hàng ở máy rộng 360.
+- Thẻ "Kéo nền lại gần" cũng là một cặp như thẻ "Tách khỏi nền": cùng người, cùng cỡ, bên 1x, bên 3x. Xem riêng tấm 3x thì không thấy vì sao phải lùi xa.
+- Câu của thẻ đó không nhắc "đứng lệch" như bảng ở SPEC mục 15, vì trong hình đã duyệt người đứng chính giữa. Bài mẫu mở từ thẻ vẫn dạy canh tòa tháp vào khoảng trống.
+- Tab "Góc máy" gồm bốn độ cao máy, bốn mức zoom, và bốn kiểu nắng dưới tựa "Nắng". Chỉ thẻ "Máy ngang gối" có bài mẫu vì cảnh mẫu chỉ có chỗ đó dạy góc máy. Thẻ nào có bài thì ghi "Xem cách chụp".
+- Bài mẫu mở từ thẻ không có hai nút "Có chiều sâu" và "Chụp thường": chạm thẻ là để xem đúng cách đó. Bảng dưới bài nói về chỗ trong hình.
+- Thư viện mỗi lúc chỉ giữ một trong bốn ảnh Phố đèn lồng, mở ảnh khác thì bỏ ảnh trước, để iPhone khỏi thiếu bộ nhớ.
+- Ảnh của thẻ tải hỏng thì app tự lấy lại một lần. Vẫn hỏng thì ô ảnh trống, tên và câu vẫn đọc được.
+- Các câu SPEC và phiếu chưa có: "Chạm hình nào thì chụp theo cách đó."; "Đã đổi dáng, đổi khung hoặc dời người, nên bật lên cũng chưa có chiều sâu."; "Xem cách chụp"; "Về Chiều sâu"; "Về Góc máy"; và 18 câu trên thẻ, rút từ SPEC mục 15 (`src/core/depth-cards.ts`).
+
 ## Ý để sau
 
+- Máy cloud chạy được WebKit đúng bản GitHub dùng: lấy phần `ms-playwright/webkit-*` và thư viện hệ thống từ ảnh máy của Playwright ở `mcr.microsoft.com`, không cài gì vào kho. Bắt được lỗi WebKit trước khi đẩy, đỡ mỗi lượt đợi GitHub 16 phút. Muốn dùng lâu dài thì cần một script trong kho.
+- "So hai cách" ở chỗ dạy "Tách khỏi nền": hai hình cùng ghi "Cách 3 bước, bấm 2x", vì khác nhau ở chỗ đưa người ra trước ba bước và chuyển qua Chân dung. Chỗ đã tự chỉnh zoom hay kéo khung cũng có lúc như vậy. Có thể ghi thêm chỗ khác đó dưới hình.
 - Chụp theo Chọn nhanh hay theo thư viện thì app không biết dáng nào đã chụp, vì nút "Tôi chụp xong rồi" chỉ có trong cảnh. Lần chọn nhanh sau có thể gợi ý lại đúng dáng vừa chụp.
 - Cảnh nhiều tấm có một tấm hỏng: từ tấm hỏng quay lại tấm xem trước đó thì có lúc app vẽ một tấm ảnh đã đóng, bảng điều khiển báo lỗi rồi hình tự vẽ lại đúng. Có từ trước phiếu 2-0. Cách gặp lại và nguyên nhân ở `bao-cao/dot-2/bao-cao.md`.
 - Xin iPhone giữ dữ liệu của app (`navigator.storage.persist()`), để lúc máy đầy không tự xóa cảnh. SPEC chưa nói nên phiếu 2-1 chưa làm.
@@ -192,6 +209,8 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 
 ## Nhật ký
 
+- 25/12/2026, 12 giờ 45: Claude Code sửa các chỗ một agent khác soát ra ở phiếu 2-5, không có lỗi nặng hay vừa. Câu trên thẻ "Kéo nền lại gần" nay khớp với hình. Thêm bài thử cho 8 chỗ trước đây làm hỏng app mà không bài nào thấy. Bài thử chạm đúp đỏ trên GitHub là do cách bài thử gửi hai cú chạm, app không sai. `npm run check` xanh 791 test, `npm run e2e` xanh 237 trên 237 trên Chrome. 20 lỗi Duet gặp trên app đang chạy nằm ở `bao-cao/dot-2/kiem-thu-duet.md`, để phiếu 2-4 sửa.
+- 25/12/2026, 11 giờ 04: Claude Code làm phiếu 2-5 trên cloud. Màn Cách chụp có hai nút "Có chiều sâu" và "Chụp thường", tắt rồi bật lại ra đúng bài cũ (`src/core/depth-off.ts`), và "So hai cách" đặt hai hình cạnh nhau (`src/ui/Compare.tsx`). Thư viện thêm hai tab "Chiều sâu" và "Góc máy", 18 thẻ, thẻ chiều sâu nào cũng chạy được bài mẫu (`src/core/depth-cards.ts`). Phần app cất sẵn trong máy tăng 1,16 MB vì thêm 18 ảnh. `npm run check` xanh 790 test, `npm run e2e` xanh 236 trên 236 trên Chrome, cả cỡ thường lẫn cỡ iPhone 14. Chưa thử: iPhone thật, một cảnh thật do AI gắn chiều sâu, WebKit. Báo cáo ở `bao-cao/dot-2/bao-cao.md`, mục "Phiếu 2-5".
 - 25/12/2026, 7 giờ: Claude Code làm phiếu 2-3 trên cloud. Ba màn mới: Thư viện dáng (`src/app/screens/LibraryScreen.tsx`), một dáng (`PoseScreen.tsx`), Chọn nhanh (`QuickPickScreen.tsx`). Trang Cảnh có dòng "Không có mạng? Chọn nhanh một dáng". Mất mạng, từ lúc mở app tới lúc thấy 3 dáng: 1,8 giây trên máy cloud. Agent khác soát ra năm lỗi vừa, năm lỗi nhẹ, đã sửa hết, có bài thử. `npm run check` xanh 694 test, `npm run e2e` xanh 205 trên Chrome. Chưa thử: iPhone thật. Báo cáo ở `bao-cao/dot-2/bao-cao.md`, mục "Phiếu 2-3".
 - 25/12/2026, 0 giờ 18: Claude Code đọc lại toàn bộ thay đổi của phiếu 2-2 sau khi sửa 7 lỗi, chạy lại `npm run check` xanh, rồi mở yêu cầu gộp. Các chỗ biết mà chưa sửa nằm ở cuối phần 2-2 trong `bao-cao/dot-2/bao-cao.md`, chuyển sang phiếu 2-4 khi soát lần cuối.
 - 25/12/2026, 0 giờ 15: Claude Code sửa 7 lỗi mà một agent khác soát ra ở phiếu 2-2. Đáng kể nhất: chọn món đồ rồi chạm sàn liền tay thì người không còn nhảy về chỗ cũ (`src/app/screens/SceneScreen.tsx`, `src/ui/edit/SpotBoard.tsx`); mở app lần đầu rồi mất mạng vẫn dùng được; máy đầy thì không mất câu trả lời của AI, không tốn thêm lượt; xóa khóa là dừng hẳn mọi lượt đang hỏi. Lỗi nào cũng có bài thử đỏ trước rồi mới sửa. `npm run check` xanh 623 test, `npm run e2e` xanh 172 trên 172 trên Chrome. Chưa thử: iPhone thật, khóa AI thật, WebKit. Bảng lỗi và các chỗ biết mà chưa sửa ở `bao-cao/dot-2/bao-cao.md`.

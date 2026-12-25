@@ -1031,7 +1031,7 @@ button {
   font-weight: 500;
   line-height: 1.15;
 }
-/* Bốn chữ dài trên một hàng: cột rộng hẹp theo chữ, máy hẹp 360 px vẫn đủ chỗ */
+/* Chữ dài mà hàng hẹp: cột rộng hẹp theo chữ, máy 360 px vẫn đủ chỗ */
 .pick.fit {
   grid-auto-columns: auto;
 }
@@ -1490,4 +1490,136 @@ a.btn {
 .news + .stage {
   --tall: min(118vw, (100svh - var(--top)) * 0.54);
   height: max(var(--tall) - 52px, min(var(--tall), 105vw));
+}
+
+/* ---------- Chiều sâu: hai cách chụp cùng một chỗ ---------- */
+.ways {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0 8px;
+}
+.ways .pick {
+  flex: 1;
+}
+/* Tấm trượt từ dưới lên, hình bài đang xem vẫn thấy mờ phía sau */
+.versus {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  overflow-y: auto;
+  background: rgba(16, 32, 47, 0.6);
+  outline: none;
+  overscroll-behavior: contain;
+}
+.versus > div {
+  width: 100%;
+  max-width: 480px;
+  margin: auto auto 0;
+  padding: 10px 12px calc(var(--bottom) + 16px);
+  border-radius: 20px 20px 0 0;
+  background: var(--bg);
+}
+.both {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.both button {
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1.35;
+}
+/* Máy cầm ngang thì bộ máy bỏ chiều sâu, nên hai hình lúc nào cũng dọc */
+.both canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3/4;
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+.both b {
+  display: block;
+  margin-top: 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.both span {
+  font-size: 14.5px;
+}
+.both [aria-pressed='true'] canvas {
+  outline: 3px solid var(--accent);
+  outline-offset: -1px;
+}
+.both [aria-pressed='true'] b {
+  color: var(--accent);
+}
+
+/* ---------- Thư viện: chiều sâu, góc máy, nắng ---------- */
+.cards {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 12px;
+}
+/* Thẻ có cặp sai và đúng chiếm trọn hàng */
+.cards .wide {
+  grid-column: 1 / -1;
+}
+.cards a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.cards .pics {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+.cards i {
+  position: relative;
+}
+.cards img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+.cards i[class]::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/18px no-repeat;
+}
+.cards i.bad::after {
+  background: #ff3b30 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23fff' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='m7 7 10 10M17 7 7 17'/%3E%3C/svg%3E") center/18px no-repeat;
+}
+.cards b {
+  display: block;
+  margin-top: 7px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.cards p {
+  margin-top: 2px;
+  text-wrap: pretty;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.cards .link {
+  display: block;
+  min-height: 0;
+  margin-top: 4px;
+  font-size: 15px;
 }

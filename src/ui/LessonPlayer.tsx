@@ -33,6 +33,8 @@ interface Props {
   about?: string
   /** Liên kết cạnh tên bài */
   link?: ReactNode
+  /** Nằm ngay dưới tên bài: hai cách chụp */
+  choice?: ReactNode
   /** Câu đỏ */
   warnings?: readonly string[]
   /** Nằm giữa hình và vạch tiến độ: nút chuyển ba hình */
@@ -44,7 +46,7 @@ interface Props {
   /** Chữ nhỏ ở góc dưới hình */
   hint?: string
 }
-export function LessonPlayer({ lesson, start = null, onStep, covered = false, heading, about, link, warnings = [], between, children, onLeave, leaveName, hint }: Props) {
+export function LessonPlayer({ lesson, start = null, onStep, covered = false, heading, about, link, choice, warnings = [], between, children, onLeave, leaveName, hint }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null),
     bars = useRef<HTMLDivElement>(null),
     view = useRef({ lesson, angle: lesson.angle }),
@@ -180,6 +182,7 @@ export function LessonPlayer({ lesson, start = null, onStep, covered = false, he
         {link}
       </div>
       {about && <p className="small">{about}</p>}
+      {choice}
       <ol className="steps">
         {lesson.steps.map((s, i) => (
           <li key={i}>

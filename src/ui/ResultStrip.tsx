@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { drawResult, poseById, shootLesson, type Framing, type OverviewPhoto } from '../ve'
 import type { SceneShot } from '../data/types'
+import { spotInUse } from '../core/depth-off'
 import { FRAMING_TEXT, isLandscape } from '../core/scene-text'
 import { quiet } from './quiet'
 
@@ -37,10 +38,11 @@ export function ResultStrip({ shots, selected, photoCount, load, onSelect }: Pro
         const c = box.current?.querySelector<HTMLCanvasElement>(`canvas[data-shot="${CSS.escape(s.id)}"]`),
           x = c?.getContext('2d')
         if (!photo || !c || !x) continue
-        drawResult(x, c.width, c.height, photo, s)
+        const spot = spotInUse(s)
+        drawResult(x, c.width, c.height, photo, spot)
         c.dataset.ready = '1'
         drawn.current.set(s.id, s)
-        const { framing } = shootLesson(photo, s).facts
+        const { framing } = shootLesson(photo, spot).facts
         setFramings((all) => (all[s.id] === framing ? all : { ...all, [s.id]: framing }))
       }
     })()

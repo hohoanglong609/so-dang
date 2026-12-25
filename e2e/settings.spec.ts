@@ -58,6 +58,15 @@ const clipboard = async (page: Page) => {
   return () => page.evaluate(() => (window as unknown as { copied: string }).copied)
 }
 const check = (page: Page, text: string) => page.locator('.checks li', { hasText: text })
+/**
+ * Đợi mọi dòng của máy đo xong rồi mới chép: dòng nào đổi thì bản chép trước đó thành bản cũ, app bỏ câu báo.
+ * Dòng "Mở khi mất mạng" luôn mất 2 giây ở bản dev, nên chép sớm là chạy đua với nó
+ */
+const measured = async (page: Page) => {
+  await expect(page.locator('.facts')).toContainText('Mở khi mất mạngChưa được')
+  await expect(page.locator('.facts')).toContainText(/Dựng một dáng[\d,]+ giây/)
+  await expect(page.locator('.checks li[data-state="wait"]')).toHaveCount(0)
+}
 
 /* ---------- Cài đặt ---------- */
 test('dán khóa một lần là nhớ, chữ trong ô luôn che, xóa thì hỏi lại', async ({ page }) => {
@@ -188,7 +197,7 @@ test.describe('AI không trả lời', () => {
     await expect(row).toContainText('Đợi một phút rồi bấm kiểm tra lại. Vẫn vậy thì chép lại khóa từ AI Studio.')
     await expect(page.locator('.log li')).toHaveCount(1)
     await expect(page.locator('.log')).toContainText('API key not valid: ***')
-    await expect(page.locator('.facts')).toContainText('Mở khi mất mạngChưa được')
+    await measured(page)
     await button(page, 'Chép báo cáo').click()
     await expect(page.getByText('Đã chép báo cáo.')).toBeVisible()
     const copied = await pasted()
@@ -215,9 +224,7 @@ test('chép xong: câu báo hiện trọn trong tầm mắt. Kết quả đổi 
   const pasted = await clipboard(page),
     said = page.getByText('Đã chép báo cáo.')
   await diagnostics(page)
-  // Đợi mọi dòng của máy đo xong: dòng nào đổi thì bản chép trước đó cũng thành bản cũ
-  await expect(page.locator('.facts')).toContainText('Mở khi mất mạngChưa được')
-  await expect(page.locator('.facts')).toContainText(/Dựng một dáng[\d,]+ giây/)
+  await measured(page)
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
   await button(page, 'Chép báo cáo').click()
   await expect(said).toBeInViewport({ ratio: 1 })
@@ -225,7 +232,7 @@ test('chép xong: câu báo hiện trọn trong tầm mắt. Kết quả đổi 
   await button(page, 'Kiểm tra trước khi đi').click()
   await expect(check(page, 'Chưa có khóa AI.')).toBeVisible()
   await expect(said).toHaveCount(0)
-  await expect(page.locator('.checks li[data-state="wait"]')).toHaveCount(0)
+  await measured(page)
   await button(page, 'Chép báo cáo').click()
   await expect(said).toBeVisible()
   expect(await pasted()).toContain('Kiểm tra trước khi đi: Chưa có khóa AI.')
@@ -267,6 +274,7 @@ test('không có chỗ chép của trình duyệt (mở qua http): vẫn chép �
     }
   })
   await diagnostics(page)
+  await measured(page)
   await button(page, 'Chép báo cáo').click()
   await expect(page.getByText('Đã chép báo cáo.')).toBeVisible()
   expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toContain('Sổ Dáng, báo cáo máy')
@@ -279,6 +287,7 @@ test('trình duyệt không cho chép: hiện báo cáo ra để tự chép', as
     document.execCommand = () => false
   })
   await diagnostics(page)
+  await measured(page)
   await button(page, 'Chép báo cáo').click()
   await expect(page.getByText('Máy không cho chép tự động. Chạm vào ô dưới, chọn tất cả rồi chép.')).toBeVisible()
   expect(await page.locator('textarea').inputValue()).toContain('Sổ Dáng, báo cáo máy')
@@ -309,10 +318,31 @@ test.describe('camera trong app', () => {
     await fake(page, 'chay')
     await diagnostics(page)
     test.skip(!(await streams(page)), 'trình duyệt này không dựng được camera giả')
-    await button(page, 'Thử camera 5 giây').click()
-    await expect(page.locator('video')).toBeVisible()
-    await expect(page.getByText('Camera chạy trong app được đủ 5 giây.')).toBeVisible()
-    await expect(page.locator('video')).toHaveCount(0)
+    const says = page.getByText(/^(Camera (chạy|tự|mở)|Hình |Có hình)/)
+    // WebKit trên Linux: chừng 5 trên 100 lần, video nhận camera giả chỉ hiện khung đầu rồi đứng, trang trống không có app cũng vậy.
+    // Video đứng thật thì app phải nói là đứng, rồi bấm thử lại. Video chạy đều mà app nói khác là đỏ ngay
+    for (let left = 4; ; left--) {
+      await button(page, 'Thử camera 5 giây').click()
+      // Đếm khung hình riêng, không nhờ app: video chạy bao lâu thì bị gỡ, lúc đó hình đã đứng bao lâu
+      const [ran, still] = await page.locator('video').evaluate(
+        (v: HTMLVideoElement) =>
+          new Promise<[number, number]>((done) => {
+            const from = performance.now()
+            let last = from
+            const seen = () => {
+              last = performance.now()
+              v.requestVideoFrameCallback(seen)
+            }
+            seen()
+            v.addEventListener('emptied', () => done([performance.now() - from, performance.now() - last]))
+          }),
+      )
+      await expect(page.locator('video')).toHaveCount(0)
+      expect(ran).toBeGreaterThan(3500)
+      if (!left || still < 1000) break
+      await expect(says).toHaveText(/^Hình chạy [\d,]+ giây rồi đứng yên\.$/)
+    }
+    await expect(says).toHaveText('Camera chạy trong app được đủ 5 giây.')
   })
   test('tắt giữa chừng thì nói tắt sau mấy giây', async ({ page }) => {
     await fake(page, 'tat')

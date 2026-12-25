@@ -1,9 +1,10 @@
-// Thư viện dáng và chín bố cục, SPEC mục 10. Bộ lọc và bài đang mở nằm trên đường dẫn: xem một dáng rồi lùi về thì còn nguyên.
+// Thư viện dáng, chín bố cục, sáu cách tạo chiều sâu, góc máy và nắng, SPEC mục 10 và 15. Bộ lọc và bài đang mở nằm trên đường dẫn: xem một dáng rồi lùi về thì còn nguyên.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
+import { DEPTH_CARDS, type DepthCard } from '../../core/depth-cards'
 import { filterPoses, readFilter, writeFilter, type LibraryFilter } from '../../core/filter'
-import { compositionExample } from '../../core/illustration'
+import { compositionExample, depthExample } from '../../core/illustration'
 import { PEOPLE_NAME, PROP_NAME } from '../../core/names'
 import { FRAMING_TEXT, isLandscape } from '../../core/scene-text'
 import { openIllustration } from '../../data/illustration-photo'
@@ -17,13 +18,16 @@ import { TabBar } from '../../ui/TabBar'
 import { from, useLeave } from '../../ui/use-leave'
 import { NOT_SAVED, usePoseStates } from '../../ui/use-pose-states'
 import { useScroll } from '../../ui/use-scroll'
+import { recordThrown } from '../errors'
 import { useIllustration } from '../use-illustration'
 import { IllustratedShoot } from './IllustratedShoot'
 
-type Tab = 'dang' | 'bo-cuc'
+type Tab = 'dang' | 'bo-cuc' | 'chieu-sau' | 'goc-may'
 const TABS = [
   ['dang', `${poses.length} dáng`],
   ['bo-cuc', `${compositions.length} bố cục`],
+  ['chieu-sau', 'Chiều sâu'],
+  ['goc-may', 'Góc máy'],
 ] as const satisfies readonly (readonly [Tab, string])[]
 const PEOPLE: People[] = [1, 2, 3],
   PROPS: Prop[] = ['ghe', 'tuong', 'cua_so', 'cau_thang', 'lan_can'],
@@ -34,8 +38,9 @@ const PEOPLE: People[] = [1, 2, 3],
 
 export function LibraryScreen() {
   const [params, setParams] = useSearchParams(),
-    tab: Tab = params.get('xem') === 'bo-cuc' ? 'bo-cuc' : 'dang',
+    tab: Tab = TABS.find(([id]) => id === params.get('xem'))?.[0] ?? 'dang',
     lesson = tab === 'bo-cuc' && compositions.find((c) => c.id === params.get('bai')),
+    card = (tab === 'chieu-sau' || tab === 'goc-may') && cardsOf(tab).find((c) => c.shot !== undefined && c.id === params.get('bai')),
     filter = readFilter(params),
     // Chữ đang gõ trong ô tìm. null: ô tìm đang đóng
     [typed, setTyped] = useState<string | null>(filter.text ?? null),
@@ -54,6 +59,7 @@ export function LibraryScreen() {
     if (how !== 'REPLACE') setTyped(filter.text ?? null)
   }, [key])
   if (lesson) return <CompositionLesson key={lesson.id} composition={lesson} />
+  if (card) return <CardLesson key={card.id} tab={tab as CardTab} shot={card.shot!} />
 
   const openSearch = () => {
     // Ô nhập phải có mặt và được chọn ngay trong lượt chạm thì iPhone mới hiện bàn phím
@@ -112,9 +118,11 @@ export function LibraryScreen() {
         </form>
       )}
       <div style={{ marginTop: 10 }}>
-        <Pick label="Xem gì" options={TABS} value={tab} onPick={show} />
+        <Pick label="Xem gì" options={TABS} value={tab} onPick={show} fit />
       </div>
-      {tab === 'dang' ? <PoseGrid filter={{ ...filter, text: typed ?? undefined }} onChange={change} onLeave={() => (settle(), screenChanged())} onClear={() => (setTyped(null), change({}))} /> : <CompositionGrid />}
+      {tab === 'dang' && <PoseGrid filter={{ ...filter, text: typed ?? undefined }} onChange={change} onLeave={() => (settle(), screenChanged())} onClear={() => (setTyped(null), change({}))} />}
+      {tab === 'bo-cuc' && <CompositionGrid />}
+      {(tab === 'chieu-sau' || tab === 'goc-may') && <CardGrid key={tab} tab={tab} />}
       <div className="grow" />
       <TabBar current="/dang" />
     </main>
@@ -221,6 +229,86 @@ function CompositionLesson({ composition }: { composition: Composition }) {
   return (
     <main className="screen full" style={{ paddingBottom: 'calc(var(--bottom) + 24px)' }}>
       <IllustratedShoot pose={poseById(composition.sample.poseId)!} at={compositionExample(composition)} {...useLeave('/dang?xem=bo-cuc', BACK_TO_NINE)} />
+    </main>
+  )
+}
+
+/* ---------- Chiều sâu, góc máy và nắng ---------- */
+type CardTab = 'chieu-sau' | 'goc-may'
+const BACK: Record<CardTab, string> = { 'chieu-sau': 'Về Chiều sâu', 'goc-may': 'Về Góc máy' },
+  cardsOf = (tab: CardTab) => DEPTH_CARDS.filter((c) => (c.group === 'chieu_sau') === (tab === 'chieu-sau'))
+function CardGrid({ tab }: { tab: CardTab }) {
+  useScroll(tab)
+  const cards = cardsOf(tab),
+    sun = cards.filter((c) => c.group === 'anh_sang')
+  return (
+    <>
+      <CardList tab={tab} cards={cards.filter((c) => !sun.includes(c))} />
+      {sun.length > 0 && (
+        <>
+          <h2 style={{ marginTop: 26 }}>Nắng</h2>
+          <CardList tab={tab} cards={sun} />
+        </>
+      )}
+    </>
+  )
+}
+const CardList = ({ tab, cards }: { tab: CardTab; cards: readonly DepthCard[] }) => (
+  <ul className="cards" style={{ marginTop: 14 }}>
+    {cards.map((c) => {
+      const inside = (
+        <>
+          <span className="pics">
+            {c.bad && <Shipped path={c.bad} mark="bad" />}
+            <Shipped path={c.good} mark={c.bad ? 'good' : undefined} />
+          </span>
+          <b>{c.title}</b>
+          <p>{c.line}</p>
+        </>
+      )
+      return (
+        <li key={c.id} className={c.bad ? 'wide' : undefined}>
+          {c.shot === undefined ? (
+            inside
+          ) : (
+            <Link to={`/dang?xem=${tab}&bai=${c.id}`} state={from(BACK[tab])} onClick={screenChanged}>
+              {inside}
+              <span className="link">Xem cách chụp</span>
+            </Link>
+          )}
+        </li>
+      )
+    })}
+  </ul>
+)
+/**
+ * Ảnh đi kèm app. Lần mở đầu tiên WebKit hỏi thẳng ra mạng những thứ không gọi bằng fetch, như đã gặp với phông chữ:
+ * mất mạng lúc đó thì ảnh hỏng dù máy đã cất sẵn, nên hỏng thì lấy lại bằng fetch một lần
+ */
+function Shipped({ path, mark }: { path: string; mark?: 'good' | 'bad' }) {
+  const shipped = import.meta.env.BASE_URL + path,
+    [url, setUrl] = useState(shipped)
+  useEffect(() => () => void (url !== shipped && URL.revokeObjectURL(url)), [url])
+  const again = () =>
+    url === shipped &&
+    fetch(shipped)
+      .then((answer) => answer.blob())
+      .then(
+        (blob) => setUrl(URL.createObjectURL(blob)),
+        (e) => recordThrown(e, 'Mở ảnh góc máy, chiều sâu'),
+      )
+  return (
+    <i className={mark}>
+      <img src={url} alt="" width={660} height={880} loading="lazy" onError={() => void again()} />
+    </i>
+  )
+}
+function CardLesson({ tab, shot }: { tab: CardTab; shot: number }) {
+  useScroll('bai')
+  const at = depthExample(shot)
+  return (
+    <main className="screen full" style={{ paddingBottom: 'calc(var(--bottom) + 24px)' }}>
+      <IllustratedShoot pose={poseById(at.spot.poseId)!} at={at} {...useLeave(`/dang?xem=${tab}`, BACK[tab])} />
     </main>
   )
 }

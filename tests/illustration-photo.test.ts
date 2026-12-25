@@ -1,22 +1,24 @@
-// Hai ảnh minh họa đi kèm app, dùng cho bài Cách chụp khi không có ảnh chỗ thật.
+// Ảnh minh họa đi kèm app, dùng cho bài Cách chụp khi không có ảnh chỗ thật.
 import { readFileSync } from 'node:fs'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
+import type { Illustration } from '../src/core/illustration'
 
 const file = (path: string) => new Response(readFileSync(`public/canh-mau/${path.split('/').pop()}`))
 describe('ảnh minh họa', () => {
-  let asked: string[], opened: { width: number; height: number }[], answer: (path: string) => Response | Promise<Response>
-  const openIllustration = async (scene: 'pho' | 'quan') => (await import('../src/data/illustration-photo')).openIllustration(scene)
+  let asked: string[], closed: unknown[], opened: { width: number; height: number }[], answer: (path: string) => Response | Promise<Response>
+  const openIllustration = async (scene: Illustration['scene']) => (await import('../src/data/illustration-photo')).openIllustration(scene)
   beforeEach(() => {
     vi.resetModules()
     asked = []
     opened = []
+    closed = []
     answer = file
     vi.stubGlobal('fetch', async (path: string) => {
       asked.push(path)
       return answer(path)
     })
     vi.stubGlobal('createImageBitmap', async () => {
-      const image = { width: 1650, height: 2200, close() {} }
+      const image = { width: 1650, height: 2200, close: () => void closed.push(image) }
       opened.push(image)
       return image
     })
@@ -30,6 +32,21 @@ describe('ảnh minh họa', () => {
     expect(pho).toMatchObject({ image: opened[0], width: 1650, height: 2200, focal35: 26, horizon: 0.5, number: 0 })
     expect(quan).toMatchObject({ image: opened[1], width: 1650, height: 2200, focal35: 26, horizon: 0.5, number: 0 })
     expect(quan.id).not.toBe(pho.id)
+  })
+  it('bốn ảnh Phố đèn lồng chụp bằng ống kính khác, mỗi lúc chỉ giữ một tấm', async () => {
+    const pho = await openIllustration('pho'),
+      first = await openIllustration('den-1'),
+      last = await openIllustration('den-4')
+    expect(asked.slice(1).map((p) => p.split('/').slice(-2).join('/'))).toEqual(['canh-mau/den-1.jpg', 'canh-mau/den-4.jpg'])
+    expect(last).toMatchObject({ width: 1200, height: 1600, focal35: 24, horizon: 0.5, number: 0 })
+    expect(new Set([pho.id, first.id, last.id]).size).toBe(3)
+    // Mở lại đúng tấm đang giữ thì không tải lại, hai ảnh của chín bố cục không bị đụng tới
+    expect(await openIllustration('den-4')).toBe(last)
+    expect(await openIllustration('pho')).toBe(pho)
+    expect(closed).toEqual([first.image])
+    // Tấm đã trả bộ nhớ thì mở lại từ đầu
+    expect(await openIllustration('den-1')).not.toBe(first)
+    expect(closed).toEqual([first.image, last.image])
   })
   it('gọi nhiều lần, kể cả cùng lúc, thì chỉ tải và mở một lần', async () => {
     const [a, b] = await Promise.all([openIllustration('pho'), openIllustration('pho')])

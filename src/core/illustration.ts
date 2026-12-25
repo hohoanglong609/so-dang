@@ -1,10 +1,11 @@
 // Bài Cách chụp khi không có ảnh chỗ thật (thư viện, chín bố cục, chọn nhanh) chạy trên ảnh minh họa, SPEC mục 7.
 import { autoSide, compositionFor, compositions, registerPose, type Composition, type Pose, type Spot } from '../ve'
+import { depthScene } from '../data/sample-scene'
 import { shootFacts, standsFree } from './scene-text'
 
 export interface Illustration {
-  /** Đứng trên ảnh nào trong hai ảnh minh họa */
-  scene: Composition['sample']['scene']
+  /** Đứng trên ảnh minh họa nào: hai ảnh của chín bố cục, bốn ảnh của cảnh Phố đèn lồng */
+  scene: Composition['sample']['scene'] | `den-${1 | 2 | 3 | 4}`
   spot: Spot
 }
 
@@ -15,6 +16,12 @@ const placed = (poseId: string, { sample: { scene, x, y, scale } }: Composition)
 })
 /** Ví dụ đi kèm một bố cục */
 export const compositionExample = (c: Composition): Illustration => placed(c.sample.poseId, c)
+
+/** Bài mẫu của một thẻ chiều sâu, góc máy: đúng chỗ đó trong cảnh Phố đèn lồng */
+export function depthExample(shot: number): Illustration {
+  const { photo, spot } = depthScene.shots[shot]!
+  return { scene: `den-${photo + 1}` as Illustration['scene'], spot }
+}
 
 /** Dáng đó một mình, để xem hình và chạy bài Tạo dáng: câu nào cũng là câu của dáng, không của chỗ nào */
 export const alone = (pose: Pose): Spot => placed(pose.id, compositions[0]!).spot

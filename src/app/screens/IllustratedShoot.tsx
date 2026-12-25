@@ -1,7 +1,7 @@
 // Bài Cách chụp khi không có ảnh chỗ thật: chạy trên ảnh minh họa, SPEC mục 7. Dùng cho thư viện, chín bố cục và chọn nhanh.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { borrowedNote, illustratedFacts, type Illustration } from '../../core/illustration'
-import { leansOnRailing } from '../../core/scene-text'
+import { leansOnRailing, shootFacts } from '../../core/scene-text'
 import { setSide, shootLesson, type OverviewPhoto, type Pose } from '../../ve'
 import { fontsSoon } from '../../ui/late-fonts'
 import { LessonPlayer } from '../../ui/LessonPlayer'
@@ -65,7 +65,8 @@ export function IllustratedShoot({ pose, at, between, children, onLeave, leaveNa
       hint="Ảnh minh họa"
     >
       <ShootDetails
-        facts={illustratedFacts(pose)}
+        // Bài mẫu của Phố đèn lồng nói về đúng chỗ trong hình, bảng cũng vậy
+        facts={spot.camera ? shootFacts(spot, lesson.steps) : illustratedFacts(pose)}
         side={pose.people === 1 && !lesson.facts.centered ? lesson.facts.side : null}
         onSide={(side) => setSpot(setSide(spot, side))}
       />

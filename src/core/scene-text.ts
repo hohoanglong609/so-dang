@@ -45,10 +45,11 @@ export const isLandscape = (spot: Spot): boolean => (spot.shot?.orientation ?? p
 
 const upper = (t: string) => t.replace(/^./u, (c) => c.toUpperCase())
 /** Bảng dưới bài Cách chụp: [tên dòng, câu]. lightKnown: có AI xem ảnh nên biết nguồn sáng */
-export function shootFacts(spot: Spot, steps: readonly LessonStep[], lightKnown = true): [string, string][] {
+export function shootFacts(spot: Spot & { depthOff?: boolean }, steps: readonly LessonStep[], lightKnown = true): [string, string][] {
   const clean = poseById(spot.poseId)?.photo.clean,
-    rows: [string, string | null | undefined][] = [
-      ['Đứng', spot.camera && upper(spot.camera.replace(/^Đứng /, ''))],
+    rows: [string, string | false | null | undefined][] = [
+      // Đang chụp thường thì câu này sai: AI viết nó cho cách có chiều sâu, ví dụ "Đứng ngay sau khóm lá"
+      ['Đứng', !spot.depthOff && spot.camera && upper(spot.camera.replace(/^Đứng /, ''))],
       ['Sáng', lightKnown ? lightText(spot) : LIGHT_UNKNOWN],
       // Bài đã có bước dọn đồ của chính cảnh này thì không nhắc câu chung
       ['Dọn', steps.some((s) => s.kind === 'don') ? null : clean && upper(clean.replace(/^Dọn /, ''))],

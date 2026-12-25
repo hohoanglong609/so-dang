@@ -1,10 +1,10 @@
 // Thư viện dáng, chín bố cục, một dáng và chọn nhanh: lọc, tìm, xem rồi lùi về, yêu thích, hai bài trên ảnh minh họa.
-import { expect, type Locator, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { firstOpen, serveBuilt, type BuiltApp } from './built-app'
-import { atStep, button, drag, holdsSwipe, onStage, say, stage, steps, test } from './scene-page'
+import { atStep, button, doubleTap, drag, holdsSwipe, middle, onStage, say, stage, steps, test } from './scene-page'
 
 const cells = (page: Page) => page.locator('.poses li'),
-  names = (page: Page) => cells(page).locator('a > b').allInnerTexts(),
+  names = (page: Page) => cells(page).locator('a > b'),
   chips = (page: Page) => page.getByRole('group', { name: 'Lọc dáng' }).getByRole('button'),
   heart = (page: Page, title: string) => button(page, `Yêu thích: ${title}`),
   field = (page: Page) => page.getByRole('searchbox', { name: 'Tìm dáng' }),
@@ -20,35 +20,6 @@ const cells = (page: Page) => page.locator('.poses li'),
     await page.goto('about:blank')
     await page.goto(`/#${path}`)
   }
-/**
- * Chạm hai lần liền một chỗ trên màn do arrange mở ra. Máy thử bận thì hai cú thành ra cách nhau quá 0,4 giây,
- * không còn là chạm đúp nữa: mở lại màn rồi chạm lại
- */
-async function doubleTap(page: Page, wait: number, arrange: () => Promise<readonly [number, number]>) {
-  type Taps = { taps: number[] }
-  await page.addInitScript(() => {
-    const taps = ((window as unknown as Taps).taps = [] as number[])
-    addEventListener('pointerdown', (e) => taps.push(e.timeStamp), true)
-  })
-  await expect(async () => {
-    const [x, y] = await arrange()
-    // Không đợi app xử lý xong cú đầu: ngón tay thật không đợi, và máy chậm thì đợi là quá 0,4 giây
-    const first = page.touchscreen.tap(x, y)
-    await page.waitForTimeout(wait)
-    await Promise.all([first, page.touchscreen.tap(x, y)])
-    const apart = await page.evaluate(() => {
-      const [a, b] = (window as unknown as Taps).taps.slice(-2)
-      return b! - a!
-    })
-    expect(apart).toBeLessThan(400)
-  }).toPass({ timeout: 40_000 })
-  // Đủ lâu để cú thứ hai, nếu lọt, kịp đổi màn
-  await page.waitForTimeout(500)
-}
-const middle = async (it: Locator) => {
-  const { x, y, width, height } = (await it.boundingBox())!
-  return [x + width / 2, y + height / 2] as const
-}
 const WALL = 'Tựa tường, một chân co',
   // Vẽ lần lượt cả lưới hình: máy chậm bốn lần thì 18 hình mất 20 giây, quá mức chờ 15 giây của một câu kiểm
   WHOLE_GRID = { timeout: 60_000 }
@@ -69,11 +40,11 @@ test('mở ra là dáng 1 người, bấm nút lọc nào thì ra đúng dáng �
   await button(page, '3 người').click()
   await expect(cells(page)).toHaveCount(5)
   await button(page, 'Lan can').click()
-  expect(await names(page)).toEqual(['Đứng tựa, mỗi người một hướng', 'Đứng so le, vai chồng vai', 'Ba người chụm đầu'])
+  await expect(names(page)).toHaveText(['Đứng tựa, mỗi người một hướng', 'Đứng so le, vai chồng vai', 'Ba người chụm đầu'])
   // Hai món cùng lúc thì không có chỗ nào như vậy: chọn món khác là đổi món
   await button(page, 'Ghế').click()
   await expect(button(page, 'Lan can')).toHaveAttribute('aria-pressed', 'false')
-  expect(await names(page)).toEqual(['Ngồi so le ba độ cao', 'Đứng so le, vai chồng vai', 'Ba người chụm đầu'])
+  await expect(names(page)).toHaveText(['Ngồi so le ba độ cao', 'Đứng so le, vai chồng vai', 'Ba người chụm đầu'])
 })
 
 test('tìm theo tên trong cả bộ: không cần dấu, hoa hay thường, không khớp thì có nút Bỏ lọc', async ({ page }) => {
@@ -240,7 +211,7 @@ test('thả tim: không mở dáng, còn nguyên sau khi tải lại, lọc Yêu
   // Nút 1 người đang chọn sẵn, không phải do Long chọn: bấm Yêu thích thì ra đủ dáng đã thả tim
   await button(page, 'Yêu thích').click()
   await expect(cells(page)).toHaveCount(2)
-  expect(await names(page)).toEqual([WALL, 'Hai người đi cạnh nhau'])
+  await expect(names(page)).toHaveText([WALL, 'Hai người đi cạnh nhau'])
   // Bấm lần nữa là bỏ lọc, nút vẫn nằm yên dưới ngón tay
   await expect(button(page, 'Yêu thích')).toBeInViewport({ ratio: 1 })
   // Bỏ tim trong màn một dáng thì thư viện cũng bỏ
