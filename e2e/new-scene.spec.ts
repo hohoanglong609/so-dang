@@ -185,7 +185,8 @@ test('AI nhắc về ảnh: dải chữ trên cùng màn Chọn chỗ, bấm Đ�
 })
 
 test.describe('tấm chưa có ai', () => {
-  const FIVE = [...PHOTOS, ...PHOTOS.slice(0, 2)],
+  // Tấm 4 là tấm 3 chép lại, một tấm ngang. Tấm 5 là tấm 1
+  const FIVE = [...PHOTOS, PHOTOS[2]!, PHOTOS[0]!],
     places = async (page: Page) => (await inStore(page)).shots.map((s: { photo: number }) => s.photo + 1),
     poseIds = async (page: Page) => (await inStore(page)).shots.map((s: { poseId: string }) => s.poseId),
     chosen = (page: Page) => page.locator('.results [aria-pressed="true"]')
@@ -194,8 +195,8 @@ test.describe('tấm chưa có ai', () => {
     await drawn(page, 5)
     await expect(cards(page).locator('span')).toHaveText(['Tấm 1', 'Tấm 2', 'Tấm 3'])
     await expect(adders(page)).toHaveText(['Thêm chỗTấm 4', 'Thêm chỗTấm 5'])
-    // Thẻ mang hình của chính tấm đó: tấm 4 trong bài này là tấm 1 chép lại, tấm 5 là tấm 2
-    const look = (at: number) =>
+    // Thẻ mang hình của chính tấm đó, đúng khổ dọc hay ngang
+    const look = (at: number, file: number) =>
       page
         .locator('.results canvas')
         .nth(at)
@@ -211,9 +212,9 @@ test.describe('tấm chưa có ai', () => {
             },
             [a, b] = [small(c), small(image)]
           return a.reduce((sum, v, i) => sum + Math.abs(v - b[i]!), 0) / a.length
-        }, at - 2)
-    expect(await look(3)).toBeLessThan(8)
-    expect(await look(4)).toBeLessThan(8)
+        }, file)
+    expect(await look(3, 3)).toBeLessThan(8)
+    expect(await look(4, 1)).toBeLessThan(8)
 
     await adders(page).nth(1).click()
     await expect(page).toHaveURL(/cho=4&hinh=canh$/)
@@ -298,7 +299,7 @@ test.describe('tấm chưa có ai', () => {
     await button(page, 'Lật người').click()
     await expect(page.getByText(UNSAVED)).toHaveCount(0)
     await expect.poll(() => places(page)).toEqual([1, 2, 3, 4])
-    expect((await inStore(page)).shots[3]).toMatchObject({ mine: true, mirrored: true })
+    await expect.poll(async () => (await inStore(page)).shots[3]).toMatchObject({ mine: true, mirrored: true })
   })
 })
 
@@ -1012,6 +1013,14 @@ test('rời Cảnh mới lúc ảnh còn đang đọc: quay lại thì các tấ
   await button(page, 'Cảnh').click()
   await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
   await page.evaluate(() => dispatchEvent(new Event('mo-anh')))
+  // Đang ở màn khác mà ảnh vẫn đọc cho tới hết
+  const stillReading = () =>
+    page.evaluate(async () => {
+      const path = '/src/app/draft.ts',
+        { cells } = (await import(/* @vite-ignore */ path)).draftNow()
+      return cells.filter((c: { photo?: object; problem?: string }) => !c.photo && !c.problem).length
+    })
+  await expect.poll(stillReading).toBe(0)
   await button(page, 'Chụp cảnh mới').click()
   await expect(page.locator('.cell .num')).toHaveText(['1', '2'])
   await expect(cells(page).nth(1)).toHaveText('Không mở được ảnh này, thử ảnh JPEG hoặc PNG')

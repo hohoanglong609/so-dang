@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 17 giờ 41 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 18 giờ 10 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -32,7 +32,7 @@ Không có.
 
 ## Bước tiếp theo
 
-Bài mới với `pw.cham-tay` và `pw.slow`, làm hỏng thử trong bản chép riêng, bấm thử ở 360, 390, 430 và 390 × 664, rồi viết báo cáo, ảnh, `TASKS.md`. Sau lần sửa mã cuối: `npm run check`, trọn bộ Chrome, trọn bộ WebKit.
+Bài mới với `pw.cham-tay` và `pw.slow`, bấm thử ở 360, 390, 430 và 390 × 664, rồi viết báo cáo, ảnh, `TASKS.md`. Sau lần sửa mã cuối: `npm run check`, trọn bộ Chrome, trọn bộ WebKit.
 
 ## Số đo để ghi vào báo cáo
 
@@ -83,6 +83,8 @@ Trọn bộ trên WebKit lượt đầu: 278 xanh, 4 đỏ, cả bốn là bài 
 - "chạm người, chạm khung vàng…": Playwright coi nút nằm sau màn chỉnh là thấy, nên bài thử chạm khi màn chỉnh chưa đóng. Cho màn chỉnh đóng chậm 0,4 giây thì bài cũ đỏ 4 trên 4, bài mới xanh 4 trên 4.
 - "máy đầy: câu đỏ hiện…": chọn thẻ của tấm khác rồi chạm ngay lúc khung ảnh đang được thay. Cho ảnh mở chậm 0,3 giây thì bài cũ đỏ 4 trên 4, bài mới xanh 4 trên 4.
 
+Làm hỏng thử 104 chỗ trong bản chép riêng: lượt đầu 96 chỗ đỏ, 8 chỗ không bài nào thấy. Đã thêm bài hoặc sửa bài cho cả tám, làm hỏng lại thì đỏ hết. Bỏ lần lượt 15 chỗ bọc `withRevive` trong `src/data/db.ts`: chỗ nào cũng có bài đỏ. Tám chỗ đó: còn lượt ghi mà vẫn tải lại trang; lượt đã bỏ về sau vẫn được tính; việc mới không đợi lượt mở lại; ảnh gửi AI đọc từ Blob cũ; rời Cảnh mới thì thôi đọc ảnh; chỉ có ghi chú vẫn mời tải bản mới; chỉ đổi số người thì không mời; thẻ của tấm ngang vẽ khung dọc.
+
 ## Kết quả lệnh gần nhất
 
-`npm run check` xanh, 851 test. Trọn bộ e2e trên Chrome: 279 trên 279, không bài nào phải chạy lại (9,3 phút), trước khi thêm bốn bài sau cùng. Trọn bộ trên WebKit lượt đầu: 278 trên 282, bốn bài đỏ đã sửa, phải chạy lại trọn bộ sau lần sửa cuối.
+`npm run check` xanh, 855 test. Trọn bộ e2e trên Chrome: 279 trên 279, không bài nào phải chạy lại (9,3 phút), trước khi thêm bốn bài sau cùng. Trọn bộ trên WebKit lượt đầu: 278 trên 282, bốn bài đỏ đã sửa, phải chạy lại trọn bộ sau lần sửa cuối.

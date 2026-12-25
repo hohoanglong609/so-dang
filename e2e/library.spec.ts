@@ -558,7 +558,7 @@ test.describe('Tôi chụp xong rồi, dáng không thuộc cảnh nào', () => 
         await atStep(page, 'shoot-0')
         await done(page).click()
         await expect(picked(page)).toHaveCount(3)
-        expect(await scrolled(page)).toBeGreaterThan(120)
+        await expect.poll(() => scrolled(page)).toBeGreaterThan(120)
       },
       sorry = page.getByText('Chưa lưu được thay đổi vừa rồi. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại.')
     await shoot()

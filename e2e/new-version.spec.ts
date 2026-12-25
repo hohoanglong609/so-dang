@@ -155,7 +155,7 @@ test('AI đang xem thì chưa mời tải bản mới, xem xong mới mời', as
 })
 
 // Ảnh đã chọn ở Cảnh mới nằm trong bộ nhớ, nạp lại trang là mất
-test('đang soạn dở Cảnh mới thì chưa mời tải bản mới, bỏ hết ảnh rồi mới mời', async ({ page }) => {
+test('đang soạn dở Cảnh mới, có ảnh hay mới có ghi chú, thì chưa mời tải bản mới. Bỏ hết rồi mới mời', async ({ page }) => {
   await firstOpen(page)
   await button(page, 'Chụp cảnh mới').click()
   await page.getByLabel('Ảnh của chỗ đó').setInputFiles(PHOTOS.slice(0, 1))
@@ -172,6 +172,15 @@ test('đang soạn dở Cảnh mới thì chưa mời tải bản mới, bỏ h�
   await button(page, 'Chụp cảnh mới').click()
   await page.locator('.cell .num').click()
   await button(page, 'Xóa tấm 1').click()
+  const note = page.getByLabel(/^Muốn chụp kiểu gì/)
+  await note.fill('Áo trắng, lên nhạc')
+  await button(page, 'Cảnh').click()
+  await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+  await expect(button(page, 'Tải bản mới')).toHaveCount(0)
+  // Số người thì bấm lại một cái là xong, không tính là đang soạn
+  await button(page, 'Chụp cảnh mới').click()
+  await note.fill('')
+  await button(page, '2 người').click()
   await button(page, 'Cảnh').click()
   await expect(button(page, 'Tải bản mới')).toBeVisible()
 })

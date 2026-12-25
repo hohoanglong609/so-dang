@@ -4,7 +4,7 @@ import { Dexie } from 'dexie'
 import { readFile } from 'node:fs/promises'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanDeleted, createScene, db, deleteScene, ensureSampleScene, getImage, getScene, markDone, markPoseShot, poseStates, recentScenes, SAMPLE_ID, saveImage, setFavorite, setShots, updateShot, type NewScene } from '../src/data/db'
-import { fitSize, focalFrom, jpegSize, readPhoto, shrink, type NewPhoto } from '../src/data/images'
+import { fitSize, focalFrom, jpegSize, readPhoto, shrink, toBase64, type NewPhoto } from '../src/data/images'
 import { openPhoto } from '../src/data/overview'
 import { sampleScene } from '../src/data/sample-scene'
 import type { Scene, SceneShot, StoredImage } from '../src/data/types'
@@ -379,6 +379,14 @@ describe('ảnh nằm trong kho dưới dạng byte', () => {
     expect((await db.scenes.get(id))!.photos).toStrictEqual(before.map((p, i) => ({ ...p, horizon: [0.44, 0.45, 0.46][i] })))
     expect(read).not.toHaveBeenCalled()
     read.mockRestore()
+  })
+  it('kho đứt thì Blob đang giữ cũng hết đọc được: gửi cho AI hay cất lại đều lấy từ byte đã nhớ', async () => {
+    const { id } = await createScene(input()),
+      { blob } = (await getScene(id))!.photos[1]!
+    vi.spyOn(Blob.prototype, 'arrayBuffer').mockRejectedValue(new DOMException('The object can not be found here.', 'NotFoundError'))
+    expect(await toBase64(blob)).toBe('AgID')
+    const again = await createScene(input({ photos: [{ ...newPhoto(), blob }] }))
+    expect((await db.scenes.get(again.id))!.photos[0]!.blob).toStrictEqual({ bytes: new Uint8Array([2, 2, 3]).buffer, type: 'image/jpeg' })
   })
   it('ảnh mẫu của dáng và ảnh vừa chụp cũng vậy, cả ảnh thu nhỏ', async () => {
     const image: StoredImage = { id: 'anh-1', kind: 'da_chup', blob: new Blob(['lớn'], { type: 'image/jpeg' }), thumb: new Blob(['nhỏ'], { type: 'image/png' }), width: 1600, height: 1200, createdAt: '2026-12-22T12:00:00.000Z', updatedAt: '2026-12-22T12:00:00.000Z' }

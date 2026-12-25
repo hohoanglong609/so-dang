@@ -64,6 +64,7 @@ const check = (page: Page, text: string) => page.locator('.checks li', { hasText
  */
 const measured = async (page: Page) => {
   await expect(page.locator('.facts')).toContainText('Mở khi mất mạngChưa được')
+  await expect(page.locator('.facts')).not.toContainText('Đang xem')
   await expect(page.locator('.facts')).toContainText(/Dựng một dáng[\d,]+ giây/)
   await expect(page.locator('.checks li[data-state="wait"]')).toHaveCount(0)
 }

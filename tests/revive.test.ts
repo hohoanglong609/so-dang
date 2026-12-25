@@ -125,6 +125,18 @@ describe('withRevive', () => {
     await setFavorite('b', true)
     expect((await poseStates()).map((s) => s.poseId)).toEqual(['b'])
   })
+  it('việc tới đúng lúc đang mở lại kho: đợi mở xong, chạy sau việc cũ, đúng một lần', async () => {
+    const ran: string[] = [],
+      first = withRevive(async () => {
+        ran.push('cũ')
+        if (ran.length === 1) throw lost()
+      })
+    // Chỉ cho mã chạy tiếp, chưa cho kho trả lời
+    for (let i = 0; i < 10; i++) await null
+    expect(db.isOpen()).toBe(false)
+    await Promise.all([first, withRevive(async () => void ran.push('mới'))])
+    expect(ran).toEqual(['cũ', 'cũ', 'mới'])
+  })
   it('nhiều việc cùng hỏng thì chỉ mở lại một lần', async () => {
     cut()
     await Promise.all([setFavorite('a', true), setFavorite('b', true), poseStates(), recentScenes()])
@@ -311,6 +323,19 @@ describe('app hiện lại', () => {
     await Promise.all([first, second])
     expect((await getScene(id))!.shots[0]!.x).toBe(0.2)
   })
+  it('đã mở lại và đang chạy lại thì lượt cũ mới báo đứt: lượt cũ không kéo hỏng lượt mới', async () => {
+    const tries: { ok: (v: string) => void; no: (e: unknown) => void }[] = [],
+      job = () => new Promise<string>((ok, no) => tries.push({ ok, no }))
+    cut('silent')
+    const work = withRevive(job)
+    await back()
+    await pass(2200)
+    expect(tries).toHaveLength(2)
+    tries[0]!.no(lost())
+    await settle()
+    tries[1]!.ok('xong')
+    expect(await work).toBe('xong')
+  })
   it('máy bận không trả lời kịp thì không tính oan: chỉ đếm những lúc trang rảnh', async () => {
     cut('silent')
     await back()
@@ -390,6 +415,18 @@ describe('app hiện lại', () => {
       next = null
       await pass(4000)
       expect([reload.mock.calls.length, again.mock.calls.length]).toEqual([0, 1])
+    })
+    it('lượt ghi đang chạy lại chưa có câu trả lời thì chưa tải lại trang, bỏ cuộc rồi mới tải', async () => {
+      const id = await withShots(shot('a'))
+      cut('silent')
+      next = 'silent'
+      let failed = false
+      void updateShot(id, 'a', { x: 0.1 }).catch(() => (failed = true))
+      await back()
+      await pass(4500)
+      expect([failed, reload.mock.calls.length]).toEqual([false, 0])
+      await pass(7000)
+      expect([failed, reload.mock.calls.length]).toEqual([true, 1])
     })
     it('đang đợi mà thứ chưa ghi đã được bỏ thì tải lại', async () => {
       hold('x', () => {})
