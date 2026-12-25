@@ -455,7 +455,12 @@ test('mở thẳng bằng đường dẫn, tải lại, thẻ lạ, chạm đúp
   await doubleTap(page, 60, async () => {
     await page.goto('about:blank')
     await page.goto('/#/dang?xem=chieu-sau')
-    const { x, y } = (await tile(page, 'Tách khỏi nền').boundingBox())!
+    // Mở bài một lần trước, để lúc chạm đúp trang không còn bận dựng hình lần đầu (xem doubleTap)
+    const card = tile(page, 'Tách khỏi nền')
+    await card.getByRole('link').click()
+    await atStep(page, 'shoot-0')
+    await button(page, 'Về Chiều sâu').click()
+    const { x, y } = (await card.boundingBox())!
     return [x + 250, y + 100]
   })
   await atStep(page, 'shoot-0')

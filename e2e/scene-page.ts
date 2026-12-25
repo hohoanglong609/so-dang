@@ -97,7 +97,9 @@ export const places = async (page: Page, index = 0) => {
 }
 /**
  * Chạm hai lần liền một chỗ trên màn do arrange mở ra. Máy thử bận thì hai cú thành ra cách nhau quá 0,4 giây,
- * không còn là chạm đúp nữa: mở lại màn rồi chạm lại
+ * không còn là chạm đúp nữa: mở lại màn rồi chạm lại.
+ * GitHub ghi trace, nên trước cú thứ hai Playwright chụp trang và phải đợi trang rảnh. Cú đầu mở một màn nặng lần đầu
+ * thì lần nào cũng quá 0,4 giây: arrange phải mở sẵn màn đó một lần
  */
 export async function doubleTap(page: Page, wait: number, arrange: () => Promise<readonly [number, number]>) {
   type Taps = { taps: number[] }
