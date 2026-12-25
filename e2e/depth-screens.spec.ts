@@ -1,0 +1,289 @@
+// Phiếu 2-5: tắt, bật, so hai cách ở màn Cách chụp; hai tab chiều sâu và góc máy trong thư viện.
+import { expect, type Page } from '@playwright/test'
+import { atStep, button, cards, dialog, stage, steps, still, test } from './scene-page'
+
+test.describe.configure({ mode: 'parallel' })
+
+const DEEP = 'Có chiều sâu',
+  PLAIN = 'Chụp thường',
+  // Chỗ thứ mấy trong cảnh Phố đèn lồng, tên bài khi bật và khi tắt
+  WAYS = [
+    [1, 'Kéo nền lại gần', 'Toàn thân cao hơn'],
+    [2, 'Đường dẫn vào người', 'Bước đi, nhìn sang bên'],
+    [3, 'Khung trong khung', 'Cận mặt'],
+    [4, 'Tiền cảnh che góc', 'Cận mặt'],
+    [5, 'Tách khỏi nền', 'Nửa người'],
+    [7, 'Soi bóng nước', 'Cảnh rộng, người nhỏ'],
+  ] as const,
+  LOW = 6,
+  title = (page: Page) => page.getByRole('heading', { name: /^Bố cục: / }),
+  called = (name: string) => `Bố cục: ${name.toLowerCase()}`,
+  ways = (page: Page) => page.getByRole('group', { name: 'Chụp kiểu nào' }),
+  open = async (page: Page, cho: number, hinh: 'canh' | 'chup' = 'chup') => {
+    await page.goto(`/#/canh/mau-sau?cho=${cho}&hinh=${hinh}`)
+    if (hinh === 'chup') await atStep(page, 'shoot-0')
+    else await expect(stage(page)).toHaveAttribute('data-ready', /[12]/)
+  },
+  /** Cả bài: tên, từng câu, bảng dưới bài */
+  whole = async (page: Page) => [await title(page).innerText(), ...(await steps(page).allInnerTexts()), await page.locator('dl.facts').innerText()],
+  /** Chỗ thứ mấy như đang nằm trong máy, kèm chiều sâu */
+  kept = (page: Page, cho: number) =>
+    page.evaluate(async (i) => {
+      const db = '/src/data/db.ts',
+        { getScene } = await import(/* @vite-ignore */ db)
+      return JSON.parse(JSON.stringify((await getScene('mau-sau')).shots[i]))
+    }, cho - 1),
+  /** Hình trên một canvas thu còn 16 × 20 ô, để biết hai hình có khác nhau thật không */
+  glance = (page: Page, selector: string) =>
+    page.locator(selector).evaluate((c: HTMLCanvasElement) => {
+      const s = document.createElement('canvas')
+      s.width = 16
+      s.height = 20
+      const x = s.getContext('2d')!
+      x.imageSmoothingQuality = 'high'
+      x.drawImage(c, 0, 0, 16, 20)
+      return [...x.getImageData(0, 0, 16, 20).data]
+    }),
+  apart = (a: number[], b: number[]) => a.reduce((n, v, i) => n + Math.abs(v - b[i]!), 0) / a.length
+
+for (const [cho, name, plain] of WAYS)
+  test(`${name}: tắt thì ra bài thường, bật lại đúng bài cũ, tải lại vẫn nhớ`, async ({ page }) => {
+    await open(page, cho)
+    await expect(title(page)).toHaveText(called(name))
+    await expect(button(page, DEEP)).toHaveAttribute('aria-pressed', 'true')
+    const before = await whole(page),
+      { depth } = await kept(page, cho)
+    expect(depth).toBeTruthy()
+    await button(page, PLAIN).click()
+    await expect(title(page)).toHaveText(called(plain))
+    await expect(button(page, PLAIN)).toHaveAttribute('aria-pressed', 'true')
+    await atStep(page, 'shoot-0')
+    // AI viết chỗ người chụp đứng cho cách có chiều sâu, giờ không còn đúng
+    await expect(page.locator('dl.facts dt')).toHaveText(['Sáng', 'Dọn'])
+    const off = await whole(page)
+    await expect.poll(async () => (await kept(page, cho)).depthOff).toBe(true)
+    expect((await kept(page, cho)).depth).toEqual(depth)
+    await page.reload()
+    await atStep(page, 'shoot-0')
+    expect(await whole(page)).toEqual(off)
+    await button(page, DEEP).click()
+    await expect(title(page)).toHaveText(called(name))
+    await atStep(page, 'shoot-0')
+    expect(await whole(page)).toEqual(before)
+    await expect.poll(async () => (await kept(page, cho)).depthOff ?? false).toBe(false)
+  })
+
+test('góc máy thấp và cảnh không có chiều sâu thì không có hai nút', async ({ page }) => {
+  await open(page, LOW)
+  await expect(title(page)).toHaveText(called('Góc máy thấp'))
+  await expect(ways(page)).toHaveCount(0)
+  await page.goto('/#/canh/mau?cho=1&hinh=chup')
+  await expect(title(page)).toHaveText(called('Toàn thân cao hơn'))
+  await expect(ways(page)).toHaveCount(0)
+})
+
+test('đang tắt thì dải thẻ, khung vàng và màn chỉnh đều theo cách thường', async ({ page }) => {
+  const seen = async () => {
+    await open(page, 2, 'canh')
+    await expect(page.locator('.results canvas[data-ready="1"]')).toHaveCount(7)
+    // Chiều cao ổn định rồi mới lấy hình: đủ hai người trên tấm 1
+    await expect(stage(page)).toHaveAttribute('data-ready', '2')
+    const card = await glance(page, '.results button:nth-child(2) canvas'),
+      board = await glance(page, '.stage canvas'),
+      name = await cards(page).nth(1).locator('b').innerText(),
+      why = await page.getByText('Hai dãy nhà và lối đá').count()
+    await button(page, 'Chỉnh cách chụp').click()
+    await still(page)
+    const tell = await dialog(page).locator('.tell').innerText()
+    await dialog(page).getByRole('button', { name: 'Hủy' }).click()
+    await expect(dialog(page)).toHaveCount(0)
+    return { card, board, name, tell, why }
+  }
+  const on = await seen()
+  expect(on).toMatchObject({ name: 'Cảnh rộng', why: 1 })
+  expect(on.tell).toContain('bấm 1x')
+  await button(page, 'Cách chụp').click()
+  await button(page, PLAIN).click()
+  await expect.poll(async () => (await kept(page, 2)).depthOff).toBe(true)
+  const off = await seen()
+  expect(off).toMatchObject({ name: 'Toàn thân', why: 0 })
+  expect(off.tell).toContain('bấm 2x')
+  expect(apart(on.card, off.card)).toBeGreaterThan(4)
+  expect(apart(on.board, off.board)).toBeGreaterThan(0.3)
+})
+
+test('đang tắt mà kéo người, lật người, chỉnh dáng, chỉnh khung: chiều sâu trong máy còn nguyên, bật lại vẫn dùng được', async ({ page }) => {
+  await open(page, 1)
+  const { depth } = await kept(page, 1)
+  await button(page, PLAIN).click()
+  await button(page, 'Chỉnh cách chụp').click()
+  await still(page)
+  await dialog(page).getByRole('button', { name: 'Ngực' }).click()
+  await dialog(page).getByRole('button', { name: 'Xong' }).click()
+  await expect(dialog(page)).toHaveCount(0)
+  await expect.poll(async () => (await kept(page, 1)).shot?.cameraHeight).toBe('ngang_nguc')
+  await expect(steps(page).nth(1)).toContainText('ngang ngực')
+  await button(page, 'Chọn chỗ').click()
+  await expect(stage(page)).toHaveAttribute('data-ready', '2')
+  await button(page, 'Lật người').click()
+  await stage(page).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(async () => (await kept(page, 1)).x).toBeCloseTo(0.384, 3)
+  const now = await kept(page, 1)
+  expect(now).toMatchObject({ depth, depthOff: true, mirrored: true, mine: true })
+  await button(page, 'Cách chụp').click()
+  await expect(title(page)).toHaveText(called('Toàn thân cao hơn'))
+  await button(page, DEEP).click()
+  await expect(title(page)).toHaveText(called('Kéo nền lại gần'))
+  await expect(steps(page).nth(1)).toContainText('ngang ngực')
+})
+
+test('đang tắt mà đổi sang dáng không hợp: nói trước là bật lên cũng chưa có chiều sâu', async ({ page }) => {
+  await open(page, 2)
+  await button(page, PLAIN).click()
+  await expect(button(page, 'So hai cách')).toBeVisible()
+  await button(page, 'Chọn chỗ').click()
+  await stage(page).focus()
+  // Đi hẳn khỏi lối đi lát đá
+  for (let i = 0; i < 22; i++) await page.keyboard.press('ArrowRight')
+  await expect.poll(async () => (await kept(page, 2)).x).toBeGreaterThan(0.93)
+  await button(page, 'Cách chụp').click()
+  await expect(button(page, PLAIN)).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('Đã đổi dáng, đổi khung hoặc dời người, nên bật lên cũng chưa có chiều sâu.')).toBeVisible()
+  await expect(button(page, 'So hai cách')).toHaveCount(0)
+  // Bật thì hết hai nút, vì bài đang là bài thường. Kéo người về lối đi thì bài cũ trở lại
+  await button(page, DEEP).click()
+  await expect(ways(page)).toHaveCount(0)
+  await button(page, 'Chọn chỗ').click()
+  await stage(page).focus()
+  for (let i = 0; i < 22; i++) await page.keyboard.press('ArrowLeft')
+  await expect.poll(async () => (await kept(page, 2)).x).toBeLessThan(0.55)
+  await button(page, 'Cách chụp').click()
+  await expect(title(page)).toHaveText(called('Đường dẫn vào người'))
+  await expect(ways(page)).toBeVisible()
+})
+
+test('bấm qua lại hai nút thật nhanh lúc bài đang chạy: hình, chữ và máy cùng theo lần bấm cuối', async ({ page }) => {
+  await open(page, 3)
+  await steps(page).nth(2).click()
+  await page.evaluate(
+    ([deep, plain]) => {
+      const find = (name: string) => [...document.querySelectorAll('button')].find((b) => b.textContent === name)!
+      for (let i = 0; i < 9; i++) find(i % 2 ? deep! : plain!).click()
+    },
+    [DEEP, PLAIN],
+  )
+  await expect(title(page)).toHaveText(called('Cận mặt'))
+  await expect(button(page, PLAIN)).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(async () => (await kept(page, 3)).depthOff).toBe(true)
+  await button(page, DEEP).click()
+  await expect(title(page)).toHaveText(called('Khung trong khung'))
+  await expect.poll(async () => (await kept(page, 3)).depthOff ?? false).toBe(false)
+  // Bấm lại nút đang chọn thì bài không chạy lại từ đầu
+  await steps(page).nth(3).click()
+  await button(page, 'Tạm dừng').click()
+  await button(page, DEEP).click()
+  await atStep(page, 'shoot-3')
+})
+
+const sheet = (page: Page) => page.getByRole('dialog', { name: 'So hai cách' }),
+  picks = (page: Page) => sheet(page).locator('.both button'),
+  drawn = (page: Page) => expect(sheet(page).locator('canvas[data-ready="1"]')).toHaveCount(2)
+
+test('so hai cách: trái là chụp thường, phải là có chiều sâu, chạm hình nào thì theo cách đó', async ({ page }) => {
+  await open(page, 1)
+  await button(page, 'So hai cách').click()
+  await drawn(page)
+  await expect(picks(page).locator('b')).toHaveText([PLAIN, DEEP])
+  await expect(picks(page).locator('span')).toHaveText(['Cách 3 bước, bấm 1x', 'Cách 8 bước, bấm 3x'])
+  await expect(picks(page).nth(1)).toHaveAttribute('aria-pressed', 'true')
+  expect(apart(await glance(page, '.both button:nth-child(1) canvas'), await glance(page, '.both button:nth-child(2) canvas'))).toBeGreaterThan(4)
+  await picks(page).nth(0).click()
+  await expect(sheet(page)).toHaveCount(0)
+  await expect(title(page)).toHaveText(called('Toàn thân cao hơn'))
+  await expect.poll(async () => (await kept(page, 1)).depthOff).toBe(true)
+  // Đang chụp thường thì hình bên trái được khoanh, chọn hình bên phải là về bài cũ
+  await button(page, 'So hai cách').click()
+  await drawn(page)
+  await expect(picks(page).nth(0)).toHaveAttribute('aria-pressed', 'true')
+  await picks(page).nth(1).click()
+  await expect(title(page)).toHaveText(called('Kéo nền lại gần'))
+  await expect(page).toHaveURL(/cho=1&hinh=chup$/)
+})
+
+test('đang so mà bấm lùi, Đóng, chạm ra ngoài, bấm Escape: chỉ đóng hình so sánh, bài vẫn ở bước đang xem', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => (location.hash = '#/canh/mau-sau?cho=4&hinh=chup'))
+  await atStep(page, 'shoot-0')
+  await steps(page).nth(2).click()
+  await button(page, 'Tạm dừng').click()
+  const closes = [
+    () => page.goBack(),
+    () => sheet(page).getByRole('button', { name: 'Đóng' }).click(),
+    () => page.touchscreen.tap(195, 60),
+    () => page.keyboard.press('Escape'),
+    // Bấm hai lần liền một nhịp: chỉ lùi một bước
+    () =>
+      page.evaluate(() => {
+        const b = [...document.querySelectorAll<HTMLElement>('.versus .link')][0]!
+        b.click()
+        b.click()
+      }),
+  ]
+  for (const close of closes) {
+    await button(page, 'So hai cách').click()
+    await expect(sheet(page)).toBeVisible()
+    await close()
+    await expect(sheet(page)).toHaveCount(0)
+    await expect(title(page)).toHaveText(called('Tiền cảnh che góc'))
+    await atStep(page, 'shoot-2')
+    await expect(page).toHaveURL(/cho=4&hinh=chup$/)
+    // Chạm lại đúng chỗ cũ trong 0,4 giây thì app coi là chạm đúp và bỏ qua
+    await page.waitForTimeout(400)
+  }
+  // Màn phía sau bấm lại được, và lùi thêm lần nữa mới rời khỏi cảnh
+  await button(page, 'Chạy tiếp').click()
+  await expect(button(page, 'Tạm dừng')).toBeVisible()
+  await page.goBack()
+  await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+})
+
+test('chạm đúp vào "So hai cách" không chọn nhầm hình, mở rồi đóng liền không để lại hình đang vẽ dở', async ({ page }) => {
+  await open(page, 2)
+  await steps(page).nth(1).scrollIntoViewIfNeeded()
+  const { x, y, width, height } = (await button(page, 'So hai cách').boundingBox())!,
+    [cx, cy] = [x + width / 2, y + height / 2]
+  await page.touchscreen.tap(cx, cy)
+  await page.touchscreen.tap(cx, cy)
+  await expect(sheet(page)).toBeVisible()
+  await drawn(page)
+  await expect(picks(page).nth(1)).toHaveAttribute('aria-pressed', 'true')
+  expect((await kept(page, 2)).depthOff ?? false).toBe(false)
+  const canvases = await sheet(page).locator('canvas').elementHandles()
+  await page.goBack()
+  await expect(sheet(page)).toHaveCount(0)
+  // Trả bộ nhớ của hai hình
+  for (const c of canvases) expect(await c.evaluate((el) => [(el as HTMLCanvasElement).width, (el as HTMLCanvasElement).height])).toEqual([0, 0])
+  await button(page, 'So hai cách').click()
+  await page.goBack()
+  await expect(sheet(page)).toHaveCount(0)
+  await expect(title(page)).toHaveText(called('Đường dẫn vào người'))
+})
+
+test('tải lại lúc đang so: hình so sánh mở lại, đóng thì vẫn ở cảnh đó', async ({ page }) => {
+  await open(page, 7)
+  await button(page, 'So hai cách').click()
+  await drawn(page)
+  await page.reload()
+  await drawn(page)
+  await sheet(page).getByRole('button', { name: 'Đóng' }).click()
+  await expect(sheet(page)).toHaveCount(0)
+  await expect(title(page)).toHaveText(called('Soi bóng nước'))
+  // Đường dẫn cũ trỏ vào chỗ không có hai cách thì tự về bài, không kẹt
+  await page.goto('about:blank')
+  await page.goto(`/#/canh/mau-sau?cho=${LOW}&hinh=chup&so=1`)
+  await expect(title(page)).toHaveText(called('Góc máy thấp'))
+  await expect(sheet(page)).toHaveCount(0)
+  await expect(page).toHaveURL(/hinh=chup$/)
+  await button(page, 'Tạm dừng').click()
+})

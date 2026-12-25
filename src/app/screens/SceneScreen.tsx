@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type
 import { flushSync } from 'react-dom'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { changePose, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type OverviewPhoto, type Prop, type Side, type Spot } from '../../ve'
+import { spotInUse } from '../../core/depth-off'
 import { isChanged } from '../../core/kept'
 import { BASE, saveQueue } from '../../core/save-queue'
 import { leansOnRailing, neededProp, shootFacts } from '../../core/scene-text'
@@ -10,6 +11,7 @@ import { NO_SAMPLE_PHOTOS, deleteScene, ensureSampleScene, getScene, markDone, p
 import { openPhoto } from '../../data/overview'
 import { isSample } from '../../data/sample-scene'
 import type { PoseState, Scene, SceneShot } from '../../data/types'
+import { Compare, useComparing } from '../../ui/Compare'
 import { EditPose } from '../../ui/edit/EditPose'
 import { EditShot } from '../../ui/edit/EditShot'
 import { SpotBoard } from '../../ui/edit/SpotBoard'
@@ -143,6 +145,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
   const { shots } = scene,
     index = Math.max(0, Math.min(shots.length - 1, (Number.parseInt(params.get('cho') ?? '1', 10) || 1) - 1)),
     shot = shots[index]!,
+    spot = useMemo(() => spotInUse(shot), [shot]),
     // Nhận gợi ý của AI thì đường chân trời của ảnh đổi theo
     horizon = scene.photos[shot.photo]?.horizon,
     view = VIEWS.find(([v]) => v === params.get('hinh'))?.[0] ?? 'canh'
@@ -190,6 +193,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
         const next = new URLSearchParams(now)
         next.set('cho', String((to.cho ?? index) + 1))
         next.set('hinh', to.hinh ?? view)
+        next.delete('so')
         return next
       },
       { replace: true },
@@ -205,7 +209,8 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
   /* ---------- Sửa chỗ đang chọn, lưu ngay ---------- */
   const [store] = useState(() => saveQueue<() => Promise<void>>((_, write) => write().catch(noteUnsaved), setUnsaved))
   const save = (spot: Spot, more: Partial<SceneShot> = {}): SceneShot => {
-    const next: SceneShot = { ...shot, ...spot, ...more, mine: shot.mine || isChanged(shot, spot) },
+    // Đang chụp thường thì các màn chỉnh nhận chỗ đứng đã bỏ chiều sâu: cách AI tìm ra vẫn phải nằm nguyên để bật lại được
+    const next: SceneShot = { ...shot, ...spot, depth: shot.depth, ...more, mine: shot.mine || isChanged(shot, spot) },
       { id, ...patch } = next
     onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === id ? next : s)) })
     store(id, async () => {
@@ -307,6 +312,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
           key={`${shot.id} ${view}`}
           kind={view}
           shot={shot}
+          spot={spot}
           photo={onStage}
           lost={photoLost}
           start={sided === shot}
@@ -321,6 +327,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
             </button>
           }
           onSide={(side) => setSided(save(setSide(shot, side)))}
+          onDepth={(off) => off !== !!shot.depthOff && save(shot, { depthOff: off || undefined })}
         >
           {view === 'dang' ? (
             <button className="btn main big" style={{ marginTop: 16 }} onClick={() => goTo({ hinh: 'chup' })}>
@@ -333,8 +340,8 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
           )}
         </LessonView>
       )}
-      {onStage && editing === 'dang' && <EditPose key={shot.id} photo={onStage} spot={shot} onSave={saveEdit} onClose={close} />}
-      {onStage && editing === 'chup' && <EditShot key={shot.id} photo={onStage} spot={shot} onSave={saveEdit} onClose={close} />}
+      {onStage && editing === 'dang' && <EditPose key={shot.id} photo={onStage} spot={spot} onSave={saveEdit} onClose={close} />}
+      {onStage && editing === 'chup' && <EditShot key={shot.id} photo={onStage} spot={spot} onSave={saveEdit} onClose={close} />}
     </main>
   )
 }
@@ -371,7 +378,7 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
     need = neededProp(shot),
     // Các chỗ cùng tấm nằm liền nhau (setShots xếp sẵn), nên số trên hình đếm tiếp từ chỗ đầu
     here = useMemo(() => shots.map((s, i) => ({ s, i })).filter(({ s }) => s.photo === shot.photo), [shots, shot.photo]),
-    spots = useMemo(() => here.map(({ s }) => s), [here]),
+    spots = useMemo(() => here.map(({ s }) => spotInUse(s)), [here]),
     choices = useMemo(() => poses.filter((p) => p.people === scene.people), [scene.people]),
     [asking, setAsking] = useState(false),
     // Dải hình mở ra ở dưới mép màn hình: vừa bấm mở thì cuộn tới. Quay lại từ hình khác thì trang vẫn ở đầu
@@ -417,7 +424,8 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
         {pose.title}
         {shot.edit ? ', đã chỉnh' : ''}
       </h2>
-      {shot.why && <p>{shot.why}</p>}
+      {/* Lý do của AI nói về cách có chiều sâu, như "Lá xanh mờ che một góc". Đang chụp thường thì không còn đúng */}
+      {shot.why && !shot.depthOff && <p>{shot.why}</p>}
       {need && (
         <p>
           Dáng này cần {need}. Kéo người tới đúng chỗ có {need}.
@@ -463,6 +471,8 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
 interface LessonViewProps {
   kind: 'dang' | 'chup'
   shot: SceneShot
+  /** Chỗ này đúng như đang chụp: đã bỏ chiều sâu nếu người dùng tắt */
+  spot: Spot
   photo: OverviewPhoto | null
   /** Không mở được tấm ảnh của chỗ này */
   lost: boolean
@@ -477,16 +487,30 @@ interface LessonViewProps {
   /** Nút cuối bài */
   children: ReactNode
   onSide: (side: Side) => void
+  /** Chụp thường, hay có chiều sâu */
+  onDepth: (off: boolean) => void
   onLeave: () => void
 }
-function LessonView({ kind, shot, photo, lost, start, covered, lightKnown, tabs, trouble, link, children, onSide, onLeave }: LessonViewProps) {
-  const ready = useBuilt(shot) && (kind === 'dang' || photo !== null),
+const WAYS = [
+  [0, 'Có chiều sâu'],
+  [1, 'Chụp thường'],
+] as const satisfies readonly (readonly [0 | 1, string])[]
+function LessonView({ kind, shot, spot, photo, lost, start, covered, lightKnown, tabs, trouble, link, children, onSide, onDepth, onLeave }: LessonViewProps) {
+  const ready = useBuilt(spot) && (kind === 'dang' || photo !== null),
     { onStep, resume } = useLessonPlace(),
     pose = poseById(shot.poseId)!,
-    shoot = useMemo(() => (ready && kind === 'chup' && photo ? shootLesson(photo, shot) : null), [ready, kind, photo, shot]),
-    lesson = useMemo(() => shoot ?? (ready && kind === 'dang' ? poseLesson(shot) : null), [shoot, ready, kind, shot]),
+    shoot = useMemo(() => (ready && kind === 'chup' && photo ? shootLesson(photo, spot) : null), [ready, kind, photo, spot]),
+    lesson = useMemo(() => shoot ?? (ready && kind === 'dang' ? poseLesson(spot) : null), [shoot, ready, kind, spot]),
+    // Bộ máy tự bỏ cách không hợp với dáng, với khung, với chỗ người đứng: lúc đó hai cách ra cùng một bài
+    deepens = useMemo(() => !!shoot && shootLesson(photo!, shot).facts.depth !== null, [shoot, photo, shot]),
+    { comparing, open: compare, close: endCompare } = useComparing(),
     column = lesson?.steps.findIndex((s) => s.kind === 'cot' || s.kind === 'lech') ?? -1,
     from: LessonStart | null = start && column >= 0 ? { step: column, autoPlay: false } : resume(lesson)
+  // Mở lại app đúng lúc đang so mà chỗ này không còn hai cách
+  const pointless = comparing && !!lesson && !deepens
+  useEffect(() => {
+    if (pointless) endCompare()
+  }, [pointless])
   if (!lesson)
     return (
       <>
@@ -505,9 +529,24 @@ function LessonView({ kind, shot, photo, lost, start, covered, lightKnown, tabs,
       lesson={lesson}
       start={from}
       onStep={onStep}
-      covered={covered}
+      covered={covered || comparing}
       heading={shoot ? `Bố cục: ${shoot.title.toLowerCase()}` : lesson.title}
       link={link}
+      choice={
+        shoot && shot.depth && (deepens || shot.depthOff) ? (
+          <>
+            <div className="ways">
+              <Pick label="Chụp kiểu nào" options={WAYS} value={shot.depthOff ? 1 : 0} onPick={(v) => onDepth(v === 1)} />
+              {deepens && (
+                <button className="link" onClick={compare}>
+                  So hai cách
+                </button>
+              )}
+            </div>
+            {!deepens && <p className="small">Đã đổi dáng, đổi khung hoặc dời người, nên bật lên cũng chưa có chiều sâu.</p>}
+          </>
+        ) : null
+      }
       warnings={warnings}
       between={tabs}
       onLeave={onLeave}
@@ -517,6 +556,7 @@ function LessonView({ kind, shot, photo, lost, start, covered, lightKnown, tabs,
       )}
       {trouble}
       {children}
+      {comparing && deepens && <Compare photo={photo!} plain={{ ...shot, depth: null }} deep={shot} off={!!shot.depthOff} onPick={onDepth} onClose={endCompare} />}
     </LessonPlayer>
   )
 }

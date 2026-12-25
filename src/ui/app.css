@@ -1491,3 +1491,67 @@ a.btn {
   --tall: min(118vw, (100svh - var(--top)) * 0.54);
   height: max(var(--tall) - 52px, min(var(--tall), 105vw));
 }
+
+/* ---------- Chiều sâu: hai cách chụp cùng một chỗ ---------- */
+.ways {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+.ways .pick {
+  flex: 1;
+}
+/* Tấm trượt từ dưới lên, hình bài đang xem vẫn thấy mờ phía sau */
+.versus {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  overflow-y: auto;
+  background: rgba(16, 32, 47, 0.6);
+  outline: none;
+  overscroll-behavior: contain;
+}
+.versus > div {
+  width: 100%;
+  max-width: 480px;
+  margin: auto auto 0;
+  padding: 10px 12px calc(var(--bottom) + 16px);
+  border-radius: 20px 20px 0 0;
+  background: var(--bg);
+}
+.both {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.both button {
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1.35;
+}
+.both canvas {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+.both b {
+  display: block;
+  margin-top: 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.both span {
+  font-size: 14.5px;
+}
+.both [aria-pressed='true'] canvas {
+  outline: 3px solid var(--accent);
+  outline-offset: -1px;
+}
+.both [aria-pressed='true'] b {
+  color: var(--accent);
+}
