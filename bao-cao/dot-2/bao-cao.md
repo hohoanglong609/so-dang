@@ -635,7 +635,7 @@ Khung chat làm, tối 25/12/2026, nhánh `phieu/2-8`.
 
 ### Lệnh đã chạy
 
-- `npm run check`: xanh, 981 bài.
+- `npm run check`: xanh, 985 bài, trên bản đã ghép với phiếu 2-6.
 - `npm run e2e -- --project=chromium`: 293 xanh, 1 đỏ. Bài đỏ chính là lỗi hình đứng im kể trên. Đã thêm bài thử dựng lại lỗi đó, thấy đỏ rồi mới sửa. Sau khi sửa, bài mới và cả bảy bài chiều sâu đều xanh.
 - WebKit ngay trên máy cloud: đọc được độ nghiêng, câu nhắc, chỗ đứng, bài chụp ra như Chrome.
 
