@@ -141,6 +141,14 @@ const EYE = 1.5, // mét, máy cao chừng này khi chụp tấm tổng quát: t
   TALL = 1.8 // mét, thấp hơn thì người không đứng lọt
 export interface Opening {
   area: Box
+  /** Mép trong của hai trụ và thanh ngang trên đầu */
+  left: number
+  right: number
+  top: number
+  /** Trong lòng khác màu bên ngoài chừng nào, lấy bên ít khác hơn, 0..255 */
+  contrast: number
+  /** Rộng hơn cửa mà bên ngoài hai trụ là trời: có khi đó là hai mép của cả tòa nhà */
+  bare: boolean
   /** Cửa: đầu vuông và hẹp. Còn lại là cổng */
   door: boolean
   /** Rõ là cổng hay cửa, không cần hỏi lại */
@@ -242,16 +250,20 @@ export function findOpening(e: Edges, at: Point, horizon: number): Opening | nul
     wide = (((r.x - l.x) / h) * EYE) / near
   // Cửa vuông thì góc trên cùng màu với phần trong lòng, vòm thì góc trên cùng màu với tường bên ngoài. Vân gỗ trên cánh cửa cũng thành cạnh nằm dọc vòng cung, nên chỉ nhìn cạnh thì nhầm
   const span = r.x - l.x,
+    middle = (top + base * h) / 2,
+    color = (x: number, y: number) => tone(e, round(x), round(y), max(1, round(span * 0.04))),
+    outside = [color(l.x - span * 0.1, middle), color(r.x + span * 0.1, middle)],
+    contrast = min(apart(color(l.x + span * 0.09, middle), outside[0]!), apart(color(r.x - span * 0.09, middle), outside[1]!)),
+    bare = wide > 2.6 && outside.every(([cr, cg, cb]) => cb! >= cr! - 12 && cr! + cg! + cb! > 300),
     corner = (x: number, inward: 1 | -1) => {
-      const at = (dx: number, dy: number) => tone(e, round(x + inward * span * dx), round(top + span * dy), max(1, round(span * 0.04))),
-        here = at(0.09, 0.09),
-        wall = apart(here, at(-0.1, 0.09))
-      return wall / max(1, wall + apart(here, at(0.09, 0.5)))
+      const here = color(x + inward * span * 0.09, top + span * 0.09),
+        wall = apart(here, color(x - inward * span * 0.1, top + span * 0.09))
+      return wall / max(1, wall + apart(here, color(x + inward * span * 0.09, top + span * 0.5)))
     },
     square = corner(l.x, 1) + corner(r.x, -1) > 1
   // Chắc là cổng hay cửa: có thanh ngang nối hai đầu trụ, chỗ chạm nằm trong lòng nó, và chân ở gần. Cửa sổ thì chân lơ lửng, trông như một cái cổng ở xa.
   // Hai bức tường hai bên phố cũng thành một cặp cạnh, nhưng rộng hơn cổng và phía trên là trời
-  return { area, door: wide < 1.2 || (wide < 2.6 && (square || curve < 0.93 * min(l.mean, r.mean))), sure: power > (wide < 3.2 ? 45 : 60) && near > 0.18 && at.y > area[0] && at.y < area[2] }
+  return { area, left: (l.x / w) * 1000, right: (r.x / w) * 1000, top: (top / h) * 1000, contrast, bare, door: wide < 1.2 || (wide < 2.6 && (square || curve < 0.93 * min(l.mean, r.mean))), sure: power > (wide < 3.2 ? 45 : 60) && near > 0.18 && at.y > area[0] && at.y < area[2] }
 }
 
 /** Mép nước: hàng ngang rõ nhất nằm ngay trên chỗ chạm */
@@ -267,6 +279,10 @@ export function findBase(e: Edges, at: Point, horizon: number): number | null {
 
 export interface Landmark {
   area: Box
+  /** Hai mép và nóc của chính nó, chưa chừa lề như area */
+  left: number
+  right: number
+  crest: number
   /** Là tường chứ không phải vật ở xa. front: nhà ngay trước mặt. side: tường chạy dọc bên phố, mái dốc lên tới mép ảnh */
   wall: 'front' | 'side' | null
   /** Phần lá cây, 0..1 */
@@ -332,6 +348,9 @@ export function findLandmark(e: Edges, at: Point, horizon: number): Landmark | n
     }
   return {
     area: box((crest / h) * 1000 - 12, (left / w) * 1000 - spare, horizon + 10, (right / w) * 1000 + spare),
+    left: (left / w) * 1000,
+    right: (right / w) * 1000,
+    crest: (crest / h) * 1000,
     wall: right - left > w * 0.9 && usual < h * 0.1 ? 'front' : (top < w * 0.05 || top > w * 0.95 || crest < h * 0.025) && usual > (level - crest) * 0.25 ? 'side' : null,
     green: green / max(1, all),
   }
@@ -339,26 +358,42 @@ export function findLandmark(e: Edges, at: Point, horizon: number): Landmark | n
 
 /* ---------- Đoán đó là gì ---------- */
 const feet = (s: Spot) => s.y * 1000
+/** Vật đứng riêng trên nền trời là gì. null khi không có, hoặc đó là tường ngay trước mặt */
+function standing(photo: OverviewPhoto, tall: Landmark | null): string | null {
+  if (!tall || tall.wall) return null
+  const [top, left, bottom, right] = tall.area,
+    slim = (right - left) * photo.width < (bottom - top) * photo.height * 0.62
+  return tall.green > 0.3 ? 'cai_cay' : slim ? 'ngon_thap' : 'toa_nha'
+}
+/** Cổng hay cửa ở chỗ chạm. Mặt tiền nhà thờ, tòa nhà cũng đầy nét dọc nét ngang, nên phải so với vật đứng trên nền trời ở chỗ đó */
+function gateway(edges: Edges, at: Point, horizon: number, tall: Landmark | null): string | null {
+  const o = findOpening(edges, at, horizon)
+  if (!o?.sure) return null
+  if (tall && !tall.wall) {
+    const inside = tall.left < o.left - 20 && tall.right > o.right + 20
+    if (o.top - tall.crest < 70) {
+      // Nóc của nó cũng là đầu cổng. Hai trụ trùng luôn hai mép ngoài, bên ngoài là trời, thì đó là cả tòa nhà
+      if (o.bare && abs(tall.left - o.left) < 14 && abs(tall.right - o.right) < 14) return null
+    } else if (!inside || o.contrast < 50) return null // cửa của một tòa nhà cao hơn nó thì trong ngoài phải khác màu rõ ở cả hai mép
+  }
+  return o.door ? 'khung_cua' : 'cong'
+}
 /** Chạm một cái thì chỉ biết một điểm: xét nó có nằm trong lòng một cái cổng không, rồi tới nằm trên trời, trên sàn, sát mép hay ngay trước chân người */
 export function guessFromTap(photo: OverviewPhoto, spot: Spot, at: Point, edges: Edges | null): string {
   const hz = photo.horizon * 1000,
     side = min(at.x, 1000 - at.x),
-    opening = edges && findOpening(edges, at, hz)
-  if (opening?.sure) return opening.door ? 'khung_cua' : 'cong'
+    tall = edges && findLandmark(edges, at, hz),
+    gate = edges && gateway(edges, at, hz, tall)
+  if (gate) return gate
   const green = edges !== null && greenIn(edges, around(at, 28)) > 0.42
   if (at.y > hz + 40) {
     if (green) return 'khom_hoa'
     if (edges && reflects(edges, at, hz)) return 'vung_nuoc'
     return side < 230 && at.y > feet(spot) - 40 ? 'khom_hoa' : 'loi_di'
   }
-  // Đứng riêng trên nền trời thì là vật ở xa
-  const tall = edges && findLandmark(edges, at, hz)
   if (tall?.wall === 'side' && !green) return 'buc_tuong'
-  if (tall && !tall.wall) {
-    const [top, left, bottom, right] = tall.area,
-      slim = (right - left) * photo.width < (bottom - top) * photo.height * 0.62
-    return tall.green > 0.3 ? 'cai_cay' : slim ? 'ngon_thap' : 'toa_nha'
-  }
+  const far = standing(photo, tall)
+  if (far) return far
   if (at.y < 130 || (side < 130 && at.y < hz - 60) || green) return 'canh_la'
   return 'buc_tuong'
 }
@@ -373,8 +408,12 @@ export function guessFromLoop(photo: OverviewPhoto, spot: Spot, [top, left, bott
     return w > h * 1.5 && h < 330 && top > hz + 60 ? 'vung_nuoc' : 'loi_di'
   }
   if (bottom > hz + 70 && h > 300 && w > 180 && !(edge && w < 430)) {
-    const opening = edges && findOpening(edges, { x: (left + right) / 2, y: (top + bottom) / 2 }, hz)
-    return opening?.sure && opening.door ? 'khung_cua' : 'cong'
+    const at = { x: (left + right) / 2, y: (top + bottom) / 2 },
+      tall = edges && findLandmark(edges, at, hz),
+      gate = edges && gateway(edges, at, hz, tall)
+    if (gate) return gate
+    // Nét khoanh ôm trọn một vật đứng trên nền trời
+    return (tall && tall.crest > top - 40 && tall.left > left - 60 && tall.right < right + 60 && standing(photo, tall)) || 'cong'
   }
   if (top < 40 || (edge && bottom > feet(spot))) return top < 40 ? 'canh_la' : 'khom_hoa'
   return 'toa_nha'
