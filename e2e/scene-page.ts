@@ -97,9 +97,7 @@ export const places = async (page: Page, index = 0) => {
 }
 /**
  * Chạm hai lần liền một chỗ trên màn do arrange mở ra. Máy thử bận thì hai cú thành ra cách nhau quá 0,4 giây,
- * không còn là chạm đúp nữa: mở lại màn rồi chạm lại.
- * GitHub ghi trace, nên trước cú thứ hai Playwright chụp trang và phải đợi trang rảnh. Cú đầu mở một màn nặng lần đầu
- * thì lần nào cũng quá 0,4 giây: arrange phải mở sẵn màn đó một lần
+ * không còn là chạm đúp nữa: mở lại màn rồi chạm lại
  */
 export async function doubleTap(page: Page, wait: number, arrange: () => Promise<readonly [number, number]>) {
   type Taps = { taps: number[] }
@@ -107,12 +105,17 @@ export async function doubleTap(page: Page, wait: number, arrange: () => Promise
     const taps = ((window as unknown as Taps).taps = [] as number[])
     addEventListener('pointerdown', (e) => taps.push(e.timeStamp), true)
   })
+  // GitHub ghi trace nên trước mỗi lệnh chạm hay đợi, Playwright chụp trang, mà trang đang bận dựng màn mới thì phải đợi: cú sau
+  // trễ cả nửa giây. Chrome nhận thẳng được hai lệnh Playwright vẫn gửi cho một cú chạm, khỏi qua bước chụp
+  const chrome = page.context().browser()?.browserType().name() === 'chromium' ? await page.context().newCDPSession(page) : null,
+    touch = (type: 'touchStart' | 'touchEnd', touchPoints: { x: number; y: number }[]) => chrome!.send('Input.dispatchTouchEvent', { type, touchPoints }),
+    tap = (x: number, y: number) => (chrome ? Promise.all([touch('touchStart', [{ x, y }]), touch('touchEnd', [])]) : page.touchscreen.tap(x, y))
   await expect(async () => {
     const [x, y] = await arrange()
     // Không đợi app xử lý xong cú đầu: ngón tay thật không đợi, và máy chậm thì đợi là quá 0,4 giây
-    const first = page.touchscreen.tap(x, y)
-    await page.waitForTimeout(wait)
-    await Promise.all([first, page.touchscreen.tap(x, y)])
+    const first = tap(x, y)
+    await new Promise((r) => setTimeout(r, wait))
+    await Promise.all([first, tap(x, y)])
     const apart = await page.evaluate(() => {
       const [a, b] = (window as unknown as Taps).taps.slice(-2)
       return b! - a!
