@@ -311,7 +311,11 @@ export function guessFromTap(photo: OverviewPhoto, spot: Spot, at: Point, edges:
   }
   // Đứng riêng trên nền trời thì là vật ở xa
   const tall = edges && findLandmark(edges, at, hz)
-  if (tall && !tall.house) return tall.green > 0.3 ? 'cai_cay' : 'toa_nha'
+  if (tall && !tall.house) {
+    const [top, left, bottom, right] = tall.area,
+      slim = (right - left) * photo.width < (bottom - top) * photo.height * 0.62
+    return tall.green > 0.3 ? 'cai_cay' : slim ? 'ngon_thap' : 'toa_nha'
+  }
   if (at.y < 130 || (side < 130 && at.y < hz - 60) || green) return 'canh_la'
   return 'buc_tuong'
 }
@@ -413,8 +417,13 @@ export function settle(photo: OverviewPhoto, spot: Spot, object: DepthObject, ar
   } else if (object.kind === 'phan_chieu') {
     x = clamp(x, left + (right - left) * 0.2, right - (right - left) * 0.2)
     if (y > top - 0.004 || y < top - 0.09) y = top - 0.012
-  } else if (object.kind === 'nen_xa') y = max(y, bottom + 0.03)
-  else if (object.kind === 'tach_nen') {
+  } else if (object.kind === 'nen_xa') {
+    y = max(y, bottom + 0.03)
+    // Đứng ngay trước một tòa tháp hẹp thì che mất nó: bước sang bên. Vật rộng thì hai bên người vẫn thấy
+    const half = (right - left) / 2,
+      side = x > middle + 0.02 ? 1 : -1
+    if (half < 0.15 && abs(x - middle) < half * 0.6 + 0.03) x = clamp(middle + side * (half + 0.08), 0.12, 0.88)
+  } else if (object.kind === 'tach_nen') {
     // Bước ra khỏi tường hơn hai mét, nhưng còn chừa hai mét cho người chụp
     const wall = 1.1 / max(0.05, bottom - h)
     y = max(y, h + 1.1 / max(2.6, wall - 2.2))

@@ -34,10 +34,15 @@ describe('vật ở xa mà cao', () => {
     expect(l.facts).toMatchObject({ depth: 'nen_xa', zoom: '1x', framing: 'toan_than', cameraHeight: 'ngang_goi', orientation: 'doc' })
     expect(l.steps[0]!.lines[0]).toBe('Đừng cắt mất đỉnh tòa nhà')
     expect(l.steps.find((b) => b.kind === 'sau')!.lines[0]).toBe('Canh cho thấy trọn tòa nhà')
-    expect(l.facts.meters).toBeGreaterThanOrEqual(2)
+    expect(l.facts.meters).toBeCloseTo(2.9, 1)
     // Nóc nằm trong khung, dưới mép trên, và người vẫn đứng trong khung chứ không thành cái chấm
     expect(roof(p, s)).toBeGreaterThan(0.01)
-    expect(roof(p, s)).toBeLessThan(0.4)
+    expect(roof(p, s)).toBeLessThan(0.45)
+  })
+  it('đặt người ở cột nào cho khung khỏi thò ra ngoài tấm ảnh, và chừa chỗ cho vật', () => {
+    const box: Box = [40, 330, 510, 670],
+      side = (x: number) => shootLesson(place(0.5), { ...stand(0.5, 0.8, box), x }).facts.side
+    expect([side(0.22), side(0.5), side(0.78)]).toEqual(['trai', 'giua', 'phai'])
   })
   it('đỉnh vẫn lọt khung khi zoom thì dạy như cũ: lùi xa rồi zoom', () => {
     const s = stand(0.5, 0.8, [342, 440, 525, 552])

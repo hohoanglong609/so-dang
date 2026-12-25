@@ -384,6 +384,7 @@ export function mayCuaAnh(anh, chup) {
   return { may, D, f, cao, cao0, k0 }
 }
 export const xaGan = (anh, y) => (y - (anh.chanTroi ?? 0.5)) / 1.5 // cỡ người đúng phối cảnh khi máy cao 1,5 m
+const XA_NEN_CAO = 2.9 // mét, lấy trọn tòa tháp phía sau: máy cách người chừng này thì người thấp hơn nó hẳn
 export function doChup(anh, chup) {
   let Q = doMot(anh, chup)
   // Vật ở xa mà cao thì zoom vào là mất đỉnh: bớt zoom, tới 1x vẫn mất thì ngồi xuống lấy trọn nó. Người dùng đã tự chọn zoom, tự kéo khung thì theo người dùng
@@ -476,7 +477,9 @@ function doMot(anh, chup, epZoom = null) {
   }
   if (g.framing === 'toan_than') cao = max(cao, ((b[3] - my) / (2 / 3)) * 1.05, (my - b[1]) * 3 * 1.05, (b[2] - b[0]) / 0.9 / a)
   // Kéo nền lại gần: đặt người ở cột nào thấy được vật phía sau nhiều nhất
-  const benNen = S?.loai === 'nen_xa' ? cotNen(S, { b, m: { x: mx }, rong: cao * a, phong: phongNen(C.D, cachDung(d, cao / km).m, layTron ? 0.12 : 1) }) : null,
+  const gan = cachDung(d, cao / km).m,
+    lui = layTron ? max(1, XA_NEN_CAO / gan) : 1, // lấy trọn tòa tháp thì còn lùi thêm chừng này lần
+    benNen = S?.loai === 'nen_xa' ? cotNen(S, { b, m: { x: mx }, rong: cao * lui * a, phong: phongNen(C.D, gan * lui, layTron ? 0.12 : 1), rongAnh: layTron ? anh.w : 0 }) : null,
     benChon = chup.ben ?? benNen ?? (itNhat && S ? cotTienCanh(S, mx, benHop(d, chup)) : benHop(d, chup)),
     cot = { giua: 0.5, trai: 1 / 3, phai: 2 / 3 }[benChon]
   let rongThem = false
@@ -511,7 +514,7 @@ function doMot(anh, chup, epZoom = null) {
     }
   }
   // Tiền cảnh: lùi cho đủ để đứng sau vật che góc. Máy ngang gối: lùi cho đủ 2 mét, gần hơn thì chân phình to
-  const phaiXa = S && itNhat ? itNhat : (!S || layTron) && goc.tam && caoCam === 'ngang_goi' ? 2 : 0
+  const phaiXa = S && itNhat ? itNhat : layTron && S ? XA_NEN_CAO : !S && goc.tam && caoCam === 'ngang_goi' ? 2 : 0
   if (phaiXa) {
     const co = phaiXa / cachDung(d, cao / km).m
     if (co > 1.02) {

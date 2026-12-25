@@ -116,7 +116,7 @@ export function veAnhMay(x0, bai, V, P, o, kvTem, vung, kieu, { sau = 0, sang = 
     nen = (z, a = anh) => {
       z.imageSmoothingEnabled = true
       z.imageSmoothingQuality = nhap ? 'low' : 'high'
-      if (abs(m - 1) > 0.01 || abs(ha - 1) > 0.02) vePhong(z, a, U, kv, m, neo, ha, S?.K === NEN_CAO ? LAT_NEN_CAO : null)
+      if (abs(m - 1) > 0.01 || abs(ha - 1) > 0.02) vePhong(z, a, U, kv, m, neo, ha, S?.K === NEN_CAO ? { lat: LAT_NEN_CAO, hop: S.hop } : null)
       else veCanh(z, a, U, kv)
     }
   x0.save()

@@ -176,7 +176,7 @@ test('trang thử: đổi sang cảnh kia, rồi mở một tấm ảnh trong m�
   await button(page, 'Chọn vật tạo chiều sâu').click()
   await still(page)
   await page.mouse.click(...(await onPhoto(page, 500, 410)))
-  await expect(button(page, 'Tòa nhà')).toHaveAttribute('aria-pressed', 'true')
+  await expect(button(page, 'Ngọn tháp')).toHaveAttribute('aria-pressed', 'true')
   await button(page, 'Xong').click()
 
   await page.getByLabel('Ảnh để thử', { exact: true }).setInputFiles('public/canh-mau/den-2.jpg')

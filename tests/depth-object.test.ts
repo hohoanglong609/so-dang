@@ -157,11 +157,13 @@ describe('chạm một cái thì đoán', () => {
   ])('%s', (_, e, x, y, want) => {
     expect(guess(e, x, y)).toBe(want)
   })
-  it('tháp, cây, nhà trước mặt', () => {
+  it('tháp, tòa nhà, cây, nhà trước mặt', () => {
     const tower = draw([SKY, all], [WALL, rect([200, 420, 520, 580])], [FLOOR, (_, y) => y > 520]),
       tree = draw([SKY, all], [LEAF, rect([250, 400, 520, 700])], [FLOOR, (_, y) => y > 520]),
+      block = draw([SKY, all], [WALL, rect([300, 200, 520, 800])], [FLOOR, (_, y) => y > 520]),
       house = draw([SKY, all], [WALL, (_, y) => y > 120], [FLOOR, (_, y) => y > 740])
-    expect(guess(tower, 500, 300)).toBe('toa_nha')
+    expect(guess(tower, 500, 300)).toBe('ngon_thap')
+    expect(guess(block, 500, 400)).toBe('toa_nha')
     expect(guess(tree, 550, 350)).toBe('cai_cay')
     expect(guess(house, 500, 300)).toBe('buc_tuong')
   })
@@ -230,6 +232,14 @@ describe('dời người cho hợp với vật', () => {
     const s = settle(photo, spot(), objectById('khung_cua'), [380, 520, 740, 760])
     expect(s.y).toBeCloseTo(0.736, 3)
     expect(s.x).toBeCloseTo(0.64, 2)
+  })
+  it('đứng ngay trước ngọn tháp hẹp thì bước sang bên cho thấy tháp, tòa nhà rộng thì đứng yên', () => {
+    const tower = objectById('ngon_thap'),
+      x = (from: number, box: Box) => settle(photo, spot({ x: from }), tower, box).x
+    expect(x(0.5, [330, 430, 510, 570])).toBeCloseTo(0.35, 2)
+    expect(x(0.55, [330, 430, 510, 570])).toBeCloseTo(0.65, 2)
+    expect(x(0.3, [330, 430, 510, 570])).toBe(0.3)
+    expect(x(0.5, [80, 200, 510, 800])).toBe(0.5)
   })
   it('tường thì bước ra xa tường, đang ở xa sẵn thì thôi', () => {
     const wall = objectById('buc_tuong'),
