@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 15 giờ 50 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 16 giờ 02 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -12,13 +12,15 @@ Việc 2: `src/data/keep.ts`, gọi sau khi tạo cảnh và lúc mở app khi �
 
 Việc 3: `deleteScene` bỏ hẳn ảnh, chỗ đứng, gợi ý đang chờ, ảnh thu nhỏ, ảnh đã chụp của cảnh; `cleanDeleted` dọn lúc mở app, mỗi cảnh một lượt ghi, chỉ đụng cảnh có `deletedAt`. Câu hỏi trước khi xóa đổi theo phiếu. Xóa cảnh thì buông luôn thay đổi chưa vào máy của cảnh đó. Bài thử: `tests/data.test.ts` nhóm "xóa cảnh là trả chỗ trống", `tests/revive.test.ts`, `e2e/scene-mishaps.spec.ts`, `e2e/scene.spec.ts`.
 
+Việc 4: `src/app/draft.ts` giữ ảnh, số người, ghi chú ngoài màn hình. Rời màn thì ảnh vẫn đọc tiếp, cảnh vẫn ghi tiếp. Đang soạn thì app không tự tải lại trang và trang Cảnh chưa mời "Tải bản mới". Tạo hỏng rồi đi xóa bớt, quay lại thì ảnh và câu báo còn đó. Bài thử: `e2e/new-scene.spec.ts`, `e2e/background.spec.ts`, `e2e/new-version.spec.ts`.
+
 ## Đang dở
 
 Không có.
 
 ## Bước tiếp theo
 
-Việc 4 của `viec/2-6.md`: rời Cảnh mới rồi quay lại thì ảnh đã chọn còn nguyên. Nhớ gọi `hold` của `revive.ts` khi đang có ảnh đã chọn: tải lại trang là mất ảnh.
+Việc 5 của `viec/2-6.md`: "Không" không vứt câu trả lời của AI (`offerHidden`). `withPatch` phải mang theo mục mới, gợi ý mới của AI thì bỏ `offerHidden`.
 
 ## Số đo để ghi vào báo cáo
 
@@ -61,4 +63,4 @@ Nâng từ bản cũ lên bản mới ở cùng địa chỉ, kho có hai cảnh
 
 ## Kết quả lệnh gần nhất
 
-`npm run check` xanh, 839 test. Bài e2e của việc 3: Chrome và WebKit xanh.
+`npm run check` xanh, 839 test. Bài e2e của việc 4 lặp 6 lượt: Chrome 36 trên 36, WebKit 36 trên 36.

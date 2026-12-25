@@ -711,6 +711,106 @@ test('ô ảnh: giữ thứ tự, đổi, xóa, quá năm tấm, ảnh hỏng, �
   await expect(cards(page).locator('span')).toHaveText(['Tấm 1', 'Tấm 2', 'Tấm 3'])
 })
 
+/* ---------- Rời Cảnh mới rồi quay lại ---------- */
+const note = (page: Page) => page.getByLabel(/^Muốn chụp kiểu gì/),
+  busy = (page: Page) => page.locator('.cell[aria-busy="true"]'),
+  /** Từng ô đang hiện hình nào: mã băm của chính file hình. Ô không mở được hình thì để trống */
+  pictures = (page: Page) =>
+    cells(page).evaluateAll((all) =>
+      Promise.all(
+        all.map(async (cell) => {
+          const url = /url\("(.*)"\)/.exec(getComputedStyle(cell).backgroundImage)?.[1]
+          return url ? new Uint8Array(await crypto.subtle.digest('SHA-256', await (await fetch(url)).arrayBuffer())).join() : ''
+        }),
+      ),
+    )
+
+test('rời Cảnh mới, ghé màn khác rồi quay lại: ảnh, thứ tự, số người, ghi chú còn nguyên. Tạo xong cảnh thì lần sau trống', async ({ page }) => {
+  await page.goto('/')
+  await button(page, 'Chụp cảnh mới').click()
+  await choose(page)
+  // Bỏ tấm đầu rồi chọn lại nó: thứ tự thành 2, 3, 1
+  await cells(page).first().click()
+  await button(page, 'Xóa tấm 1').click()
+  await choose(page, PHOTOS.slice(0, 1))
+  await button(page, '2 người').click()
+  await note(page).fill('Áo trắng, lên nhạc')
+  await expect.poll(async () => new Set(await pictures(page)).size).toBe(3)
+  const before = await pictures(page)
+  expect(before).not.toContain('')
+  await button(page, 'Cảnh').click()
+  await page.locator('.tabs').getByRole('link', { name: 'Dáng' }).click()
+  await page.locator('.tabs').getByRole('link', { name: 'Cảnh' }).click()
+  await button(page, 'Chụp cảnh mới').click()
+  await expect.poll(() => pictures(page)).toEqual(before)
+  await expect(button(page, '2 người')).toHaveAttribute('aria-pressed', 'true')
+  await expect(note(page)).toHaveValue('Áo trắng, lên nhạc')
+  await button(page, 'Gợi ý cho tôi').click()
+  await expect(cards(page).first()).toBeVisible()
+  expect(await inStore(page)).toMatchObject({ people: 2, note: 'Áo trắng, lên nhạc' })
+  await expect(cards(page).locator('span')).toHaveText(['Tấm 1', 'Tấm 2', 'Tấm 3'])
+  await home(page)
+  await expect(page.locator('.list li')).toHaveCount(1)
+  await button(page, 'Chụp cảnh mới').click()
+  await expect(button(page, '1 người')).toHaveAttribute('aria-pressed', 'true')
+  await expect(cells(page)).toHaveCount(0)
+  await expect(note(page)).toHaveValue('')
+})
+
+test('rời Cảnh mới lúc ảnh còn đang đọc: quay lại thì các tấm đọc xong cả, tấm đã xóa không tự hiện lại', async ({ page }) => {
+  // Chưa cho mở tấm nào cho tới khi gọi
+  await page.addInitScript(() => {
+    const open = createImageBitmap,
+      wait = new Promise((ok) => addEventListener('mo-anh', ok, { once: true }))
+    window.createImageBitmap = async (...a: any[]) => (await wait, open(...(a as [any])))
+  })
+  await page.goto('/#/canh/moi')
+  const [a, b, c] = PHOTOS
+  await page.getByLabel('Ảnh của chỗ đó').setInputFiles([a!, b!, { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: Buffer.alloc(5000, 7) }, c!])
+  await expect(busy(page)).toHaveCount(4)
+  await cells(page).nth(1).click()
+  await button(page, 'Xóa ảnh này').click()
+  await button(page, 'Cảnh').click()
+  await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+  await page.evaluate(() => dispatchEvent(new Event('mo-anh')))
+  await button(page, 'Chụp cảnh mới').click()
+  await expect(page.locator('.cell .num')).toHaveText(['1', '2'])
+  await expect(cells(page).nth(1)).toHaveText('Không mở được ảnh này, thử ảnh JPEG hoặc PNG')
+  await expect(cells(page)).toHaveCount(3)
+  await button(page, 'Gợi ý cho tôi').click()
+  await expect(cards(page).locator('span').last()).toHaveText('Tấm 2')
+})
+
+test('bấm Gợi ý, lùi ra lúc máy còn đang ghi rồi quay lại: vẫn chỉ một cảnh, và vào đúng cảnh đó', async ({ page }) => {
+  await page.goto('/#/canh/moi')
+  await choose(page)
+  // Một phiên ghi khác đang chiếm kho
+  await page.evaluate(
+    () =>
+      new Promise<void>((ok) => {
+        const opening = indexedDB.open('so-dang')
+        opening.onsuccess = () => {
+          const scenes = opening.result.transaction(['scenes', 'cards'], 'readwrite').objectStore('scenes')
+          let busy = true
+          const spin = () => void (busy && (scenes.count().onsuccess = spin))
+          spin()
+          addEventListener('nha-kho', () => ((busy = false), opening.result.close()), { once: true })
+          ok()
+        }
+      }),
+  )
+  await button(page, 'Gợi ý cho tôi').click()
+  await expect(button(page, 'Gợi ý cho tôi')).toBeDisabled()
+  await button(page, 'Cảnh').click()
+  await button(page, 'Chụp cảnh mới').click()
+  await expect(cells(page)).toHaveCount(3)
+  await expect(button(page, 'Gợi ý cho tôi')).toBeDisabled()
+  await page.evaluate(() => dispatchEvent(new Event('nha-kho')))
+  await expect(cards(page)).toHaveCount(3)
+  await home(page)
+  await expect(page.locator('.list li')).toHaveCount(1)
+})
+
 /** Chèn khối EXIF có tiêu cự quy đổi vào đầu một file JPEG */
 function withFocal(jpeg: Buffer, focal: number) {
   const tiff = Buffer.alloc(44)
@@ -800,6 +900,11 @@ test.describe('lỡ tay và sự cố', () => {
     await button(page, 'Gợi ý cho tôi').click()
     await expect(page.getByText('Không lưu được cảnh này. Máy có thể đã hết chỗ trống, xóa bớt rồi bấm lại.')).toBeVisible()
     await expect(cells(page)).toHaveCount(3)
+    // Đi xóa bớt cảnh cũ rồi quay lại: ảnh vẫn đó, câu báo cũng còn
+    await button(page, 'Cảnh').click()
+    await button(page, 'Chụp cảnh mới').click()
+    await expect(cells(page)).toHaveCount(3)
+    await expect(page.getByText('Không lưu được cảnh này.')).toBeVisible()
     await button(page, 'Gợi ý cho tôi').click()
     await expect(cards(page)).toHaveCount(5)
   })

@@ -152,6 +152,28 @@ test('AI đang xem thì chưa mời tải bản mới, xem xong mới mời', as
   await expect(page.getByRole('link', { name: /Đã chụp 0 trong 5 chỗ/ })).toBeVisible()
 })
 
+// Ảnh đã chọn ở Cảnh mới nằm trong bộ nhớ, nạp lại trang là mất
+test('đang soạn dở Cảnh mới thì chưa mời tải bản mới, bỏ hết ảnh rồi mới mời', async ({ page }) => {
+  await firstOpen(page)
+  await button(page, 'Chụp cảnh mới').click()
+  await page.getByLabel('Ảnh của chỗ đó').setInputFiles(PHOTOS.slice(0, 1))
+  await expect(page.locator('.cell .num')).toHaveText(['1'])
+  site = 'moi'
+  await button(page, 'Cảnh').click()
+  await page.waitForFunction(() => navigator.serviceWorker.getRegistration().then((app) => !!app?.waiting))
+  // Đi một vòng rồi mới nhìn: nhìn ngay thì app còn chưa kịp biết là có bản mới
+  await button(page, 'Chụp cảnh mới').click()
+  await expect(page.locator('.cell .num')).toHaveText(['1'])
+  await button(page, 'Cảnh').click()
+  await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+  await expect(button(page, 'Tải bản mới')).toHaveCount(0)
+  await button(page, 'Chụp cảnh mới').click()
+  await page.locator('.cell .num').click()
+  await button(page, 'Xóa tấm 1').click()
+  await button(page, 'Cảnh').click()
+  await expect(button(page, 'Tải bản mới')).toBeVisible()
+})
+
 test('đang xem bài thì không chen vào, về màn đầu mới mời tải', async ({ page }) => {
   await firstOpen(page)
   await page.getByRole('link', { name: 'Xem thử với cảnh mẫu' }).click()

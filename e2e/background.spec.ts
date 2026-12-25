@@ -140,6 +140,36 @@ for (const [when, stop, files] of [
     await expect(cards(page)).toHaveCount(3)
   })
 
+test('đứt lúc đang soạn cảnh ở màn khác: quay lại Cảnh mới thì ô nào cũng còn hình, tạo được cảnh', async ({ page }) => {
+  await page.goto('/#/canh/moi')
+  await page.getByLabel('Ảnh của chỗ đó').setInputFiles(PHOTOS)
+  await expect(page.locator('.cell .num')).toHaveText(['1', '2', '3'])
+  await button(page, 'Cảnh').click()
+  await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+  await hide(page, true)
+  await cut(page)
+  await hide(page, false)
+  await button(page, 'Chụp cảnh mới').click()
+  /** Bề ngang hình đang hiện ở từng ô, 0 là không mở được */
+  const widths = () =>
+    page.locator('.shots .cell:not(.empty)').evaluateAll((all) =>
+      Promise.all(
+        all.map((cell) => {
+          const image = Object.assign(new Image(), { src: /url\("(.*)"\)/.exec(getComputedStyle(cell).backgroundImage)?.[1] ?? '' })
+          return image.decode().then(
+            () => image.naturalWidth,
+            () => 0,
+          )
+        }),
+      ),
+    )
+  await expect.poll(widths).toEqual([300, 300, 400])
+  await button(page, 'Gợi ý cho tôi').click()
+  await expect(cards(page)).toHaveCount(3)
+  expect((await rows(page, 'scenes')).map((s) => s.photoCount)).toEqual([3])
+  await expect(page.getByText(RED)).toHaveCount(0)
+})
+
 test('đứt rồi mới chạm thẻ của tấm phải mở lại: vẫn thấy tấm đó', async ({ page }) => {
   await page.goto('/#/canh/moi')
   await page.getByLabel('Ảnh của chỗ đó').setInputFiles([...PHOTOS, ...PHOTOS.slice(0, 2)])
@@ -330,6 +360,27 @@ test.describe('mở lại kho cũng không được', () => {
     await button(page, 'Làm lại').click()
     await expect(cards(page)).toHaveCount(5)
     expect([calls.length, times.loads]).toEqual([1, 0])
+  })
+
+  test('đang soạn Cảnh mới thì không tải lại trang: ảnh còn nguyên, kho sống lại là tạo được cảnh', async ({ page }) => {
+    await page.goto('/#/canh/moi')
+    await page.getByLabel('Ảnh của chỗ đó').setInputFiles(PHOTOS)
+    await expect(page.locator('.cell .num')).toHaveText(['1', '2', '3'])
+    // Đang đứng ở màn khác cũng vậy
+    await button(page, 'Cảnh').click()
+    await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+    const times = counting(page)
+    await hide(page, true)
+    await cut(page, 'tới lúc tải lại trang')
+    await hide(page, false)
+    const tried = await openings(page)
+    await expect.poll(() => openings(page), { timeout: 15_000 }).toBeGreaterThan(tried + 2)
+    expect(times.loads).toBe(0)
+    await repair(page)
+    await button(page, 'Chụp cảnh mới').click()
+    await button(page, 'Gợi ý cho tôi').click()
+    await expect(cards(page)).toHaveCount(3)
+    expect([times.loads, (await rows(page, 'scenes')).length]).toEqual([0, 1])
   })
 
   test('còn cú kéo chưa vào máy thì giữ trang lại. Kho sống lại là ghi bù, câu đỏ tự hết', async ({ page }) => {
