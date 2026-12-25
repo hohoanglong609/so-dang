@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { saveQueue } from '../src/core/save-queue'
+import { BASE, saveQueue } from '../src/core/save-queue'
 
 /** Máy lúc ghi được lúc không: mỗi lần ghi chờ tới khi test cho xong hoặc cho hỏng */
 function setup() {
@@ -71,5 +71,45 @@ describe('saveQueue', () => {
     await end(4, 'fail')
     expect(sent()).toHaveLength(5)
     expect(told.at(-1)).toBe(true)
+  })
+})
+
+// Cả bộ gợi ý mới là món nền: chưa vào được máy thì trong máy chưa có các chỗ đó, sửa chỗ nào cũng không có gì để ghi vào
+describe('món nền', () => {
+  test('nền hỏng: món tới sau ghi bù nền trước, rồi các món hỏng cũ, rồi mới tới nó', async () => {
+    const { save, end, told, sent } = setup()
+    save(BASE, 1)
+    save('a', 1)
+    await end(0, 'fail')
+    await end(1, 'fail')
+    save('b', 1)
+    expect(sent().slice(2)).toEqual([`${BASE}1`])
+    await end(2, 'ok')
+    expect(told.at(-1)).toBe(true)
+    expect(sent().slice(3)).toEqual(['a1', 'b1'])
+    await end(3, 'ok')
+    await end(4, 'ok')
+    expect(told.at(-1)).toBe(false)
+  })
+
+  test('nền vẫn hỏng thì vẫn báo thiếu, mỗi món mới thử lại nền một lần, không lặp mãi', async () => {
+    const { save, end, told, sent } = setup()
+    save(BASE, 1)
+    await end(0, 'fail')
+    save('a', 1)
+    await end(1, 'fail')
+    await end(2, 'fail')
+    expect(sent()).toEqual([`${BASE}1`, `${BASE}1`, 'a1'])
+    expect(told).toEqual([true, true, true])
+  })
+
+  test('nền đang ghi dở thì không ghi thêm lần nữa', async () => {
+    const { save, end, told, sent } = setup()
+    save(BASE, 1)
+    save('a', 1)
+    await end(0, 'ok')
+    await end(1, 'ok')
+    expect(sent()).toEqual([`${BASE}1`, 'a1'])
+    expect(told.at(-1)).toBe(false)
   })
 })

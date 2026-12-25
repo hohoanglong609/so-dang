@@ -107,6 +107,8 @@ button {
   padding-top: var(--top);
 }
 .back {
+  /* Chỉ phần chữ bấm được. Màn xếp thành cột nên không nói thì nút tự trải hết bề ngang */
+  align-self: start;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -686,6 +688,17 @@ button {
   color: var(--danger);
   font-weight: 600;
 }
+/* Đang cuộn giữa danh sách dài thì câu báo vẫn nằm trước mắt */
+.warn.afloat {
+  position: sticky;
+  z-index: 1;
+  top: calc(var(--top) + 8px);
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgb(43 35 40 / 0.16);
+}
 
 /* ---------- So với mẫu ---------- */
 .compare {
@@ -1168,6 +1181,119 @@ button {
   inset: -4px -2px -12px;
 }
 
+/* ---------- Thư viện, một dáng, chọn nhanh ---------- */
+/* Nút tim nằm trên góc hình, là anh em của liên kết chứ không nằm trong nó */
+.poses li {
+  position: relative;
+}
+.head .heart {
+  position: static;
+  flex: none;
+  margin-right: -9px;
+}
+/* Chữ ngắn như "Hủy" cũng phải đủ rộng để chạm */
+.head .link {
+  min-width: 44px;
+  text-align: right;
+}
+.link.find {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  margin-right: -9px;
+}
+.link.find svg {
+  width: 26px;
+  height: 26px;
+}
+.head .field {
+  min-height: 44px;
+  padding-block: 8px;
+  appearance: none;
+}
+/* Đã có nút Hủy, dấu x của trình duyệt lại màu xanh */
+.head .field::-webkit-search-cancel-button {
+  display: none;
+}
+/* Hình người mẫu nền hồng: đang dựng thì để sẵn nền hồng, khỏi chớp từ tối sang sáng */
+.stage.light {
+  background: var(--accent-soft);
+}
+/* Chín bố cục: mỗi thẻ một cặp đừng làm, nên làm */
+.pairs {
+  list-style: none;
+  display: grid;
+  gap: 20px;
+}
+.pairs a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.pairs a > span {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.pairs canvas,
+.pairs img {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+  object-fit: cover;
+  background: var(--accent-soft);
+}
+.pairs b {
+  display: block;
+  margin-top: 7px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+/* Mỗi câu hỏi một màn, chữ to, câu và nút nằm sát nhau ở phía dưới cho vừa ngón cái */
+.ask h1 {
+  margin-bottom: 8px;
+  font-size: 34px;
+}
+.ask > .btn {
+  min-height: 58px;
+  margin-top: 10px;
+  font-size: 20px;
+}
+.ask > .link {
+  min-height: 52px;
+  margin: 8px 0 calc(var(--bottom) + 12px);
+  text-align: center;
+}
+.picked {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+.picked a {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 16px;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+.picked canvas,
+.picked img {
+  display: block;
+  width: 100%;
+  border-radius: 18px;
+  object-fit: cover;
+  background: var(--accent-soft);
+}
+.picked b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
 /* ---------- Kiểm tra máy ---------- */
 .checks {
   list-style: none;
@@ -1258,4 +1384,110 @@ button {
 .address svg {
   width: 24px;
   height: 24px;
+}
+
+/* ---------- Trang Cảnh, Cảnh mới, Chờ AI ---------- */
+/* Đường dẫn mang dáng nút */
+a.btn,
+a.link {
+  display: grid;
+  align-items: center;
+  text-decoration: none;
+}
+a.btn {
+  justify-items: center;
+}
+.list img {
+  background: var(--accent-soft);
+}
+/* Cảnh nhận thêm chỗ của AI có thể tới chín chỗ: sáu chấm một hàng */
+.done {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 97px;
+}
+.shots .cell[aria-expanded='true'] {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.shots .cell.bad {
+  padding: 8px;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.spin {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+/* Câu dài thì phần dưới lộ qua lớp mờ của .dock, chữ đè lên chữ */
+.dock.solid {
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+/* Các tấm AI đang xem, viền chạy lần lượt */
+.watching {
+  display: flex;
+  gap: 8px;
+}
+.watching > * {
+  flex: 1;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  background: var(--accent-soft) center/cover;
+  opacity: 0.45;
+}
+.watching > .on {
+  opacity: 1;
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Cảnh không có AI ---------- */
+/* Một câu và một, hai nút. Cao bằng nhau ở mọi câu để hình bên dưới không nhảy */
+.news {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  padding: 3px 0;
+}
+.news.ask {
+  display: block;
+  padding: 8px 0 14px;
+}
+/* AI trả lời lúc đang cuộn xuống dưới thì vẫn phải thấy câu hỏi */
+.news.offer {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  min-height: calc(var(--top) + 52px);
+  margin: calc(-1 * var(--top)) -16px 0;
+  padding: calc(var(--top) + 3px) 16px 3px;
+  background: var(--bg);
+}
+.news > p {
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.news .link {
+  flex: none;
+  min-width: 44px;
+}
+/* Nhường chỗ cho câu trên. Thấp hơn 105vw thì ảnh dọc 3:4 phải thu vào giữa, hai bên thừa ra */
+.news + .stage {
+  --tall: min(118vw, (100svh - var(--top)) * 0.54);
+  height: max(var(--tall) - 52px, min(var(--tall), 105vw));
 }

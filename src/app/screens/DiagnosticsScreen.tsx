@@ -1,7 +1,7 @@
 // Kiểm tra máy (SPEC mục 10): thử trước khi đi, và gom những gì cần biết khi app hỏng thành một báo cáo để chép ra.
 // Long dùng Windows, không soi được lỗi Safari từ máy tính, nên app phải tự nói.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { failWhat, type FailReason } from '../../ai/analyze'
 import { pingAi } from '../../ai/ping'
 import { usageToday } from '../../ai/quota'
@@ -22,6 +22,13 @@ interface Check {
   todo?: string
 }
 const ROOM = 200_000_000
+const TRY_PAGES = [
+  ['/canh/mau?cho=1&hinh=canh', 'Xem thử với cảnh mẫu'],
+  ['/canh/mau-sau?cho=1&hinh=chup', 'Góc máy, nắng và chiều sâu'],
+  ['/thu/ai', 'Chấm thử AI'],
+  ['/thu/chinh', 'Thử chỉnh ngay trên hình'],
+  ['/thu/ve', 'Xem từng dáng, từng bước'],
+] as const
 const WAITING: readonly Check[] = ['Đang hỏi thử AI.', 'Đang xem app đã tải đủ để mở khi mất mạng.', 'Đang đo chỗ trống.'].map((text) => ({ state: 'wait', text }))
 const AI_NEXT: Record<FailReason, string> = {
   no_key: 'Vào Cài đặt, dán khóa vào ô Khóa AI.',
@@ -227,6 +234,19 @@ export function DiagnosticsScreen() {
         {copied === true ? 'Đã chép báo cáo.' : copied && 'Máy không cho chép tự động. Chạm vào ô dưới, chọn tất cả rồi chép.'}
       </p>
       {typeof copied === 'string' && <textarea className="field" style={{ marginTop: 8 }} rows={8} readOnly value={copied} aria-label="Báo cáo" />}
+
+      <h3 style={{ marginTop: 18 }}>Trang thử</h3>
+      {TRY_PAGES.map(([to, name]) => (
+        <Link key={to} className="link" to={to}>
+          {name}
+        </Link>
+      ))}
+      {/* Thư mục mau/ không lên trang web, chỉ mở được trên laptop */}
+      {import.meta.env.DEV && (
+        <a className="link" href="/mau/trang-mau/index.html">
+          Trang mẫu đã duyệt
+        </a>
+      )}
     </main>
   )
 }

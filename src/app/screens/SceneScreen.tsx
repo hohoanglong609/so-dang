@@ -1,38 +1,40 @@
 // Màn cảnh: Chọn chỗ, Tạo dáng, Cách chụp trên cùng một cảnh. Đường dẫn giữ chỗ và hình đang xem.
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { buildFigure, changePose, isBuilt, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type Lesson, type OverviewPhoto, type Side, type Spot } from '../../ve'
-import { saveQueue } from '../../core/save-queue'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { flushSync } from 'react-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { changePose, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type OverviewPhoto, type Prop, type Side, type Spot } from '../../ve'
+import { isChanged } from '../../core/kept'
+import { BASE, saveQueue } from '../../core/save-queue'
 import { leansOnRailing, neededProp, shootFacts } from '../../core/scene-text'
-import { NO_SAMPLE_PHOTOS, deleteScene, ensureSampleScene, getScene, markDone, updateShot } from '../../data/db'
+import { NO_SAMPLE_PHOTOS, deleteScene, ensureSampleScene, getScene, markDone, poseStates, setShots, updateShot, withPatch, type ScenePatch } from '../../data/db'
 import { openPhoto } from '../../data/overview'
 import { isSample } from '../../data/sample-scene'
-import type { Scene, SceneShot } from '../../data/types'
+import type { PoseState, Scene, SceneShot } from '../../data/types'
 import { EditPose } from '../../ui/edit/EditPose'
 import { EditShot } from '../../ui/edit/EditShot'
 import { SpotBoard } from '../../ui/edit/SpotBoard'
 import { useEditing } from '../../ui/edit/use-editing'
-import { loadFonts } from '../../ui/late-fonts'
+import { fontsSoon } from '../../ui/late-fonts'
 import { LessonPlayer } from '../../ui/LessonPlayer'
 import { Pick } from '../../ui/Pick'
 import { PoseStrip } from '../../ui/PoseStrip'
 import { ResultStrip } from '../../ui/ResultStrip'
+import { ShootDetails } from '../../ui/ShootDetails'
 import { Stage } from '../../ui/Stage'
+import { useBuilt } from '../../ui/use-built'
 import type { LessonStart } from '../../ui/use-lesson'
+import { fromLibrary, isAnswered, NO_OFFER, stopAsking, takeOffer } from '../analyze-scene'
 import { recordThrown } from '../errors'
-import { rememberPlace, stepAtOpen, withStep } from '../resume'
+import { useAsking } from '../use-asking'
+import { useLessonPlace } from '../use-lesson-place'
+import { AiNews, PropPick } from './NoAi'
 
 type View = 'canh' | 'dang' | 'chup'
 const VIEWS = [
     ['canh', 'Chọn chỗ'],
     ['dang', 'Tạo dáng'],
     ['chup', 'Cách chụp'],
-  ] as const satisfies readonly (readonly [View, string])[],
-  SIDES = [
-    ['trai', 'Trái'],
-    ['giua', 'Giữa'],
-    ['phai', 'Phải'],
-  ] as const satisfies readonly (readonly [Side, string])[]
+  ] as const satisfies readonly (readonly [View, string])[]
 
 /* Dòng nhắc kéo người: làm được một lần là biết, không hiện lại nữa */
 const HINT_KEY = 'so-dang:da-biet-keo-nguoi'
@@ -57,17 +59,13 @@ const noteUnsaved = (e: unknown): never => {
   recordThrown(e, 'Lưu cảnh')
   throw e
 }
-/** Phông chữ trên canvas phải có trước lần vẽ đầu tiên. Quá lâu thì vẽ bằng phông của máy */
-const fonts = () =>
-  Promise.race([
-    loadFonts().catch(() => undefined),
-    new Promise((r) => setTimeout(r, 1500)),
-  ])
 
 export function SceneScreen() {
   const { id = '' } = useParams(),
     [scene, setScene] = useState<Scene | null>(null),
     [problem, setProblem] = useState<string | null>(null),
+    // Đọc sẵn cùng lúc với cảnh: chọn món đồ là có dáng mới ngay, không phải chờ đọc
+    states = useRef<PoseState[]>([]),
     navigate = useNavigate()
   useEffect(() => {
     let on = true
@@ -76,10 +74,13 @@ export function SceneScreen() {
     void (async () => {
       try {
         if (isSample(id)) await ensureSampleScene(id)
-        const [found] = await Promise.all([getScene(id), fonts()])
+        const [found, known] = await Promise.all([getScene(id), poseStates(), fontsSoon()])
         if (!on) return
-        if (found?.shots.length) setScene(found)
-        else setProblem(found ? 'Cảnh này chưa có chỗ chụp nào.' : 'Không thấy cảnh này trong máy.')
+        states.current = known
+        if (!found) setProblem('Không thấy cảnh này trong máy.')
+        else if (found.shots.length) setScene(found)
+        // Chưa có gợi ý nào: AI còn đang xem, hoặc app bị tắt lúc đang hỏi
+        else navigate(`/canh/${id}/dang-xem`, { replace: true })
       } catch (e) {
         recordThrown(e, 'Mở cảnh')
         if (!on) return
@@ -92,7 +93,20 @@ export function SceneScreen() {
       on = false
     }
   }, [id])
-  if (scene?.id === id) return <SceneView key={id} scene={scene} onChange={setScene} />
+  // AI vừa xem xong trong lúc đang mở cảnh: chỉ lấy câu hỏi và lý do mới, các chỗ thì không đổi dưới tay người dùng
+  const asking = useAsking().has(id),
+    behind = useRef(false),
+    opened = scene?.id === id
+  if (asking) behind.current = true
+  useEffect(() => {
+    if (asking || !opened || !behind.current) return
+    behind.current = false
+    getScene(id).then(
+      (s) => setScene((now) => (s && now?.id === s.id ? { ...now, reason: s.reason, offer: s.offer } : now)),
+      (e) => recordThrown(e, 'Mở cảnh'),
+    )
+  }, [id, asking, opened])
+  if (opened) return <SceneView key={id} scene={scene} onChange={setScene} states={states} />
   if (!problem)
     return (
       <main className="screen full" aria-busy="true">
@@ -109,7 +123,13 @@ export function SceneScreen() {
   )
 }
 
-function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now: Scene | null) => Scene | null) => void }) {
+interface SceneViewProps {
+  scene: Scene
+  onChange: (change: (now: Scene | null) => Scene | null) => void
+  /** Dáng nào đã thả tim, đã chụp hôm nay */
+  states: RefObject<PoseState[]>
+}
+function SceneView({ scene, onChange, states }: SceneViewProps) {
   const [params, setParams] = useSearchParams(),
     navigate = useNavigate(),
     { editing, open, close } = useEditing(),
@@ -123,6 +143,8 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
   const { shots } = scene,
     index = Math.max(0, Math.min(shots.length - 1, (Number.parseInt(params.get('cho') ?? '1', 10) || 1) - 1)),
     shot = shots[index]!,
+    // Nhận gợi ý của AI thì đường chân trời của ảnh đổi theo
+    horizon = scene.photos[shot.photo]?.horizon,
     view = VIEWS.find(([v]) => v === params.get('hinh'))?.[0] ?? 'canh'
 
   /* ---------- Ảnh ---------- */
@@ -141,7 +163,7 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
     return () => {
       on = false
     }
-  }, [shot.photo])
+  }, [shot.photo, horizon])
   // Mở tấm khác để vẽ thẻ thì tấm đang xem phải được giữ lại: chạm vào nó trước, vì chỉ có ba tấm gần nhất còn mở
   const load = useCallback(async (i: number) => {
       const { scene, at } = latest.current
@@ -149,7 +171,7 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
       if (i !== at) await openPhoto(scene, at).catch(() => null)
       return openPhoto(scene, i)
     }, []),
-    onStage = photo?.index === shot.photo ? photo.photo : null
+    onStage = photo?.index === shot.photo && photo.photo.horizon === horizon ? photo.photo : null
   // Tấm ảnh hỏng thì không có gì để chỉnh. Để nguyên thì chọn sang tấm lành là màn chỉnh tự bật lên
   const stuck = photoLost && editing !== null
   useEffect(() => {
@@ -183,10 +205,13 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
   /* ---------- Sửa chỗ đang chọn, lưu ngay ---------- */
   const [store] = useState(() => saveQueue<() => Promise<void>>((_, write) => write().catch(noteUnsaved), setUnsaved))
   const save = (spot: Spot, more: Partial<SceneShot> = {}): SceneShot => {
-    const next: SceneShot = { ...shot, ...spot, ...more },
+    const next: SceneShot = { ...shot, ...spot, ...more, mine: shot.mine || isChanged(shot, spot) },
       { id, ...patch } = next
     onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === id ? next : s)) })
-    store(id, () => updateShot(scene.id, id, patch))
+    store(id, async () => {
+      // Tới lúc ghi bù thì chỗ này có thể đã nhường cho gợi ý mới: không còn gì để ghi
+      if (latest.current.scene.shots.some((s) => s.id === id)) await updateShot(scene.id, id, patch)
+    })
     return next
   }
   const done = () => {
@@ -195,7 +220,10 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
     // Chuyển hình trước, ghi sau: chờ ghi xong mới chuyển thì người vừa bấm lùi bị kéo lại vào cảnh
     goTo({ hinh: 'canh' })
     onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === id ? { ...s, doneAt } : s)) })
-    store(`đã chụp ${id}`, () => markDone(scene.id, id))
+    store(`đã chụp ${id}`, async () => {
+      await markDone(scene.id, id)
+      states.current = await poseStates()
+    })
   }
   const learned = () => {
     if (knows) return
@@ -207,10 +235,37 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
     save(spot)
   }
 
+  /* ---------- Cảnh không có AI ---------- */
+  /** Thay cả bộ chỗ đứng. Màn hình là bản đúng, kho chép theo: đổi trên màn trước rồi mới ghi, máy ghi chậm hay ghi hỏng cũng không kéo màn hình về bản cũ */
+  const swap = (patch: ScenePatch) => {
+    // Vẽ xong ngay trong lần chạm này: lần chạm liền sau đó phải gặp người mới, không phải người vừa bị thay
+    flushSync(() => onChange((now) => now && withPatch(now, patch)))
+    store(BASE, () =>
+      setShots(scene.id, (kept) => {
+        if (kept.source === 'ai' && patch.source !== 'ai') throw new Error('Cảnh này đã nhận gợi ý của AI ở một thẻ khác')
+        // Tới lúc ghi bù thì có chỗ đã được sửa tiếp: lấy đúng các chỗ đang thấy
+        return { ...patch, shots: latest.current.scene.shots }
+      }),
+    )
+  }
+  const answerOffer = (take: boolean) => {
+    if (!take) {
+      onChange((now) => now && withPatch(now, NO_OFFER))
+      // Tới lúc ghi bù thì có thể đã hỏi lại và có gợi ý khác
+      return store('không xem', () => setShots(scene.id, () => (latest.current.scene.offer ? null : NO_OFFER)))
+    }
+    const patch = takeOffer(scene)
+    if (!patch) return
+    swap(patch)
+    // Chỗ người dùng giữ lại đứng trước, nên phải chuyển tới chỗ đầu tiên của AI thì mới thấy có gì mới
+    goTo({ cho: latest.current.scene.shots.findIndex((s) => scene.offer!.shots.some((o) => o.id === s.id)) })
+    scrollTo({ top: 0 })
+  }
+
   const tabs = <Pick label="Hình" options={VIEWS} value={view} onPick={(hinh) => goTo({ hinh })} ref={keepFocus} />,
     trouble = (
       <>
-        {unsaved && <p className="warn">Chưa lưu được thay đổi vừa rồi. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại.</p>}
+        {(unsaved || isAnswered(scene.id)) && <p className="warn">Chưa lưu được thay đổi vừa rồi. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại.</p>}
         {photoLost && view === 'dang' && <p className="warn">{PHOTO_LOST}</p>}
       </>
     )
@@ -218,6 +273,8 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
     <main className="screen full" style={{ paddingBottom: 'calc(var(--bottom) + 24px)' }}>
       {view === 'canh' ? (
         <SpotView
+          // Nhận gợi ý của AI là thành cảnh khác hẳn: dựng lại từ đầu
+          key={scene.source}
           {...{ scene, index, photo: onStage, tabs, trouble, load }}
           lost={photoLost}
           hint={!knows}
@@ -232,9 +289,12 @@ function SceneView({ scene, onChange }: { scene: Scene; onChange: (change: (now:
             save(s, { doubtful: false })
           }}
           onSave={save}
+          onProp={(prop) => swap(fromLibrary(scene, states.current, prop))}
+          onOffer={answerOffer}
           onDelete={async () => {
             try {
               await deleteScene(scene.id)
+              stopAsking(scene.id)
             } catch (e) {
               recordThrown(e, 'Xóa cảnh')
               return setUnsaved(true)
@@ -297,10 +357,15 @@ interface SpotViewProps {
   onOpen: (what: 'dang' | 'chup') => void
   onMove: (spot: Spot) => void
   onSave: (spot: Spot) => void
+  /** Cảnh không có AI: vừa chọn món đồ để dựa */
+  onProp: (prop: Prop) => void
+  /** Cảnh không có AI: xem hay không xem gợi ý AI vừa trả về */
+  onOffer: (take: boolean) => void
   onDelete: () => void
 }
-function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose, onChangingPose, load, onSelect, onLeave, onOpen, onMove, onSave, onDelete }: SpotViewProps) {
+function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose, onChangingPose, load, onSelect, onLeave, onOpen, onMove, onSave, onProp, onOffer, onDelete }: SpotViewProps) {
   const { shots } = scene,
+    noAi = scene.source === 'quy_tac',
     shot = shots[index]!,
     pose = poseById(shot.poseId)!,
     need = neededProp(shot),
@@ -318,6 +383,7 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
   }, [changingPose])
   return (
     <>
+      {noAi && <AiNews scene={scene} onOffer={onOffer} />}
       <Stage onLeave={onLeave}>
         {photo ? (
           <SpotBoard
@@ -329,15 +395,16 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
             onOpenPose={() => onOpen('dang')}
             onOpenShot={() => onOpen('chup')}
             onMove={onMove}
-            tapFloor={scene.source === 'quy_tac'}
+            tapFloor={noAi}
           />
         ) : (
           lost && <p className="lost">{PHOTO_LOST}</p>
         )}
-        {photo && hint && <div className="hint">{scene.source === 'quy_tac' ? 'Chạm vào sàn, chỗ muốn người mẫu đứng' : 'Kéo người để đổi chỗ, chạm người để chỉnh dáng'}</div>}
+        {photo && hint && <div className="hint">{noAi ? 'Chạm vào sàn, chỗ muốn người mẫu đứng' : 'Kéo người để đổi chỗ, chạm người để chỉnh dáng'}</div>}
       </Stage>
       {tabs}
       <ResultStrip shots={shots} selected={index} photoCount={scene.photos.length} load={load} onSelect={onSelect} />
+      {noAi && <PropPick value={scene.prop} onPick={onProp} />}
       <div className="row" style={{ marginTop: 4 }}>
         <button className="btn main" disabled={lost} onClick={() => onOpen('dang')}>
           Chỉnh dáng
@@ -413,30 +480,13 @@ interface LessonViewProps {
   onLeave: () => void
 }
 function LessonView({ kind, shot, photo, lost, start, covered, lightKnown, tabs, trouble, link, children, onSide, onLeave }: LessonViewProps) {
-  // Dựng người mẫu mất 0,1 đến 0,4 giây: cho hiện nút vừa bấm trước đã rồi mới dựng
-  const [built, setBuilt] = useState(() => isBuilt(shot)),
-    ready = built && (kind === 'dang' || photo !== null),
-    { pathname, search } = useLocation(),
-    here = pathname + search,
-    // Mở lại app: bài đầu tiên vào thẳng bước đang xem lúc trước
-    [opened] = useState(() => stepAtOpen(here)),
-    first = useRef<Lesson | null>(null),
-    remember = useCallback((step: number) => rememberPlace(withStep(here, step)), [here])
-  useEffect(() => {
-    if (built) return
-    const t = setTimeout(() => {
-      buildFigure(shot)
-      setBuilt(true)
-    }, 20)
-    return () => clearTimeout(t)
-  }, [built, shot])
-  const pose = poseById(shot.poseId)!,
+  const ready = useBuilt(shot) && (kind === 'dang' || photo !== null),
+    { onStep, resume } = useLessonPlace(),
+    pose = poseById(shot.poseId)!,
     shoot = useMemo(() => (ready && kind === 'chup' && photo ? shootLesson(photo, shot) : null), [ready, kind, photo, shot]),
     lesson = useMemo(() => shoot ?? (ready && kind === 'dang' ? poseLesson(shot) : null), [shoot, ready, kind, shot]),
     column = lesson?.steps.findIndex((s) => s.kind === 'cot' || s.kind === 'lech') ?? -1,
-    resumed = opened > 0 && (first.current ??= lesson) === lesson,
-    // Đứng yên ở bước đó: tự chạy thì vài giây đã trôi sang bước khác
-    from: LessonStart | null = start && column >= 0 ? { step: column, autoPlay: false } : resumed ? { step: opened, autoPlay: false } : null
+    from: LessonStart | null = start && column >= 0 ? { step: column, autoPlay: false } : resume(lesson)
   if (!lesson)
     return (
       <>
@@ -454,7 +504,7 @@ function LessonView({ kind, shot, photo, lost, start, covered, lightKnown, tabs,
     <LessonPlayer
       lesson={lesson}
       start={from}
-      onStep={remember}
+      onStep={onStep}
       covered={covered}
       heading={shoot ? `Bố cục: ${shoot.title.toLowerCase()}` : lesson.title}
       link={link}
@@ -463,25 +513,7 @@ function LessonView({ kind, shot, photo, lost, start, covered, lightKnown, tabs,
       onLeave={onLeave}
     >
       {shoot && (
-        <>
-          <dl className="facts" style={{ marginTop: 12 }}>
-            {shootFacts(shot, shoot.steps, lightKnown).map(([name, line]) => (
-              <div key={name} style={{ display: 'contents' }}>
-                <dt>{name}</dt>
-                <dd>{line}</dd>
-              </div>
-            ))}
-          </dl>
-          {pose.people === 1 && !shoot.facts.centered && (
-            <div style={{ marginTop: 14 }}>
-              <h3>Đặt người ở</h3>
-              <Pick label="Đặt người ở" options={SIDES} value={shoot.facts.side} onPick={onSide} />
-            </div>
-          )}
-          <p className="small" style={{ marginTop: 14 }}>
-            Máy chưa hiện lưới? Vào Cài đặt, mục Camera, bật Lưới và thước cân bằng.
-          </p>
-        </>
+        <ShootDetails facts={shootFacts(shot, shoot.steps, lightKnown)} side={pose.people === 1 && !shoot.facts.centered ? shoot.facts.side : null} onSide={onSide} />
       )}
       {trouble}
       {children}

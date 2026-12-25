@@ -63,7 +63,7 @@ Vai: Claude trong khung chat viết SPEC và phiếu rồi soát kết quả. Cl
 - Máy cloud chỉ có Chrome. `npm run e2e` ở đó chạy một trình duyệt. GitHub chạy cả Chrome và WebKit khi có yêu cầu gộp.
 - `gh pr` không chạy được trên cloud. Dùng công cụ GitHub có sẵn của phiên, hoặc `gh api repos/<chủ>/<kho>/pulls`.
 - Đủ mục "Đạt khi" thì mở yêu cầu gộp vào nhánh chính, tên "Phiếu 2-1: app trên máy". Nội dung tiếng Việt, tối đa 15 dòng: làm được gì, Long thử gì trên iPhone, chỗ tự quyết, chưa thử gì, đường dẫn tới ba ảnh màn hình đáng xem nhất trong `bao-cao/`.
-- Đợi GitHub kiểm. Đỏ thì tìm nguyên nhân thật rồi sửa. Xanh hết thì tự đọc lại toàn bộ thay đổi một lượt như người soát, rồi gộp, trừ khi Long đã nói "Đừng gộp". Gộp xong đổi trạng thái phiếu thành `xong`, bản mới tự lên trang web sau vài phút.
+- Đợi GitHub kiểm. Đỏ thì tìm nguyên nhân thật rồi sửa. Xanh mà nhật ký ghi có bài phải chạy lại (`flaky`) thì vẫn tìm nguyên nhân trước khi gộp: phiếu 2-3 từng lọt một lỗi thật vì vậy. Xanh hết thì tự đọc lại toàn bộ thay đổi một lượt như người soát, rồi gộp, trừ khi Long đã nói "Đừng gộp". Gộp xong đổi trạng thái phiếu thành `xong`, bản mới tự lên trang web sau vài phút.
 - Gộp xong xem `git log -1 --format=%ae origin/main`. Không phải địa chỉ `noreply` thì email thật của Long vừa ra công khai: báo Long ngay, chưa gộp thêm gì.
 - Cần Long quyết mà Long chưa trả lời: chọn cách dễ đổi lại nhất, ghi vào "Đã tự quyết", làm tiếp. Chỉ dừng chờ với việc ở mục 3.
 - Báo xong tối đa 6 dòng: đường dẫn trang web, một việc cần Long thử, chỗ nào chưa chắc.

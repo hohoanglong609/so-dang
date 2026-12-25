@@ -1,6 +1,6 @@
 # SPEC: Sổ Dáng (tên tạm)
 
-Bản 6, ngày 24/12/2026, thay bản 5: nắng, góc máy và chiều sâu đã vào bộ máy vẽ và câu hỏi AI (mục 15), thêm cảnh mẫu thứ hai, tiêu cự theo iPhone 14 Pro Max. Người quyết định: Long.
+Bản 7, ngày 25/12/2026, thay bản 6: không có AI vẫn có chiều sâu, thêm được chỗ ở tấm còn trống, hiện lời nhắc của AI về ảnh, tự nối lại kho dữ liệu khi app nằm nền. Người quyết định: Long.
 
 **[L]** Long đã chốt. **[C]** Claude chọn giúp, Long đổi được.
 
@@ -82,6 +82,8 @@ Phần này Long đã duyệt trên trang mẫu `mau/trang-mau/` (mở bằng `n
 - Dưới dải thẻ: hai nút chính "Chỉnh dáng", "Chỉnh cách chụp"; rồi tên dáng, câu `why`; rồi "Đổi dáng", "Lật người". "Đổi dáng" mở dải hình nhỏ các dáng cùng số người. Chỗ đã chỉnh dáng thì sau tên dáng có chữ ", đã chỉnh", và có thêm nút "Lưu dáng này" (mục 10).
 - Người dùng tự đặt một dáng cần đồ để dựa (`stand` là `null` và `props` có đồ) thì món đồ được vẽ mờ trong ảnh, kèm câu "Dáng này cần ghế. Kéo người tới đúng chỗ có ghế." Tên đồ: ghế, bức tường, bậc thềm, cửa sổ, lan can.
 - Chỗ có `doubtful` thì hiện "Cỡ người chỗ này có thể chưa đúng, chụm hai ngón để chỉnh". Người dùng đã chỉnh thì bỏ dấu này.
+- Cuối dải thẻ, mỗi tấm chưa có chỗ nào có một thẻ "Thêm chỗ": chạm thì app đặt một dáng chưa dùng vào giữa tấm đó và mở luôn chỗ mới.
+- AI có lời nhắc về ảnh (`warning`: quá tối, quá mờ, không thấy mặt sàn) thì hiện một dải chữ trên cùng, có nút "Đã hiểu". Câu `summary` không hiện.
 - Cảnh không có AI (`source` là `quy_tac`): chạm vào sàn thì người đang chọn tới đứng ở đó, to nhỏ theo xa gần (`tapFloor`). Dòng nhắc đổi thành "Chạm vào sàn, chỗ muốn người mẫu đứng". Cảnh có AI thì chạm sàn không làm gì, để lỡ tay khỏi mất chỗ AI đã chọn.
 
 **Tạo dáng và Cách chụp** dùng chung một trình chạy từng bước:
@@ -156,11 +158,13 @@ const { editing, open, close } = useEditing()   // đọc ?chinh= trên đườn
 
 **Đặt vào ảnh** (`fillShots`): mỗi tấm một dáng, đứng giữa tấm. Cảnh một tấm thì cả ba đứng trên tấm đó. AI trả về dưới 3 chỗ dùng được thì bù bằng cách này, tấm ít chỗ nhất trước, lấy hướng sáng AI đã thấy trên chính tấm đó.
 
-**Trong cảnh không có AI**, màn Chọn chỗ có thêm: lý do không có AI kèm nút "Hỏi AI lại"; hàng "Ở đây có gì để dựa?" (Ghế, Tường, Bậc thềm, Cửa sổ, Lan can, Không có gì), chọn thì đổi dáng cho hợp, chỗ người dùng đã dời hoặc đã chỉnh thì giữ. Mất mạng lúc hỏi thì khi có mạng lại, trong 2 giờ, app tự hỏi lại đúng một lần.
+**Chiều sâu khi không có AI:** dáng nửa người và cận mặt đứng tự do thì kèm cách "Tách khỏi nền" (`tach_nen`, `label` là "nền phía sau", `box` là `null`), vì cách này dùng được ở mọi nơi và không cần biết trong ảnh có gì. Toàn thân thì không, để còn thấy cảnh. Người dùng tắt bằng "Chụp thường".
+
+**Trong cảnh không có AI**, màn Chọn chỗ có thêm: lý do không có AI kèm nút "Hỏi AI lại"; hàng "Ở đây có gì để dựa?" (Ghế, Tường, Bậc thềm, Cửa sổ, Lan can, Không có gì), chọn thì đổi dáng cho hợp, chỗ người dùng đã dời hoặc đã chỉnh thì giữ. Mất mạng lúc hỏi thì khi có mạng lại, trong 2 giờ, app tự hỏi lại đúng một lần. Bấm "Không" ở câu "Có gợi ý từ AI, xem không?" thì câu trả lời vẫn được giữ, xem lại bằng nút "Xem gợi ý AI", không tốn thêm lượt.
 
 Đã thử tìm chỗ nền gọn bằng cách đo độ rối của ảnh ngay trong máy, trên 6 ảnh mẫu: không hơn chỗ đứng mặc định, có tấm đặt người lên bậc thềm. Không dùng.
 
-**Chọn nhanh** (`/chon-nhanh`), không cần ảnh: ba câu, mỗi câu một màn chữ to, chạm là qua câu sau, có "Bỏ qua": "Đang ở đâu?" (Quán cà phê, Đường phố, Thiên nhiên, Biển, Công trình đẹp, Trong nhà); "Có gì để dựa vào?" (Ghế, Tường, Bậc thềm, Cửa sổ, Lan can, Lối đi, Không có gì); "Mấy người?". Ra 3 dáng, chạm vào mở màn một dáng. Nút "Đổi 3 dáng khác".
+**Chọn nhanh** (`/chon-nhanh`), không cần ảnh: ba câu, mỗi câu một màn chữ to, chạm là qua câu sau, có "Bỏ qua": "Đang ở đâu?" (Quán cà phê, Đường phố, Thiên nhiên, Biển, Công trình đẹp, Trong nhà); "Có gì để dựa vào?" (Ghế, Tường, Bậc thềm, Cửa sổ, Lan can, Lối đi, Không có gì); "Mấy người?". Ra 3 dáng, chạm vào mở màn một dáng. Nút "Đổi 3 dáng khác". Cuối bài Cách chụp ở màn một dáng có nút "Tôi chụp xong rồi", để lần chọn sau app gợi ý dáng khác trước.
 
 **Bài Cách chụp khi không có ảnh chỗ thật** (chọn nhanh, thư viện, chín bố cục) chạy trên ảnh minh họa có `number: 0`. Dáng đứng tự do (`props` có `khong` hoặc `loi_di`) đứng ở chỗ của bố cục `toan_than`. Dáng cần đồ để dựa thì dùng người và chỗ của bố cục tương ứng trong `compositions`, để không có người ngồi hay tựa vào khoảng không.
 
@@ -174,7 +178,8 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 - Đọc tiêu cự `FocalLengthIn35mmFormat` bằng exifr từ file gốc trước khi thu nhỏ. Không có thì 26. Dưới 20 thì nhắc "Tấm này chụp 0,5x, chụp lại ở 1x sẽ chuẩn hơn", vẫn cho dùng.
 - Phần đã chỉnh nằm trong `edit` và `shot` của từng chỗ. Là JSON thuần, lưu thẳng, đưa thẳng vào file sao lưu. App chỉ cất, không đọc bên trong `edit.figure`.
 - `figure` đọc từ file ngoài phải qua `isFigure`. Hỏng thì bỏ phần chỉnh, giữ dáng gốc, không làm hỏng cả cảnh.
-- Mọi thay đổi lưu ngay khi xảy ra. Xóa là xóa mềm.
+- Mọi thay đổi lưu ngay khi xảy ra. Xóa là xóa mềm. Ảnh của cảnh đã xóa giữ bao lâu: chờ Long quyết.
+- Có cảnh thật thì xin máy giữ dữ liệu lâu dài (`navigator.storage.persist()`), không hiện câu hỏi nào. Kiểm tra máy nói được hay chưa.
 
 ## 9. AI đọc ảnh cảnh
 
@@ -235,6 +240,7 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 | `ImageCapture.grabFrame` chỉ có từ iOS 26 | Cấm dùng |
 | Dữ liệu trong app đã cài tách khỏi Safari | Mở bằng Safari trên iPhone thì hiện cách cài app trước, cài xong mới dùng |
 | Quay lại từ app Camera, iOS có thể nạp lại app | Nhớ đường dẫn đang mở và chỗ, hình, bước đang xem; mở lại trong 2 giờ thì về đúng đó |
+| App nằm nền vài phút, Safari có thể cắt kết nối IndexedDB: mọi lần đọc, ghi báo "Connection to Indexed Database server lost" (WebKit 197050, 273827; Dexie 2008) | Mọi hàm của `db.ts` đi qua `withRevive`: mở lại kho, chạy lại một lần. App hiện lại thì đọc thử trước. Mở lại không được thì tải lại trang |
 | Canvas quá 16.777.216 điểm ảnh thì trắng trơn | Thu nhỏ ảnh khi giải mã, không tạo canvas bằng cỡ ảnh gốc |
 | Ảnh chọn từ thư viện có thể là HEIC, có thể bị xoay. Từ Safari 27, ảnh HEIC không còn tự đổi sang JPEG khi chọn | Luôn vẽ lại thành JPEG đứng đúng chiều trước khi lưu |
 | Thanh trạng thái `black-translucent` luôn chữ trắng, không đọc được trên nền sáng | Giữ `default` như `index.html` |

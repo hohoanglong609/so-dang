@@ -6,6 +6,7 @@ import { usageToday } from '../../ai/quota'
 import { loadSettings, saveSettings, type Settings } from '../../data/settings'
 import { Pick } from '../../ui/Pick'
 import { TabBar } from '../../ui/TabBar'
+import { stopAll } from '../asking'
 import { canInstall } from '../install'
 import { appVersion } from '../version'
 
@@ -28,7 +29,9 @@ export function SettingsScreen() {
   }, [])
   const save = (patch: Partial<Settings>) => {
       setUnsaved(!saveSettings(patch))
-      setSettings(loadSettings())
+      const now = loadSettings()
+      setSettings(now)
+      if (!now.aiKey) stopAll()
     },
     { calls, resetAt } = usageToday()
   return (
