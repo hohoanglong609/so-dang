@@ -136,8 +136,10 @@ const cardOf = (s: RawScene): RawCard => ({ id: s.id, title: s.title, photos: s.
 /** Mới tạo nhất trước, không có cảnh mẫu. Cảnh nào chưa có dòng hoặc chưa có ảnh thu nhỏ thì mới phải đọc, một lần */
 export const recentScenes = (limit = 10): Promise<SceneCard[]> =>
   withRevive(async () => {
-    const found: SceneCard[] = []
-    for (const id of await db.scenes.orderBy('createdAt').reverse().primaryKeys()) {
+    const found: SceneCard[] = [],
+      // Mở phiên như getScene: các lần đọc sau đứng sau lần này nên cũng thấy lần vừa ghi
+      ids = await db.transaction('r', db.scenes, () => db.scenes.orderBy('createdAt').reverse().primaryKeys())
+    for (const id of ids) {
       if (found.length === limit) break
       if (isSample(id)) continue
       const { deleted, thumb, ...line } = (await db.cards.get(id)) ?? (await addCard(id))

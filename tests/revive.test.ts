@@ -196,6 +196,17 @@ describe('mọi hàm của kho sống qua một lần đứt', () => {
     const [, states] = await Promise.all([markPoseShot('ngoi'), poseStates()])
     expect(states.map((s) => s.poseId)).toEqual(['ngoi'])
   })
+  it('đang ghi cảnh mới mà kho đứt, về trang Cảnh lúc kho đang mở lại: danh sách có cảnh vừa tạo', async () => {
+    const open = db.open.bind(db)
+    let list: ReturnType<typeof recentScenes> | undefined
+    vi.spyOn(db, 'open').mockImplementationOnce(() => {
+      queueMicrotask(() => (list = recentScenes()))
+      return open()
+    })
+    cut()
+    const { id } = await createScene(input())
+    expect(await list).toMatchObject([{ id }])
+  })
   it('cảnh mẫu: đứt trước khi tải ảnh, đứt trong lúc tải, chỉ tải một lượt', async () => {
     const { readFile } = await import('node:fs/promises'),
       get = vi.fn(async (url: string) => {

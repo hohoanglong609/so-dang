@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 22 giờ 31 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 22 giờ 47 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -91,6 +91,9 @@ Tắt thật kho của WebKit trên bản cuối, 21 ca: dữ liệu không mấ
 
 - Kho đứt rồi bấm "Tôi chụp xong rồi" ở một dáng mở từ Chọn nhanh: dấu tích vào máy mà màn Chọn nhanh không hiện, tải lại mới thấy. Dexie mở phiên đọc sớm hơn phiên ghi một nhịp, nên lần đọc ngay sau lần ghi lấy phải bản cũ. Đọc cảnh cũng vậy: đọc phải bản cũ thì lần kéo sau ghi đè chỗ cũ lên chỗ mới. Nay đọc cảnh và đọc dáng đã chụp cũng mở phiên như lúc ghi.
 - Kho đứt đúng lúc trình duyệt đang mở một tấm ảnh: màn báo "Không mở được tấm ảnh này" dù ảnh còn nguyên. Nay app dựng lại tấm đó rồi mở thêm một lần.
+- Cùng kẽ hở đó ở trang Cảnh: kho đang mở lại mà về trang Cảnh thì danh sách có thể thiếu cảnh vừa tạo, lần mở sau mới thấy. Đã sửa, có bài thử.
+
+Chạy lại 23 ca trên bản đã sửa, soi cả màn hình: 22 ca đúng cả kho lẫn màn. Một ca script tự kẹt: lúc kho đang bị đóng băng thì WebKit có khi tự đứng đợi (1 trên 8 lượt đo riêng, không phải lời gọi nào của app), tắt kho thì chạy tiếp và không mất gì.
 
 ## Kết quả lệnh gần nhất
 
