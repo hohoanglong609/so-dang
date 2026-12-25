@@ -625,7 +625,7 @@ Khung chat làm, tối 25/12/2026, nhánh `phieu/2-8`.
 | --- | --- | --- |
 | Tấm ngửa 25 độ, cỡ 24 mm: đường chân trời | 0,5 (đoán) | 0,823 (đo) |
 | Người trong tấm đó | cao gần nửa ảnh, đứng giữa mặt tiền | cao chưa tới một phần sáu ảnh, đứng ở đáy ảnh |
-| Phần app tải lúc mở | 391 kB | 392 kB |
+| Phần app tải lúc mở | 390 kB | 392 kB |
 
 ### Chỗ tự quyết
 
