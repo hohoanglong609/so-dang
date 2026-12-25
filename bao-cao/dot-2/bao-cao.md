@@ -607,3 +607,39 @@ Các lượt trọn bộ đỏ trước đó, để ai soát biết: WebKit 278 
 
 1. Mở một cảnh, sang app Camera vài phút, khóa màn hình một lúc, quay lại. Cảnh còn đúng chỗ, kéo người vẫn giữ?
 2. Tắt mạng, tạo cảnh từ ba tấm, mở thẻ 2, vào Cách chụp, bấm "So hai cách".
+
+## Phiếu 2-8: biết máy nghiêng bao nhiêu lúc chụp
+
+Khung chat làm, tối 25/12/2026, nhánh `phieu/2-8`.
+
+### Đã làm
+
+- App đọc tiêu cự và hướng trọng lực trong cùng một lần mở file (`readCamera`), đổi ra đường chân trời, cất theo từng tấm. Tấm đã đo thì số đo thắng số AI đoán, kể cả khi hỏi AI lại.
+- Màn Cảnh mới nhắc đúng tấm khi máy ngửa hay chúi quá mức còn thấy mặt sàn. Vẫn cho dùng tấm đó.
+- Tấm chụp ngửa quá 7 độ mà không có AI: dáng toàn thân kèm bài "Lấy trọn phía sau". Trước đó người đã đứng đúng dưới đất nhưng bài bảo bấm 2x, trong ảnh chỉ còn một ô cửa. Cảnh nhiều tấm thì dáng toàn thân vào đúng tấm ngửa máy.
+- Sửa thêm một lỗi có từ trước, gặp lúc chạy cả bộ bấm thử: kéo xuống bấm một bước lúc máy bận thì hình đứng im luôn ở đầu bước. Trình duyệt gộp hai tin "hình đã khuất" và "hình đã hiện lại" vào một lượt, `LessonPlayer.tsx` chỉ đọc tin đầu. Nay đọc tin cuối.
+
+### Đo được
+
+| | Trước | Sau |
+| --- | --- | --- |
+| Tấm ngửa 25 độ, cỡ 24 mm: đường chân trời | 0,5 (đoán) | 0,823 (đo) |
+| Người trong tấm đó | cao gần nửa ảnh, đứng giữa mặt tiền | cao chưa tới một phần sáu ảnh, đứng ở đáy ảnh |
+| Phần app tải lúc mở | 391 kB | 392 kB |
+
+### Chỗ tự quyết
+
+- Hai câu nhắc ngắn hơn bản nháp trong phiếu, để vừa ô ảnh ở màn 360.
+- Mốc 7 độ: dưới mức đó thường chỉ là cầm không thẳng tay. Tính theo độ, không theo chỗ đường chân trời rơi, vì ảnh ngang và ảnh 0,5x ra chỗ khác nhau.
+- Khung "cảnh phía sau" là khung chung, bao gần hết phần trên đường chân trời, không dò nóc nhà. Muốn khung đúng một vật thì đợi phiếu 2-7.
+
+### Lệnh đã chạy
+
+- `npm run check`: xanh, 981 bài.
+- `npm run e2e -- --project=chromium`: 293 xanh, 1 đỏ. Bài đỏ chính là lỗi hình đứng im kể trên. Đã thêm bài thử dựng lại lỗi đó, thấy đỏ rồi mới sửa. Sau khi sửa, bài mới và cả bảy bài chiều sâu đều xanh.
+- WebKit ngay trên máy cloud: đọc được độ nghiêng, câu nhắc, chỗ đứng, bài chụp ra như Chrome.
+
+### Chưa thử được
+
+- iPhone thật. Chưa biết ảnh chọn từ thư viện trên iOS 27 còn ghi độ nghiêng không. Mất ghi chú thì app chạy như trước phiếu này.
+- Ảnh có ghi chú trong các bài thử đều do bài thử tự chèn. Hai ảnh iPhone thật từ kho mẫu công khai đọc đúng, không đưa vào kho.
