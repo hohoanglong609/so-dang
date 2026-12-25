@@ -7,6 +7,7 @@ import { isKept } from '../core/kept'
 import { fillShots, pickPoses, type PlacedSpot } from '../core/pick'
 import { getScene, poseStates, SCENE_GONE, setShots, type ScenePatch, type StoredScene } from '../data/db'
 import { shrink, toBase64 } from '../data/images'
+import { hold } from '../data/revive'
 import { loadSettings } from '../data/settings'
 import type { AiOffer, PoseState, Scene, SceneShot } from '../data/types'
 import { quiet } from '../ui/quiet'
@@ -76,8 +77,12 @@ export const isAnswered = (sceneId: string): boolean => unwritten.has(sceneId)
 async function askOnce(sceneId: string, o: Options): Promise<'ai' | FailReason> {
   const found = unwritten.get(sceneId) ?? (await getAnswer(sceneId, o))
   if (typeof found === 'string') return found
-  // Đã có chỗ đứng là người dùng đã vào cảnh rồi: đợi họ chịu xem mới thay
-  await setShots(sceneId, (now) => (now.shots.length ? { offer: found, reason: null } : { ...found, source: 'ai', reason: null })).catch((e: unknown) => {
+  await setShots(sceneId, (now) => {
+    // Kho đứt ngay sau khi ghi xong thì hàm này chạy lại, mà câu trả lời đã nằm trong cảnh rồi
+    if (now.source === 'ai') return null
+    // Đã có chỗ đứng là người dùng đã vào cảnh rồi: đợi họ chịu xem mới thay
+    return now.shots.length ? { offer: found, reason: null } : { ...found, source: 'ai', reason: null }
+  }).catch((e: unknown) => {
     unwritten.set(sceneId, found)
     throw e
   })
@@ -120,7 +125,9 @@ async function place(scene: Scene, { title, summary, warning, place, horizons, s
     placed.push({ ...placeShot(shot, photos[shot.photo]!), photo: shot.photo })
   }
   const at = place ?? undefined,
-    picks = pickPoses(poses, { people: scene.people, place: at }, await poseStates(), Date.now(), placed.map((v) => v.spot.poseId))
+    // Kho hỏng đúng lúc này thì chỉ thiếu phần tim và dáng chụp hôm nay, không vì vậy mà bỏ cả câu trả lời của AI
+    states = await poseStates().catch(() => []),
+    picks = pickPoses(poses, { people: scene.people, place: at }, states, Date.now(), placed.map((v) => v.spot.poseId))
   return { title, summary, warning, place: at, horizons, shots: toShots(fillShots(placed, picks, photos, scene.people)) }
 }
 
@@ -151,11 +158,17 @@ function start(sceneId: string): Asking {
           if (e instanceof Error && e.message === SCENE_GONE) unwritten.delete(sceneId)
           else recordThrown(e, 'Gợi ý cho cảnh')
         })
-        .then(() => setAsking(sceneId, null)),
+        .then(() => {
+          setAsking(sceneId, null)
+          keepPage(sceneId, isAnswered(sceneId) ? () => askAi(sceneId) : null)
+        }),
     }
   setAsking(sceneId, job)
+  keepPage(sceneId, () => {})
   return job
 }
+/** Câu trả lời đang đợi, hoặc chưa cất được, chỉ nằm trong bộ nhớ. Tải lại trang là phải hỏi lại, tốn thêm một lượt */
+const keepPage = (sceneId: string, again: (() => void) | null) => hold(`AI ${sceneId}`, again)
 /** Hỏi AI cho cảnh này. Đang hỏi dở thì nối vào lượt đó */
 export function askAi(sceneId: string): Asking {
   const job = askingNow().get(sceneId)
@@ -166,6 +179,7 @@ export function askAi(sceneId: string): Asking {
 /** Cảnh đã xóa: thôi hỏi, cũng không tự hỏi lại */
 export function stopAsking(sceneId: string): void {
   unwritten.delete(sceneId)
+  keepPage(sceneId, null)
   crossOff(sceneId)
   askingNow().get(sceneId)?.stop()
 }

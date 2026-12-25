@@ -55,8 +55,16 @@ export function Drawing(props: Props) {
   const { name } = props,
     cell = useRef<HTMLCanvasElement>(null),
     latest = useRef(props),
+    healed = useRef(false),
     [url, show] = useState(() => shelf.at(name))
   latest.current = props
+  // Kho đứt lúc app nằm nền thì đường dẫn tạm của hình chết theo. Tìm lại hoặc vẽ lại, chỉ một lần: hình hỏng sẵn trong máy thì thôi
+  const heal = () => {
+    if (healed.current) return
+    healed.current = true
+    shelf.drop(name)
+    show(undefined)
+  }
   useEffect(() => {
     if (url) return
     let mine: Waiting | null = null,
@@ -79,7 +87,7 @@ export function Drawing(props: Props) {
   }, [name, url])
   // Không nhận cú chạm: hình về đúng lúc ngón tay đang đặt lên khung trống thì khung bị thay, trình duyệt bỏ luôn cú chạm. Để cả thẻ nhận
   const style = { aspectRatio: `${props.width}/${props.height}`, pointerEvents: 'none' } as const
-  return url ? <img src={url} alt="" style={style} /> : <canvas ref={cell} width={1} height={1} style={style} />
+  return url ? <img src={url} alt="" style={style} onError={heal} /> : <canvas ref={cell} width={1} height={1} style={style} />
 }
 
 // Ô rộng nhất là 193 điểm trên máy rộng 430, nhân 3 cho nét

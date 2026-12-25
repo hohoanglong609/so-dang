@@ -136,6 +136,30 @@ describe('AI trả lời được', () => {
   })
 })
 
+it('ghi xong rồi kho mới đứt, chưa kịp báo: chạy lại không đẻ ra câu "Có gợi ý từ AI" thừa', async () => {
+  const { id } = await newScene(),
+    write = db.transaction.bind(db) as (...a: unknown[]) => Promise<unknown>
+  ask.mockResolvedValue(answer())
+  const writing = vi.spyOn(db, 'transaction').mockImplementationOnce((async (...a: unknown[]) => {
+    await write(...a)
+    throw new DOMException('Connection to Indexed Database server lost. Refresh the page to try again', 'UnknownError')
+  }) as never)
+  expect(await run(id)).toEqual({ source: 'ai' })
+  expect(writing).toHaveBeenCalledTimes(2)
+  const { source, shots, offer } = await read(id)
+  expect([source, shots.length, offer ?? null]).toEqual(['ai', 5, null])
+})
+
+it('AI vừa trả lời mà đọc kho hỏng: chỉ thiếu phần tim và dáng đã chụp, câu trả lời vẫn dùng', async () => {
+  const { id } = await newScene()
+  ask.mockImplementation(async () => {
+    vi.spyOn(db.poseStates, 'toArray').mockRejectedValue(new Error('Kho hỏng'))
+    return answer()
+  })
+  expect(await run(id)).toEqual({ source: 'ai' })
+  expect((await read(id)).shots).toHaveLength(5)
+})
+
 describe('AI không trả lời được', () => {
   it.each(['bad_key', 'quota', 'timeout', 'network', 'bad_result', 'cancelled'] as const)('%s: cảnh vẫn có người đứng trên cả ba tấm, và nhớ lý do', async (reason) => {
     ask.mockResolvedValue(fail(reason))

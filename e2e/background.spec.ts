@@ -1,34 +1,75 @@
 // Long sang app Camera rồi quay lại: iPhone cắt kết nối tới kho dữ liệu lúc app nằm nền. Không lần bấm nào được mất.
 import { expect, type Page } from '@playwright/test'
 import { done, google, KEY, PHOTOS } from './fake-google'
-import { atStep, button, cards, drag, hide, open, places, ready, stored, test } from './scene-page'
+import { atStep, button, cards, drag, hide, open, places, ready, steps, stored, test } from './scene-page'
 
 const RED = /Chưa lưu được|Không lưu được|Không mở được/
-type Store = { opened: Set<IDBDatabase>; dead: Set<IDBDatabase>; allDead: boolean }
+type Store = { opened: Set<IDBDatabase>; dead: Set<IDBDatabase>; allDead: boolean; puts: number; cuts: number }
 
-/** Kết nối nào đã chết thì gọi gì cũng ném đúng câu của iPhone. Chết "mãi" là kết nối mở sau cũng chết, kể cả sau khi tải lại trang */
+/**
+ * Kết nối nào đã chết thì gọi gì cũng ném đúng câu của iPhone. Chết "mãi" là kết nối mở sau cũng chết, kể cả sau khi tải lại trang.
+ * WebKit để nội dung của Blob cùng tiến trình với kho, nên Blob có từ trước lúc đứt cũng không đọc được nữa
+ */
 test.beforeEach(({ page }) =>
   page.addInitScript((why) => {
-    const real = IDBDatabase.prototype.transaction,
-      store: Store = { opened: new Set(), dead: new Set(), allDead: sessionStorage.getItem('kho-chet') === 'mãi' }
+    const { transaction } = IDBDatabase.prototype,
+      { put } = IDBObjectStore.prototype,
+      // puts: ghi thêm chừng này dòng nữa thì đứt ngay giữa phiên ghi. cuts: đã đứt mấy lần
+      store: Store = { opened: new Set(), dead: new Set(), allDead: sessionStorage.getItem('kho-chet') === 'mãi', puts: Infinity, cuts: 0 }
     Object.assign(window, { store })
     IDBDatabase.prototype.transaction = function (...asked) {
       store.opened.add(this)
       if (store.allDead || store.dead.has(this)) throw new DOMException(why, 'UnknownError')
-      return real.apply(this, asked)
+      return transaction.apply(this, asked)
     }
+    IDBObjectStore.prototype.put = function (...row) {
+      if (store.puts-- > 0) return put.apply(this, row)
+      store.puts = Infinity
+      store.dead.add(this.transaction.db)
+      store.cuts++
+      throw new DOMException('An internal error was encountered in the Indexed Database server', 'UnknownError')
+    }
+    const Real = Blob,
+      born = new WeakMap<Blob, number>(),
+      note = <T extends Blob | null>(b: T): T => (b && born.set(b, store.cuts), b),
+      gone = (b: unknown) => b instanceof Real && born.has(b) && born.get(b) !== store.cuts,
+      { arrayBuffer } = Real.prototype,
+      { toBlob } = HTMLCanvasElement.prototype,
+      bitmap = createImageBitmap,
+      address = URL.createObjectURL
+    window.Blob = class extends Real {
+      constructor(...parts: ConstructorParameters<typeof Blob>) {
+        super(...parts)
+        note(this)
+      }
+    }
+    HTMLCanvasElement.prototype.toBlob = function (done, ...how) {
+      toBlob.call(this, (b) => done(note(b)), ...how)
+    }
+    Real.prototype.arrayBuffer = async function () {
+      if (gone(this)) throw new DOMException('The object can not be found here.', 'NotFoundError')
+      return arrayBuffer.call(this)
+    }
+    window.createImageBitmap = async (image: any, ...how: any[]) => {
+      if (gone(image)) throw new DOMException('', 'InvalidStateError')
+      return bitmap(image, ...(how as []))
+    }
+    URL.createObjectURL = (b) => address(gone(b) ? new Real([]) : b)
   }, 'Connection to Indexed Database server lost. Refresh the page to try again'),
 )
 const cut = async (page: Page, until?: 'tới lúc tải lại trang' | 'mãi') => {
     const cutOff = await page.evaluate((until) => {
       const { store } = window as unknown as { store: Store }
       for (const c of store.opened) store.dead.add(c)
+      store.cuts++
       store.allDead = !!until
       if (until === 'mãi') sessionStorage.setItem('kho-chet', until)
       return store.opened.size
     }, until)
     expect(cutOff, 'app chưa mở kho thì không có gì để cắt').toBeGreaterThan(0)
   },
+  /** Ghi được một dòng của phiên ghi tới thì đứt */
+  cutMidWrite = (page: Page) => page.evaluate(() => void ((window as unknown as { store: Store }).store.puts = 1)),
   repair = (page: Page) => page.evaluate(() => void ((window as unknown as { store: Store }).store.allDead = false)),
   /** App đã mở kho mấy lần */
   openings = (page: Page) => page.evaluate(() => (window as unknown as { store: Store }).store.opened.size),
@@ -73,23 +114,65 @@ for (const when of ['trước khi đặt tay', 'giữa lúc đang kéo'] as cons
     expect(await stored(page)).toEqual(after)
   })
 
-test('đứt trước khi bấm Gợi ý cho tôi: có đúng một cảnh, đủ ảnh, đủ chỗ', async ({ page }) => {
-  // Đi từ trang Cảnh: danh sách ở đó đã mở kho
-  await page.goto('/')
-  await expect(page.getByRole('link', { name: 'Xem thử với cảnh mẫu' })).toBeVisible()
-  await button(page, 'Chụp cảnh mới').click()
-  await page.getByLabel('Ảnh của chỗ đó').setInputFiles(PHOTOS)
-  await expect(button(page, 'Gợi ý cho tôi')).toBeEnabled()
-  await cut(page)
+for (const [when, stop, files] of [
+  ['trước khi bấm Gợi ý cho tôi', cut, PHOTOS],
+  ['giữa lúc đang ghi cảnh năm tấm', cutMidWrite, [...PHOTOS, ...PHOTOS.slice(0, 2)]],
+] as const)
+  test(`đứt ${when}: có đúng một cảnh, đủ ảnh, đủ chỗ`, async ({ page }) => {
+    // Đi từ trang Cảnh: danh sách ở đó đã mở kho
+    await page.goto('/')
+    await expect(page.getByRole('link', { name: 'Xem thử với cảnh mẫu' })).toBeVisible()
+    await button(page, 'Chụp cảnh mới').click()
+    await page.getByLabel('Ảnh của chỗ đó').setInputFiles(files)
+    await expect(button(page, 'Gợi ý cho tôi')).toBeEnabled()
+    await stop(page)
+    const before = await openings(page)
+    await button(page, 'Gợi ý cho tôi').click()
+    await expect(cards(page)).toHaveCount(3)
+    await expect(page.getByText(RED)).toHaveCount(0)
+    expect(await openings(page)).toBe(before + 1)
+    expect(await rows(page, 'scenes')).toMatchObject([{ photoCount: files.length, shots: [{ photo: 0 }, { photo: 1 }, { photo: 2 }] }])
+    await page.reload()
+    await expect(cards(page)).toHaveCount(3)
+  })
+
+test('đứt rồi mới chạm thẻ của tấm phải mở lại: vẫn thấy tấm đó', async ({ page }) => {
+  await page.goto('/#/canh/moi')
+  await page.getByLabel('Ảnh của chỗ đó').setInputFiles([...PHOTOS, ...PHOTOS.slice(0, 2)])
   await button(page, 'Gợi ý cho tôi').click()
   await expect(cards(page)).toHaveCount(3)
-  await expect(page.getByText(RED)).toHaveCount(0)
-  expect(await rows(page, 'scenes')).toMatchObject([{ photoCount: 3, shots: [{ photo: 0 }, { photo: 1 }, { photo: 2 }] }])
+  // Mỗi tấm một chỗ. App chỉ giữ ba tấm đã mở, nên vẽ xong năm thẻ là tấm 2 đã bị đóng
+  await page.evaluate(async () => {
+    const path = '/src/data/db.ts',
+      { setShots } = await import(/* @vite-ignore */ path)
+    await setShots(location.hash.split(/[/?]/)[2], ({ shots }: any) => ({ shots: [...shots, ...[3, 4].map((photo) => ({ ...shots[0], id: `tam-${photo}`, photo }))] }))
+  })
   await page.reload()
-  await expect(cards(page)).toHaveCount(3)
+  await expect(page.locator('.results canvas[data-ready="1"]')).toHaveCount(5, { timeout: 30_000 })
+  await cut(page)
+  await cards(page).nth(1).click()
+  // Thẻ đã đổi thì khung ảnh của tấm trước mới chắc chắn đã gỡ
+  await expect(cards(page).nth(1)).toHaveAttribute('aria-pressed', 'true')
+  await ready(page, 1)
 })
 
-test('đứt lúc đang chờ AI: câu trả lời vẫn vào cảnh, không hỏi thêm lượt nào', async ({ page }) => {
+test('đứt hai lần liền, lần nào cũng đang làm dở: cả hai việc vào máy', async ({ page }) => {
+  await open(page)
+  const { mirrored } = await stored(page)
+  await cutMidWrite(page)
+  await button(page, 'Lật người').click()
+  await expect.poll(async () => (await rows(page, 'scenes'))[0].shots[0].mirrored).toBe(!mirrored)
+  const before = await firstX(page),
+    [x, y] = (await places(page)).person
+  await cut(page)
+  await drag(page, [x, y], [x + 70, y])
+  await expect.poll(() => firstX(page)).toBeGreaterThan(before + 0.05)
+  expect((await rows(page, 'scenes'))[0].shots[0].mirrored).toBe(!mirrored)
+  await expect(page.getByText(RED)).toHaveCount(0)
+})
+
+/** Vừa tạo cảnh, AI giả đang xem. Gọi give thì nó mới trả lời */
+const waiting = async (page: Page) => {
   await page.addInitScript((s) => void (localStorage['so-dang.cai-dat'] = JSON.stringify(s)), { aiKey: KEY, aiConsentAt: '2026-12-24T00:00:00.000Z' })
   let give = () => {}
   const wait = new Promise<void>((ok) => (give = ok)),
@@ -98,6 +181,10 @@ test('đứt lúc đang chờ AI: câu trả lời vẫn vào cảnh, không h�
   await page.getByLabel('Ảnh của chỗ đó').setInputFiles(PHOTOS)
   await button(page, 'Gợi ý cho tôi').click()
   await expect.poll(() => calls.length).toBe(1)
+  return { calls, give }
+}
+test('đứt lúc đang chờ AI: câu trả lời vẫn vào cảnh, không hỏi thêm lượt nào', async ({ page }) => {
+  const { calls, give } = await waiting(page)
   await cut(page)
   give()
   await expect(cards(page)).toHaveCount(5)
@@ -134,12 +221,28 @@ test('đứt lúc đang ở thư viện: thả tim vẫn giữ', async ({ page }
   await expect(heart).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('app hiện lại là tự mở lại kho, chưa cần ai đụng tới. Kho còn sống thì để yên', async ({ page }) => {
+test('hình nhỏ ở thư viện mất theo kho: ô đó tự có hình lại', async ({ page }) => {
+  await page.goto('/#/dang')
+  const picture = page.locator('.poses li').first().locator('img')
+  await expect(picture).toHaveCount(1, { timeout: 30_000 })
+  const gone = (await picture.getAttribute('src'))!
+  // iPhone dọn bộ nhớ thì trình duyệt mở lại đường dẫn này, mà nó đã chết theo kho
+  await picture.evaluate((i: HTMLImageElement) => {
+    URL.revokeObjectURL(i.src)
+    i.dispatchEvent(new Event('error'))
+  })
+  await expect(picture).not.toHaveAttribute('src', gone)
+  expect(await picture.evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBe(580)
+})
+
+test('nằm nền 10 phút rồi hiện lại: tự mở lại kho, chưa cần ai đụng tới. Kho còn sống thì để yên', async ({ page }) => {
+  await page.clock.install()
   await open(page)
   const times = counting(page),
     before = await openings(page)
   await hide(page, true)
   await cut(page)
+  await page.clock.fastForward('10:00')
   await hide(page, false)
   await expect.poll(() => openings(page)).toBe(before + 1)
   // Đọc xong một lượt nữa rồi mới kết luận là không mở thêm
@@ -149,17 +252,18 @@ test('app hiện lại là tự mở lại kho, chưa cần ai đụng tới. Kh
 })
 
 test.describe('mở lại kho cũng không được', () => {
-  test('trang tự tải lại đúng một lần, về đúng chỗ đang xem, làm tiếp được', async ({ page }) => {
+  test('trang tự tải lại đúng một lần, về đúng chỗ, đúng bước đang xem, làm tiếp được', async ({ page }) => {
     await open(page, 3)
     await button(page, 'Cách chụp').click()
-    await atStep(page, 'shoot-0')
+    await steps(page).nth(2).click()
+    await atStep(page, 'shoot-2')
     const times = counting(page)
     await hide(page, true)
     await cut(page, 'tới lúc tải lại trang')
     await hide(page, false)
     await expect.poll(() => times.loads).toBe(1)
     await expect(page).toHaveURL(/#\/canh\/mau\?cho=3&hinh=chup$/)
-    await expect(page.getByRole('heading', { name: /^Bố cục: / })).toBeVisible()
+    await atStep(page, 'shoot-2')
     await button(page, 'Tôi chụp xong rồi').click()
     await expect.poll(async () => !!(await rows(page, 'scenes'))[0].shots[2].doneAt).toBe(true)
     expect(times.loads).toBe(1)
@@ -179,6 +283,28 @@ test.describe('mở lại kho cũng không được', () => {
       await expect.poll(() => openings(page)).toBeGreaterThan(before)
     }
     expect(times.loads).toBe(1)
+  })
+
+  test('AI đang xem thì không tải lại trang: câu trả lời đợi kho sống lại rồi vào cảnh, không hỏi thêm lượt nào', async ({ page }) => {
+    const { calls, give } = await waiting(page),
+      times = counting(page),
+      retried = async () => {
+        const tried = await openings(page)
+        await expect.poll(() => openings(page), { timeout: 15_000 }).toBeGreaterThan(tried + 2)
+      }
+    await hide(page, true)
+    await cut(page, 'tới lúc tải lại trang')
+    await hide(page, false)
+    await retried()
+    give()
+    await expect(page.getByText(RED)).toBeVisible()
+    await retried()
+    expect(times.loads).toBe(0)
+    await repair(page)
+    await expect.poll(async () => (await rows(page, 'scenes'))[0].source).toBe('ai')
+    await button(page, 'Làm lại').click()
+    await expect(cards(page)).toHaveCount(5)
+    expect([calls.length, times.loads]).toEqual([1, 0])
   })
 
   test('còn cú kéo chưa vào máy thì giữ trang lại. Kho sống lại là ghi bù, câu đỏ tự hết', async ({ page }) => {

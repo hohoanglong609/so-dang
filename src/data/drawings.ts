@@ -29,6 +29,8 @@ export function drawingShelf(version: string | null) {
   return {
     /** Đã mở sẵn thì có ngay */
     at: (name: string): string | undefined => urls.get(name),
+    /** Đường dẫn này hỏng rồi: lần sau tìm lại trong máy */
+    drop: (name: string): void => void urls.delete(name),
     /** Tìm trong máy. null là chưa vẽ lần nào */
     find(name: string): Promise<string | null> {
       const ready = urls.get(name)

@@ -1,31 +1,44 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 15 giờ 10 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 15 giờ 25 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
 ## Đã xong
 
-Việc 1, phần chính: `src/data/revive.ts`, mọi hàm của `src/data/db.ts` đi qua `withRevive`, `App.tsx` gọi `watchStore`, hàng chờ ghi bù khi kho sống lại, `tests/revive.test.ts`, `e2e/background.spec.ts`.
+Việc 1: `src/data/revive.ts`, mọi hàm của `src/data/db.ts` đi qua `withRevive`, `App.tsx` gọi `watchStore`, hàng chờ ghi bù khi kho sống lại, AI đang xem thì không tải lại trang, ảnh trong bộ nhớ nhớ thêm byte (`fromBytes`, `toBytes`, `fresh` trong `src/data/images.ts`), hình nhỏ ở thư viện tự có lại. Bài thử: `tests/revive.test.ts`, `e2e/background.spec.ts`.
 
 ## Đang dở
 
-DỞ: việc 1 còn thiếu:
-
-- giữ trang lại khi AI đang xem hoặc câu trả lời của AI chưa vào được máy;
-- bài thử: cắt giữa lúc bấm, cắt hai lần liền, app nằm nền 10 phút;
-- tắt tiến trình giữ kho của WebKit với bản mới, ghi số liệu vào báo cáo.
+Không có.
 
 ## Bước tiếp theo
 
-Làm nốt ba gạch ở trên, rồi việc 2 của `viec/2-6.md`.
+Việc 2 của `viec/2-6.md`: xin iPhone giữ dữ liệu (`src/data/keep.ts`).
+
+Việc 4 nhớ gọi `hold` của `revive.ts` khi đang có ảnh đã chọn: tải lại trang là mất ảnh.
 
 ## Số đo để ghi vào báo cáo
 
-Bản cũ, tắt tiến trình giữ kho của WebKit (bản Playwright, không phải iPhone):
+Tắt thật tiến trình giữ kho của WebKit (bản Playwright, không phải iPhone) quanh từng việc. "Yên" là đứt rồi mới bấm, "giữa" là kho đứng hình, bấm, rồi mới tắt hẳn.
 
-- Đứt lúc đang yên, rồi dời người: không có câu đỏ, chỗ mới vào máy. Dexie tự mở lại được vì lỗi là `InvalidStateError`.
-- Đứt giữa lúc ghi: câu đỏ hiện, kho giữ chỗ cũ, tải lại trang thì mất chỗ vừa dời. Sổ lỗi: `UnknownError: An internal error was encountered in the Indexed Database server`.
+| Việc | Bản cũ | Bản mới |
+| --- | --- | --- |
+| Dời người, yên | giữ được | giữ được |
+| Dời người, giữa | câu đỏ, mất chỗ vừa dời | giữ được |
+| Đứt lúc ngón tay đang kéo | giữ được | giữ được |
+| Tạo cảnh năm tấm, yên | "Không lưu được cảnh này", 0 cảnh | một cảnh, đủ 5 tấm, 3 chỗ |
+| Tạo cảnh năm tấm, giữa | "Không lưu được cảnh này", 0 cảnh | một cảnh, đủ 5 tấm, 3 chỗ |
+| Tôi chụp xong rồi, yên | giữ được | giữ được |
+| Tôi chụp xong rồi, giữa | câu đỏ, mất dấu tích và dáng đã chụp | giữ được |
+| Tim ở thư viện, yên | giữ được | giữ được |
+| Tim ở thư viện, giữa | câu báo, mất tim | giữ được |
+| Đứt hai lần liền | giữ được | giữ được |
+| Đứt lúc AI giả đang xem | vào cảnh, hỏi 1 lượt | vào cảnh, hỏi 1 lượt |
+| Đứt rồi chạm thẻ của tấm phải mở lại | "Không mở được tấm ảnh này" ở 2 thẻ | cả 5 thẻ thấy ảnh |
+| Đứt rồi quay lại thư viện | chưa đo | 21 hình, hỏng 0 |
+
+Bản cũ mất ở 6 trên 12 lần, bản mới 0 trên 13. Lỗi gốc: `UnknownError: An internal error was encountered in the Indexed Database server` ở kho, `NotFoundError` và `NotReadableError` ở ảnh, vì WebKit để nội dung `Blob` cùng tiến trình với kho.
 
 ## Bài cũ phải đổi, kèm lý do
 
@@ -33,4 +46,4 @@ Bản cũ, tắt tiến trình giữ kho của WebKit (bản Playwright, không 
 
 ## Kết quả lệnh gần nhất
 
-`npm run check` xanh, 824 test. Chrome: `background` 10 trên 10, năm file `library`, `new-scene`, `scene`, `scene-mishaps`, `scene-review` 130 trên 130. WebKit của máy này: `background` 10 trên 10.
+`npm run check` xanh, 827 test. `e2e/background.spec.ts` trên Chrome, lặp 6 lượt: 90 trên 90.

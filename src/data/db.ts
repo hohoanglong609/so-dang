@@ -4,7 +4,7 @@ import type { FailReason } from '../ai/analyze'
 import { groupByPhoto } from '../core/group-shots'
 import { newId } from '../core/id'
 import type { People } from '../ve'
-import { jpegSize, shrink, type NewPhoto } from './images'
+import { fromBytes, jpegSize, shrink, toBytes, type NewPhoto } from './images'
 import { withRevive } from './revive'
 import { isSample, sampleScenes, type SampleScene } from './sample-scene'
 import type { AiOffer, CustomPose, PoseState, Scene, SceneCard, SceneShot, ScenePhoto, StoredImage } from './types'
@@ -26,8 +26,8 @@ type RawImage = Omit<StoredImage, 'blob' | 'thumb'> & { blob: Packed; thumb: Pac
 type RawCard = Omit<SceneCard, 'thumb'> & { thumb?: Packed; deleted: boolean }
 
 /** Đọc byte của Blob làm phiên ghi IndexedDB tự đóng, nên phải gọi xong trước khi mở transaction */
-const pack = async (blob: Blob): Promise<Packed> => ({ bytes: await blob.arrayBuffer(), type: blob.type })
-const unpack = ({ bytes, type }: Packed): Blob => new Blob([bytes], { type })
+const pack = async (blob: Blob): Promise<Packed> => ({ bytes: await toBytes(blob), type: blob.type })
+const unpack = ({ bytes, type }: Packed): Blob => fromBytes(bytes, type)
 const packPhotos = (photos: ScenePhoto[]): Promise<RawPhoto[]> => Promise.all(photos.map(async (p) => ({ ...p, blob: await pack(p.blob) })))
 const toScene = (s: RawScene): Scene => ({ ...s, photos: s.photos.map((p) => ({ ...p, blob: unpack(p.blob) })) })
 
