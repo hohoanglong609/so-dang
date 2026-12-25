@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { analyzeScene, type AnalyzeInput, type AnalyzeOptions, type FailReason, type Outcome } from '../src/ai/analyze'
 import { MODELS, forgetBusy } from '../src/ai/models'
 import { readResult, type AiScene } from '../src/ai/read-result'
-import { askAi, askLostOnes, finishAsking, isAnswered, NO_OFFER, runAnalysis, stopAsking, takeOffer, useRules, watchLostOnes } from '../src/app/analyze-scene'
+import { askAi, askLostOnes, finishAsking, isAnswered, runAnalysis, stopAsking, takeOffer, useRules, watchLostOnes } from '../src/app/analyze-scene'
 import { askingNow, onAsking, stopAll } from '../src/app/asking'
 import { recentErrors } from '../src/app/errors'
 import { pickPoses } from '../src/core/pick'
@@ -309,15 +309,28 @@ describe('AI về sau khi đã vào cảnh', () => {
     // Cảnh này giờ biết nắng ở đâu: chỗ giữ lại lấy theo chỗ AI trên chính tấm đó
     expect(s.shots[0]).toMatchObject({ x: 0.3, light: s.shots[1]!.light, sun: s.shots[1]!.sun })
   })
-  it('không xem thì bỏ, các chỗ đang có vẫn vậy, còn đường hỏi lại', async () => {
+  it('không xem thì cất đi chứ không vứt: các chỗ đang có vẫn vậy, lúc nào xem cũng được, không hỏi thêm', async () => {
     const id = await late(),
-      before = (await read(id)).shots
-    await setShots(id, NO_OFFER)
-    const s = await read(id)
-    expect(s).toMatchObject({ source: 'quy_tac', reason: 'cancelled', shots: before })
-    expect(s.offer).toBeUndefined()
+      { offer, shots } = await read(id)
+    await setShots(id, { offerHidden: true })
+    // Đổi thứ khác trong cảnh thì dấu vẫn còn
+    await setShots(id, { prop: 'ghe' })
+    expect(await read(id)).toMatchObject({ source: 'quy_tac', offerHidden: true, offer, shots })
+    const asked = ask.mock.calls.length
     await setShots(id, takeOffer)
-    expect((await read(id)).shots).toEqual(before)
+    const s = await read(id)
+    expect(s).toMatchObject({ source: 'ai', title: 'Phố tường vàng' })
+    expect([s.offer, s.offerHidden]).toEqual([undefined, undefined])
+    expect(posesOf(s.shots)).toEqual(sample.scene.shots.map((q) => q.poseId))
+    expect(ask).toHaveBeenCalledTimes(asked)
+  })
+  it('đã nói không, sau đó AI có câu trả lời mới: mời lại từ đầu', async () => {
+    const id = await late()
+    await setShots(id, { offerHidden: true })
+    ask.mockResolvedValue(answer({ title: 'Lần hai' }))
+    await run(id)
+    const s = await read(id)
+    expect([s.offer!.title, s.offerHidden]).toEqual(['Lần hai', undefined])
   })
   it('hỏi lại mà hỏng thì chỉ đổi lý do', async () => {
     const { id } = await newScene()

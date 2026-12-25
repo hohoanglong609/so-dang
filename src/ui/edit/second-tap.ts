@@ -10,8 +10,10 @@ interface Tap {
 }
 let last: Tap | null = null,
   first: Tap | null = null, // lần chạm vừa làm đổi màn
+  twice = false, // hai lần chạm một chỗ mà chưa thấy click nào: click tới trước là của lần đầu
   eat = false
 
+const isSecond = (e: PointerEvent, tap: Tap) => e.timeStamp - tap.at < SOON && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < NEAR
 const stop = (e: Event) => {
   e.preventDefault()
   e.stopImmediatePropagation()
@@ -19,8 +21,10 @@ const stop = (e: Event) => {
 addEventListener(
   'pointerdown',
   (e) => {
-    eat = !!first && e.timeStamp - first.at < SOON && Math.hypot(e.clientX - first.x, e.clientY - first.y) < NEAR
+    eat = !!first && isSecond(e, first)
     if (!eat) first = null
+    // Máy bận thì trình duyệt giao cả hai lần đặt tay rồi mới tới hai click
+    twice = !!last && !last.over && isSecond(e, last)
     last = { x: e.clientX, y: e.clientY, at: e.timeStamp, over: false }
     if (eat) stop(e)
   },
@@ -30,7 +34,8 @@ addEventListener('pointercancel', () => last && (last.over = true), true)
 addEventListener(
   'click',
   (e) => {
-    if (last) last.over = true
+    if (last) last.over = !twice
+    twice = false
     // Click từ bàn phím hay trình đọc màn hình có detail bằng 0, không phải ngón tay
     if (eat && e.detail > 0) stop(e)
     eat = false

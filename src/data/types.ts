@@ -42,6 +42,8 @@ export interface Scene {
   prop?: Prop
   /** Gợi ý của AI về lúc người dùng đã vào cảnh: nằm chờ, họ chịu xem mới thay các chỗ đang có */
   offer?: AiOffer
+  /** Đã nói không với gợi ý đang chờ: thôi mời, lúc nào muốn thì vẫn xem được */
+  offerHidden?: boolean
   photos: ScenePhoto[]
   shots: SceneShot[]
   createdAt: string

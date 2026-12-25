@@ -173,7 +173,7 @@ async function addThumb(id: string): Promise<Blob | null> {
 /** Cảnh đúng như đang nằm trong kho, không kèm byte ảnh */
 export type StoredScene = Omit<Scene, 'photos'> & { photos: Omit<ScenePhoto, 'blob'>[] }
 /** shots thay toàn bộ chỗ đứng. Phần nào không gửi thì giữ như cũ; reason và offer gửi null thì bỏ hẳn */
-export type ScenePatch = Partial<Pick<Scene, 'source' | 'shots' | 'title' | 'summary' | 'warning' | 'place' | 'prop'>> & {
+export type ScenePatch = Partial<Pick<Scene, 'source' | 'shots' | 'title' | 'summary' | 'warning' | 'place' | 'prop' | 'offerHidden'>> & {
   horizons?: number[]
   reason?: FailReason | null
   offer?: AiOffer | null
@@ -190,6 +190,8 @@ export const withPatch = <S extends StoredScene>(s: S, p: ScenePatch): S => ({
   prop: p.prop ?? s.prop,
   reason: p.reason === undefined ? s.reason : (p.reason ?? undefined),
   offer: p.offer === undefined ? s.offer : (p.offer ?? undefined),
+  // Gợi ý khác về, hoặc đã nhận rồi, thì câu "không" cũ hết hiệu lực
+  offerHidden: p.offerHidden ?? (p.offer === undefined ? s.offerHidden : undefined),
   photos: s.photos.map((q, i) => ({ ...q, horizon: p.horizons?.[i] ?? q.horizon })),
 })
 /** Muốn sửa dựa trên các chỗ đang có thì đưa vào một hàm: nó chạy trên đúng bản trong kho, không ai chen vào giữa lúc đọc và lúc ghi. Trả null thì thôi */

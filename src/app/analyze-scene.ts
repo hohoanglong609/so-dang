@@ -142,8 +142,6 @@ export function takeOffer({ offer, shots }: StoredScene): ScenePatch | null {
   })
   return { ...offer, source: 'ai', reason: null, offer: null, shots: [...kept, ...offer.shots] }
 }
-/** Không xem */
-export const NO_OFFER: ScenePatch = { offer: null, reason: 'cancelled' }
 
 /* ---------- Các lượt đang hỏi ---------- */
 function start(sceneId: string): Asking {

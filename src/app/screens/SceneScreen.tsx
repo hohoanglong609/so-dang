@@ -26,7 +26,7 @@ import { ShootDetails } from '../../ui/ShootDetails'
 import { Stage } from '../../ui/Stage'
 import { useBuilt } from '../../ui/use-built'
 import type { LessonStart } from '../../ui/use-lesson'
-import { fromLibrary, isAnswered, NO_OFFER, stopAsking, takeOffer } from '../analyze-scene'
+import { fromLibrary, isAnswered, stopAsking, takeOffer } from '../analyze-scene'
 import { recordThrown } from '../errors'
 import { useAsking } from '../use-asking'
 import { useLessonPlace } from '../use-lesson-place'
@@ -105,7 +105,7 @@ export function SceneScreen() {
     if (asking || !opened || !behind.current) return
     behind.current = false
     getScene(id).then(
-      (s) => setScene((now) => (s && now?.id === s.id ? { ...now, reason: s.reason, offer: s.offer } : now)),
+      (s) => setScene((now) => (s && now?.id === s.id ? { ...now, reason: s.reason, offer: s.offer, offerHidden: s.offerHidden } : now)),
       (e) => recordThrown(e, 'Mở cảnh'),
     )
   }, [id, asking, opened])
@@ -266,9 +266,9 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
   }
   const answerOffer = (take: boolean) => {
     if (!take) {
-      onChange((now) => now && withPatch(now, NO_OFFER))
-      // Tới lúc ghi bù thì có thể đã hỏi lại và có gợi ý khác
-      return store('không xem', () => setShots(scene.id, () => (latest.current.scene.offer ? null : NO_OFFER)))
+      const no = { offerHidden: true }
+      onChange((now) => now && withPatch(now, no))
+      return store('không xem', () => setShots(scene.id, no))
     }
     const patch = takeOffer(scene)
     if (!patch) return

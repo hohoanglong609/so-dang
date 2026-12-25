@@ -2,7 +2,7 @@
 // Google ở đây luôn là giả, không bài nào gọi ra ngoài.
 import { expect, type Page, type Route } from '@playwright/test'
 import { badKey, done, google, json, KEY, PHOTOS, quota, says } from './fake-google'
-import { atStep, button, cards, dialog, onStage, stage, steps, still, test } from './scene-page'
+import { atStep, button, cards, dialog, middle, onStage, stage, steps, still, test } from './scene-page'
 import { MODELS } from '../src/ai/models'
 
 const QUESTION = 'Ảnh cảnh sẽ được gửi cho Google và có thể được dùng để cải thiện sản phẩm của họ. Chỉ gửi ảnh không có mặt người.',
@@ -250,14 +250,58 @@ test.describe('AI không trả lời được', () => {
     await page.evaluate(() => dispatchEvent(new Event('online')))
     await expect(news(page)).toContainText(OFFER)
     await button(page, 'Không').click()
-    await expect(news(page)).toContainText(STOPPED)
+    // Câu trả lời của AI nằm lại, lúc nào muốn thì xem, không hỏi thêm
+    await expect(news(page).locator('p')).toHaveText('Đang gợi ý từ thư viện.')
+    await expect(news(page).getByRole('button')).toHaveText(['Xem gợi ý AI'])
     await page.evaluate(() => dispatchEvent(new Event('online')))
-    await expect.poll(async () => (await inStore(page)).offer).toBeUndefined()
+    await expect.poll(async () => (await inStore(page)).offerHidden).toBe(true)
     await page.reload()
     await drawn(page, 3)
-    await expect(news(page)).toContainText(STOPPED)
+    await expect(news(page).locator('p')).toHaveText('Đang gợi ý từ thư viện.')
+    await button(page, 'Xem gợi ý AI').click()
+    await drawn(page, 5)
+    await expect(news(page)).toHaveCount(0)
+    await expect.poll(async () => (await inStore(page)).source).toBe('ai')
     expect(calls).toHaveLength(2)
   })
+
+  // Máy đang bận thì trình duyệt giao cả hai lần đặt tay rồi mới tới hai click
+  for (const [when, order] of [
+    ['', ['pointerdown', 'pointerup', 'click', 'pointerdown', 'pointerup', 'click']],
+    [' lúc máy đang bận', ['pointerdown', 'pointerup', 'pointerdown', 'pointerup', 'click', 'click']],
+  ] as const)
+    test(`chạm đúp "Không"${when}: thôi mời, cú thứ hai không rơi trúng "Xem gợi ý AI" vừa hiện ra ở đó`, async ({ page }) => {
+      await settle(page)
+      const { calls, give } = await holding(page)
+      await newScene(page)
+      await button(page, 'Không chờ, gợi ý không cần AI').click()
+      await drawn(page, 3)
+      give()
+      await expect(news(page)).toContainText(OFFER)
+      const under = await page.evaluate(
+        async ({ order, x, y }) => {
+          let under = ''
+          for (const kind of order) {
+            const target = document.elementFromPoint(x, y)!,
+              finger = { bubbles: true, cancelable: true, isPrimary: true, pointerId: 1, detail: 1, clientX: x, clientY: y }
+            under = target.textContent!
+            target.dispatchEvent(kind === 'click' ? new MouseEvent(kind, finger) : new PointerEvent(kind, finger))
+            await new Promise((next) => setTimeout(next))
+          }
+          return under
+        },
+        await middle(button(page, 'Không')).then(([x, y]) => ({ order, x, y })),
+      )
+      expect(under).toBe('Xem gợi ý AI')
+      await expect.poll(async () => (await inStore(page)).offerHidden).toBe(true)
+      await expect(button(page, 'Xem gợi ý AI')).toBeVisible()
+      await drawn(page, 3)
+      expect(calls).toHaveLength(1)
+      // Bấm lại đàng hoàng thì được
+      await page.waitForTimeout(400)
+      await button(page, 'Xem gợi ý AI').click()
+      await drawn(page, 5)
+    })
 
   test('mất mạng, tắt app, mở lại thì tự hỏi lại. Vẫn mất mạng thì thôi', async ({ page }) => {
     await settle(page)
@@ -944,6 +988,30 @@ test.describe('lỡ tay và sự cố', () => {
     await expect(page.getByText(UNSAVED)).toHaveCount(0)
     await button(page, 'Xem').click()
     await drawn(page, 5)
+    expect(calls).toHaveLength(1)
+  })
+
+  test('máy đầy lúc bấm "Không" rồi đổi ý: hết đầy là máy có đúng bộ đang thấy', async ({ page }) => {
+    await settle(page)
+    const { calls, give } = await holding(page)
+    await newScene(page)
+    await button(page, 'Không chờ, gợi ý không cần AI').click()
+    await drawn(page, 3)
+    give()
+    await expect(news(page)).toContainText(OFFER)
+    await fillUp(page)
+    await button(page, 'Không').click()
+    await expect(page.getByText(UNSAVED)).toBeVisible()
+    // Chạm lại đúng chỗ cũ trong 0,4 giây thì app coi là chạm đúp và bỏ qua
+    await page.waitForTimeout(400)
+    await button(page, 'Xem gợi ý AI').click()
+    await drawn(page, 5)
+    await freeUp(page)
+    await button(page, 'Lật người').click()
+    await expect(page.getByText(UNSAVED)).toHaveCount(0)
+    await page.reload()
+    await drawn(page, 5)
+    await expect(news(page)).toHaveCount(0)
     expect(calls).toHaveLength(1)
   })
 

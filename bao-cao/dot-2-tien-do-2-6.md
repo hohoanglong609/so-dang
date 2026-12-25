@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 16 giờ 02 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 16 giờ 16 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -14,13 +14,15 @@ Việc 3: `deleteScene` bỏ hẳn ảnh, chỗ đứng, gợi ý đang chờ, �
 
 Việc 4: `src/app/draft.ts` giữ ảnh, số người, ghi chú ngoài màn hình. Rời màn thì ảnh vẫn đọc tiếp, cảnh vẫn ghi tiếp. Đang soạn thì app không tự tải lại trang và trang Cảnh chưa mời "Tải bản mới". Tạo hỏng rồi đi xóa bớt, quay lại thì ảnh và câu báo còn đó. Bài thử: `e2e/new-scene.spec.ts`, `e2e/background.spec.ts`, `e2e/new-version.spec.ts`.
 
+Việc 5: `offerHidden` trong `Scene`, `withPatch` mang theo và tự bỏ khi có gợi ý khác hoặc đã nhận. Dòng trên cùng "Đang gợi ý từ thư viện." với nút "Xem gợi ý AI". Hai nút nằm đúng một chỗ nên chạm đúp "Không" phải bỏ cú thứ hai. `src/ui/edit/second-tap.ts` có lỗi thật: máy đang bận thì trình duyệt giao cả hai lần đặt tay rồi mới tới hai click, cú thứ hai lọt qua. Đã sửa, kèm bài thử cho cả hai thứ tự. Bài thử: `tests/analyze-scene.test.ts`, `e2e/new-scene.spec.ts`.
+
 ## Đang dở
 
 Không có.
 
 ## Bước tiếp theo
 
-Việc 5 của `viec/2-6.md`: "Không" không vứt câu trả lời của AI (`offerHidden`). `withPatch` phải mang theo mục mới, gợi ý mới của AI thì bỏ `offerHidden`.
+Việc 6 của `viec/2-6.md`: chiều sâu khi không có AI. `fillShots` ghi `depth` kiểu `tach_nen` cho dáng nửa người và cận đứng tự do; `changePose` bỏ `tach_nen` khi dáng mới cần chỗ dựa; `save` trong `SceneScreen.tsx` đang chép `depth: shot.depth` đè lại nên phải sửa cùng.
 
 ## Số đo để ghi vào báo cáo
 
@@ -60,7 +62,8 @@ Nâng từ bản cũ lên bản mới ở cùng địa chỉ, kho có hai cảnh
 
 - `tests/data.test.ts` "cất ảnh thu nhỏ hỏng" và `e2e/new-scene.spec.ts` "máy hết chỗ lúc lưu" làm hỏng `add`. Tạo cảnh nay ghi bằng `put` theo phiếu, nên bài làm hỏng `put`.
 - `tests/data.test.ts` "xóa mềm: không thấy nữa nhưng dữ liệu còn" thành "cảnh đã xóa thì không thấy, không sửa được nữa", và bỏ khúc xóa ở bài "sửa cảnh thì ghi lại nguyên byte cũ": phiếu bảo xóa hẳn ảnh. Hai bài so byte bằng `toEqual` nay so bằng `toStrictEqual`, vì `toEqual` coi hai `ArrayBuffer` khác nội dung là bằng nhau.
+- `tests/analyze-scene.test.ts` "không xem thì bỏ" thành "không xem thì cất đi chứ không vứt", và `e2e/new-scene.spec.ts` "mất mạng giữa chừng rồi có lại" đổi khúc bấm "Không": phiếu bảo giữ câu trả lời của AI và đổi dòng chữ.
 
 ## Kết quả lệnh gần nhất
 
-`npm run check` xanh, 839 test. Bài e2e của việc 4 lặp 6 lượt: Chrome 36 trên 36, WebKit 36 trên 36.
+`npm run check` xanh, 840 test. Bài e2e của việc 5 lặp 6 lượt: Chrome 18 trên 18, WebKit 18 trên 18. Mọi bài chạm đúp cũ: Chrome 22 trên 22, WebKit 11 trên 11.
