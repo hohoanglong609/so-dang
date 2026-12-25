@@ -73,8 +73,9 @@ export function Drawing(props: Props) {
       const found = await shelf.find(name)
       if (found) return on && show(found)
       await latest.current.ready?.()
-      if (!on) return
-      mine = { ...latest.current, cell: cell.current!, show }
+      // Vừa rời màn thì ô đã gỡ mà hàm dọn bên dưới có khi chưa tới lượt. Xếp ô đã gỡ vào hàng là vòng vẽ hỏng giữa chừng, từ đó không hình nào được vẽ nữa
+      if (!on || !cell.current) return
+      mine = { ...latest.current, cell: cell.current, show }
       waiting.add(mine)
       void drawAll()
     }

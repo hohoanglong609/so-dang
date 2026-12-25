@@ -689,6 +689,31 @@ test('ảnh minh họa tải mãi chưa xong thì hình 32 dáng vẫn hiện', 
   await expect(slow).toBeVisible()
 })
 
+test('rời Thư viện đúng lúc ảnh minh họa vừa tải xong: quay lại vẫn vẽ được hình', async ({ page }) => {
+  let arrive = () => {}
+  const late = new Promise<void>((ok) => (arrive = ok))
+  await page.route('**/canh-mau/*.jpg', async (r) => (await late, r.continue()))
+  // Máy đang bận: màn đã gỡ khỏi trang mà lệnh dọn của React tới trễ hai giây, ảnh về đúng khúc đó
+  await page.addInitScript(() => {
+    const post = MessagePort.prototype.postMessage as (...x: unknown[]) => void
+    MessagePort.prototype.postMessage = function (...x: unknown[]) {
+      if (!document.body?.dataset.busy || document.querySelector('.pairs')) return post.apply(this, x)
+      delete document.body.dataset.busy
+      setTimeout(() => post.apply(this, x), 2000)
+    }
+  })
+  await page.goto('/#/dang?xem=bo-cuc')
+  await expect(page.locator('.pairs li')).toHaveCount(9)
+  await page.evaluate(() => (document.body.dataset.busy = 'có'))
+  await page.getByRole('link', { name: 'Cài đặt' }).click()
+  await expect(page.locator('.pairs')).toHaveCount(0)
+  const photo = page.waitForResponse('**/canh-mau/*.jpg')
+  arrive()
+  await photo
+  await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+  await expect(cells(page).first().locator('img')).toBeVisible()
+})
+
 test.describe('không tải được ảnh minh họa', () => {
   test.use({ allowed: [/canh-mau|Failed to load resource/] })
   test('nói phải làm gì, bài Tạo dáng vẫn xem được, có mạng lại thì mở lại là được', async ({ page }) => {

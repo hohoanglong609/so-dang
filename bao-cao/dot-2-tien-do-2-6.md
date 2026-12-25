@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 22 giờ 47 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 23 giờ 10 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -32,7 +32,7 @@ Không có.
 
 ## Bước tiếp theo
 
-Tắt thật kho của WebKit thêm một lượt đủ 21 ca trên bản đã sửa. Làm hỏng thử lại cả danh sách (109 chỗ). Ảnh màn vào `man/`, `ghep/` (đã chụp thử và nhìn, đúng). Báo cáo, `TASKS.md`. Sau lần sửa mã cuối: `npm run check`, trọn bộ Chrome, trọn bộ WebKit.
+Báo cáo, `TASKS.md`. Rồi chạy lần cuối: `npm run check`, trọn bộ Chrome, trọn bộ WebKit.
 
 ## Số đo để ghi vào báo cáo
 
@@ -94,6 +94,10 @@ Tắt thật kho của WebKit trên bản cuối, 21 ca: dữ liệu không mấ
 - Cùng kẽ hở đó ở trang Cảnh: kho đang mở lại mà về trang Cảnh thì danh sách có thể thiếu cảnh vừa tạo, lần mở sau mới thấy. Đã sửa, có bài thử.
 
 Chạy lại 23 ca trên bản đã sửa, soi cả màn hình: 22 ca đúng cả kho lẫn màn. Một ca script tự kẹt: lúc kho đang bị đóng băng thì WebKit có khi tự đứng đợi (1 trên 8 lượt đo riêng, không phải lời gọi nào của app), tắt kho thì chạy tiếp và không mất gì.
+
+- Rời Thư viện đúng lúc một hình nhỏ vừa tới lượt vẽ, lúc máy đang bận: vòng vẽ hỏng giữa chừng, từ đó Thư viện, Chọn nhanh không vẽ thêm hình nào tới khi tải lại trang. Có từ phiếu 2-3, thấy nhờ một dòng lỗi trang lúc tự bấm thử (`src/ui/Drawing.tsx`). Đã sửa, có bài thử, mã cũ đỏ 3 trên 3 ở cả hai trình duyệt.
+
+Bản cuối, tắt thật kho đủ 23 ca, soi cả kho lẫn màn hình: 23 trên 23 đúng. Tự bấm thử lại: 137 điều mỗi cỡ, năm cỡ, đúng hết. Ảnh màn đã chụp vào `man/`, `ghep/` và đã nhìn.
 
 ## Kết quả lệnh gần nhất
 
