@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 16 giờ 41 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 16 giờ 56 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -22,13 +22,15 @@ Việc 7: cảnh có AI mà `warning` khác rỗng thì màn Chọn chỗ có d�
 
 Việc 8: `addSpot` trong `src/app/analyze-scene.ts` (dáng kế tiếp chưa dùng, giữa tấm, `mine: true`, đứng sau các tấm số nhỏ hơn), thẻ "Thêm chỗ" trong `src/ui/ResultStrip.tsx` vẽ chính tấm đó. Chạm đúp chỉ thêm một. Thêm rồi mới bấm "Ghế", "Tường" thì `fromLibrary` phải bù đủ số chỗ đang có, nếu không chỗ của app biến mất: đã có bài thử. Chỗ thêm ở cảnh có AI: AI không nói gì về tấm đó nên dòng Sáng là câu thử bàn tay, không nói bừa "Sáng đều". Hàm giúp `cards` của bài thử nay không tính thẻ này, thẻ này là `adders`. Bài thử: `tests/analyze-scene.test.ts`, `e2e/new-scene.spec.ts` nhóm "tấm chưa có ai".
 
+Việc 9: nút "Tôi chụp xong rồi" cuối bài Cách chụp ở màn một dáng (`PoseScreen.tsx`), ghi bằng `markPoseShot` trong `db.ts`. Lùi màn trước, ghi sau, như ở cảnh. Trạng thái dáng (`use-pose-states.ts`) nay chung cho mọi màn, nên ghi hỏng thì màn vừa lùi về báo được. Dấu tích ở Chọn nhanh theo đúng luật 24 giờ của `pickPoses` (`shotLately` trong `pick.ts`). Chạm đúp thì cú sau không rơi vào "Đổi 3 dáng khác". Bài thử: `e2e/library.spec.ts` nhóm "Tôi chụp xong rồi, dáng không thuộc cảnh nào", `e2e/background.spec.ts`, `tests/data.test.ts`, `tests/pick.test.ts`, `tests/revive.test.ts`.
+
 ## Đang dở
 
 Không có.
 
 ## Bước tiếp theo
 
-Việc 9 của `viec/2-6.md`: nút "Tôi chụp xong rồi" cuối bài Cách chụp ở màn một dáng, dấu tích ở Chọn nhanh cho dáng chụp trong 24 giờ.
+Hết chín việc. Còn: bịt mấy chỗ bài thử chưa canh (`hold(scene.id, null)` lúc mở cảnh, chỉ vẽ lại một lần trong `Drawing`, ảnh còn hiện ở Cảnh mới lúc đang tạo), trọn bộ e2e trên Chrome và WebKit, bài mới với `pw.cham-tay` và `pw.slow`, làm hỏng thử trong bản chép riêng, bấm thử ở 360, 390, 430 và 390 × 664, rồi viết báo cáo, ảnh, `TASKS.md`.
 
 ## Số đo để ghi vào báo cáo
 
@@ -72,4 +74,4 @@ Nâng từ bản cũ lên bản mới ở cùng địa chỉ, kho có hai cảnh
 
 ## Kết quả lệnh gần nhất
 
-`npm run check` xanh, 850 test. Bài e2e của việc 8 lặp 6 lượt: Chrome 24 trên 24, WebKit 24 trên 24.
+`npm run check` xanh, 851 test. Bài e2e của việc 9 lặp 6 lượt: Chrome 42 trên 42, WebKit 42 trên 42. Trọn bộ e2e chưa chạy lại từ đầu phiếu.

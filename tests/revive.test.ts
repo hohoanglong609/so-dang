@@ -1,7 +1,7 @@
 // Kho đứt lúc app nằm nền: mở lại, chạy lại đúng một lần, không sinh ra hai bản, lần ghi cũ không đè lên lần ghi mới.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanDeleted, createScene, db, deleteScene, ensureSampleScene, getImage, getScene, markDone, poseStates, recentScenes, saveImage, setFavorite, setShots, updateShot, type NewScene } from '../src/data/db'
+import { cleanDeleted, createScene, db, deleteScene, ensureSampleScene, getImage, getScene, markDone, markPoseShot, poseStates, recentScenes, saveImage, setFavorite, setShots, updateShot, type NewScene } from '../src/data/db'
 import { hold, watchStore, withRevive } from '../src/data/revive'
 import type { SceneShot } from '../src/data/types'
 
@@ -160,9 +160,11 @@ describe('mọi hàm của kho sống qua một lần đứt', () => {
     cut()
     await setFavorite('nhin-qua-vai', true)
     cut()
+    await markPoseShot('buoc-di-nhin-sang-ben')
+    cut()
     await saveImage({ id: 'anh', kind: 'da_chup', blob: new Blob(['lớn']), thumb: new Blob(['nhỏ']), width: 1, height: 1, createdAt: '', updatedAt: '' })
     expect((await getScene(id))!.shots).toMatchObject([{ id: 'a', x: 0.1, doneAt: expect.any(String) }])
-    expect((await poseStates()).map((s) => s.poseId).sort()).toEqual(['dung-tay-dut-tui', 'nhin-qua-vai'])
+    expect((await poseStates()).map((s) => s.poseId).sort()).toEqual(['buoc-di-nhin-sang-ben', 'dung-tay-dut-tui', 'nhin-qua-vai'])
     expect(await getImage('anh')).toBeDefined()
     cut()
     await deleteScene(id)

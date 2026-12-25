@@ -235,6 +235,8 @@ const editState = (poseId: string, change: Partial<PoseState>): Promise<void> =>
     await db.poseStates.put({ favorite: false, ...old, ...change, poseId, updatedAt: now() })
   })
 export const setFavorite = (poseId: string, on: boolean): Promise<void> => withRevive(() => editState(poseId, { favorite: on }))
+/** Chụp xong một dáng không thuộc cảnh nào: mở từ thư viện, từ Chọn nhanh */
+export const markPoseShot = (poseId: string): Promise<void> => withRevive(() => editState(poseId, { shotAt: now() }))
 export const poseStates = (): Promise<PoseState[]> => withRevive(() => db.poseStates.toArray())
 
 /* ---------- Ảnh mẫu của dáng và ảnh vừa chụp ---------- */

@@ -1,6 +1,6 @@
 // Gợi ý không cần AI: chọn dáng hợp chỗ, rồi đặt vào ảnh cho đủ ba chỗ.
 import { describe, expect, it } from 'vitest'
-import { fillShots, pickPoses, type PickQuery } from '../src/core/pick'
+import { fillShots, pickPoses, shotLately, type PickQuery } from '../src/core/pick'
 import type { CustomPose, PoseState } from '../src/data/types'
 import { defaultSpots, floorMatch, poseById, poses, shootLesson, type OverviewPhoto, type People, type Pose, type Spot } from '../src/ve'
 
@@ -59,6 +59,9 @@ describe('chọn dáng', () => {
     expect(pick(q, [state('gio-thoi-toc', { shotAt: hoursAgo(23) })])[2]).toBe('nhin-qua-vai')
     expect(pick(q, [state('gio-thoi-toc', { shotAt: hoursAgo(25) })])[2]).toBe('gio-thoi-toc')
     expect(pick({ people: 1, place: 'cafe', prop: 'ghe' }, [state('ngoi-ghe-bat-cheo', { shotAt: hoursAgo(1) })])[0]).not.toBe('ngoi-ghe-bat-cheo')
+    // Dấu tích ở Chọn nhanh theo đúng luật này
+    const marked = (o?: Partial<PoseState>) => shotLately(o && state('gio-thoi-toc', o), NOW)
+    expect([marked({ shotAt: hoursAgo(23) }), marked({ shotAt: hoursAgo(25) }), marked({ favorite: true }), marked()]).toEqual([true, false, false, false])
   })
   it('skip không bao giờ trả lại, kể cả khi hết dáng', () => {
     const q = { people: 3, place: 'thien_nhien', prop: 'khong' } as const,

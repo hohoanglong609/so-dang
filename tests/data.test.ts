@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto'
 import { Dexie } from 'dexie'
 import { readFile } from 'node:fs/promises'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanDeleted, createScene, db, deleteScene, ensureSampleScene, getImage, getScene, markDone, poseStates, recentScenes, SAMPLE_ID, saveImage, setFavorite, setShots, updateShot, type NewScene } from '../src/data/db'
+import { cleanDeleted, createScene, db, deleteScene, ensureSampleScene, getImage, getScene, markDone, markPoseShot, poseStates, recentScenes, SAMPLE_ID, saveImage, setFavorite, setShots, updateShot, type NewScene } from '../src/data/db'
 import { fitSize, focalFrom, jpegSize, readPhoto, shrink, type NewPhoto } from '../src/data/images'
 import { openPhoto } from '../src/data/overview'
 import { sampleScene } from '../src/data/sample-scene'
@@ -500,6 +500,18 @@ describe('chỗ đứng', () => {
     expect(states.find((s) => s.poseId === 'dung-tay-dut-tui')).toMatchObject({ favorite: false, shotAt: '2026-12-22T15:00:00.000Z' })
     await setFavorite('nhin-qua-vai', false)
     expect((await poseStates()).find((s) => s.poseId === 'nhin-qua-vai')).toMatchObject({ favorite: false, shotAt: '2026-12-22T15:00:00.000Z' })
+  })
+  it('chụp xong một dáng không thuộc cảnh nào: ghi giờ vào dáng đó, giữ dấu yêu thích', async () => {
+    await setFavorite('nhin-qua-vai', true)
+    at('2026-12-22T15:00:00Z')
+    await markPoseShot('nhin-qua-vai')
+    await markPoseShot('buoc-di-nhin-sang-ben')
+    await reopen()
+    const time = '2026-12-22T15:00:00.000Z'
+    expect(await poseStates()).toEqual([
+      { poseId: 'buoc-di-nhin-sang-ben', favorite: false, shotAt: time, updatedAt: time },
+      { poseId: 'nhin-qua-vai', favorite: true, shotAt: time, updatedAt: time },
+    ])
   })
 })
 

@@ -17,6 +17,9 @@ const DAY = 24 * 3_600_000
 const SIZES: Framing[] = ['toan_than', 'nua_nguoi', 'can_mat']
 export const ENOUGH = 3
 
+/** Đã chụp trong 24 giờ qua */
+export const shotLately = (s: PoseState | undefined, now: number): boolean => !!s?.shotAt && now - Date.parse(s.shotAt) < DAY
+
 /** Tối đa ba dáng: tốt nhất của từng cỡ khung, thiếu cỡ nào thì bù bằng dáng cao điểm kế tiếp */
 export function pickPoses(poses: readonly Pose[], q: PickQuery, states: PoseState[], now: number, skip: string[] = []): Pose[] {
   const known = new Map(states.map((s) => [s.poseId, s])),
@@ -26,7 +29,7 @@ export function pickPoses(poses: readonly Pose[], q: PickQuery, states: PoseStat
         (q.prop && p.props.includes(q.prop) ? 3 : 0) +
         (p.scenes.includes('moi_noi') || (q.place && p.scenes.includes(q.place)) ? 2 : 0) +
         (s?.favorite ? 1 : 0) -
-        (s?.shotAt && now - Date.parse(s.shotAt) < DAY ? 3 : 0)
+        (shotLately(s, now) ? 3 : 0)
       )
     },
     ranked = poses

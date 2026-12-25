@@ -575,7 +575,8 @@ button {
   color: #fff;
   translate: -50% -50%;
 }
-.results .shot::after {
+.results .shot::after,
+.picked i {
   content: '';
   position: absolute;
   right: 6px;
@@ -1285,6 +1286,7 @@ button {
   gap: 12px;
 }
 .picked a {
+  position: relative;
   display: grid;
   grid-template-columns: 130px 1fr;
   gap: 16px;
@@ -1299,6 +1301,11 @@ button {
   border-radius: 18px;
   object-fit: cover;
   background: var(--accent-soft);
+}
+/* Hình rộng 130, dấu tích nằm ở góc phải của hình */
+.picked i {
+  right: auto;
+  left: 98px;
 }
 .picked b {
   display: block;

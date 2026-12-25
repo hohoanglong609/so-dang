@@ -9,9 +9,10 @@ import { LessonPlayer } from '../../ui/LessonPlayer'
 import { Pick } from '../../ui/Pick'
 import { Stage } from '../../ui/Stage'
 import { TurnFigure } from '../../ui/TurnFigure'
+import { screenChanged } from '../../ui/edit/second-tap'
 import { useBuilt } from '../../ui/use-built'
 import { useLeave } from '../../ui/use-leave'
-import { NOT_SAVED, usePoseStates } from '../../ui/use-pose-states'
+import { usePoseStates } from '../../ui/use-pose-states'
 import { useScroll } from '../../ui/use-scroll'
 import { useLessonPlace } from '../use-lesson-place'
 import { IllustratedShoot } from './IllustratedShoot'
@@ -43,7 +44,7 @@ function PoseView({ pose }: { pose: Pose }) {
   const [params, setParams] = useSearchParams(),
     { state } = useLocation(),
     leave = useLeave(...HOME),
-    { liked, toggle, unsaved } = usePoseStates(),
+    { liked, toggle, shot, trouble } = usePoseStates(),
     view = VIEWS.find(([v]) => v === params.get('hinh'))?.[0] ?? 'xem',
     spot = useMemo(() => alone(pose), [pose]),
     at = useMemo(() => (view === 'chup' ? illustrate(pose) : null), [view, pose]),
@@ -59,14 +60,27 @@ function PoseView({ pose }: { pose: Pose }) {
   }
   const tabs = <Pick label="Hình" options={VIEWS} value={view} onPick={show} />,
     heart = <Heart pose={pose} on={liked.has(pose.id)} onToggle={() => toggle(pose.id)} />,
-    trouble = unsaved && <p className="warn">{NOT_SAVED}</p>
+    sorry = trouble && <p className="warn">{trouble}</p>
   return (
     <main className="screen full" style={{ paddingBottom: 'calc(var(--bottom) + 24px)' }}>
       {at ? (
-        <IllustratedShoot pose={pose} at={at} between={tabs} {...leave} />
+        <IllustratedShoot pose={pose} at={at} between={tabs} {...leave}>
+          <button
+            className="btn main big"
+            style={{ marginTop: 16 }}
+            onClick={() => {
+              shot(pose.id)
+              // Dưới ngón tay sắp là một nút khác của màn trước
+              screenChanged()
+              leave.onLeave()
+            }}
+          >
+            Tôi chụp xong rồi
+          </button>
+        </IllustratedShoot>
       ) : view === 'dang' ? (
         <PoseLesson spot={spot} tabs={tabs} heart={heart} safety={safety} leave={leave}>
-          {trouble}
+          {sorry}
           <button className="btn main big" style={{ marginTop: 16 }} onClick={() => show('chup')}>
             Đưa máy cho người chụp
           </button>
@@ -88,7 +102,7 @@ function PoseView({ pose }: { pose: Pose }) {
               {safety}
             </p>
           )}
-          {trouble}
+          {sorry}
         </>
       )}
     </main>

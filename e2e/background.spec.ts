@@ -242,6 +242,21 @@ test('đứt trước khi bấm Tôi chụp xong rồi: dấu tích vào máy, d
   await expect(cards(page).first()).toHaveClass(/shot/)
 })
 
+test('đứt rồi mới bấm Tôi chụp xong rồi ở một dáng mở từ Chọn nhanh: dấu tích vẫn vào máy', async ({ page }) => {
+  await page.goto('/#/chon-nhanh?noi=bien&dua=khong&nguoi=1')
+  await page.locator('.picked a').first().click()
+  await button(page, 'Cách chụp').click()
+  await atStep(page, 'shoot-0')
+  await cut(page)
+  await button(page, 'Tôi chụp xong rồi').click()
+  const tick = page.getByRole('img', { name: 'Đã chụp' })
+  await expect(tick).toHaveCount(1)
+  await expect.poll(async () => (await rows(page, 'poseStates')).length).toBe(1)
+  await expect(page.getByText(RED)).toHaveCount(0)
+  await page.reload()
+  await expect(tick).toHaveCount(1)
+})
+
 test('đứt lúc đang ở thư viện: thả tim vẫn giữ', async ({ page }) => {
   await page.goto('/#/dang')
   const heart = page.locator('.poses .heart').first()
