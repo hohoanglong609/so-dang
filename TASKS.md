@@ -30,7 +30,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | [2-3](viec/2-3.md) | Thư viện dáng, chín bố cục, chọn nhanh | xong |
 | [2-5](viec/2-5.md) | Chiều sâu trên màn hình: thư viện, so hai cách, tắt được | xong |
 | [2-7](viec/2-7.md) | Chạm vật ngay trong cảnh thật. Sau 2-4, khi Long đã duyệt hình | chưa |
-| [2-8](viec/2-8.md) | Biết máy nghiêng bao nhiêu lúc chụp. Sau 2-6, trước 2-4 | chưa |
+| [2-8](viec/2-8.md) | Biết máy nghiêng bao nhiêu lúc chụp. Khung chat làm, song song với 2-4 | đang làm, khung chat |
 | [2-4](viec/2-4.md) | Nối và soát, làm sau cùng | chưa |
 | [2-6](viec/2-6.md) | Không mất gì khi ra ngoài, không AI vẫn có chiều sâu. Làm trước 2-4 | chưa |
 | [3-1](viec/3-1.md) | So ảnh vừa chụp với mẫu | chưa |
