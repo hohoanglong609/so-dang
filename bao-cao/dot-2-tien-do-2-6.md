@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 21 giờ 44 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 22 giờ 09 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -32,7 +32,7 @@ Không có.
 
 ## Bước tiếp theo
 
-Bài mới với `pw.cham-tay`. Tự bấm thử trên bản đóng gói (`tay-bai.cjs`) ở 360, 390, 430, 390 × 664. Tắt thật kho của WebKit trên bản cuối. Ảnh màn, báo cáo, `TASKS.md`. Sau lần sửa mã cuối: `npm run check`, trọn bộ Chrome, trọn bộ WebKit.
+Tắt thật kho của WebKit trên bản cuối (`that-2.cjs`, `that-3.cjs`). Ảnh màn vào `man/`, `ghep/` (đã chụp thử và nhìn, đúng). Báo cáo, `TASKS.md`. Sau lần sửa mã cuối: `npm run check`, trọn bộ Chrome, trọn bộ WebKit.
 
 ## Số đo để ghi vào báo cáo
 
@@ -89,3 +89,5 @@ Làm hỏng thử 104 chỗ trong bản chép riêng: lượt đầu 96 chỗ đ
 ## Kết quả lệnh gần nhất
 
 Đã lấy nhánh chính về nhánh này (`1c4f2af`, SPEC bản 8, bộ máy vẽ mới), không vướng chỗ nào. Sau đó: `npm run check` xanh 967 test. Trọn bộ e2e trên Chrome 290 trên 291, bài đỏ đã rõ nguyên nhân và đã sửa, xem mục "Bài cũ phải đổi". Bài mới chạy lặp 6 lượt: Chrome 354 trên 354, WebKit 352 trên 354, hai lượt đỏ cùng một bài đọc danh sách sớm quá, đã sửa rồi chạy lại 24 trên 24. Chrome chạy mã chậm (`pw.slow`): 59 trên 59.
+
+Bài mới và bài vừa đổi với tay chậm (`pw.cham-tay`): 1,1 giây 59 trên 59. 0,25 giây 58 trên 59: bài "từ Chọn nhanh" chạm "Tạo dáng" gần đúng chỗ vừa chạm thẻ, chưa tới 0,4 giây, app coi là chạm đúp nên bỏ qua. Đã thêm dòng đợi vào bài thử, rồi dò cả nhóm bài mới bằng cách kéo hạn 0,4 giây lên 3 giây trong bản chép: không còn bài nào như vậy. 1,8 giây 58 trên 59: bài cũ "ô đang nhìn thấy vẽ trước" đo các ô chưa thấy còn đang đợi, chậm tới vậy thì đã vẽ xong cả, đỏ là tự nhiên. Tự bấm thử trên bản đóng gói ở 360, 390, 430, 390 × 664 và lúc giảm chuyển động: 137 điều mỗi cỡ, đúng hết.

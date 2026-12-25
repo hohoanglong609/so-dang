@@ -459,6 +459,8 @@ test.describe('Tôi chụp xong rồi, dáng không thuộc cảnh nào', () => 
     await expect(stage(page)).toHaveAttribute('data-angle', /./)
     // Xem hình, xem bài Tạo dáng thì chưa chụp gì
     await expect(done(page)).toHaveCount(0)
+    // Nút này nằm gần đúng chỗ vừa chạm thẻ. Chạm lại trong 0,4 giây thì app coi là chạm đúp và bỏ qua
+    await page.waitForTimeout(400)
     await button(page, 'Tạo dáng').click()
     await atStep(page, 'pose-0')
     await expect(done(page)).toHaveCount(0)
