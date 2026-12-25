@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 16 giờ 56 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 17 giờ 08 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -24,13 +24,15 @@ Việc 8: `addSpot` trong `src/app/analyze-scene.ts` (dáng kế tiếp chưa d�
 
 Việc 9: nút "Tôi chụp xong rồi" cuối bài Cách chụp ở màn một dáng (`PoseScreen.tsx`), ghi bằng `markPoseShot` trong `db.ts`. Lùi màn trước, ghi sau, như ở cảnh. Trạng thái dáng (`use-pose-states.ts`) nay chung cho mọi màn, nên ghi hỏng thì màn vừa lùi về báo được. Dấu tích ở Chọn nhanh theo đúng luật 24 giờ của `pickPoses` (`shotLately` trong `pick.ts`). Chạm đúp thì cú sau không rơi vào "Đổi 3 dáng khác". Bài thử: `e2e/library.spec.ts` nhóm "Tôi chụp xong rồi, dáng không thuộc cảnh nào", `e2e/background.spec.ts`, `tests/data.test.ts`, `tests/pick.test.ts`, `tests/revive.test.ts`.
 
+Ba bài thử cho ba chỗ trước đó chưa bài nào canh: cú kéo hỏng của lần mở trước không ghi đè lên cảnh vừa mở lại; hình nhỏ hỏng chỉ vẽ lại một lần; ảnh nằm yên trên Cảnh mới tới lúc màn sau mở ra. Bỏ từng dòng mã tương ứng thì cả ba bài đỏ.
+
 ## Đang dở
 
 Không có.
 
 ## Bước tiếp theo
 
-Hết chín việc. Còn: bịt mấy chỗ bài thử chưa canh (`hold(scene.id, null)` lúc mở cảnh, chỉ vẽ lại một lần trong `Drawing`, ảnh còn hiện ở Cảnh mới lúc đang tạo), trọn bộ e2e trên Chrome và WebKit, bài mới với `pw.cham-tay` và `pw.slow`, làm hỏng thử trong bản chép riêng, bấm thử ở 360, 390, 430 và 390 × 664, rồi viết báo cáo, ảnh, `TASKS.md`.
+Trọn bộ trên WebKit, bài mới với `pw.cham-tay` và `pw.slow`, làm hỏng thử trong bản chép riêng, bấm thử ở 360, 390, 430 và 390 × 664, rồi viết báo cáo, ảnh, `TASKS.md`.
 
 ## Số đo để ghi vào báo cáo
 
@@ -74,4 +76,4 @@ Nâng từ bản cũ lên bản mới ở cùng địa chỉ, kho có hai cảnh
 
 ## Kết quả lệnh gần nhất
 
-`npm run check` xanh, 851 test. Bài e2e của việc 9 lặp 6 lượt: Chrome 42 trên 42, WebKit 42 trên 42. Trọn bộ e2e chưa chạy lại từ đầu phiếu.
+`npm run check` xanh, 851 test. Trọn bộ e2e trên Chrome: 279 trên 279, không bài nào phải chạy lại (9,3 phút), trước khi thêm ba bài sau cùng.

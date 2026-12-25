@@ -1,8 +1,8 @@
 // Chọn nhanh: ba câu hỏi rồi ra 3 dáng, không cần ảnh, không cần mạng. SPEC mục 7.
 import { useEffect, useMemo } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import { answer, askAgain, readPick, showNext, shownNow, type Question } from '../../core/quick-pick'
 import { shotLately } from '../../core/pick'
+import { answer, askAgain, readPick, showNext, shownNow, type Question } from '../../core/quick-pick'
 import { FRAMING_TEXT, propOf } from '../../core/scene-text'
 import { poseById, poses } from '../../ve'
 import { BackButton } from '../../ui/BackButton'

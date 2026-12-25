@@ -948,6 +948,28 @@ test('rời Cảnh mới, ghé màn khác rồi quay lại: ảnh, thứ tự, s
   await expect(note(page)).toHaveValue('')
 })
 
+test('cảnh đã vào máy mà màn sau chưa mở ra: ảnh vẫn nằm yên trên màn, nút tắt, không chớp màn trống', async ({ page }) => {
+  // Kho trả lời chậm hai giây mỗi khi app đọc trạng thái các dáng để chọn gợi ý
+  await page.addInitScript(() => {
+    const { getAll } = IDBObjectStore.prototype
+    IDBObjectStore.prototype.getAll = function (...asked) {
+      const request = getAll.apply(this, asked)
+      Object.defineProperty(request, 'onsuccess', { set: (done: (e: Event) => void) => request.addEventListener('success', (e) => setTimeout(done, 2000, e)) })
+      return request
+    }
+  })
+  await newScene(page)
+  const inPhone = () =>
+    page.evaluate(async () => {
+      const path = '/src/data/db.ts'
+      return (await (await import(/* @vite-ignore */ path)).recentScenes()).length
+    })
+  await expect.poll(inPhone).toBe(1)
+  expect(await cells(page).locator('.num').allInnerTexts()).toEqual(['1', '2', '3'])
+  await expect(button(page, 'Gợi ý cho tôi')).toBeDisabled()
+  await expect(cards(page)).toHaveCount(3)
+})
+
 test('rời Cảnh mới lúc ảnh còn đang đọc: quay lại thì các tấm đọc xong cả, tấm đã xóa không tự hiện lại', async ({ page }) => {
   // Chưa cho mở tấm nào cho tới khi gọi
   await page.addInitScript(() => {

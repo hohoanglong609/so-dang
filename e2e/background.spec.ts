@@ -305,6 +305,49 @@ test('hình nhỏ ở thư viện mất theo kho: ô đó tự có hình lại',
   expect(await picture.evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBe(580)
 })
 
+test('hình nhỏ vẽ ra mà máy không mở được: vẽ lại đúng một lần rồi thôi, không vẽ mãi', async ({ page }) => {
+  await page.addInitScript(() => {
+    const { toBlob } = HTMLCanvasElement.prototype,
+      drawn = { times: 0 }
+    Object.assign(window, { drawn })
+    HTMLCanvasElement.prototype.toBlob = function (done, ...how) {
+      drawn.times++
+      toBlob.call(this, () => done(new Blob(['không phải ảnh'])), ...how)
+    }
+  })
+  const times = () => page.evaluate(() => (window as unknown as { drawn: { times: number } }).drawn.times)
+  await page.goto('/#/chon-nhanh?noi=bien&dua=khong&nguoi=1')
+  await expect.poll(times).toBe(6)
+  // Còn vẽ nữa thì trong chừng này đã thấy
+  await page.waitForTimeout(1000)
+  expect(await times()).toBe(6)
+})
+
+test('cú kéo hỏng rồi rời cảnh, mở lại thấy chỗ cũ: về sau cú kéo đó không lén ghi đè', async ({ page }) => {
+  await open(page)
+  const { x: before } = await stored(page),
+    [x, y] = (await places(page)).person
+  await page.evaluate(() => {
+    const { put } = IDBObjectStore.prototype
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException('đầy', 'QuotaExceededError')
+    }
+    Object.assign(window, { freeUp: () => (IDBObjectStore.prototype.put = put) })
+  })
+  await drag(page, [x, y], [x + 70, y])
+  await expect(page.getByText(RED)).toBeVisible()
+  await button(page, 'Về trang Cảnh').click()
+  await page.getByRole('link', { name: 'Xem thử với cảnh mẫu' }).click()
+  await ready(page)
+  await expect(page.getByText(RED)).toHaveCount(0)
+  await page.evaluate(() => (window as unknown as { freeUp: () => void }).freeUp())
+  // App hiện lại, kho còn sống: thứ nào còn giữ thì được ghi bù ngay lúc này
+  await hide(page, true)
+  await hide(page, false)
+  await page.waitForTimeout(500)
+  expect(await firstX(page)).toBe(before)
+})
+
 test('nằm nền 10 phút rồi hiện lại: tự mở lại kho, chưa cần ai đụng tới. Kho còn sống thì để yên', async ({ page }) => {
   await page.clock.install()
   await open(page)
