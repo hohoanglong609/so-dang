@@ -182,9 +182,14 @@ function TryScene({ photos, shots, children }: { photos: OverviewPhoto[]; shots:
       {children}
       {editing === 'dang' && <EditPose photo={photo} spot={spot} onSave={set} onClose={close} />}
       {editing === 'chup' && <EditShot photo={photo} spot={spot} onSave={set} onClose={close} />}
-      {editing === 'sau' && <EditDepth photo={photo} spot={spot} onSave={set} onClose={close} />}
+      {editing === 'sau' && <PickObject photo={photo} spot={spot} onSave={set} onClose={close} />}
     </main>
   )
+}
+
+function PickObject({ spot, onSave, ...rest }: { photo: OverviewPhoto; spot: Spot; onSave: (s: Spot) => void; onClose: () => void }) {
+  const [first] = useState(spot)
+  return <EditDepth {...rest} spot={first} onSave={onSave} onRestore={() => onSave(first)} />
 }
 
 /** Bài chỉ chạy từng bước: chạm bên phải qua bước sau, chạm bên trái về bước trước. Trình chạy đầy đủ làm ở đợt 1 */

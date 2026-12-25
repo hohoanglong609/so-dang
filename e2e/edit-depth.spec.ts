@@ -97,6 +97,39 @@ test('đổi tên, khoanh, hoàn tác, về gốc, rồi Hủy thì không lưu 
   expect(errors).toEqual([])
 })
 
+test('ra khỏi app lúc đang chọn: phần đã chọn được cất, quay lại bấm Hủy thì trả về như cũ', async ({ page }) => {
+  await open(page)
+  /** Khóa máy hay qua app Camera thì trang bị ẩn đi */
+  const hide = (state: 'hidden' | 'visible') =>
+      page.evaluate((s) => {
+        Object.defineProperty(document, 'visibilityState', { value: s, configurable: true })
+        document.dispatchEvent(new Event('visibilitychange'))
+      }, state),
+    lesson = async () => {
+      await button(page, 'Cách chụp').click()
+      const text = await page.locator('.caption').innerText()
+      await button(page, 'Chọn chỗ').click()
+      return text
+    }
+  await page.mouse.click(...(await onPhoto(page, 720, 400)))
+  await expect(button(page, 'Khung cửa')).toHaveAttribute('aria-pressed', 'true')
+  await hide('hidden')
+  await hide('visible')
+  await button(page, 'Hủy').click()
+  await button(page, 'Chạm lần nữa để bỏ phần vừa chỉnh').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(await lesson()).not.toContain('khung cửa')
+
+  // Nút lùi thì giữ phần đã chọn
+  await button(page, 'Chọn vật tạo chiều sâu').click()
+  await still(page)
+  await page.mouse.click(...(await onPhoto(page, 720, 400)))
+  await expect(button(page, 'Khung cửa')).toHaveAttribute('aria-pressed', 'true')
+  await page.goBack()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(await lesson()).toContain('khung cửa')
+})
+
 test('dáng ngồi không dùng được khung cửa: báo, rồi đổi sang dáng đứng bằng một nút', async ({ page }) => {
   await page.goto('/#/thu/chinh')
   await page.waitForSelector('.stage canvas[data-ready="2"]')

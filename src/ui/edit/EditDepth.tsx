@@ -8,19 +8,28 @@ import { EditFrame } from './EditFrame'
 interface Props {
   photo: OverviewPhoto
   spot: Spot
-  /** Chỗ đứng với vật vừa chọn. Được gọi trước onClose, hoặc lúc màn bị đóng bằng nút lùi */
+  /** Chỗ đứng với vật vừa chọn. Được gọi trước onClose, hoặc lúc màn bị đóng bằng nút lùi. Chưa chọn vật nào thì không gọi */
   onSave: (spot: Spot) => void
+  /** Trả chỗ này về như lúc mở màn, vì phần lưu tạm lúc ra khỏi app vừa bị bỏ */
+  onRestore: () => void
   onClose: () => void
 }
-export function EditDepth({ photo, spot, onSave, onClose }: Props) {
+export function EditDepth({ photo, spot, onSave, onRestore, onClose }: Props) {
   // Mở một lần cho mỗi lần chọn. Chỗ khác thì gắn lại màn này bằng key khác
   const [editor] = useState(() => editDepth(photo, spot)),
     [from] = useState(spot),
     [, refresh] = useReducer((n: number) => n + 1, 0),
     chips = useRef<HTMLDivElement>(null),
     small = useRef<HTMLCanvasElement>(null),
+    written = useRef(false),
     { object, problem, summary } = editor,
     now = editor.result(),
+    save = () => {
+      const s = editor.result()
+      if (s === from) return written.current && onRestore()
+      written.current = true
+      onSave(s)
+    },
     act = (f: () => void) => () => {
       f()
       refresh()
@@ -44,8 +53,8 @@ export function EditDepth({ photo, spot, onSave, onClose }: Props) {
       title="Chọn vật tạo chiều sâu"
       stage={editor}
       refresh={refresh}
-      onSave={() => onSave(editor.result())}
-      onRestore={() => onSave({ ...from, depth: from.depth, shot: from.shot })}
+      onSave={save}
+      onRestore={onRestore}
       onClose={onClose}
       views={[
         { id: 'scene', title: 'Cả cảnh' },
