@@ -334,6 +334,20 @@ test('cảnh của AI: chỗ AI gắn chiều sâu thì có hai nút, chỗ khô
   for (const part of [picks(page).nth(0), picks(page).nth(1), sheet(page).getByRole('button', { name: 'Đóng' })]) await expect(part).toBeInViewport({ ratio: 1 })
   await picks(page).nth(0).click()
   await expect(title(page)).toHaveText(called('Toàn thân cao hơn'))
+  // Chữ nằm giữa nút chứ không tràn về một bên, và hàng nút không dính vào tên bài khi tên xuống hai dòng
+  const room = await page.evaluate(() => {
+    const text = (e: Element) => {
+      const r = document.createRange()
+      r.selectNodeContents(e)
+      return r.getBoundingClientRect()
+    }
+    return {
+      uneven: [...document.querySelectorAll('.ways .pick button')].map((b) => Math.abs(text(b).left - b.getBoundingClientRect().left - (b.getBoundingClientRect().right - text(b).right))),
+      below: document.querySelector('.ways')!.getBoundingClientRect().top - text(document.querySelector('.head h3')!).bottom,
+    }
+  })
+  for (const px of room.uneven) expect(px).toBeLessThan(2)
+  expect(room.below).toBeGreaterThanOrEqual(5)
   await button(page, 'Chọn chỗ').click()
   await cards(page).nth(1).click()
   await button(page, 'Cách chụp').click()

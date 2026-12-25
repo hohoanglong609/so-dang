@@ -5,7 +5,7 @@ interface Props<T> {
   options: readonly (readonly [T, string])[]
   value: T | null
   onPick: (value: T) => void
-  /** Nhiều nút, chữ dài: cột rộng hẹp theo chữ */
+  /** Chữ dài mà hàng hẹp: cột rộng hẹp theo chữ */
   fit?: boolean
   ref?: Ref<HTMLDivElement>
 }

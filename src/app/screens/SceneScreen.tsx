@@ -536,7 +536,7 @@ function LessonView({ kind, shot, spot, photo, lost, start, covered, lightKnown,
         shoot && shot.depth && (deepens || shot.depthOff) ? (
           <>
             <div className="ways">
-              <Pick label="Chụp kiểu nào" options={WAYS} value={shot.depthOff ? 1 : 0} onPick={(v) => onDepth(v === 1)} />
+              <Pick label="Chụp kiểu nào" options={WAYS} value={shot.depthOff ? 1 : 0} onPick={(v) => onDepth(v === 1)} fit />
               {deepens && (
                 <button className="link" onClick={compare}>
                   So hai cách
