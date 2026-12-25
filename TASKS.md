@@ -29,6 +29,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | [2-2](viec/2-2.md) | Vào cảnh, chờ AI, đường dự phòng | xong |
 | [2-3](viec/2-3.md) | Thư viện dáng, chín bố cục, chọn nhanh | xong |
 | [2-5](viec/2-5.md) | Chiều sâu trên màn hình: thư viện, so hai cách, tắt được | xong |
+| [2-7](viec/2-7.md) | Chạm vật ngay trong cảnh thật. Sau 2-4, khi Long đã duyệt hình | chưa |
 | [2-4](viec/2-4.md) | Nối và soát, làm sau cùng | chưa |
 | [2-6](viec/2-6.md) | Không mất gì khi ra ngoài, không AI vẫn có chiều sâu. Làm trước 2-4 | chưa |
 | [3-1](viec/3-1.md) | So ảnh vừa chụp với mẫu | chưa |
@@ -84,6 +85,7 @@ Trạng thái: `chưa`, `đang làm`, `chờ kiểm thử`, `chờ soát`, `cầ
 - [x] **Kho GitHub.** Khung chat dựng xong ngày 24/12: https://github.com/hohoanglong609/so-dang (công khai), trang web https://hohoanglong609.github.io/so-dang/. Thư mục `so-dang` trên laptop chưa nối với kho này: chỉ khi nào Long muốn viết mã trên laptop trở lại thì mới làm mục "Nối laptop với GitHub".
 - [x] **Duyệt hình góc máy và chiều sâu.** Long duyệt 23/12, đã vào app.
 - [ ] **Thử góc máy, nắng và chiều sâu trên iPhone.** Cũng ở cuối màn Kiểm tra máy, bấm dòng cùng tên, đi hết 7 chỗ. Rồi vào "Chấm thử AI" với ảnh thật, bấm "Mở cảnh này để chụp theo".
+- [ ] **Duyệt hình màn "Chọn vật tạo chiều sâu".** Xem đoạn quay trong khung chat, hoặc thử trên iPhone: Cài đặt, Kiểm tra máy, cuối trang bấm "Thử chỉnh ngay trên hình", rồi "Chọn vật tạo chiều sâu". Có cả nút "Ảnh của tôi" để thử trên ảnh thật. Duyệt xong thì phiếu 2-7 mới nối vào cảnh thật.
 - [ ] **Tên app.** "Sổ Dáng" là tên tạm.
 
 ## Long báo
@@ -198,6 +200,8 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 
 ## Ý để sau
 
+- Chạm vật thì cắt theo đúng đường viền của nó, bằng một model nhỏ chạy ngay trên máy (MediaPipe). Thêm một thư viện và một file chừng 15 MB, nên cần Long đồng ý và phải đo trên iPhone. Hiện app khoanh theo hình chữ nhật.
+- Thư viện, tab Góc máy: thêm thẻ "Lấy trọn phía sau" cho nhà thờ, tòa tháp đứng gần. Khung chat đã dựng sẵn tấm ảnh mẫu thứ năm của Phố đèn lồng, chụp gần tòa tháp.
 - Máy cloud chạy được WebKit đúng bản GitHub dùng: lấy phần `ms-playwright/webkit-*` và thư viện hệ thống từ ảnh máy của Playwright ở `mcr.microsoft.com`, không cài gì vào kho. Bắt được lỗi WebKit trước khi đẩy, đỡ mỗi lượt đợi GitHub 16 phút. Muốn dùng lâu dài thì cần một script trong kho.
 - "So hai cách" ở chỗ dạy "Tách khỏi nền": hai hình cùng ghi "Cách 3 bước, bấm 2x", vì khác nhau ở chỗ đưa người ra trước ba bước và chuyển qua Chân dung. Chỗ đã tự chỉnh zoom hay kéo khung cũng có lúc như vậy. Có thể ghi thêm chỗ khác đó dưới hình.
 - Chụp theo Chọn nhanh hay theo thư viện thì app không biết dáng nào đã chụp, vì nút "Tôi chụp xong rồi" chỉ có trong cảnh. Lần chọn nhanh sau có thể gợi ý lại đúng dáng vừa chụp.
@@ -209,6 +213,7 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 
 ## Nhật ký
 
+- 25/12/2026, 18 giờ 30: khung chat làm việc 4 Duet chuyển sang, gộp ở #14: `npm run check` 889 bài, bấm thử 245 trên 245 ở Chrome và ở WebKit. Màn "Chọn vật tạo chiều sâu" (`src/ui/edit/EditDepth.tsx`): chạm một cái hoặc khoanh quanh vật, app đoán đó là gì ngay trên máy, dời người, soạn lại bài. 40 lần chạm trên 17 tấm thì 33 lần ra đúng vật hoặc đúng loại (ảnh dựng 21 trên 22, ảnh chụp thật 12 trên 18), Chrome và WebKit ra như nhau. WebKit trên GitHub bắt được một lỗi thật: Safari thu nhỏ ảnh khác Chrome nên nhận nhầm cửa thành cổng, đã sửa bằng cách app tự thu nhỏ. Bộ máy vẽ có thêm bài "Lấy trọn phía sau" cho vật cao, trước đây zoom vào là mất đỉnh. Trang thử có thêm cảnh Phố đèn lồng và nút "Ảnh của tôi". Viết phiếu 2-7 để nối vào cảnh thật. Chưa thử trên iPhone.
 - 25/12/2026, 12 giờ 45: Claude Code sửa các chỗ một agent khác soát ra ở phiếu 2-5, không có lỗi nặng hay vừa. Câu trên thẻ "Kéo nền lại gần" nay khớp với hình. Thêm bài thử cho 8 chỗ trước đây làm hỏng app mà không bài nào thấy. Bài thử chạm đúp đỏ trên GitHub là do cách bài thử gửi hai cú chạm, app không sai. `npm run check` xanh 791 test, `npm run e2e` xanh 237 trên 237 trên Chrome. 20 lỗi Duet gặp trên app đang chạy nằm ở `bao-cao/dot-2/kiem-thu-duet.md`, để phiếu 2-4 sửa.
 - 25/12/2026, 11 giờ 04: Claude Code làm phiếu 2-5 trên cloud. Màn Cách chụp có hai nút "Có chiều sâu" và "Chụp thường", tắt rồi bật lại ra đúng bài cũ (`src/core/depth-off.ts`), và "So hai cách" đặt hai hình cạnh nhau (`src/ui/Compare.tsx`). Thư viện thêm hai tab "Chiều sâu" và "Góc máy", 18 thẻ, thẻ chiều sâu nào cũng chạy được bài mẫu (`src/core/depth-cards.ts`). Phần app cất sẵn trong máy tăng 1,16 MB vì thêm 18 ảnh. `npm run check` xanh 790 test, `npm run e2e` xanh 236 trên 236 trên Chrome, cả cỡ thường lẫn cỡ iPhone 14. Chưa thử: iPhone thật, một cảnh thật do AI gắn chiều sâu, WebKit. Báo cáo ở `bao-cao/dot-2/bao-cao.md`, mục "Phiếu 2-5".
 - 25/12/2026, 7 giờ: Claude Code làm phiếu 2-3 trên cloud. Ba màn mới: Thư viện dáng (`src/app/screens/LibraryScreen.tsx`), một dáng (`PoseScreen.tsx`), Chọn nhanh (`QuickPickScreen.tsx`). Trang Cảnh có dòng "Không có mạng? Chọn nhanh một dáng". Mất mạng, từ lúc mở app tới lúc thấy 3 dáng: 1,8 giây trên máy cloud. Agent khác soát ra năm lỗi vừa, năm lỗi nhẹ, đã sửa hết, có bài thử. `npm run check` xanh 694 test, `npm run e2e` xanh 205 trên Chrome. Chưa thử: iPhone thật. Báo cáo ở `bao-cao/dot-2/bao-cao.md`, mục "Phiếu 2-3".
