@@ -409,6 +409,8 @@ Một agent chưa viết phần này đọc lại mã và bấm thử trên bả
 
 GitHub đỏ một lần trước khi gộp, ở bài thử chạm đúp vào thẻ, ba lượt liền trên Chrome. App không sai. GitHub ghi lại màn hình trong lúc thử, nên cú chạm thứ hai phải đợi trang rảnh, tới nơi thì đã quá 0,4 giây, không còn là chạm đúp. Máy cloud không ghi nên không thấy. Nay bài thử gửi hai cú chạm thẳng tới Chrome.
 
+Lượt sau đó GitHub xanh, nhưng trên WebKit có một bài phải chạy lại: "khóa sai…" trong `e2e/settings.spec.ts`, có từ phiếu 2-1. App không sai. Màn Kiểm tra máy còn một dòng đang đo, đo xong thì app bỏ câu "Đã chép báo cáo." vì bản vừa chép đã cũ. Bài thử bấm chép sớm quá nên máy chậm một nhịp là không kịp thấy câu đó. Cho mỗi thao tác chậm thêm 1,1 giây thì lỗi lặp lại đúng y. Nay bài này và hai bài cùng kiểu đợi đo xong rồi mới chép, chạy ở bốn nhịp đều xanh.
+
 ### Lỗi đã biết, chưa sửa
 
 - Chỗ 1 của Phố đèn lồng, màn Chỉnh cách chụp, chọn 1x: bài vừa dặn "Đừng đứng gần rồi để 1x" vừa bảo "Để 1x". Câu nằm trong bộ máy vẽ đang khóa, để khung chat sửa. Có từ trước phiếu này.
