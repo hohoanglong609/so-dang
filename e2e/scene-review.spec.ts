@@ -42,6 +42,42 @@ test('máy chậm thì mỗi bước của bài vẫn dài đúng bấy nhiêu g
   expect(took).toBeLessThan(hold + 1000)
 })
 
+test('kéo xuống bấm một bước lúc máy bận: hình về lại là chạy tiếp, không đứng im', async ({ page }) => {
+  // Máy bận thì trình duyệt gộp hai tin "hình đã khuất" và "hình đã hiện lại" vào một lượt báo
+  await page.addInitScript(() => {
+    const Real = IntersectionObserver
+    window.IntersectionObserver = class extends Real {
+      constructor(tell: IntersectionObserverCallback, o?: IntersectionObserverInit) {
+        const held: IntersectionObserverEntry[] = []
+        super((list, self) => {
+          held.push(...list)
+          if (held.length === list.length) setTimeout(() => tell(held.splice(0), self), 700)
+        }, o)
+      }
+    }
+  })
+  await page.setViewportSize({ width: 390, height: 480 })
+  await open(page)
+  await button(page, 'Cách chụp').click()
+  await atStep(page, 'shoot-0')
+  // Tin đầu tiên, lúc hình vừa hiện, phải qua rồi thì hai tin sau mới gộp với nhau
+  await page.waitForTimeout(1000)
+  const seen = await page.evaluate(async () => {
+    const step = document.querySelectorAll<HTMLElement>('.steps button')[2]!,
+      below = () => document.querySelector('.stage canvas')!.getBoundingClientRect().bottom
+    step.scrollIntoView({ block: 'start' })
+    for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame)
+    const away = below()
+    step.click()
+    return [away, below()]
+  })
+  expect(seen[0]).toBeLessThan(0)
+  expect(seen[1]).toBeGreaterThan(200)
+  await atStep(page, 'shoot-2')
+  // Bài đang tự chạy nên hết bước thì qua bước sau
+  await expect(stage(page)).toHaveAttribute('data-step', 'shoot-3', { timeout: 15_000 })
+})
+
 test('ra khỏi app rồi quay lại: bài chạy tiếp từ chỗ cũ, không tính quãng đi vắng', async ({ page }) => {
   await open(page)
   await button(page, 'Tạo dáng').click()
