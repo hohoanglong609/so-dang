@@ -13,8 +13,8 @@ export const BO_CUC = {
   toan_than: {
     ten: 'Toàn thân cao hơn',
     mau: ['dung-tay-dut-tui', 'pho', -0.42, 2.95],
-    dung: ['thap', 'Đừng ngồi thụp xuống rồi chĩa máy lên', 'Chân phình to, đầu nhỏ lại.'],
-    may: ['hạ máy ngang hông', 'Quỳ một gối, ngửa máy lên một chút là đủ.', 'Ngang hông'],
+    dung: ['thap', 'Đừng để máy sát đất rồi chĩa ngược lên', 'Chân phình to, đầu nhỏ lại.'],
+    may: ['hạ máy ngang hông', 'Quỳ một gối là vừa tầm, máy chỉ hơi ngửa.', 'Ngang hông'],
   },
   nua_nguoi: {
     ten: 'Nửa người',
@@ -32,7 +32,7 @@ export const BO_CUC = {
     ten: 'Ngồi ghế, bậc thềm',
     mau: ['ngoi-ghe-bat-cheo', 'quan', 0.3, 3.4],
     dung: ['goi', 'Đừng để gối chĩa thẳng vào máy', 'Đùi ngắn lại, gối to ra. Xoay người sang một bên.'],
-    may: ['giơ máy cao hơn đầu người mẫu', 'Đứng thẳng, chúc máy xuống một chút cho dáng thon.', 'Cao hơn đầu'],
+    may: ['giơ máy ngang mắt mình', 'Cao hơn đầu người mẫu một chút, chúc xuống cho dáng thon.', 'Ngang mắt mình'],
   },
   ngoi_thap: {
     ten: 'Ngồi xổm, ngồi bệt',

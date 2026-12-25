@@ -757,7 +757,8 @@ export function veBuoc(
     x.fill()
   }
   if (P.w > P.h && !gon) {
-    const [a, b, w, d] = nhan(x, '\u2003\u2003Cầm máy ngang', cw - 92 * u, P.y / 2 + 4 * u, u, { nen: 'rgba(255,255,255,.14)', co: 14 })
+    const chat = P.y < 38 * u // hình thấp thì phía trên ảnh không còn chỗ: để nhãn cạnh nút chụp
+    const [a, b, w, d] = nhan(x, '\u2003\u2003Cầm máy ngang', cw - (chat ? 84 : 92) * u, chat ? P.nut[1] : P.y / 2 + 4 * u, u, { nen: 'rgba(255,255,255,.14)', co: 14 })
     x.lineWidth = 2.2 * u
     x.strokeStyle = M.khung
     x.beginPath()

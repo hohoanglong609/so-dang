@@ -117,7 +117,7 @@ export function EditShot({ photo, spot, onSave, onClose }: Props) {
         </div>
       )}
       <div className="named">
-        <span>Máy ngang</span>
+        <span>Máy cao ngang</span>
         <div className="pick" role="group" aria-label="Độ cao máy">
           {HEIGHTS.map(([id, name]) => (
             <button key={id} aria-pressed={now.cameraHeight === id} onClick={act(() => editor.setCameraHeight(id))}>
