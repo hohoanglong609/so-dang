@@ -138,6 +138,22 @@ describe('món nền', () => {
     expect(told.at(-1)).toBe(false)
   })
 
+  test('sửa tiếp một chỗ trong lúc bản trước của nó còn đợi nền: bản cũ không được ghi sau, đè mất bản mới', async () => {
+    const { save, end, told, sent } = setup()
+    save(BASE, 1)
+    save('a', 1)
+    await end(0, 'fail')
+    await end(1, 'fail')
+    // Máy vừa ghi được trở lại: bản 2 đợi nền, nền chưa ghi xong thì đã có bản 3
+    save('a', 2)
+    save('a', 3)
+    expect(sent().slice(2)).toEqual([`${BASE}1`, 'a3'])
+    await end(2, 'ok')
+    await end(3, 'ok')
+    expect(sent().slice(4)).toEqual([])
+    expect(told.at(-1)).toBe(false)
+  })
+
   test('nền đang ghi dở thì không ghi thêm lần nữa', async () => {
     const { save, end, told, sent } = setup()
     save(BASE, 1)

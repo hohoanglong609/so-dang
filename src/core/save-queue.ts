@@ -16,7 +16,11 @@ export function saveQueue<T>(write: (id: string, value: T) => Promise<void>, tel
     item.sending = true
     // Nền hỏng thì ghi bù nền trước. Nền vào được là nó kéo theo các món hỏng cũ, nên thứ tự ghi vẫn đúng thứ tự bấm
     const base = waiting.get(BASE)
-    if (base?.failed && !base.sending && id !== BASE) await send(BASE, base)
+    if (base?.failed && !base.sending && id !== BASE) {
+      await send(BASE, base)
+      // Trong lúc đợi, món này đã được sửa tiếp và bản mới tự ghi rồi: ghi bản cũ sau là đè mất bản mới
+      if (waiting.get(id) !== item) return
+    }
     const ok = await write(id, item.value).then(
       () => true,
       () => false,
