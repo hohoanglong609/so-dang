@@ -618,6 +618,7 @@ Khung chat làm, tối 25/12/2026, nhánh `phieu/2-8`.
 - Màn Cảnh mới nhắc đúng tấm khi máy ngửa hay chúi quá mức còn thấy mặt sàn. Vẫn cho dùng tấm đó.
 - Tấm chụp ngửa quá 7 độ mà không có AI: dáng toàn thân kèm bài "Lấy trọn phía sau". Trước đó người đã đứng đúng dưới đất nhưng bài bảo bấm 2x, trong ảnh chỉ còn một ô cửa. Cảnh nhiều tấm thì dáng toàn thân vào đúng tấm ngửa máy.
 - Sửa thêm một lỗi có từ trước, gặp lúc chạy cả bộ bấm thử: kéo xuống bấm một bước lúc máy bận thì hình đứng im luôn ở đầu bước. Trình duyệt gộp hai tin "hình đã khuất" và "hình đã hiện lại" vào một lượt, `LessonPlayer.tsx` chỉ đọc tin đầu. Nay đọc tin cuối.
+- Sửa một lỗi mất dữ liệu hiếm ở hàng đợi ghi (`src/core/save-queue.ts`), GitHub lộ ra ở một bài WebKit chạy tới lần thứ ba mới qua: máy đang đầy vừa ghi được trở lại, sửa một chỗ hai lần liền tay thì bản đầu được ghi sau bản cuối, đè mất cú bấm cuối. Nay bản cũ đợi xong mà đã có bản mới thì bỏ. Có bài thử dựng lại, thấy đỏ rồi mới sửa.
 
 ### Đo được
 
@@ -635,7 +636,7 @@ Khung chat làm, tối 25/12/2026, nhánh `phieu/2-8`.
 
 ### Lệnh đã chạy
 
-- `npm run check`: xanh, 985 bài, trên bản đã ghép với phiếu 2-6.
+- `npm run check`: xanh, 986 bài, trên bản đã ghép với phiếu 2-6.
 - `npm run e2e -- --project=chromium`: 293 xanh, 1 đỏ. Bài đỏ chính là lỗi hình đứng im kể trên. Đã thêm bài thử dựng lại lỗi đó, thấy đỏ rồi mới sửa. Sau khi sửa, bài mới và cả bảy bài chiều sâu đều xanh.
 - WebKit ngay trên máy cloud: đọc được độ nghiêng, câu nhắc, chỗ đứng, bài chụp ra như Chrome.
 
