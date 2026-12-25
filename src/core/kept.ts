@@ -2,8 +2,8 @@
 import type { SceneShot } from '../data/types'
 import type { Spot } from '../ve'
 
-/** Đã dời, đã đổi, đã chỉnh, hoặc đã chụp */
-export const isKept = (q: SceneShot): boolean => q.mine === true || q.doneAt !== undefined
+/** Đã dời, đã đổi, đã chỉnh, đã chụp, hoặc đang tắt chiều sâu. Bật lại thì không còn gì của người dùng, nên không ghi vào mine */
+export const isKept = (q: SceneShot): boolean => q.mine === true || q.depthOff === true || q.doneAt !== undefined
 
 /** Chỗ này có khác đi thật không. Mở màn chỉnh rồi bấm Xong mà không động gì thì vẫn là chỗ của app */
 export const isChanged = (before: Spot, after: Spot): boolean =>

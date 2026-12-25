@@ -21,6 +21,8 @@ export interface SceneShot extends Spot {
   doubtful: boolean
   /** Người dùng đã dời, đổi hoặc chỉnh chỗ này: gợi ý mới không được thay */
   mine?: boolean
+  /** Người dùng chọn chụp thường. Bỏ trống là đang dùng cách tạo chiều sâu ở depth, nếu chỗ này có */
+  depthOff?: boolean
   /** Chụp xong lúc nào */
   doneAt?: string
   resultImageId?: string
