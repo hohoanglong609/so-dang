@@ -1,5 +1,6 @@
 // Phiếu 2-5: tắt, bật, so hai cách ở màn Cách chụp; hai tab chiều sâu và góc máy trong thư viện.
 import { expect, type Page } from '@playwright/test'
+import { firstOpen, serveBuilt, type BuiltApp } from './built-app'
 import { atStep, button, cards, dialog, stage, steps, still, test } from './scene-page'
 
 test.describe.configure({ mode: 'parallel' })
@@ -286,4 +287,144 @@ test('tải lại lúc đang so: hình so sánh mở lại, đóng thì vẫn �
   await expect(sheet(page)).toHaveCount(0)
   await expect(page).toHaveURL(/hinh=chup$/)
   await button(page, 'Tạm dừng').click()
+})
+
+/* ---------- Thư viện: hai tab mới ---------- */
+const tabs = (page: Page) => page.getByRole('group', { name: 'Xem gì' }).getByRole('button'),
+  tiles = (page: Page) => page.locator('.cards > li'),
+  tile = (page: Page, name: string) => tiles(page).filter({ has: page.locator('b').getByText(name, { exact: true }) }),
+  /** Ảnh nào cũng hiện ra được. Ảnh để loading=lazy, nên kéo hết trang */
+  allShown = async (page: Page, count: number) => {
+    const pictures = page.locator('.cards img')
+    await expect(pictures).toHaveCount(count)
+    for (const img of await pictures.all()) {
+      await img.scrollIntoViewIfNeeded()
+      await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(660)
+    }
+  }
+
+test('bốn tab của thư viện vừa một hàng, tab nào mở mới tải ảnh tab đó', async ({ page }) => {
+  const asked: string[] = []
+  page.on('request', (r) => r.url().includes('/goc-may/') && asked.push(r.url().split('/').pop()!))
+  await page.setViewportSize({ width: 360, height: 780 })
+  await page.goto('/#/dang')
+  await expect(tabs(page)).toHaveText(['32 dáng', '9 bố cục', 'Chiều sâu', 'Góc máy'])
+  for (const t of await tabs(page).all()) {
+    const { cut, height } = await t.evaluate((e) => ({ cut: e.scrollWidth > e.clientWidth, height: e.getBoundingClientRect().height }))
+    expect([cut, height >= 44]).toEqual([false, true])
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+  expect(asked).toEqual([])
+  await button(page, 'Chiều sâu').click()
+  await expect(tiles(page).locator('b')).toHaveText(['Tách khỏi nền', 'Kéo nền lại gần', 'Tiền cảnh che góc', 'Đường dẫn vào người', 'Khung trong khung', 'Soi bóng nước'])
+  await allShown(page, 8)
+  expect(asked.filter((f) => /^(cao|sang)-/.test(f))).toEqual([])
+  // Cặp sai và đúng: dấu của hình bên trái đỏ, hình bên phải xanh
+  const marks = await tile(page, 'Tách khỏi nền').locator('i').evaluateAll((all) => all.map((i) => [i.querySelector('img')!.src.split('/').pop(), getComputedStyle(i, '::after').backgroundColor]))
+  expect(marks).toEqual([
+    ['sau-satnen.jpg', 'rgb(255, 59, 48)'],
+    ['sau-tachnen.jpg', 'rgb(26, 127, 73)'],
+  ])
+  await button(page, 'Góc máy').click()
+  await expect(page).toHaveURL(/xem=goc-may$/)
+  await expect(page.getByRole('heading', { name: 'Nắng', exact: true })).toBeVisible()
+  await allShown(page, 12)
+  // Thẻ nào có bài thì chạm được
+  await expect(tiles(page).getByRole('link')).toHaveCount(1)
+  await button(page, '32 dáng').click()
+  await expect(page).toHaveURL(/#\/dang$/)
+})
+
+for (const [cho, name] of [...WAYS, [LOW, 'Góc máy thấp']] as const)
+  test(`thẻ ${name}: chạm vào thì bài mẫu tự chạy hết, lùi về đúng tab đang xem`, async ({ page }) => {
+    test.slow()
+    const [tab, card] = cho === LOW ? ['Góc máy', 'Máy ngang gối'] : ['Chiều sâu', name]
+    await page.goto('/#/dang')
+    await button(page, tab).click()
+    await tile(page, card).getByRole('link').click()
+    await atStep(page, 'shoot-0')
+    await expect(title(page)).toHaveText(called(name))
+    await expect(page.getByText('Ảnh minh họa', { exact: true })).toBeVisible()
+    // Không phải chỗ thật: bài nói đứng cách mấy bước, không bảo đi tới từ tấm nào
+    await expect(steps(page).nth(1)).toContainText(/^1\s*Đứng cách \d+ bước, /)
+    // Bảng dưới bài nói về đúng chỗ trong hình
+    await expect(page.locator('dl.facts dt')).toHaveText(['Đứng', 'Sáng', 'Dọn'])
+    await expect(page.locator('dl.facts')).toContainText('Nắng gắt')
+    await expect(ways(page)).toHaveCount(0)
+    await expect(button(page, 'Xem lại từ đầu')).toBeVisible({ timeout: 60_000 })
+    await atStep(page, `shoot-${(await steps(page).count()) - 1}`)
+    await button(page, `Về ${tab}`).click()
+    await expect(tile(page, card)).toBeVisible()
+    await expect(button(page, tab)).toHaveAttribute('aria-pressed', 'true')
+  })
+
+test('mở thẳng bằng đường dẫn, tải lại, thẻ lạ, chạm đúp vào thẻ', async ({ page }) => {
+  await page.goto('/#/dang?xem=chieu-sau&bai=tien_canh')
+  await atStep(page, 'shoot-0')
+  await steps(page).nth(3).click()
+  await button(page, 'Tạm dừng').click()
+  await page.reload()
+  await atStep(page, 'shoot-3')
+  await expect(title(page)).toHaveText(called('Tiền cảnh che góc'))
+  await button(page, 'Về Chiều sâu').click()
+  await expect(tiles(page)).toHaveCount(6)
+  // Thẻ không có bài, hoặc thẻ của tab khác: ở lại tab
+  for (const path of ['goc-may&bai=mem', 'goc-may&bai=tach_nen', 'chieu-sau&bai=khong-co']) {
+    await page.goto('about:blank')
+    await page.goto(`/#/dang?xem=${path}`)
+    await expect(tabs(page)).toHaveCount(4)
+    await expect(tiles(page).first()).toBeVisible()
+  }
+  // Lần chạm thứ hai rơi vào giữa hình của bài: không được bỏ qua bước đầu
+  const { x, y } = (await tile(page, 'Tách khỏi nền').boundingBox())!
+  await page.touchscreen.tap(x + 250, y + 100)
+  await page.touchscreen.tap(x + 250, y + 100)
+  await atStep(page, 'shoot-0')
+  await expect(title(page)).toHaveText(called('Tách khỏi nền'))
+})
+
+test.describe('mất mạng', () => {
+  test.describe.configure({ mode: 'serial' })
+  let app: BuiltApp
+  test.use({ allowed: [/Failed to load resource|net::ERR|Load failed|could not connect|sw\.js/i] })
+  test.beforeAll(async () => {
+    app = await serveBuilt()
+  })
+  test.afterAll(() => app.close())
+  const look = async (page: Page) => {
+    await page.goto(`${app.home}#/dang?xem=chieu-sau`)
+    await allShown(page, 8)
+    await button(page, 'Góc máy').click()
+    await allShown(page, 12)
+    await tile(page, 'Máy ngang gối').getByRole('link').click()
+    await atStep(page, 'shoot-0')
+  }
+  test('mất mạng ngay trong lần mở đầu tiên, ảnh của hai tab vẫn hiện', async ({ page }) => {
+    test.slow()
+    await firstOpen(page, app)
+    app.offline = true
+    await look(page)
+    app.offline = false
+  })
+  test('mở lại app lúc mất mạng: ảnh lấy từ phần cất sẵn, không hỏi ra mạng', async ({ page }) => {
+    test.slow()
+    await firstOpen(page, app)
+    await page.goto('about:blank')
+    app.offline = true
+    app.missed = []
+    await look(page)
+    expect(app.missed.filter((name) => name !== 'sw.js')).toEqual([])
+    app.offline = false
+  })
+})
+
+test('trình duyệt không mở được ảnh bằng thẻ <img> thì app tự lấy lại một lần', async ({ page, allowed }) => {
+  allowed.push(/Failed to load resource|net::ERR/)
+  await page.route('**/goc-may/*.jpg', (r) => (r.request().resourceType() === 'image' ? r.abort() : r.continue()))
+  await page.goto('/#/dang?xem=chieu-sau')
+  await allShown(page, 8)
+  // Lấy lại cũng không được thì thôi, chữ vẫn còn
+  await page.route('**/goc-may/*.jpg', (r) => r.abort())
+  await button(page, 'Góc máy').click()
+  await expect(tile(page, 'Máy ngang hông')).toContainText('Chụp toàn thân thì hạ máy ngang hông.')
 })
