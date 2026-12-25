@@ -193,6 +193,7 @@ test('trang thử: đổi sang cảnh kia, rồi mở một tấm ảnh trong m�
   await page.getByLabel('Ảnh để thử', { exact: true }).setInputFiles('public/canh-mau/den-2.jpg')
   await expect(button(page, 'Ảnh của tôi')).toHaveAttribute('aria-pressed', 'true')
   await page.waitForSelector('.stage canvas[data-ready="1"]')
+  await expect(page.getByText('Ảnh này không ghi độ nghiêng của máy, app coi như cầm thẳng.')).toBeVisible()
   await button(page, 'Chọn vật tạo chiều sâu').click()
   await still(page)
   await page.mouse.click(...(await onPhoto(page, 500, 420)))
