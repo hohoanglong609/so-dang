@@ -31,6 +31,11 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | [2-5](viec/2-5.md) | Chiều sâu trên màn hình: thư viện, so hai cách, tắt được | chưa |
 | [2-4](viec/2-4.md) | Nối và soát, làm sau cùng | chưa |
 | [2-6](viec/2-6.md) | Không mất gì khi ra ngoài, không AI vẫn có chiều sâu. Làm trước 2-4 | chưa |
+| [3-1](viec/3-1.md) | So ảnh vừa chụp với mẫu | chưa |
+| [3-2](viec/3-2.md) | Gửi bài chụp cho người khác | chưa |
+| [3-3](viec/3-3.md) | Sao lưu | chưa |
+| [3-4](viec/3-4.md) | Lưu dáng của mình, nhập dáng bằng chữ | chưa |
+| [3-5](viec/3-5.md) | Tự viết và sửa dáng | chưa |
 
 ## Một vòng cho mỗi đợt, khi ngồi laptop
 

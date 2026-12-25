@@ -2,7 +2,7 @@
 
 **Mục tiêu:** chụp xong biết ngay lệch ở đâu; người chụp không cài app vẫn chụp đúng; đổi máy không mất gì; dáng ưng thì giữ lại dùng tiếp.
 
-**Cần trước:** đợt 2 xong, và Long đã thử trên iPhone hoặc đã nói làm luôn đợt 3. Chưa có thì chưa phiên nào làm: các phiếu này soạn sẵn, chưa nằm trong bảng "Phiếu đang làm" của `TASKS.md`.
+**Cần trước:** phiếu 2-4 đã gộp. Ngày 25/12/2026 Long cho làm luôn đợt 3, không đợi thử xong đợt 2.
 
 Chia thành năm phiếu nhỏ, làm trên cloud như đợt 2. Trước mỗi phiếu đọc mục "Long báo" trong `TASKS.md`. Có lỗi thì sửa trước, gộp riêng, rồi mới làm phiếu.
 

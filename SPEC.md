@@ -178,7 +178,7 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 - Đọc tiêu cự `FocalLengthIn35mmFormat` bằng exifr từ file gốc trước khi thu nhỏ. Không có thì 26. Dưới 20 thì nhắc "Tấm này chụp 0,5x, chụp lại ở 1x sẽ chuẩn hơn", vẫn cho dùng.
 - Phần đã chỉnh nằm trong `edit` và `shot` của từng chỗ. Là JSON thuần, lưu thẳng, đưa thẳng vào file sao lưu. App chỉ cất, không đọc bên trong `edit.figure`.
 - `figure` đọc từ file ngoài phải qua `isFigure`. Hỏng thì bỏ phần chỉnh, giữ dáng gốc, không làm hỏng cả cảnh.
-- Mọi thay đổi lưu ngay khi xảy ra. Xóa là xóa mềm. Ảnh của cảnh đã xóa giữ bao lâu: chờ Long quyết.
+- Mọi thay đổi lưu ngay khi xảy ra. Xóa dáng là xóa mềm. Xóa cảnh thì bỏ hẳn ảnh và chỗ đứng để trả chỗ trống, kể cả các cảnh đã xóa từ trước, chỉ giữ một dòng có `deletedAt` để bản sao lưu cũ không làm cảnh sống lại. Ảnh gốc trong thư viện ảnh của iPhone không bị đụng tới. **[L]**
 - Có cảnh thật thì xin máy giữ dữ liệu lâu dài (`navigator.storage.persist()`), không hiện câu hỏi nào. Kiểm tra máy nói được hay chưa.
 
 ## 9. AI đọc ảnh cảnh
