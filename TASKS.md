@@ -198,6 +198,7 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 
 ## Ý để sau
 
+- Máy cloud chạy được WebKit đúng bản GitHub dùng: lấy phần `ms-playwright/webkit-*` và thư viện hệ thống từ ảnh máy của Playwright ở `mcr.microsoft.com`, không cài gì vào kho. Bắt được lỗi WebKit trước khi đẩy, đỡ mỗi lượt đợi GitHub 16 phút. Muốn dùng lâu dài thì cần một script trong kho.
 - "So hai cách" ở chỗ dạy "Tách khỏi nền": hai hình cùng ghi "Cách 3 bước, bấm 2x", vì khác nhau ở chỗ đưa người ra trước ba bước và chuyển qua Chân dung. Chỗ đã tự chỉnh zoom hay kéo khung cũng có lúc như vậy. Có thể ghi thêm chỗ khác đó dưới hình.
 - Chụp theo Chọn nhanh hay theo thư viện thì app không biết dáng nào đã chụp, vì nút "Tôi chụp xong rồi" chỉ có trong cảnh. Lần chọn nhanh sau có thể gợi ý lại đúng dáng vừa chụp.
 - Cảnh nhiều tấm có một tấm hỏng: từ tấm hỏng quay lại tấm xem trước đó thì có lúc app vẽ một tấm ảnh đã đóng, bảng điều khiển báo lỗi rồi hình tự vẽ lại đúng. Có từ trước phiếu 2-0. Cách gặp lại và nguyên nhân ở `bao-cao/dot-2/bao-cao.md`.

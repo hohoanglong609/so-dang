@@ -318,10 +318,31 @@ test.describe('camera trong app', () => {
     await fake(page, 'chay')
     await diagnostics(page)
     test.skip(!(await streams(page)), 'trình duyệt này không dựng được camera giả')
-    await button(page, 'Thử camera 5 giây').click()
-    await expect(page.locator('video')).toBeVisible()
-    await expect(page.getByText('Camera chạy trong app được đủ 5 giây.')).toBeVisible()
-    await expect(page.locator('video')).toHaveCount(0)
+    const says = page.getByText(/^(Camera (chạy|tự|mở)|Hình |Có hình)/)
+    // WebKit trên Linux: chừng 5 trên 100 lần, video nhận camera giả chỉ hiện khung đầu rồi đứng, trang trống không có app cũng vậy.
+    // Video đứng thật thì app phải nói là đứng, rồi bấm thử lại. Video chạy đều mà app nói khác là đỏ ngay
+    for (let left = 4; ; left--) {
+      await button(page, 'Thử camera 5 giây').click()
+      // Đếm khung hình riêng, không nhờ app: video chạy bao lâu thì bị gỡ, lúc đó hình đã đứng bao lâu
+      const [ran, still] = await page.locator('video').evaluate(
+        (v: HTMLVideoElement) =>
+          new Promise<[number, number]>((done) => {
+            const from = performance.now()
+            let last = from
+            const seen = () => {
+              last = performance.now()
+              v.requestVideoFrameCallback(seen)
+            }
+            seen()
+            v.addEventListener('emptied', () => done([performance.now() - from, performance.now() - last]))
+          }),
+      )
+      await expect(page.locator('video')).toHaveCount(0)
+      expect(ran).toBeGreaterThan(3500)
+      if (!left || still < 1000) break
+      await expect(says).toHaveText(/^Hình chạy [\d,]+ giây rồi đứng yên\.$/)
+    }
+    await expect(says).toHaveText('Camera chạy trong app được đủ 5 giây.')
   })
   test('tắt giữa chừng thì nói tắt sau mấy giây', async ({ page }) => {
     await fake(page, 'tat')
