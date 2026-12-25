@@ -10,8 +10,19 @@ export function veTrenAnh(
   x: CanvasRenderingContext2D,
   cw: number,
   ch: number,
-  o: { anh: AnhMay; ds: ChoMay[]; chon: number; V: [number, number, number, number]; kieu?: Kieu; nhap?: boolean; dem?: boolean; soDau?: number; u?: number },
+  o: { anh: AnhMay; ds: ChoMay[]; chon: number; V: [number, number, number, number]; kieu?: Kieu; nhap?: boolean; dem?: boolean; khung?: boolean; duoi?: (() => void) | null; soDau?: number; u?: number },
 ): KetQuaDo
+/** Viết một nhãn chữ nền tròn hai đầu, tâm ở (cx, cy). bien: [trái, trên, phải, dưới], nhãn không ra khỏi vùng này */
+export function nhan(
+  x: CanvasRenderingContext2D,
+  chu: string,
+  cx: number,
+  cy: number,
+  u: number,
+  o?: { nen?: string; mau?: string; co?: number; neo?: 'giua' | 'trai' | 'phai'; bien?: [number, number, number, number] | null },
+): [number, number, number, number]
+/** Bảng màu của hình vẽ */
+export const M: Record<'nen' | 'khung' | 'nhan' | 'nhat' | 'muc' | 'don' | 'sang', string>
 export function veDang(
   x: CanvasRenderingContext2D,
   cw: number,

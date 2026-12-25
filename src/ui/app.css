@@ -1069,6 +1069,33 @@ button {
   font-size: 14.5px;
   white-space: nowrap;
 }
+/* Dải tên vật chỉ chiếm phần bên phải chữ "Đó là", không chui xuống dưới chữ đó */
+.editor .named .chips {
+  position: relative;
+  margin-left: 0;
+  padding-left: 0;
+}
+/* Ảnh sẽ ra, bản nhỏ, đứng cạnh hai câu chính của bài */
+.editor .told {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 13px;
+  align-items: center;
+}
+.editor .told button {
+  display: grid;
+  place-items: center;
+  height: 96px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: var(--scene);
+  overflow: hidden;
+}
+.editor .told canvas {
+  display: block;
+  width: 100%;
+}
 /* Thước xoay */
 .editor .dial {
   position: relative;

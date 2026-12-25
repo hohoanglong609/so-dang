@@ -10,7 +10,7 @@ test('trang đầu mở cảnh mẫu: đủ 5 thẻ, chọn thẻ thì đổi �
   await expect(cards(page).locator('b')).toHaveText(['Toàn thân', 'Cận mặt', 'Nửa người', 'Nửa người', 'Cảnh rộng'])
   await expect(cards(page).locator('span')).toHaveText(['Tấm 1', 'Tấm 1', 'Tấm 2', 'Tấm 2', 'Tấm 3'])
   await expect(page.locator('.results canvas[data-ready="1"]')).toHaveCount(5)
-  for (const [i, title] of ['Đứng thả lỏng, tay đút túi', 'Nhìn qua vai', 'Đứng xoay người, một tay đưa lên', 'Ngồi bậc thang, chống cằm', 'Đứng ngửa mặt giữa cảnh rộng'].entries()) {
+  for (const [i, title] of ['Đứng thả lỏng, tay đút túi', 'Nhìn qua vai', 'Đứng xoay người, một tay đưa lên', 'Ngồi bậc thềm, chống cằm', 'Đứng ngửa mặt giữa cảnh rộng'].entries()) {
     await cards(page).nth(i).click()
     await expect(cards(page).nth(i)).toHaveAttribute('aria-pressed', 'true')
     await expect(page).toHaveURL(new RegExp(`cho=${i + 1}&hinh=canh`))

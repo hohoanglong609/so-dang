@@ -1,6 +1,6 @@
 # SPEC: Sổ Dáng (tên tạm)
 
-Bản 7, ngày 25/12/2026, thay bản 6: không có AI vẫn có chiều sâu, thêm được chỗ ở tấm còn trống, hiện lời nhắc của AI về ảnh, tự nối lại kho dữ liệu khi app nằm nền. Người quyết định: Long.
+Bản 8, ngày 25/12/2026, thay bản 7: chạm hoặc khoanh một vật trên ảnh để soạn bài chiều sâu, vật cao phía sau có bài riêng "Lấy trọn phía sau". Người quyết định: Long.
 
 **[L]** Long đã chốt. **[C]** Claude chọn giúp, Long đổi được.
 
@@ -39,7 +39,7 @@ Không có mạng, chưa có khóa AI, AI lỗi hoặc hết lượt thì bướ
 
 ## 4. Các màn
 
-Mẫu ở `mau/man-hinh/`, chụp ở 390 × 844. Mã của mẫu là `man-hinh.ts` và `index.html` cùng chỗ, dùng đúng `src/ui/app.css` của app; bốn ảnh `12` tới `15` chụp từ hai màn chỉnh thật ở `#/thu/chinh`. Màn thật phải giống mẫu về thứ tự, chữ, cỡ, màu, khoảng cách.
+Mẫu ở `mau/man-hinh/`, chụp ở 390 × 844. Mã của mẫu là `man-hinh.ts` và `index.html` cùng chỗ, dùng đúng `src/ui/app.css` của app; sáu ảnh `12` tới `17` chụp từ ba màn chỉnh thật ở `#/thu/chinh`. Màn thật phải giống mẫu về thứ tự, chữ, cỡ, màu, khoảng cách.
 
 | Đường dẫn | Màn | Mẫu |
 | --- | --- | --- |
@@ -51,6 +51,7 @@ Mẫu ở `mau/man-hinh/`, chụp ở 390 × 844. Mã của mẫu là `man-hinh.
 | `/canh/:id?cho=3&hinh=chup` | Cách chụp | `07-cach-chup.jpg`, `08-canh-khung.jpg` |
 | `/canh/:id?cho=3&chinh=dang` | Chỉnh dáng, phủ kín màn cảnh | `12-chinh-dang.jpg`, `13-chinh-dang-3d.jpg` |
 | `/canh/:id?cho=3&chinh=chup` | Chỉnh cách chụp, phủ kín màn cảnh | `14-chinh-khung.jpg`, `15-chinh-cho-dung.jpg` |
+| `/canh/:id?cho=3&chinh=sau` | Chọn vật tạo chiều sâu, phủ kín màn cảnh | `16-chon-vat.jpg`, `17-chon-vat-anh.jpg` |
 | `/canh/:id/so?cho=3` | So với mẫu | `10-so-anh.jpg` |
 | `/dang`, `/dang?xem=bo-cuc` | Thư viện dáng, chín bố cục | `11-dang.jpg` |
 | `/dang/:poseId` | Một dáng: hình xoay được, bài tạo dáng, bài cách chụp | theo `06` |
@@ -80,11 +81,11 @@ Phần này Long đã duyệt trên trang mẫu `mau/trang-mau/` (mở bằng `n
 - Bàn phím: mũi tên dời 0,02 theo ngang, 0,012 theo dọc; Enter mở Chỉnh dáng.
 - Dòng nhắc "Kéo người để đổi chỗ, chạm người để chỉnh dáng" tự ẩn sau lần kéo hoặc lần chỉnh đầu tiên, và không hiện lại.
 - Dưới dải thẻ: hai nút chính "Chỉnh dáng", "Chỉnh cách chụp"; rồi tên dáng, câu `why`; rồi "Đổi dáng", "Lật người". "Đổi dáng" mở dải hình nhỏ các dáng cùng số người. Chỗ đã chỉnh dáng thì sau tên dáng có chữ ", đã chỉnh", và có thêm nút "Lưu dáng này" (mục 10).
-- Người dùng tự đặt một dáng cần đồ để dựa (`stand` là `null` và `props` có đồ) thì món đồ được vẽ mờ trong ảnh, kèm câu "Dáng này cần ghế. Kéo người tới đúng chỗ có ghế." Tên đồ: ghế, bức tường, bậc thềm, cửa sổ, lan can.
+- Người dùng tự đặt một dáng cần đồ để dựa (`stand` là `null` và `props` có đồ) thì món đồ được vẽ mờ trong ảnh, kèm câu "Dáng này cần ghế. Chỗ này có ghế thì kéo người tới, không thì đổi dáng." Tên đồ: ghế, bức tường, bậc thềm, cửa sổ, lan can.
 - Chỗ có `doubtful` thì hiện "Cỡ người chỗ này có thể chưa đúng, chụm hai ngón để chỉnh". Người dùng đã chỉnh thì bỏ dấu này.
 - Cuối dải thẻ, mỗi tấm chưa có chỗ nào có một thẻ "Thêm chỗ": chạm thì app đặt một dáng chưa dùng vào giữa tấm đó và mở luôn chỗ mới.
 - AI có lời nhắc về ảnh (`warning`: quá tối, quá mờ, không thấy mặt sàn) thì hiện một dải chữ trên cùng, có nút "Đã hiểu". Câu `summary` không hiện.
-- Cảnh không có AI (`source` là `quy_tac`): chạm vào sàn thì người đang chọn tới đứng ở đó, to nhỏ theo xa gần (`tapFloor`). Dòng nhắc đổi thành "Chạm vào sàn, chỗ muốn người mẫu đứng". Cảnh có AI thì chạm sàn không làm gì, để lỡ tay khỏi mất chỗ AI đã chọn.
+- Cảnh không có AI (`source` là `quy_tac`): chạm vào sàn thì người đang chọn tới đứng ở đó, to nhỏ theo xa gần (`tapFloor`). Dòng nhắc đổi thành "Chạm vào sàn để dời người tới đó". Cảnh có AI thì chạm sàn không làm gì, để lỡ tay khỏi mất chỗ AI đã chọn.
 
 **Tạo dáng và Cách chụp** dùng chung một trình chạy từng bước:
 
@@ -109,15 +110,16 @@ Chữ hướng sáng: `trai` "Nguồn sáng bên trái màn hình"; `phai` "Ngu�
 
 ### Chỉnh ngay trên hình [L]
 
-Hai màn này đã làm xong trong `src/ui/edit/`, dùng nguyên, không viết lại. Bản chạy thử để đối chiếu là `#/thu/chinh` (`src/dev/TryScreen.tsx`).
+Ba màn này đã làm xong trong `src/ui/edit/`, dùng nguyên, không viết lại. Bản chạy thử để đối chiếu là `#/thu/chinh` (`src/dev/TryScreen.tsx`).
 
 ```tsx
 const { editing, open, close } = useEditing()   // đọc ?chinh= trên đường dẫn
 {editing === 'dang' && <EditPose key={shot.id} photo={photo} spot={shot} onSave={save} onClose={close} />}
 {editing === 'chup' && <EditShot key={shot.id} photo={photo} spot={shot} onSave={save} onClose={close} />}
+{editing === 'sau' && <EditDepth key={shot.id} photo={photo} spot={shot} onSave={save} onRestore={restore} onClose={close} />}
 ```
 
-- `onSave` trả về chỗ đứng mới, trong đó có `edit` hoặc `shot`. Lưu ngay bằng `updateShot`.
+- `onSave` trả về chỗ đứng mới, trong đó có `edit`, `shot` hoặc `depth`. Lưu ngay bằng `updateShot`.
 - Vuốt lùi hoặc nút lùi chỉ đóng màn chỉnh, và phần đã chỉnh vẫn được lưu. Chỉ "Hủy" mới bỏ; đã chỉnh rồi thì phải chạm Hủy hai lần.
 - "Về gốc" trả lại đúng như app gợi ý, kể cả khi mở lại vào hôm khác.
 - Đổi dáng thì bỏ cả `edit` lẫn `shot` (`changePose`). Dời người xa hơn 0,7 m thì bỏ ba câu AI viết cho chỗ cũ (`moveSpot`). Lật người thì lật cả phần đã chỉnh (`mirrorSpot`).
@@ -140,6 +142,16 @@ const { editing, open, close } = useEditing()   // đọc ?chinh= trên đườn
 - Dòng chữ nói luôn đứng đâu, bấm mấy x, canh vạch nào. Câu đỏ hiện khi đứng quá gần, khi mép khung cắt mất người, khi khung rộng hơn tấm ảnh cảnh.
 - Đổi độ cao máy thì chỉ người mẫu đổi góc nhìn, nền vẫn là tấm ảnh đã chụp. Chỗ có góc thấp hoặc ba cách ghi ở mục 15 thì nền cũng đổi theo.
 
+**Chọn vật tạo chiều sâu** (`EditDepth`, `?chinh=sau`). Long yêu cầu ngày 25/12/2026: ra ngoài hay gặp lúc AI im, muốn có cả hai cách chọn, và muốn chạm lại vật đúng khi AI chọn nhầm.
+
+- Chạm một cái vào vật, hoặc khoanh quanh nó. App đoán đó là gì, khoanh viền vàng kèm tên, dời người tới chỗ hợp, soạn lại bài, vẽ ảnh sẽ ra. Chạm hay khoanh lần nữa thì vật mới thay vật cũ. Quẹt một nét ngang qua vật tính như chạm vào giữa nét.
+- Đoán theo cạnh và màu của tấm ảnh thu nhỏ, ngay trên máy: không cần AI, không cần mạng, không tốn lượt. Thử 40 lần chạm trên 17 tấm (9 tấm dựng, 8 tấm chụp thật) thì 33 lần ra đúng vật hoặc đúng loại vật: ảnh dựng 21 trên 22, ảnh chụp thật 12 trên 18. Khi chưa biết đường chân trời, là lúc không có AI và ảnh không ghi độ nghiêng, ảnh chụp thật còn 11 trên 18. Chrome và WebKit ra giống nhau cả 40 lần. Cổng, cửa, lối đi, tháp thì chạm lệch vài milimét vẫn đúng; hoa chụp gần, bóng cây ngược nắng, cửa kính thì hay sai. Mức đo được chỉnh trên chính những tấm này nên ra ngoài có thể kém hơn. Đoán sai thì chọn tên ở hàng "Đó là": cùng loại thì chỉ đổi chữ, khác loại thì đo lại từ chỗ chạm, vật đã khoanh thì giữ nét khoanh.
+- 19 tên vật, xếp theo cách chụp: lối đi, con đường, bậc thang, cây cầu, bờ biển (`duong_dan`); cổng, khung cửa, vòm cây (`khung_trong_khung`); khóm hoa, cành lá, lan can, cái bàn (`tien_canh`); tòa nhà, ngọn núi, ngọn tháp, cái cây (`nen_xa`); bức tường (`tach_nen`); vũng nước, sàn bóng (`phan_chieu`).
+- Dời người: ra giữa đường; qua khỏi cổng chừng một mét rưỡi; đứng ngay ngưỡng cửa, vì cánh cửa có khi đang đóng; đứng chỗ khô sau mép nước; bước sang bên khi đang che ngọn tháp hẹp; bước ra xa tường. Đang đứng đúng chỗ sẵn thì đứng yên.
+- Hai cách nhìn "Cả cảnh" và "Ảnh sẽ ra". Bảng dưới có ảnh sẽ ra bản nhỏ và ba ý: tên cách chụp, đứng đâu cầm máy sao, canh vật thế nào.
+- Mở ra thì thấy vật đang dùng, kể cả vật do AI chọn. Hoàn tác, làm lại, Về gốc, Hủy hai lần giống hai màn kia. Khung đã tự kéo cho bài cũ thì bỏ, để bài mới tự tính.
+- Dáng không dùng được vật đó (ngồi bệt với cổng, đường, nước) thì báo câu đỏ kèm nút "Đổi sang dáng đứng". Dáng hay cầm máy ngang thì chuyển qua cầm dọc. Ba người chưa có bài với cổng, đường, nước. Bấm Xong lúc vật đang chọn không dùng được thì lưu lần chọn được gần nhất.
+
 ## 6. Bộ máy vẽ: đã xong, không làm lại
 
 `src/ve/index.ts` là cửa duy nhất. Hàm và kiểu ghi chú sẵn trong file. Bên trong `src/ve/may/` là phần Long đã duyệt: người mẫu 3D, 32 dáng, chín bố cục, mọi công thức khoảng cách và độ cao máy, mọi câu trong hai bài, và phép tính của hai màn chỉnh. Vẽ trên canvas 2D, không cần WebGL, đã chạy trên Chrome và WebKitGTK 2.52.
@@ -158,13 +170,13 @@ const { editing, open, close } = useEditing()   // đọc ?chinh= trên đườn
 
 **Đặt vào ảnh** (`fillShots`): mỗi tấm một dáng, đứng giữa tấm. Cảnh một tấm thì cả ba đứng trên tấm đó. AI trả về dưới 3 chỗ dùng được thì bù bằng cách này, tấm ít chỗ nhất trước, lấy hướng sáng AI đã thấy trên chính tấm đó.
 
-**Chiều sâu khi không có AI:** dáng nửa người và cận mặt đứng tự do thì kèm cách "Tách khỏi nền" (`tach_nen`, `label` là "nền phía sau", `box` là `null`), vì cách này dùng được ở mọi nơi và không cần biết trong ảnh có gì. Toàn thân thì không, để còn thấy cảnh. Người dùng tắt bằng "Chụp thường".
+**Chiều sâu khi không có AI:** dáng nửa người và cận mặt đứng tự do thì kèm cách "Tách khỏi nền" (`tach_nen`, `label` là "nền phía sau", `box` là `null`), vì cách này dùng được ở mọi nơi và không cần biết trong ảnh có gì. Toàn thân thì không, để còn thấy cảnh. Người dùng tắt bằng "Chụp thường". Muốn dùng một vật có thật trong ảnh thì chạm vào nó ở màn "Chọn vật tạo chiều sâu" (mục 5).
 
 **Trong cảnh không có AI**, màn Chọn chỗ có thêm: lý do không có AI kèm nút "Hỏi AI lại"; hàng "Ở đây có gì để dựa?" (Ghế, Tường, Bậc thềm, Cửa sổ, Lan can, Không có gì), chọn thì đổi dáng cho hợp, chỗ người dùng đã dời hoặc đã chỉnh thì giữ. Mất mạng lúc hỏi thì khi có mạng lại, trong 2 giờ, app tự hỏi lại đúng một lần. Bấm "Không" ở câu "Có gợi ý từ AI, xem không?" thì câu trả lời vẫn được giữ, xem lại bằng nút "Xem gợi ý AI", không tốn thêm lượt.
 
 Đã thử tìm chỗ nền gọn bằng cách đo độ rối của ảnh ngay trong máy, trên 6 ảnh mẫu: không hơn chỗ đứng mặc định, có tấm đặt người lên bậc thềm. Không dùng.
 
-**Chọn nhanh** (`/chon-nhanh`), không cần ảnh: ba câu, mỗi câu một màn chữ to, chạm là qua câu sau, có "Bỏ qua": "Đang ở đâu?" (Quán cà phê, Đường phố, Thiên nhiên, Biển, Công trình đẹp, Trong nhà); "Có gì để dựa vào?" (Ghế, Tường, Bậc thềm, Cửa sổ, Lan can, Lối đi, Không có gì); "Mấy người?". Ra 3 dáng, chạm vào mở màn một dáng. Nút "Đổi 3 dáng khác". Cuối bài Cách chụp ở màn một dáng có nút "Tôi chụp xong rồi", để lần chọn sau app gợi ý dáng khác trước.
+**Chọn nhanh** (`/chon-nhanh`), không cần ảnh: ba câu, mỗi câu một màn chữ to, chạm là qua câu sau, có "Bỏ qua": "Đang ở đâu?" (Quán cà phê, Đường phố, Thiên nhiên, Biển, Công trình đẹp, Trong nhà); "Có gì để dựa vào?" (Ghế, Tường, Bậc thềm, Cửa sổ, Lan can, Không có gì); "Mấy người?". Ra 3 dáng, chạm vào mở màn một dáng. Nút "Đổi 3 dáng khác". Cuối bài Cách chụp ở màn một dáng có nút "Tôi chụp xong rồi", để lần chọn sau app gợi ý dáng khác trước.
 
 **Bài Cách chụp khi không có ảnh chỗ thật** (chọn nhanh, thư viện, chín bố cục) chạy trên ảnh minh họa có `number: 0`. Dáng đứng tự do (`props` có `khong` hoặc `loi_di`) đứng ở chỗ của bố cục `toan_than`. Dáng cần đồ để dựa thì dùng người và chỗ của bố cục tương ứng trong `compositions`, để không có người ngồi hay tựa vào khoảng không.
 
@@ -176,6 +188,7 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 - Dáng tự thêm mượn hình 3D của một dáng gốc cùng số người, hoặc mang hình riêng đã chỉnh trong `figure` (`registerPose`). Màn thêm dáng cho chọn hình gần giống nhất. Mở app thì đăng ký cả dáng đã xóa mềm, chỉ ẩn khỏi thư viện, vì cảnh cũ có thể đang dùng.
 - Ảnh cảnh lưu JPEG cạnh dài 2048, chất lượng 0,85, đứng đúng chiều, bỏ EXIF. Ảnh mẫu của dáng và ảnh vừa chụp lưu cạnh dài 1600, ảnh thu nhỏ 400. Ảnh gốc vẫn nằm trong thư viện ảnh của iPhone.
 - Đọc tiêu cự `FocalLengthIn35mmFormat` bằng exifr từ file gốc trước khi thu nhỏ. Không có thì 26. Dưới 20 thì nhắc "Tấm này chụp 0,5x, chụp lại ở 1x sẽ chuẩn hơn", vẫn cho dùng.
+- Độ nghiêng của máy: iPhone ghi hướng trọng lực trong ghi chú riêng của Apple (EXIF MakerNote, thẻ 8). `readGravity` đọc từ file gốc trước khi thu nhỏ, `floorHorizon` đổi ra đường chân trời. Số đo này thắng số AI đoán. Ảnh không có ghi chú thì coi như cầm thẳng. Đường chân trời ra ngoài khoảng 0,15 đến 0,85 thì nhắc chụp thẳng hơn, vẫn cho dùng. Đã đối chiếu với hai ảnh iPhone thật, chưa thử với ảnh chọn từ thư viện trên iOS 27.
 - Phần đã chỉnh nằm trong `edit` và `shot` của từng chỗ. Là JSON thuần, lưu thẳng, đưa thẳng vào file sao lưu. App chỉ cất, không đọc bên trong `edit.figure`.
 - `figure` đọc từ file ngoài phải qua `isFigure`. Hỏng thì bỏ phần chỉnh, giữ dáng gốc, không làm hỏng cả cảnh.
 - Mọi thay đổi lưu ngay khi xảy ra. Xóa dáng là xóa mềm. Xóa cảnh thì bỏ hẳn ảnh và chỗ đứng để trả chỗ trống, kể cả các cảnh đã xóa từ trước, chỉ giữ một dòng có `deletedAt` để bản sao lưu cũ không làm cảnh sống lại. Ảnh gốc trong thư viện ảnh của iPhone không bị đụng tới. **[L]**
@@ -203,7 +216,7 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 - Ảnh gửi đi: cạnh dài 1024, JPEG 0,8, không EXIF. Gửi theo thứ tự tấm 1, 2, 3.
 - Mỗi chỗ AI trả thêm `sun`, `depth`, `low` (mục 15). Sai mục nào thì bỏ riêng mục đó.
 - Kết quả sai khuôn thì gọi lại model đó một lần, vẫn sai thì sang model khác. Khóa sai, mất mạng, tài khoản hết tiền thì dừng luôn, không hỏi model khác. Tất cả gói trong 90 giây.
-- `horizons` của AI lưu vào `ScenePhoto.horizon`. Mỗi chỗ đi qua `placeShot`, làm từng chỗ một để màn hình không đứng.
+- `horizons` của AI lưu vào `ScenePhoto.horizon`, trừ tấm đã đo được độ nghiêng (mục 8). Mỗi chỗ đi qua `placeShot`, làm từng chỗ một để màn hình không đứng.
 
 | Tình huống | Câu hiện ra |
 | --- | --- |
@@ -241,6 +254,8 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 | Dữ liệu trong app đã cài tách khỏi Safari | Mở bằng Safari trên iPhone thì hiện cách cài app trước, cài xong mới dùng |
 | Quay lại từ app Camera, iOS có thể nạp lại app | Nhớ đường dẫn đang mở và chỗ, hình, bước đang xem; mở lại trong 2 giờ thì về đúng đó |
 | App nằm nền vài phút, Safari có thể cắt kết nối IndexedDB: mọi lần đọc, ghi báo "Connection to Indexed Database server lost" (WebKit 197050, 273827; Dexie 2008) | Mọi hàm của `db.ts` đi qua `withRevive`: mở lại kho, chạy lại một lần. App hiện lại thì đọc thử trước. Mở lại không được thì tải lại trang |
+| Ảnh qua Zalo, Messenger, ảnh chụp màn hình mất tiêu cự và độ nghiêng của máy | Coi như 1x, cầm thẳng. Không báo lỗi |
+| Mỗi trình duyệt thu nhỏ ảnh một kiểu: `drawImage` xuống 180 px, WebKit ra nhiều hơn Chrome 10 đến 50% cạnh giả, nên cùng một cú chạm mà Safari đoán ra vật khác | Cần đọc điểm ảnh để đoán thì tự lấy trung bình từng ô bằng `average` trong `src/core/depth-object.ts` |
 | Canvas quá 16.777.216 điểm ảnh thì trắng trơn | Thu nhỏ ảnh khi giải mã, không tạo canvas bằng cỡ ảnh gốc |
 | Ảnh chọn từ thư viện có thể là HEIC, có thể bị xoay. Từ Safari 27, ảnh HEIC không còn tự đổi sang JPEG khi chọn | Luôn vẽ lại thành JPEG đứng đúng chiều trước khi lưu |
 | Thanh trạng thái `black-translucent` luôn chữ trắng, không đọc được trên nền sáng | Giữ `default` như `index.html` |
@@ -263,7 +278,7 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 
 ## 14. Để sau và không làm
 
-**Để sau:** đo độ sâu của ảnh ngay trong máy bằng một model nhỏ, để không có AI vẫn biết đâu là sàn, đâu là vật che (cần thử tốc độ trên iPhone và hỏi Long trước khi thêm thư viện); khung ngắm trong app; đồng bộ nhóm; chiều cao người mẫu khác 1,6 m; chỉnh từng ngón tay và nét mặt; chỉnh màu ảnh; AI vẽ thử người thật vào cảnh.
+**Để sau:** đo độ sâu của ảnh ngay trong máy bằng một model nhỏ, để không có AI vẫn biết đâu là sàn, đâu là vật che, hoặc cắt vật theo đúng đường viền khi chạm (thêm một thư viện và một file chừng 15 MB, cần thử tốc độ trên iPhone và hỏi Long trước); khung ngắm trong app; đồng bộ nhóm; chiều cao người mẫu khác 1,6 m; chỉnh từng ngón tay và nét mặt; chỉnh màu ảnh; AI vẽ thử người thật vào cảnh.
 
 **Không làm:** làm mịn da, chỉnh mặt, ghép người thật; app trên App Store; quảng cáo; chia sẻ công khai; chấm điểm người mẫu.
 
@@ -283,6 +298,8 @@ Long duyệt hình ngày 23/12/2026 và muốn đây là phần mạnh nhất c�
 | `khung_trong_khung` | Khung trong khung | cổng vòm, khung cửa, hai thân cây | qua khỏi khung một hai bước, ngay giữa | để 1x, máy ngang ngực, thấy trọn khung |
 | `nen_xa` | Kéo nền lại gần | tháp, núi, cổng chùa ở xa | đứng yên, lệch sang bên cho vật ló ra | lùi xa rồi bấm 3x; chỗ lùi không đủ thì 2x |
 | `phan_chieu` | Soi bóng nước | vũng nước, sàn bóng | đứng chỗ khô, ngay sau mép nước | để 1x, ngồi xuống, máy sát mặt nước |
+
+**Vật ở xa mà cao** (nhà thờ, tòa nhà, ngọn tháp đứng gần): zoom vào là mất đỉnh, nên `nen_xa` tự đổi sang bài "Lấy trọn phía sau": để 1x, máy cách người gần 3 mét, ngồi xuống để máy ngang gối, ngửa máy tới khi chân sát mép dưới, canh cho thấy trọn vật. Điều đừng làm là "Đừng cắt mất đỉnh". Bộ máy thử 3x, rồi 2x, còn mất đỉnh mới đổi sang bài này. Người dùng đã tự chọn zoom hoặc tự kéo khung thì theo người dùng. Phần trời phía trên và hai bên mà tấm tổng quát không chụp tới thì tô màu trời và làm mờ, không lật gương, để khỏi thành hai ngọn tháp.
 
 **Hình trong máy vẽ đúng theo chỗ đặt máy.** Với `duong_dan`, `nen_xa`, `phan_chieu` và góc thấp, bộ máy tính lại nền từ tấm tổng quát: hạ máy thì đường chân trời hạ theo và cắt ngang người đúng tầm máy, mặt sàn dẹt lại, đầu người nổi lên nền trời; lùi xa rồi zoom thì vật ở xa to lên còn người giữ nguyên cỡ. Mặt sàn và vật ở rất xa đúng theo phép chiếu, vật đứng ở lưng chừng (chậu cây, cửa nhà hai bên) là gần đúng. Màn "Chỉnh cách chụp" dùng cùng một hình. Bài thường, không có chiều sâu, vẫn cắt thẳng từ tấm tổng quát như bản đã duyệt.
 
