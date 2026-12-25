@@ -176,6 +176,18 @@ test('trang thử: đổi sang cảnh kia, rồi mở một tấm ảnh trong m�
   await still(page)
   await page.mouse.click(...(await onPhoto(page, 500, 410)))
   await expect(button(page, 'Ngọn tháp')).toHaveAttribute('aria-pressed', 'true')
+  await still(page)
+  // Tên nằm hẳn phía trên viền: nóc tháp là thứ cần nhìn, không bị nhãn vàng che
+  const [sx, sy] = await onPhoto(page, 470, 348),
+    roof = await page.locator('.board canvas').evaluate(
+      (c: HTMLCanvasElement, [x, y]) => {
+        const b = c.getBoundingClientRect(),
+          k = c.width / b.width
+        return Array.from(c.getContext('2d')!.getImageData(Math.round((x! - b.x) * k), Math.round((y! - b.y) * k), 1, 1).data)
+      },
+      [sx, sy],
+    )
+  expect(roof[0]! - roof[2]!, `màu ở nóc tháp ${roof}`).toBeLessThan(130) // nhãn vàng thì đỏ hơn xanh gần 180
   await button(page, 'Xong').click()
 
   await page.getByLabel('Ảnh để thử', { exact: true }).setInputFiles('public/canh-mau/den-2.jpg')

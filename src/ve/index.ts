@@ -201,9 +201,10 @@ export function drawObject(
   veTrenAnh(ctx, width, height, { anh, ds: [toSpot(o.spot)], chon: 0, V, nhap: o.draft ?? false, dem: false, khung: false, duoi: front ? null : outline })
   if (front) outline()
   if (!object || !box || grow < 1) return
-  // Tên vật nằm trên viền, không chui xuống dưới hàng nút ở đầu và cuối hình
-  const room = 62 * u
-  nhan(ctx, object.label.charAt(0).toUpperCase() + object.label.slice(1), px((box[1] + box[3]) / 2), path ? py(box[2]) - 26 * u : py(box[0]), u, {
+  // Tên vật nằm trên viền, không chui xuống dưới hàng nút ở đầu và cuối hình. Vật ở xa thì nóc là thứ cần nhìn: tên lên hẳn phía trên
+  const room = 62 * u,
+    lift = object.kind === 'nen_xa' ? 21 * u : 0
+  nhan(ctx, object.label.charAt(0).toUpperCase() + object.label.slice(1), px((box[1] + box[3]) / 2), path ? py(box[2]) - 26 * u : py(box[0]) - lift, u, {
     nen: M.khung,
     mau: M.muc,
     co: 14,

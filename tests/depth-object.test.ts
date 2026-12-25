@@ -233,6 +233,31 @@ describe('chạm một cái thì đoán', () => {
   })
 })
 
+describe('nét cột trên mặt tiền không phải là cửa', () => {
+  /** Hai nét cột và một đường gờ, trong hay ngoài đều cùng màu tường */
+  const lines: [Color, (x: number, y: number) => boolean][] = [
+      [DARK, rect([330, 404, 740, 416])],
+      [DARK, rect([330, 594, 740, 606])],
+      [DARK, rect([326, 404, 340, 606])],
+    ],
+    floor: [Color, (x: number, y: number) => boolean] = [FLOOR, (_, y) => y > 740],
+    palace = draw([SKY, all], [WALL, rect([150, 180, 740, 820])], ...lines, floor),
+    house = draw([SKY, all], [WALL, (_, y) => y > 110], ...lines, floor),
+    at = { x: 505, y: 480 }
+  it('tòa nhà đứng riêng trên nền trời: chạm hay khoanh đều ra tòa nhà', () => {
+    expect(guessFromTap(photo, spot(), at, palace)).toBe('toa_nha')
+    expect(guessFromLoop(photo, spot(), [130, 160, 760, 840], palace)).toBe('toa_nha')
+  })
+  it('nhà ngay trước mặt có cửa cùng màu tường: vẫn là cửa', () => {
+    expect(guessFromTap(photo, spot(), at, house)).toBe('khung_cua')
+  })
+  it('cửa thật trên tòa nhà đứng riêng: chạm vào cửa thì ra cửa, chạm chỗ khác ra tòa nhà', () => {
+    const e = draw([SKY, all], [WALL, rect([150, 180, 740, 820])], [DARK, rect([380, 420, 740, 600])], floor)
+    expect(guessFromTap(photo, spot(), { x: 510, y: 560 }, e)).toBe('khung_cua')
+    expect(guessFromTap(photo, spot(), { x: 700, y: 300 }, e)).toBe('toa_nha')
+  })
+})
+
 describe('khoanh quanh vật', () => {
   const ring = ([top, left, bottom, right]: Box, n = 40): Point[] =>
     Array.from({ length: n }, (_, i) => ({ x: (left + right) / 2 + ((right - left) / 2) * Math.cos((i / n) * 7), y: (top + bottom) / 2 + ((bottom - top) / 2) * Math.sin((i / n) * 7) }))
