@@ -188,27 +188,41 @@ test('đang tắt mà kéo người ra khỏi lối đi: nói trước là bật
 test('bấm qua lại hai nút thật nhanh lúc bài đang chạy: hình, chữ và máy cùng theo lần bấm cuối', async ({ page }) => {
   await open(page, 3)
   await steps(page).nth(2).click()
-  await page.evaluate(
-    ([deep, plain]) => {
-      const find = (name: string) => [...document.querySelectorAll('button')].find((b) => b.textContent === name)!
-      for (let i = 0; i < 9; i++) find(i % 2 ? deep! : plain!).click()
-    },
-    [DEEP, PLAIN],
-  )
+  // Mỗi cú cách nhau một khung hình: ngón tay nhanh mấy thì giữa hai cú app cũng kịp vẽ lại
+  const press = (times: number) =>
+    page.evaluate(
+      async ({ names, times }) => {
+        for (let i = 0; i < times; i++) {
+          ;[...document.querySelectorAll('button')].find((b) => b.textContent === names[i % 2])!.click()
+          await new Promise(requestAnimationFrame)
+        }
+      },
+      { names: [PLAIN, DEEP], times },
+    )
+  await press(9)
   await expect(title(page)).toHaveText(called('Cận mặt'))
   await expect(button(page, PLAIN)).toHaveAttribute('aria-pressed', 'true')
   await expect.poll(async () => (await kept(page, 3)).depthOff).toBe(true)
-  await button(page, DEEP).click()
+  await press(8)
   await expect(title(page)).toHaveText(called('Khung trong khung'))
+  await expect(button(page, DEEP)).toHaveAttribute('aria-pressed', 'true')
   await expect.poll(async () => (await kept(page, 3)).depthOff ?? false).toBe(false)
-  // Bấm lại nút đang chọn thì bài không chạy lại từ đầu
+  // Bấm lại nút đang chọn thì bài không chạy lại từ đầu: vẫn đang dừng ở bước đó
   await steps(page).nth(3).click()
   await button(page, 'Tạm dừng').click()
   await button(page, DEEP).click()
+  await expect(button(page, 'Chạy tiếp')).toBeVisible()
   await atStep(page, 'shoot-3')
 })
 
-const sheet = (page: Page) => page.getByRole('dialog', { name: 'So hai cách' }),
+/** Phần nằm sau tấm so hai cách: có bấm được không, có cuộn được không, bài chạy tới đâu */
+const behind = (page: Page) =>
+    page.evaluate(() => ({
+      locked: document.getElementById('root')!.inert,
+      scroll: getComputedStyle(document.documentElement).overflowY,
+      played: [...document.querySelectorAll<HTMLElement>('.bars i')].map((i) => i.style.transform),
+    })),
+  sheet = (page: Page) => page.getByRole('dialog', { name: 'So hai cách' }),
   picks = (page: Page) => sheet(page).locator('.both button'),
   drawn = (page: Page) => expect(sheet(page).locator('canvas[data-ready="1"]')).toHaveCount(2)
 
@@ -220,6 +234,11 @@ test('so hai cách: trái là chụp thường, phải là có chiều sâu, ch�
   await expect(picks(page).locator('span')).toHaveText(['Cách 3 bước, bấm 1x', 'Cách 8 bước, bấm 3x'])
   await expect(picks(page).nth(1)).toHaveAttribute('aria-pressed', 'true')
   expect(apart(await glance(page, '.both button:nth-child(1) canvas'), await glance(page, '.both button:nth-child(2) canvas'))).toBeGreaterThan(1000)
+  // Phía sau đứng yên: bài đang chạy dở thì dừng, trang không cuộn, không bấm được nút nào
+  const held = await behind(page)
+  expect(held).toMatchObject({ locked: true, scroll: 'hidden' })
+  await page.waitForTimeout(300)
+  expect(await behind(page)).toEqual(held)
   await picks(page).nth(0).click()
   await expect(sheet(page)).toHaveCount(0)
   await expect(title(page)).toHaveText(called('Toàn thân cao hơn'))
@@ -263,6 +282,15 @@ test('đang so mà bấm lùi, Đóng, chạm ra ngoài, bấm Escape: chỉ đ�
     // Chạm lại đúng chỗ cũ trong 0,4 giây thì app coi là chạm đúp và bỏ qua
     await page.waitForTimeout(400)
   }
+  // Bấm mở hai lần liền một nhịp cũng chỉ mở một lần: lùi một bước là về bài
+  await button(page, 'So hai cách').evaluate((b: HTMLElement) => {
+    b.click()
+    b.click()
+  })
+  await expect(sheet(page)).toBeVisible()
+  await page.goBack()
+  await expect(sheet(page)).toHaveCount(0)
+  await atStep(page, 'shoot-2')
   // Màn phía sau bấm lại được, và lùi thêm lần nữa mới rời khỏi cảnh
   await button(page, 'Chạy tiếp').click()
   await expect(button(page, 'Tạm dừng')).toBeVisible()
@@ -289,6 +317,31 @@ test('chạm đúp vào "So hai cách" không chọn nhầm hình, mở rồi đ
   await page.goBack()
   await expect(sheet(page)).toHaveCount(0)
   await expect(title(page)).toHaveText(called('Đường dẫn vào người'))
+})
+
+test('chạm đúp vào một hình đang so: chọn cách đó rồi thôi, không nhảy luôn sang bước nằm ngay phía sau', async ({ page }) => {
+  await doubleTap(page, 150, async () => {
+    await page.goto('about:blank')
+    await open(page, 1)
+    // Cuộn cho các bước của bài nằm ở nửa dưới, đúng chỗ tấm so hai cách sẽ phủ lên
+    await button(page, 'So hai cách').evaluate((b) => scrollBy(0, b.getBoundingClientRect().top - innerHeight * 0.55))
+    await button(page, 'So hai cách').click()
+    await drawn(page)
+    // Chỗ vừa nằm trên hình bên trái, vừa nằm trên một bước của bài phía sau
+    const spot = await page.evaluate(() => {
+      const card = document.querySelector('.both button')!.getBoundingClientRect()
+      for (const step of [...document.querySelectorAll('.steps button')].slice(1)) {
+        const { top, bottom } = step.getBoundingClientRect(),
+          y = (top + bottom) / 2
+        if (y > card.top + 20 && y < card.bottom - 20) return [card.left + card.width / 2, y] as const
+      }
+      return null
+    })
+    expect(spot, 'có một bước nằm sau hình bên trái').not.toBeNull()
+    return spot!
+  })
+  await expect(title(page)).toHaveText(called('Toàn thân cao hơn'))
+  await atStep(page, 'shoot-0')
 })
 
 test('tải lại lúc đang so: hình so sánh mở lại, đóng thì vẫn ở cảnh đó', async ({ page }) => {
@@ -502,8 +555,17 @@ test('trình duyệt không mở được ảnh bằng thẻ <img> thì app tự
   await page.route('**/goc-may/*.jpg', (r) => (r.request().resourceType() === 'image' ? r.abort() : r.continue()))
   await page.goto('/#/dang?xem=chieu-sau')
   await allShown(page, 8)
-  // Lấy lại cũng không được thì thôi, chữ vẫn còn
-  await page.route('**/goc-may/*.jpg', (r) => r.abort())
+  // Lấy lại cũng không được, như lúc trạm wifi trả trang đăng nhập thay cho ảnh: hỏi nhiều nhất hai lần rồi thôi, chữ vẫn còn
+  const asked: Record<string, number> = {}
+  await page.route(/goc-may\/(cao|sang)-.*jpg$/, (r) => {
+    const url = r.request().url()
+    asked[url] = (asked[url] ?? 0) + 1
+    return r.fulfill({ contentType: 'text/html', body: 'Đăng nhập wifi' })
+  })
   await button(page, 'Góc máy').click()
   await expect(tile(page, 'Máy ngang hông')).toContainText('Chụp toàn thân thì hạ máy ngang hông.')
+  for (const img of await page.locator('.cards img').all()) await img.scrollIntoViewIfNeeded()
+  await expect.poll(() => Object.keys(asked).length).toBe(8)
+  await page.waitForTimeout(500)
+  expect(Math.max(...Object.values(asked))).toBeLessThanOrEqual(2)
 })
