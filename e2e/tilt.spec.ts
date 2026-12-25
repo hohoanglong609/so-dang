@@ -41,6 +41,11 @@ test('không có AI: tấm ngửa máy thì người đứng ở đáy ảnh, đ
   // Người cao 1,62 m
   for (const q of far) expect([q.y > 0.9, q.scale * 1.62 < 1 / 6]).toEqual([true, true])
   for (const q of near) expect(q.scale * 1.62).toBeGreaterThan(0.3)
+  // Ngửa máy là để lấy thứ cao phía sau, nên bài chụp giữ trọn nó
+  await expect(cards(page).first()).toContainText('Toàn thân')
+  await button(page, 'Cách chụp').click()
+  await expect(page.getByText('Bố cục: lấy trọn phía sau')).toBeVisible()
+  await expect(page.getByText('Canh cho thấy trọn cảnh phía sau').first()).toBeVisible()
 })
 
 test('AI trả lời: số đo thắng số AI đoán, tải lại trang, hỏi lại vẫn còn', async ({ page }) => {

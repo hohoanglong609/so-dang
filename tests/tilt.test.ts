@@ -1,7 +1,7 @@
 // iPhone ghi độ nghiêng của máy vào ảnh. Mẩu ghi chú dưới đây dựng bằng tay theo đúng khuôn của Apple, không lấy từ ảnh của ai
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
-import { floorHorizon, focalShare, gravityIn, horizonOf, offFloor, tiltOf, tiltText, trueHorizon, type Gravity } from '../src/core/tilt'
+import { floorHorizon, focalShare, gravityIn, horizonOf, offFloor, tiltAt, tiltOf, tiltText, trueHorizon, type Gravity } from '../src/core/tilt'
 import { readCamera } from '../src/data/images'
 import { mayCuaAnh } from '../src/ve/may/hinh.js'
 import { lean, note, other, pull, withNote } from './apple-note'
@@ -53,6 +53,10 @@ describe('độ nghiêng và đường chân trời', () => {
     expect(horizonOf(lean(5, [-1, 0]), wide)).toBeCloseTo(horizonOf(lean(5, [1, 0]), wide), 6)
     expect(horizonOf(lean(5, [-1, 0]), wide)).toBeCloseTo(0.5809, 3)
     expect(horizonOf(lean(5), { ...portrait, focal35: 77 })).toBeGreaterThan(horizonOf(lean(5), portrait) + 0.1)
+  })
+  it('từ đường chân trời suy ngược ra đúng độ nghiêng', () => {
+    for (const lens of [portrait, { width: 2048, height: 1536, focal35: 13 }, { ...portrait, focal35: 77 }])
+      for (const deg of [-15, 0, 7, 22]) expect(tiltAt({ ...lens, horizon: horizonOf(lean(deg), lens) })).toBeCloseTo(deg, 6)
   })
   it('tiêu cự tính theo chiều cao ảnh đúng bằng số bộ máy vẽ đang dùng', () => {
     for (const [width, height] of [[1536, 2048], [2048, 1536], [1080, 1920], [1920, 1080], [1000, 1000]] as const)

@@ -44,6 +44,9 @@ export function horizonOf(g: Gravity, photo: Lens): number {
   return 0.5 + (g[2] / along) * focalShare(photo)
 }
 
+/** Ngược lại: biết đường chân trời ở đâu thì suy ra máy ngửa bao nhiêu độ. Tính được cả với tấm mà AI cho biết đường chân trời */
+export const tiltAt = (photo: Lens & { horizon: number }): number => (Math.atan((photo.horizon - 0.5) / focalShare(photo)) * 180) / Math.PI
+
 const ROOM = [0.15, 0.85] as const // đường chân trời ngoài khoảng này thì không còn mặt sàn để đứng, hoặc chỉ còn mặt sàn
 
 /** Đường chân trời dùng để đặt người mẫu. Không biết máy nghiêng thế nào thì coi như cầm thẳng */

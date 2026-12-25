@@ -2,6 +2,7 @@
 import { defaultSpots, poseById, type Depth, type Framing, type OverviewPhoto, type People, type Place, type Pose, type Prop, type Spot } from '../ve'
 import type { CustomPose, PoseState } from '../data/types'
 import { standsFree } from './scene-text'
+import { tiltAt } from './tilt'
 
 export interface PickQuery {
   people: People
@@ -41,9 +42,18 @@ export function pickPoses(poses: readonly Pose[], q: PickQuery, states: PoseStat
   return [...best, ...ranked.filter((p) => !best.includes(p))].slice(0, ENOUGH)
 }
 
-/** Cách tạo chiều sâu duy nhất không cần biết trong ảnh có vật gì. Toàn thân thì thôi, để còn thấy cảnh. Ghế, tường thì không dời người ra trước được */
-const depthFor = (pose: Pose): { depth?: Depth } =>
-  (pose.photo.framing === 'nua_nguoi' || pose.photo.framing === 'can_mat') && standsFree(pose) ? { depth: { kind: 'tach_nen', label: 'nền phía sau', box: null } } : {}
+/** Máy ngửa quá chừng này độ là người chụp đang muốn lấy một thứ cao như tòa nhà, hàng cây. Lệch ít hơn thì chỉ là cầm không thẳng tay */
+const AIMED_UP = 7
+const looksUp = (photo: OverviewPhoto): boolean => tiltAt(photo) > AIMED_UP
+/** Dáng đủ chỗ cho cả người lẫn thứ cao phía sau */
+const fitsTall = (pose: Pose): boolean => pose.photo.framing === 'toan_than' && pose.photo.orientation === 'doc'
+
+/** Hai cách tạo chiều sâu không cần biết trong ảnh có vật gì: giữ trọn thứ cao phía sau, và tách người khỏi nền. Toàn thân ở tấm chụp thẳng thì thôi, để còn thấy cảnh. Ghế, tường thì không dời người ra trước được */
+function depthFor(pose: Pose, photo: OverviewPhoto): { depth?: Depth } {
+  if (looksUp(photo) && fitsTall(pose)) return { depth: { kind: 'nen_xa', label: 'cảnh phía sau', box: [30, 120, Math.round(photo.horizon * 1000) + 10, 880] } }
+  const near = pose.photo.framing === 'nua_nguoi' || pose.photo.framing === 'can_mat'
+  return near && standsFree(pose) ? { depth: { kind: 'tach_nen', label: 'nền phía sau', box: null } } : {}
+}
 
 /** Giữ nguyên các chỗ đã có, bù cho đủ count, tấm nào ít chỗ nhất thì bù trước. Chỗ bù lấy hướng sáng AI đã thấy trên chính tấm đó */
 export function fillShots(valid: PlacedSpot[], picks: Pose[], photos: OverviewPhoto[], people: People, count = ENOUGH): PlacedSpot[] {
@@ -54,13 +64,15 @@ export function fillShots(valid: PlacedSpot[], picks: Pose[], photos: OverviewPh
     on = (photo: number) => out.filter((v) => v.photo === photo)
   for (const id of ids) {
     if (out.length >= count) break
-    // Tấm ít chỗ nhất trước, nên cảnh nhiều tấm không tấm nào quá hai chỗ
-    const photo = photos.reduce((best, _, i) => (on(i).length < on(best).length ? i : best), 0),
+    const pose = poseById(id)!,
+      // Tấm ít chỗ nhất trước, nên cảnh nhiều tấm không tấm nào quá hai chỗ. Bằng nhau thì toàn thân vào tấm ngửa máy, dáng chụp gần vào tấm chụp thẳng
+      rank = (i: number) => 2 * on(i).length + (looksUp(photos[i]!) === fitsTall(pose) ? 0 : 1),
+      photo = photos.reduce((best, _, i) => (rank(i) < rank(best) ? i : best), 0),
       // Bộ máy có ba vị trí cố định: giữa, trái, phải. Lấy vị trí cách xa người đã đứng sẵn nhất, bằng nhau thì theo thứ tự đó
       room = (s: Spot) => Math.round(100 * Math.min(1, ...on(photo).map((v) => Math.abs(v.spot.x - s.x)))),
       spot = defaultSpots(people, photos[photo]!, [id, id, id]).reduce((best, s) => (room(s) > room(best) ? s : best)),
       seen = valid.find((v) => v.photo === photo)?.spot
-    out.push({ spot: { ...spot, ...depthFor(poseById(id)!), light: seen?.light ?? spot.light, ...(seen?.sun ? { sun: seen.sun } : {}) }, photo, doubtful: false })
+    out.push({ spot: { ...spot, ...depthFor(pose, photos[photo]!), light: seen?.light ?? spot.light, ...(seen?.sun ? { sun: seen.sun } : {}) }, photo, doubtful: false })
   }
   return out
 }
