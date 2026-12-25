@@ -15,7 +15,7 @@ export interface PlacedSpot {
 }
 const DAY = 24 * 3_600_000
 const SIZES: Framing[] = ['toan_than', 'nua_nguoi', 'can_mat']
-const ENOUGH = 3
+export const ENOUGH = 3
 
 /** Tối đa ba dáng: tốt nhất của từng cỡ khung, thiếu cỡ nào thì bù bằng dáng cao điểm kế tiếp */
 export function pickPoses(poses: readonly Pose[], q: PickQuery, states: PoseState[], now: number, skip: string[] = []): Pose[] {
@@ -42,15 +42,15 @@ export function pickPoses(poses: readonly Pose[], q: PickQuery, states: PoseStat
 const depthFor = (pose: Pose): { depth?: Depth } =>
   (pose.photo.framing === 'nua_nguoi' || pose.photo.framing === 'can_mat') && standsFree(pose) ? { depth: { kind: 'tach_nen', label: 'nền phía sau', box: null } } : {}
 
-/** Giữ nguyên các chỗ đã có, bù cho đủ ba, tấm nào ít chỗ nhất thì bù trước. Chỗ bù lấy hướng sáng AI đã thấy trên chính tấm đó */
-export function fillShots(valid: PlacedSpot[], picks: Pose[], photos: OverviewPhoto[], people: People): PlacedSpot[] {
+/** Giữ nguyên các chỗ đã có, bù cho đủ count, tấm nào ít chỗ nhất thì bù trước. Chỗ bù lấy hướng sáng AI đã thấy trên chính tấm đó */
+export function fillShots(valid: PlacedSpot[], picks: Pose[], photos: OverviewPhoto[], people: People, count = ENOUGH): PlacedSpot[] {
   const out = [...valid],
     used = valid.map((v) => v.spot.poseId),
     // Dáng được chọn trước, thiếu thì lấy ba dáng hợp mọi nơi của bộ máy: cộng lại luôn đủ để bù
     ids = [...new Set([...picks.filter((p) => p.people === people).map((p) => p.id), ...defaultSpots(people, photos[0]!).map((s) => s.poseId)])].filter((id) => !used.includes(id)),
     on = (photo: number) => out.filter((v) => v.photo === photo)
   for (const id of ids) {
-    if (out.length >= ENOUGH) break
+    if (out.length >= count) break
     // Tấm ít chỗ nhất trước, nên cảnh nhiều tấm không tấm nào quá hai chỗ
     const photo = photos.reduce((best, _, i) => (on(i).length < on(best).length ? i : best), 0),
       // Bộ máy có ba vị trí cố định: giữa, trái, phải. Lấy vị trí cách xa người đã đứng sẵn nhất, bằng nhau thì theo thứ tự đó

@@ -27,7 +27,7 @@ import { ShootDetails } from '../../ui/ShootDetails'
 import { Stage } from '../../ui/Stage'
 import { useBuilt } from '../../ui/use-built'
 import type { LessonStart } from '../../ui/use-lesson'
-import { fromLibrary, isAnswered, stopAsking, takeOffer } from '../analyze-scene'
+import { addSpot, fromLibrary, isAnswered, stopAsking, takeOffer } from '../analyze-scene'
 import { recordThrown } from '../errors'
 import { useAsking } from '../use-asking'
 import { useLessonPlace } from '../use-lesson-place'
@@ -299,6 +299,13 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
           changingPose={changingPose}
           onChangingPose={setChangingPose}
           onSelect={(cho) => goTo({ cho })}
+          onAdd={(photo) => {
+            const { shots, at } = addSpot(scene, states.current, photo)
+            // Các thẻ sau dồn lên dưới ngón tay: chạm đúp thì cú sau bỏ qua, nếu không là thêm luôn ở tấm bên cạnh
+            screenChanged()
+            swap({ source: scene.source, shots })
+            goTo({ cho: at })
+          }}
           onLeave={leave}
           onOpen={open}
           // Vừa tự tay đặt chỗ, đặt cỡ thì cỡ này là của người dùng, không còn đáng ngờ
@@ -333,7 +340,8 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
           lost={photoLost}
           start={sided === shot}
           covered={editing !== null && !photoLost}
-          lightKnown={scene.source !== 'quy_tac'}
+          // Chỗ thêm ở tấm AI không nói gì tới thì không có mục sun: app cũng không biết nắng ở đâu
+          lightKnown={scene.source !== 'quy_tac' && (shot.light !== 'deu' || shot.sun !== undefined)}
           tabs={tabs}
           trouble={trouble}
           onLeave={leave}
@@ -376,6 +384,7 @@ interface SpotViewProps {
   onChangingPose: (open: boolean) => void
   load: (photo: number) => Promise<OverviewPhoto>
   onSelect: (index: number) => void
+  onAdd: (photo: number) => void
   onLeave: () => void
   onOpen: (what: 'dang' | 'chup') => void
   onMove: (spot: Spot) => void
@@ -388,7 +397,7 @@ interface SpotViewProps {
   onHeard: () => void
   onDelete: () => void
 }
-function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose, onChangingPose, load, onSelect, onLeave, onOpen, onMove, onSave, onProp, onOffer, onHeard, onDelete }: SpotViewProps) {
+function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose, onChangingPose, load, onSelect, onAdd, onLeave, onOpen, onMove, onSave, onProp, onOffer, onHeard, onDelete }: SpotViewProps) {
   const { shots } = scene,
     noAi = scene.source === 'quy_tac',
     shot = shots[index]!,
@@ -437,7 +446,7 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
         {photo && hint && <div className="hint">{noAi ? 'Chạm vào sàn, chỗ muốn người mẫu đứng' : 'Kéo người để đổi chỗ, chạm người để chỉnh dáng'}</div>}
       </Stage>
       {tabs}
-      <ResultStrip shots={shots} selected={index} photoCount={scene.photos.length} load={load} onSelect={onSelect} />
+      <ResultStrip shots={shots} selected={index} photos={scene.photos} load={load} onSelect={onSelect} onAdd={onAdd} />
       {noAi && <PropPick value={scene.prop} onPick={onProp} />}
       <div className="row" style={{ marginTop: 4 }}>
         <button className="btn main" disabled={lost} onClick={() => onOpen('dang')}>

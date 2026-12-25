@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 16 giờ 30 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 16 giờ 41 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -20,13 +20,15 @@ Việc 6: `fillShots` ghi `tach_nen` cho dáng nửa người, cận mặt đứ
 
 Việc 7: cảnh có AI mà `warning` khác rỗng thì màn Chọn chỗ có dải chữ trên cùng với nút "Đã hiểu", bấm thì ghi `warning` rỗng. Câu dài hết cỡ (160 chữ cái) thành năm dòng, ảnh lùi xuống theo, không tràn ngang ở 360, 390, 430. `summary` không hiện ở đâu. Bài thử: `e2e/new-scene.spec.ts`.
 
+Việc 8: `addSpot` trong `src/app/analyze-scene.ts` (dáng kế tiếp chưa dùng, giữa tấm, `mine: true`, đứng sau các tấm số nhỏ hơn), thẻ "Thêm chỗ" trong `src/ui/ResultStrip.tsx` vẽ chính tấm đó. Chạm đúp chỉ thêm một. Thêm rồi mới bấm "Ghế", "Tường" thì `fromLibrary` phải bù đủ số chỗ đang có, nếu không chỗ của app biến mất: đã có bài thử. Chỗ thêm ở cảnh có AI: AI không nói gì về tấm đó nên dòng Sáng là câu thử bàn tay, không nói bừa "Sáng đều". Hàm giúp `cards` của bài thử nay không tính thẻ này, thẻ này là `adders`. Bài thử: `tests/analyze-scene.test.ts`, `e2e/new-scene.spec.ts` nhóm "tấm chưa có ai".
+
 ## Đang dở
 
 Không có.
 
 ## Bước tiếp theo
 
-Việc 8 của `viec/2-6.md`: thẻ "Thêm chỗ" ở cuối dải thẻ cho mỗi tấm chưa có chỗ. Chạm đúp không được thêm hai, hai lần thêm liền ra hai dáng khác nhau, máy đầy thì chỗ mới vẫn hiện.
+Việc 9 của `viec/2-6.md`: nút "Tôi chụp xong rồi" cuối bài Cách chụp ở màn một dáng, dấu tích ở Chọn nhanh cho dáng chụp trong 24 giờ.
 
 ## Số đo để ghi vào báo cáo
 
@@ -70,4 +72,4 @@ Nâng từ bản cũ lên bản mới ở cùng địa chỉ, kho có hai cảnh
 
 ## Kết quả lệnh gần nhất
 
-`npm run check` xanh, 844 test. Bài e2e của việc 7 lặp 6 lượt trên Chrome và WebKit: xanh hết.
+`npm run check` xanh, 850 test. Bài e2e của việc 8 lặp 6 lượt: Chrome 24 trên 24, WebKit 24 trên 24.

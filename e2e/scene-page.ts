@@ -26,7 +26,9 @@ export const button = (page: Page, name: string) => page.getByRole('button', { n
   stage = (page: Page) => page.locator('.stage canvas'),
   steps = (page: Page) => page.locator('.steps button'),
   say = (page: Page) => page.locator('.say'),
-  cards = (page: Page) => page.locator('.results button'),
+  /** Thẻ của từng chỗ chụp. Thẻ "Thêm chỗ" của tấm chưa có ai thì không tính */
+  cards = (page: Page) => page.locator('.results button:not(.add)'),
+  adders = (page: Page) => page.locator('.results .add'),
   dialog = (page: Page) => page.getByRole('dialog'),
   still = (page: Page) => page.waitForSelector('.board canvas[data-state="fine"]'),
   atStep = (page: Page, step: string) => expect(stage(page)).toHaveAttribute('data-step', step)

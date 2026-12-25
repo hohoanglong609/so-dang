@@ -6,14 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { analyzeScene, type AnalyzeInput, type AnalyzeOptions, type FailReason, type Outcome } from '../src/ai/analyze'
 import { MODELS, forgetBusy } from '../src/ai/models'
 import { readResult, type AiScene } from '../src/ai/read-result'
-import { askAi, askLostOnes, finishAsking, isAnswered, runAnalysis, stopAsking, takeOffer, useRules, watchLostOnes } from '../src/app/analyze-scene'
+import { addSpot, askAi, askLostOnes, finishAsking, isAnswered, runAnalysis, stopAsking, takeOffer, useRules, watchLostOnes } from '../src/app/analyze-scene'
 import { askingNow, onAsking, stopAll } from '../src/app/asking'
 import { recentErrors } from '../src/app/errors'
 import { pickPoses } from '../src/core/pick'
 import { createScene, db, deleteScene, getScene, markDone, setShots, updateShot } from '../src/data/db'
 import { shrink } from '../src/data/images'
 import { saveSettings } from '../src/data/settings'
-import type { SceneShot } from '../src/data/types'
+import type { PoseState, SceneShot } from '../src/data/types'
 import { poseById, poses, type People, type Prop } from '../src/ve'
 
 vi.mock('../src/ai/analyze', async (real) => ({ ...(await real<typeof import('../src/ai/analyze')>()), analyzeScene: vi.fn() }))
@@ -339,6 +339,83 @@ describe('AI về sau khi đã vào cảnh', () => {
     ask.mockResolvedValue(fail('quota'))
     await run(id)
     expect(await read(id)).toMatchObject({ reason: 'quota', shots: before })
+  })
+})
+
+describe('thêm chỗ ở tấm chưa có ai', () => {
+  const add = async (id: string, photo: number, states: PoseState[] = []) => {
+    const { shots, at } = addSpot(await read(id), states, photo)
+    await setShots(id, { shots })
+    return { at, spot: shots[at]!, shots: (await read(id)).shots }
+  }
+  it('đúng tấm đó, giữa tấm, dáng cảnh chưa dùng. Là chỗ của người dùng, các chỗ cũ không đổi', async () => {
+    const { id } = await newScene({ photos: 5 })
+    await useRules(id)
+    const before = (await read(id)).shots
+    expect(photosOf(before)).toEqual([0, 1, 2])
+    const last = await add(id, 4)
+    expect(last.at).toBe(3)
+    expect(last.spot).toMatchObject({ photo: 4, x: 0.5, mine: true, doubtful: false })
+    expect(last.shots).toEqual([...before, last.spot])
+    // Tấm 4 đứng trước tấm 5, nên chỗ vừa thêm mang số 4, chỗ kia thành số 5
+    const next = await add(id, 3)
+    expect(next.at).toBe(3)
+    expect(next.shots).toEqual([...before, next.spot, last.spot])
+    expect(new Set(posesOf(next.shots)).size).toBe(5)
+    expect(new Set(next.shots.map((q) => q.id)).size).toBe(5)
+  })
+  it('AI đặt tấm đẹp nhất lên trước: chỗ mới đứng sau tấm số nhỏ hơn, các chỗ của AI giữ thứ tự', async () => {
+    const [a, , b] = sample.scene.shots
+    ask.mockResolvedValue(answer({ shots: [{ ...b!, photo: 3 }, { ...a!, photo: 1 }, { ...sample.scene.shots[4]!, photo: 1 }] }))
+    const { id } = await newScene({ photos: 5 })
+    await run(id)
+    expect(photosOf((await read(id)).shots)).toEqual([3, 1, 1])
+    expect(photosOf((await add(id, 2)).shots)).toEqual([3, 1, 1, 2])
+    expect((await add(id, 0)).at).toBe(0)
+    expect(photosOf((await add(id, 4)).shots)).toEqual([0, 3, 1, 1, 2, 4])
+    expect(await read(id)).toMatchObject({ source: 'ai', title: 'Phố tường vàng' })
+  })
+  it('chọn như lúc gợi ý: hợp món để dựa, né dáng vừa chụp', async () => {
+    const { id } = await newScene({ photos: 4 })
+    await useRules(id, 'ghe')
+    const first = (await add(id, 3)).spot.poseId,
+      s = await read(id),
+      without = { ...s, shots: s.shots.filter((q) => q.photo !== 3) },
+      shotAt = new Date().toISOString()
+    expect(pickPoses(poses, { people: 1, prop: 'ghe' }, [], Date.now(), posesOf(without.shots))[0]!.id).toBe(first)
+    const other = addSpot(without, [{ poseId: first, favorite: false, shotAt, updatedAt: shotAt }], 3)
+    expect(other.shots[other.at]!.poseId).not.toBe(first)
+  })
+  it('ba người chỉ có năm dáng: hết dáng mới thì vẫn có người đứng ở tấm đó', async () => {
+    const { id } = await newScene({ photos: 4, people: 3 })
+    await useRules(id)
+    const s = await read(id),
+      all = poses.filter((p) => p.people === 3).map((p) => ({ ...s.shots[0]!, id: p.id, poseId: p.id })),
+      { shots, at } = addSpot({ ...s, shots: all }, [], 3)
+    expect(shots).toHaveLength(6)
+    expect(poseById(shots[at]!.poseId)!.people).toBe(3)
+  })
+  it('thêm rồi mới chọn món để dựa: chỗ đã thêm ở lại, ba chỗ của app đổi dáng, không mất chỗ nào', async () => {
+    const { id } = await newScene({ photos: 5 })
+    await useRules(id)
+    const old = (await add(id, 4), await add(id, 3)).shots
+    await useRules(id, 'ghe')
+    const { shots } = await read(id)
+    expect(photosOf(shots)).toEqual([0, 1, 2, 3, 4])
+    expect(shots.slice(3)).toEqual(old.slice(3))
+    for (const q of shots.slice(0, 3)) expect(propsOf(q)).toContain('ghe')
+    expect(new Set(posesOf(shots)).size).toBe(5)
+  })
+  it('AI về sau: chỗ đã thêm không bị thay', async () => {
+    const { id } = await newScene({ photos: 4 })
+    await useRules(id)
+    const { spot } = await add(id, 3)
+    ask.mockResolvedValue(answer())
+    await run(id)
+    await setShots(id, takeOffer)
+    const { shots } = await read(id)
+    expect(shots).toHaveLength(6)
+    expect(shots.filter((q) => q.photo === 3)).toEqual([spot])
   })
 })
 

@@ -4,7 +4,7 @@ import { askOrder } from '../ai/models'
 import { placeShot, type AiScene } from '../ai/read-result'
 import { newId } from '../core/id'
 import { isKept } from '../core/kept'
-import { fillShots, pickPoses, type PlacedSpot } from '../core/pick'
+import { ENOUGH, fillShots, pickPoses, type PlacedSpot } from '../core/pick'
 import { getScene, poseStates, SCENE_GONE, setShots, type ScenePatch, type StoredScene } from '../data/db'
 import { shrink, toBase64 } from '../data/images'
 import { hold } from '../data/revive'
@@ -31,10 +31,21 @@ const toShots = (spots: PlacedSpot[]): SceneShot[] => spots.map(({ spot, photo, 
 export function fromLibrary(now: StoredScene, states: PoseState[], prop = now.prop): Pick<ScenePatch, 'source' | 'prop' | 'shots'> {
   const kept = now.shots.filter(isKept),
     picks = pickPoses(poses, { people: now.people, place: now.place, prop }, states, Date.now(), kept.map((q) => q.poseId)),
-    filled = fillShots(kept.map((q) => ({ spot: q, photo: q.photo, doubtful: q.doubtful })), picks, measures(now.photos), now.people),
+    // Cảnh có chỗ thêm tay thì nhiều hơn ba: chỗ nào của app cũng phải có chỗ khác thay vào
+    count = Math.max(ENOUGH, now.shots.length),
+    filled = fillShots(kept.map((q) => ({ spot: q, photo: q.photo, doubtful: q.doubtful })), picks, measures(now.photos), now.people, count),
     fresh = toShots(filled.slice(kept.length)),
     shots = now.shots.flatMap((q) => (isKept(q) ? q : (fresh.shift() ?? [])))
   return { source: 'quy_tac', prop, shots: [...shots, ...fresh] }
+}
+/** Thêm một chỗ ở tấm chưa có chỗ nào: dáng kế tiếp cảnh chưa dùng, đứng giữa tấm. Trả về cả bộ mới, và chỗ vừa thêm đứng thứ mấy (từ 0) */
+export function addSpot(now: StoredScene, states: PoseState[], photo: number): { shots: SceneShot[]; at: number } {
+  const { people, place, prop } = now,
+    picks = pickPoses(poses, { people, place, prop }, states, Date.now(), now.shots.map((q) => q.poseId)),
+    [spot] = toShots(fillShots([], picks, [measures(now.photos)[photo]!], people, 1)),
+    // Theo thứ tự tấm. AI có khi đặt tấm đẹp nhất lên trước, các chỗ đó giữ nguyên thứ tự
+    at = now.shots.findLastIndex((q) => q.photo < photo) + 1
+  return { shots: now.shots.toSpliced(at, 0, { ...spot!, photo, mine: true }), at }
 }
 /** Dùng gợi ý không cần AI. Có prop là người dùng vừa chọn món đồ để dựa: đổi dáng những chỗ chưa ai đụng tới */
 export async function useRules(sceneId: string, prop?: Prop): Promise<void> {

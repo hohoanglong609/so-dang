@@ -561,6 +561,20 @@ button {
 .results [aria-pressed='true'] b {
   color: var(--accent);
 }
+/* Tấm chưa có ai: dấu cộng nằm giữa tấm ảnh */
+.results .add svg {
+  position: absolute;
+  left: 50%;
+  top: 64px;
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  translate: -50% -50%;
+}
 .results .shot::after {
   content: '';
   position: absolute;

@@ -2,7 +2,7 @@
 // Google ở đây luôn là giả, không bài nào gọi ra ngoài.
 import { expect, type Page, type Route } from '@playwright/test'
 import { ANSWER, badKey, done, google, json, KEY, PHOTOS, quota, says } from './fake-google'
-import { atStep, button, cards, dialog, middle, onStage, stage, steps, still, test } from './scene-page'
+import { adders, atStep, button, cards, dialog, middle, onStage, stage, steps, still, test } from './scene-page'
 import { MODELS } from '../src/ai/models'
 
 const QUESTION = 'Ảnh cảnh sẽ được gửi cho Google và có thể được dùng để cải thiện sản phẩm của họ. Chỉ gửi ảnh không có mặt người.',
@@ -86,7 +86,7 @@ const tapAtOnce = (page: Page, taps: Tap[], busy = false) =>
     },
     { taps, busy },
   )
-/** Chạm đúp đúng một điểm: mỗi cú rơi vào thứ đang nằm ở đó lúc ấy. Trả về chữ của thứ nhận cú cuối, và app có bỏ qua cú đó không */
+/** Chạm đúp đúng một điểm: mỗi cú rơi vào thứ đang nằm ở đó lúc ấy. Trả về chữ của nút nhận cú cuối, và app có bỏ qua cú đó không */
 const tapTwice = async (page: Page, name: string, order: readonly string[] = ['pointerdown', 'pointerup', 'click', 'pointerdown', 'pointerup', 'click']) => {
   const [x, y] = await middle(button(page, name))
   return page.evaluate(
@@ -95,7 +95,7 @@ const tapTwice = async (page: Page, name: string, order: readonly string[] = ['p
       for (const kind of order) {
         const target = document.elementFromPoint(x, y)!,
           finger = { bubbles: true, cancelable: true, isPrimary: true, pointerId: 1, detail: 1, clientX: x, clientY: y }
-        end = { under: target.textContent!, ignored: !target.dispatchEvent(kind === 'click' ? new MouseEvent(kind, finger) : new PointerEvent(kind, finger)) }
+        end = { under: target.closest('button')?.textContent ?? '', ignored: !target.dispatchEvent(kind === 'click' ? new MouseEvent(kind, finger) : new PointerEvent(kind, finger)) }
         await new Promise((next) => setTimeout(next))
       }
       return end
@@ -182,6 +182,124 @@ test('AI nhắc về ảnh: dải chữ trên cùng màn Chọn chỗ, bấm Đ�
   await page.reload()
   await drawn(page, 5)
   await expect(news(page)).toHaveCount(0)
+})
+
+test.describe('tấm chưa có ai', () => {
+  const FIVE = [...PHOTOS, ...PHOTOS.slice(0, 2)],
+    places = async (page: Page) => (await inStore(page)).shots.map((s: { photo: number }) => s.photo + 1),
+    poseIds = async (page: Page) => (await inStore(page)).shots.map((s: { poseId: string }) => s.poseId),
+    chosen = (page: Page) => page.locator('.results [aria-pressed="true"]')
+  test('cuối dải có thẻ Thêm chỗ là chính tấm đó, chạm thì có người đứng và mở luôn chỗ mới, số đếm lại theo thứ tự tấm', async ({ page }) => {
+    await newScene(page, FIVE)
+    await drawn(page, 5)
+    await expect(cards(page).locator('span')).toHaveText(['Tấm 1', 'Tấm 2', 'Tấm 3'])
+    await expect(adders(page)).toHaveText(['Thêm chỗTấm 4', 'Thêm chỗTấm 5'])
+    // Thẻ mang hình của chính tấm đó: tấm 4 trong bài này là tấm 1 chép lại, tấm 5 là tấm 2
+    const look = (at: number) =>
+      page
+        .locator('.results canvas')
+        .nth(at)
+        .evaluate(async (c: HTMLCanvasElement, n) => {
+          const image = new Image()
+          image.src = `/canh-mau/pho-${n}.jpg`
+          await image.decode()
+          const small = (from: CanvasImageSource) => {
+              const x = Object.assign(document.createElement('canvas'), { width: 12, height: 16 }).getContext('2d')!
+              x.imageSmoothingQuality = 'high'
+              x.drawImage(from, 0, 0, 12, 16)
+              return x.getImageData(0, 0, 12, 16).data
+            },
+            [a, b] = [small(c), small(image)]
+          return a.reduce((sum, v, i) => sum + Math.abs(v - b[i]!), 0) / a.length
+        }, at - 2)
+    expect(await look(3)).toBeLessThan(8)
+    expect(await look(4)).toBeLessThan(8)
+
+    await adders(page).nth(1).click()
+    await expect(page).toHaveURL(/cho=4&hinh=canh$/)
+    await expect(cards(page).locator('span')).toHaveText(['Tấm 1', 'Tấm 2', 'Tấm 3', 'Tấm 5'])
+    await expect(chosen(page).locator('.num')).toHaveText('4')
+    await expect(stage(page)).toHaveAttribute('data-ready', '1')
+    // Thẻ của tấm 4 giờ nằm đúng chỗ vừa chạm. Chạm lại trong 0,4 giây thì app coi là chạm đúp và bỏ qua
+    await page.waitForTimeout(400)
+    await adders(page).click()
+    // Tấm 4 đứng trước tấm 5: chỗ mới lấy số 4, chỗ vừa rồi thành số 5
+    await expect(page).toHaveURL(/cho=4&hinh=canh$/)
+    await expect(cards(page).locator('span')).toHaveText(['Tấm 1', 'Tấm 2', 'Tấm 3', 'Tấm 4', 'Tấm 5'])
+    await expect(chosen(page).locator('span')).toHaveText('Tấm 4')
+    await expect(cards(page).locator('.num')).toHaveText(['1', '2', '3', '4', '5'])
+    await expect(adders(page)).toHaveCount(0)
+    await expect.poll(() => places(page)).toEqual([1, 2, 3, 4, 5])
+    expect(new Set(await poseIds(page)).size).toBe(5)
+    expect((await inStore(page)).shots.map((s: { mine?: boolean }) => !!s.mine)).toEqual([false, false, false, true, true])
+    await page.reload()
+    await drawn(page, 5)
+    await expect(chosen(page).locator('span')).toHaveText('Tấm 4')
+    // Dùng được như mọi chỗ khác
+    await button(page, 'Cách chụp').click()
+    await atStep(page, 'shoot-0')
+    await button(page, 'Tôi chụp xong rồi').click()
+    await expect(cards(page).nth(3)).toHaveClass('shot')
+    await home(page)
+    await expect(page.getByRole('link', { name: /Đã chụp 1 trong 5 chỗ/ })).toBeVisible()
+  })
+
+  test('cảnh có AI cũng thêm được, kể cả tấm đứng trước mọi chỗ: dải thẻ cuộn về đúng thẻ mới', async ({ page }) => {
+    const answer = JSON.parse(ANSWER)
+    answer.photos = [1, 2, 3, 4, 5].map((photo) => ({ photo, horizon: 500 }))
+    // Tấm 1 không chỗ nào, nên thẻ của nó nằm sau thẻ của năm chỗ
+    answer.shots = answer.shots.map((s: { photo: number }, i: number) => ({ ...s, photo: [2, 2, 3, 4, 5][i] }))
+    await settle(page)
+    const calls = await google(page, (r) => says(r, JSON.stringify(answer)))
+    await newScene(page, FIVE)
+    await drawn(page, 6)
+    await expect(adders(page)).toHaveText(['Thêm chỗTấm 1'])
+    const before = (await inStore(page)).shots
+    await adders(page).click()
+    await expect(page).toHaveURL(/cho=1&hinh=canh$/)
+    await expect(chosen(page).locator('span')).toHaveText('Tấm 1')
+    await expect(chosen(page)).toBeInViewport({ ratio: 1 })
+    await expect(stage(page)).toHaveAttribute('data-ready', '1')
+    await expect.poll(() => places(page)).toEqual([1, 2, 2, 3, 4, 5])
+    const now = await inStore(page)
+    expect(now.source).toBe('ai')
+    expect(now.shots.slice(1)).toEqual(before)
+    // AI không nói gì về tấm này nên app không biết nắng ở đâu, đừng nói bừa là sáng đều
+    await button(page, 'Cách chụp').click()
+    await expect(page.locator('dl')).toContainText('Giơ bàn tay ra rồi xoay người một vòng')
+    expect(calls).toHaveLength(1)
+  })
+
+  test('chạm đúp: chỉ thêm một chỗ, dù thẻ của tấm bên cạnh dồn tới đúng dưới ngón tay', async ({ page }) => {
+    await newScene(page, FIVE)
+    await drawn(page, 5)
+    // Trong bài thử thì dải đứng yên, để thẻ kia nằm đúng chỗ vừa chạm
+    await page.locator('.results').evaluate((el) => {
+      el.scrollTo(el.scrollWidth, 0)
+      el.scrollTo = () => {}
+    })
+    expect(await tapTwice(page, 'Thêm chỗ, tấm 5')).toEqual({ under: 'Thêm chỗTấm 4', ignored: true })
+    await expect(cards(page)).toHaveCount(4)
+    await expect.poll(() => places(page)).toEqual([1, 2, 3, 5])
+    await expect(adders(page)).toHaveText(['Thêm chỗTấm 4'])
+  })
+
+  test('máy đầy lúc thêm: chỗ mới vẫn hiện, có câu báo, hết đầy là vào máy cùng phần vừa sửa', async ({ page }) => {
+    await newScene(page, FIVE)
+    await drawn(page, 5)
+    await fillUp(page)
+    await adders(page).first().click()
+    await expect(cards(page)).toHaveCount(4)
+    await expect(page.getByText(UNSAVED)).toBeVisible()
+    await button(page, 'Lật người').click()
+    await expect.poll(() => places(page)).toEqual([1, 2, 3])
+    await freeUp(page)
+    await button(page, 'Lật người').click()
+    await button(page, 'Lật người').click()
+    await expect(page.getByText(UNSAVED)).toHaveCount(0)
+    await expect.poll(() => places(page)).toEqual([1, 2, 3, 4])
+    expect((await inStore(page)).shots[3]).toMatchObject({ mine: true, mirrored: true })
+  })
 })
 
 test.describe('AI không trả lời được', () => {
