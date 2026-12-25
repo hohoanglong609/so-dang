@@ -16,8 +16,17 @@ it('đủ sáu cách tạo chiều sâu, tám góc máy, bốn kiểu nắng, kh
   expect([of('goc_may').length, of('anh_sang').length]).toEqual([8, 4])
   expect(new Set(DEPTH_CARDS.map((c) => c.id)).size).toBe(DEPTH_CARDS.length)
 })
-it('tách khỏi nền là cặp sai và đúng', () => {
-  expect(DEPTH_CARDS.find((c) => c.id === 'tach_nen')).toMatchObject({ bad: 'goc-may/sau-satnen.jpg', good: 'goc-may/sau-tachnen.jpg' })
+it('tách khỏi nền và kéo nền lại gần là hai cặp sai và đúng', () => {
+  const pairs = DEPTH_CARDS.filter((c) => c.bad).map(({ id, bad, good }) => [id, bad, good])
+  expect(pairs).toEqual([
+    ['tach_nen', 'goc-may/sau-satnen.jpg', 'goc-may/sau-tachnen.jpg'],
+    ['nen_xa', 'goc-may/ok-1x.jpg', 'goc-may/ok-3x.jpg'],
+  ])
+})
+it('câu của thẻ kéo nền lại gần không trái với hình: trong hình đã duyệt người đứng chính giữa', () => {
+  const { line } = DEPTH_CARDS.find((c) => c.id === 'nen_xa')!
+  expect(line).toContain('đứng yên')
+  expect(line).not.toContain('lệch')
 })
 it('ảnh nào Long đã duyệt cũng có mặt, y nguyên bản mẫu, dưới 120 KB', () => {
   for (const p of pictures) {

@@ -19,7 +19,7 @@ export const DEPTH_CARDS: readonly DepthCard[] = [
   // Hai thẻ có cặp đứng trước vì chiếm trọn hàng
   { id: 'tach_nen', group: 'chieu_sau', title: 'Tách khỏi nền', line: 'Người mẫu đứng cách nền ba bước trở lên, người chụp bấm 2x rồi chuyển qua Chân dung.', bad: at('sau-satnen'), good: at('sau-tachnen'), shot: 4 },
   // Cùng một người, cùng một cỡ, chỉ khác chỗ người chụp đứng: để 1x thì tháp nhỏ xíu, lùi xa bấm 3x thì tháp to hẳn lên
-  { id: 'nen_xa', group: 'chieu_sau', title: 'Kéo nền lại gần', line: 'Người mẫu đứng lệch cho vật ở xa ló ra, người chụp lùi xa rồi bấm 3x.', bad: at('ok-1x'), good: at('ok-3x'), shot: 0 },
+  { id: 'nen_xa', group: 'chieu_sau', title: 'Kéo nền lại gần', line: 'Người mẫu đứng yên, người chụp lùi xa rồi bấm 3x cho vật ở xa to lên.', bad: at('ok-1x'), good: at('ok-3x'), shot: 0 },
   { id: 'tien_canh', group: 'chieu_sau', title: 'Tiền cảnh che góc', line: 'Người mẫu đứng cách khóm lá hai ba bước, người chụp đưa máy sát lá rồi bấm 2x hoặc 3x.', good: at('sau-tiencanh'), shot: 3 },
   { id: 'duong_dan', group: 'chieu_sau', title: 'Đường dẫn vào người', line: 'Người mẫu đứng ngay trên lối đi, người chụp để 1x, máy ngang hông, chừa mặt đường trước chân.', good: at('sau-duongdan'), shot: 1 },
   { id: 'khung_trong_khung', group: 'chieu_sau', title: 'Khung trong khung', line: 'Người mẫu qua khỏi khung một hai bước, người chụp để 1x, máy ngang ngực, lấy trọn khung.', good: at('sau-khung'), shot: 2 },
