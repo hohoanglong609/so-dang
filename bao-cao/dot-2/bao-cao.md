@@ -276,6 +276,12 @@ Bản trước khi ghép 2-2: xanh cả Chrome và WebKit. Bản sau khi ghép: 
 
 Cũng sửa một chỗ hai file bài thử đóng gói app cùng lúc thì chặn nhau.
 
+### Vá ngay sau khi gộp
+
+GitHub cho mỗi bài chạy lại tối đa hai lần, nên yêu cầu gộp số 11 báo xanh dù bài "một dáng: xem hình" đỏ hai lần đầu trên WebKit. Đọc nhật ký sau khi gộp mới thấy. Đây là lỗi thật của app: lần mở thư viện đầu tiên, đặt tay lên thẻ đúng lúc hình nhỏ vừa vẽ xong thì khung trống bị thay bằng tấm hình, trình duyệt bỏ cú chạm, phải chạm lại. Chrome cũng vậy khi bấm bằng chuột. Nay tấm hình không nhận cú chạm, cả thẻ nhận (`src/ui/Drawing.tsx`). Ba bài thử mới cho thư viện, chín bố cục và chọn nhanh, cả ba đỏ trên mã cũ.
+
+Ghi cho phiếu 2-4: bài "camera trong app › chạy đủ 5 giây" của phiếu 2-1 cũng hay đỏ lượt đầu trên WebKit rồi mới xanh, thấy ở hai trong ba lượt WebKit của phiếu này. Chưa tìm nguyên nhân.
+
 ### Đo được
 
 | Việc | Kết quả trên máy cloud, Chrome |

@@ -77,7 +77,8 @@ export function Drawing(props: Props) {
       if (mine) waiting.delete(mine)
     }
   }, [name, url])
-  const style = { aspectRatio: `${props.width}/${props.height}` }
+  // Không nhận cú chạm: hình về đúng lúc ngón tay đang đặt lên khung trống thì khung bị thay, trình duyệt bỏ luôn cú chạm. Để cả thẻ nhận
+  const style = { aspectRatio: `${props.width}/${props.height}`, pointerEvents: 'none' } as const
   return url ? <img src={url} alt="" style={style} /> : <canvas ref={cell} width={1} height={1} style={style} />
 }
 

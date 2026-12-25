@@ -1,16 +1,16 @@
 # Tiến độ phiếu 2-3
 
-Cập nhật: 25/12/2026, 7 giờ, giờ Việt Nam.
+Cập nhật: 25/12/2026, 7 giờ 30, giờ Việt Nam.
 
-Xong hết năm ô của phiếu. Người khác đã soát, lỗi đã sửa. Đã lấy phiếu 2-1 và 2-2 từ nhánh chính về. Yêu cầu gộp số 11 đang đợi GitHub xanh để gộp.
+Phiếu đã gộp (yêu cầu gộp số 11). Còn một bản vá nhỏ trên nhánh `phieu/2-3`: chạm thẻ dáng đúng lúc hình nhỏ vừa vẽ xong thì cú chạm bị bỏ. Đã sửa, có ba bài thử.
 
 ## Bước tiếp theo
 
-GitHub xanh thì gộp. Chưa xanh thì đọc nhật ký của bài đỏ, tìm nguyên nhân thật rồi sửa trên nhánh `phieu/2-3`.
+GitHub xanh thì gộp bản vá. Xem thêm nhật ký WebKit: bài "một dáng: xem hình" phải xanh ngay lượt đầu.
 
 ## Kết quả lệnh gần nhất
 
 - `npm run check`: xanh, 694 test trong 32 file.
-- `npm run e2e` trên máy cloud, Chrome: xanh, 205 trên 205.
+- `npm run e2e` trên máy cloud, Chrome: xanh, 208 trên 208.
 
 Chi tiết: mục "Phiếu 2-3" trong `bao-cao/dot-2/bao-cao.md`.
