@@ -1,18 +1,18 @@
 # Bàn giao dự án Sổ Dáng cho Claude Duet
 
-Bản 2, viết 10 giờ 25 ngày 25/12/2026, bởi Claude trong khung chat. Trạng thái cũ đi rất nhanh: xem lại `TASKS.md` trên `main`, các nhánh `phieu/*` và yêu cầu gộp đang mở trước khi tin.
+Bản 3, sửa 10 giờ 35 ngày 25/12/2026, bởi Claude trong khung chat. Trạng thái cũ đi rất nhanh: xem lại `TASKS.md` trên `main`, các nhánh `phieu/*` và yêu cầu gộp đang mở trước khi tin.
 
 ## Việc cho Duet
 
 Làm từ trên xuống. Việc 1 và 2 làm được ngay, cùng lúc với phiên Claude Code.
 
-**1. Canh "Phiên chạy thử".** Nó đang làm phiếu 2-5, gộp xong tự sang phiếu kế. Thứ tự mới từ sáng nay: 2-5, rồi 2-6, rồi 2-4. Phiếu 2-6 vừa thêm.
+**1. Canh "Phiên chạy thử".** Nó đang làm phiếu 2-5, gộp xong tự sang phiếu kế. Thứ tự mới từ sáng nay: 2-5, 2-6, 2-4, rồi đợt 3: 3-1, 3-2, 3-3, 3-4, 3-5. Phiếu 2-6 vừa thêm. Đợt 3 Long đã cho làm luôn, không đợi thử xong đợt 2.
 
 - Nó định làm 2-4 mà 2-6 chưa gộp thì nhắn: `Có phiếu mới 2-6, làm trước 2-4. Đọc lại TASKS.md trên nhánh chính.`
 - Mỗi phiếu gộp xong, đợi trang web lên bản mới rồi báo Long tối đa 4 dòng: xong gì, mở app bấm "Tải bản mới", thử một việc gì.
 - Hết lượt thì đợi đúng giờ có lại, gửi `Làm liền`.
 - Hai lần chạy Long đã dặn: 2 giờ 12 và 7 giờ 15 ngày 26/12/2026, giờ Việt Nam. Phiên đang dừng hoặc dở thì gửi `Làm liền`. Đang chạy thì thôi.
-- 2-4 gộp xong thì dừng. Đợt 3 đã soạn sẵn ở `viec/3-1.md` tới `3-5.md` nhưng Long chưa cho làm. Long nói làm thì nhờ phiên thêm năm phiếu đó vào bảng "Phiếu đang làm" rồi `Làm liền`.
+- 2-4 gộp xong mà phiên dừng lại thì gửi `Làm liền`, nó làm tiếp đợt 3. Mục "Long báo" có lỗi thì lỗi đi trước, phiếu đi sau. Hết 3-5 thì dừng, báo Long. Đợt 4 chưa được làm.
 
 **2. Thử bản đang chạy bằng mắt người mới.** Theo `viec/thu-dot-2.md`: chín bài, có sẵn lệnh để thử đúng cỡ iPhone và thử lúc mất mạng. Làm trong việc riêng của Duet, đừng nhờ phiên Claude Code, để khỏi hao lượt của nó. Xong thì gửi Long 5 lỗi đáng sửa nhất, và gửi nguyên văn cả danh sách cho "Phiên chạy thử", nhờ ghi vào `bao-cao/dot-2/kiem-thu-duet.md` trước khi làm phiếu 2-4.
 
@@ -29,7 +29,7 @@ Xin ảnh chụp màn hình của app, đừng xin ảnh có mặt người. Gom
 
 **4. Bàn một ý với Long lúc rảnh.** Không có AI thì app chỉ biết cách "Tách khỏi nền". Ý mới: Long chạm vào cổng, lối đi, khóm hoa, vũng nước hay tòa tháp ngay trên ảnh, app soạn bài chiều sâu theo đúng vật đó. Hỏi Long ba câu: lúc AI im có hay gặp không; thích chạm một cái hay khoanh tay; có muốn dùng cả khi AI chọn nhầm vật không. Ghi lại câu trả lời để Long gửi khung chat viết phiếu.
 
-**Duet không làm:** sửa mã, gộp, sửa SPEC và phiếu, trả lời thay Long ở việc xóa dữ liệu, tốn tiền, đưa thứ gì ra công khai. Có hai việc đang đợi chính Long trả lời: ảnh của cảnh đã xóa giữ bao lâu (phiếu 2-6, mục 3), và có làm luôn đợt 3 không.
+**Duet không làm:** sửa mã, gộp, sửa SPEC và phiếu, trả lời thay Long ở việc xóa dữ liệu, tốn tiền, đưa thứ gì ra công khai. Hiện không còn việc nào đợi Long quyết. Ngày 25/12 Long đã đồng ý hai việc: xóa cảnh thì app bỏ hẳn ảnh của cảnh đó, và làm luôn đợt 3.
 
 ## App này là gì
 
@@ -55,7 +55,7 @@ Long thấy một chỗ đẹp, chụp 3 tới 5 tấm tổng quát. App chỉ c
 - Đã lên web: đợt 0, đợt 1, phiếu 2-0, 2-1, 2-2, 2-3. Từ sáng nay app đi được trọn đường từ chụp cảnh tới bài Cách chụp.
 - 2-5 (chiều sâu trên màn hình): mã xong, đang chạy trọn bộ thử, chưa mở yêu cầu gộp.
 - 2-6 (không mất gì khi ra ngoài, không AI vẫn có chiều sâu), 2-4 (nối và soát): chưa.
-- Sau đó: đợt 3 ở `viec/dot-3.md`, đợt 4 ở `viec/dot-4.md`.
+- Sau đó: đợt 3, năm phiếu ở `viec/dot-3.md`, đã được làm. Đợt 4 ở `viec/dot-4.md`, chưa.
 
 ## Ai quyết gì
 
@@ -70,7 +70,7 @@ Duet soạn được phiếu nháp theo khuôn `viec/2-5.md` (cần trước, đ
 
 ## Cách điều phối
 
-- Tối đa hai phiên Claude Code, mỗi phiên một phiếu. Lúc này một phiên là đủ, vì 2-5, 2-6, 2-4 phải đi lần lượt.
+- Tối đa hai phiên Claude Code, mỗi phiên một phiếu. Lúc này một phiên là đủ, vì 2-5, 2-6, 2-4 phải đi lần lượt. Tới đợt 3 thì 3-3 (sao lưu) chạy cùng lúc với 3-1 hoặc 3-2 được.
 - Trước khi nhắn vào phiên nào phải xem nó đang chạy hay đã dừng. Đang chạy thì chỉ nhắn hai loại tin ở việc 1 và 2.
 - Phiên hỏi Long thì chuyển câu hỏi cho Long, không trả lời thay.
 - Phiên bị đóng hẳn: báo Long mở phiên mới, đám mây, kho so-dang, gửi `Làm liền`. Phần đã đẩy lên GitHub còn nguyên.
