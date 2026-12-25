@@ -46,7 +46,7 @@ const page = Object.assign(new EventTarget(), { visibilityState: 'visible' as Do
   reload = vi.fn()
 let kept: Map<string, string>, blocked: boolean
 
-const newPhoto = (mark = 1) => ({ blob: new Blob([new Uint8Array([mark, 2, 3])], { type: 'image/jpeg' }), width: 1650, height: 2200, focal35: 24, wide: false }),
+const newPhoto = (mark = 1) => ({ blob: new Blob([new Uint8Array([mark, 2, 3])], { type: 'image/jpeg' }), width: 1650, height: 2200, focal35: 24, gravity: null, wide: false }),
   input = (o: Partial<NewScene> = {}): NewScene => ({ people: 1, photos: [newPhoto(1), newPhoto(2)], cover: newPhoto(9).blob, ...o }),
   shot = (id: string, o: Partial<SceneShot> = {}): SceneShot => ({ id, photo: 0, doubtful: false, poseId: 'dung-tay-dut-tui', x: 0.5, y: 0.86, scale: 0.24, mirrored: false, side: null, light: 'deu', stand: null, camera: null, why: null, clean: [], ...o }),
   withShots = async (...shots: SceneShot[]) => {

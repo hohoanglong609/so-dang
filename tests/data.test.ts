@@ -8,12 +8,16 @@ import { fitSize, focalFrom, jpegSize, readPhoto, shrink, toBase64, type NewPhot
 import { openPhoto } from '../src/data/overview'
 import { sampleScene } from '../src/data/sample-scene'
 import type { Scene, SceneShot, StoredImage } from '../src/data/types'
+import { horizonOf } from '../src/core/tilt'
+import { lean } from './apple-note'
 import { applyPoseEdit, applyShotEdit, editPose, editShot, moveSpot, poseLesson, shootLesson, type OverviewPhoto, type Spot } from '../src/ve'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 const file = (name: string) => readFile(new URL(`../public/canh-mau/${name}`, import.meta.url))
 const bytes = async (b: Blob) => new Uint8Array(await b.arrayBuffer())
-const newPhoto = (mark = 1): NewPhoto => ({ blob: new Blob([new Uint8Array([mark, 2, 3])], { type: 'image/jpeg' }), width: 1650, height: 2200, focal35: 24, wide: false })
+const newPhoto = (mark = 1): NewPhoto => ({ blob: new Blob([new Uint8Array([mark, 2, 3])], { type: 'image/jpeg' }), width: 1650, height: 2200, focal35: 24, gravity: null, wide: false })
+/** Ảnh iPhone ghi lại máy ngửa lên chừng này độ */
+const tilted = (deg: number): NewPhoto => ({ ...newPhoto(), gravity: lean(deg) })
 const input = (o: Partial<NewScene> = {}): NewScene => ({ people: 1, photos: [newPhoto(1), newPhoto(2), newPhoto(3)], ...o })
 const shot = (id: string, photo: number, o: Partial<SceneShot> = {}): SceneShot => ({
   id,
@@ -89,6 +93,18 @@ describe('cảnh', () => {
     expect(new Set(all).size).toBe(4)
     for (const id of all) expect(id).toMatch(UUID)
     expect((await createScene(input({ title: 'Quán góc phố' }))).title).toBe('Quán góc phố')
+  })
+  it('tấm có ghi độ nghiêng của máy thì đường chân trời là số đo, tấm không ghi thì ở giữa ảnh', async () => {
+    const s = await createScene(input({ photos: [tilted(8), newPhoto(2), tilted(40)] }))
+    await reopen()
+    const { photos } = (await getScene(s.id))!
+    expect(photos[0]!.horizon).toBeCloseTo(horizonOf(lean(8), photos[0]!), 6)
+    expect(photos[0]!.horizon).toBeGreaterThan(0.59)
+    // Ngửa quá thì vẫn chừa chút mặt sàn để đứng
+    expect(photos.map((p) => p.horizon).slice(1)).toEqual([0.5, 0.85])
+    expect(photos.map((p) => p.level)).toEqual([true, undefined, true])
+    // Hướng trọng lực chỉ để tính, không cất
+    for (const p of photos) expect(p).not.toHaveProperty('gravity')
   })
   it('đóng mở lại cơ sở dữ liệu thì còn nguyên, ảnh đúng từng byte', async () => {
     const s = await createScene(input())
@@ -404,6 +420,17 @@ describe('ảnh nằm trong kho dưới dạng byte', () => {
 })
 
 describe('chỗ đứng', () => {
+  it('tấm đã đo độ nghiêng thì AI đoán gì cũng giữ số đo, gợi ý lần nào cũng vậy', async () => {
+    const s = await createScene(input({ photos: [tilted(8), newPhoto(2), newPhoto(3)] })),
+      measured = s.photos[0]!.horizon
+    await setShots(s.id, { source: 'ai', shots: [shot('a', 0)], horizons: [0.5, 0.46, 0.5] })
+    expect((await getScene(s.id))!.photos.map((p) => p.horizon)).toEqual([measured, 0.46, 0.5])
+    await setShots(s.id, { source: 'ai', shots: [shot('b', 0)], horizons: [0.4, 0.4, 0.4] })
+    await updateShot(s.id, 'b', { x: 0.2 })
+    const { photos } = (await getScene(s.id))!
+    expect(photos.map((p) => p.horizon)).toEqual([measured, 0.4, 0.4])
+    expect(photos[0]!.level).toBe(true)
+  })
   it('lưu các chỗ: cùng tấm thì nằm liền nhau, ghi đường chân trời của từng tấm', async () => {
     const s = await createScene(input({ title: 'Cũ' }))
     at('2026-12-22T12:05:00Z')

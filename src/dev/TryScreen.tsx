@@ -19,7 +19,6 @@ import {
 } from '../ve'
 import { floorHorizon, tiltText } from '../core/tilt'
 import { decode, readPhoto, release, type Decoded } from '../data/images'
-import { readGravity } from '../data/read-tilt'
 import { depthScene, sampleScene, type SampleScene, type SampleShot } from '../data/sample-scene'
 import { EditDepth } from '../ui/edit/EditDepth'
 import { EditPose } from '../ui/edit/EditPose'
@@ -71,11 +70,10 @@ export function TryScreen() {
     if (!file) return
     setFailed(null)
     try {
-      const g = await readGravity(file),
-        p = await readPhoto(file),
+      const p = await readPhoto(file),
         image = await decode(p.blob)
-      setPhotos({ of: 'may', list: [{ id: `may-${++count.current}`, image, width: p.width, height: p.height, focal35: p.focal35, horizon: floorHorizon(g, p), number: null }] })
-      setTilt(tiltText(g, p))
+      setPhotos({ of: 'may', list: [{ id: `may-${++count.current}`, image, width: p.width, height: p.height, focal35: p.focal35, horizon: floorHorizon(p.gravity, p), number: null }] })
+      setTilt(tiltText(p.gravity, p))
       setSource('may')
     } catch (e) {
       setFailed(e instanceof Error ? e.message : 'Không mở được ảnh này')

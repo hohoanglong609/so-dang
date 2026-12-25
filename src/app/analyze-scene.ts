@@ -5,6 +5,7 @@ import { placeShot, type AiScene } from '../ai/read-result'
 import { newId } from '../core/id'
 import { isKept } from '../core/kept'
 import { ENOUGH, fillShots, pickPoses, type PlacedSpot } from '../core/pick'
+import { trueHorizon } from '../core/tilt'
 import { getScene, poseStates, SCENE_GONE, setShots, type ScenePatch, type StoredScene } from '../data/db'
 import { shrink, toBase64 } from '../data/images'
 import { hold } from '../data/revive'
@@ -23,7 +24,7 @@ interface Options {
 
 /** Phép đặt người chỉ cần cỡ ảnh, tiêu cự và đường chân trời, không cần hình. Mã khác mã lúc vẽ để bộ máy khỏi nhớ lẫn */
 const measures = (photos: StoredScene['photos'], horizons: number[] = []): OverviewPhoto[] =>
-  photos.map(({ id, width, height, focal35, horizon }, i) => ({ id: `${id}@dat-cho`, image: null as never, width, height, focal35, horizon: horizons[i] ?? horizon, number: null }))
+  photos.map((p, i) => ({ id: `${p.id}@dat-cho`, image: null as never, width: p.width, height: p.height, focal35: p.focal35, horizon: trueHorizon(p, horizons[i]), number: null }))
 const toShots = (spots: PlacedSpot[]): SceneShot[] => spots.map(({ spot, photo, doubtful }) => ({ ...spot, id: newId(), photo, doubtful }))
 
 /* ---------- Gợi ý không cần AI ---------- */

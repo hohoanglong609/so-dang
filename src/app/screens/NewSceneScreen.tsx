@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { newId } from '../../core/id'
+import { offFloor } from '../../core/tilt'
 import { createScene } from '../../data/db'
-import { readPhoto, shrink } from '../../data/images'
+import { readPhoto, shrink, type NewPhoto } from '../../data/images'
 import { askToKeep } from '../../data/keep'
 import { loadSettings } from '../../data/settings'
 import { BackButton } from '../../ui/BackButton'
@@ -137,7 +138,7 @@ export function NewSceneScreen() {
               </button>
             )}
             <span>{place}</span>
-            {cells[i]?.photo?.wide && <span>Tấm này chụp 0,5x, chụp lại ở 1x sẽ chuẩn hơn</span>}
+            {cells[i]?.photo && <Advice photo={cells[i].photo} />}
           </li>
         ))}
       </ul>
@@ -192,6 +193,12 @@ export function NewSceneScreen() {
       </div>
     </main>
   )
+}
+/** Tấm này dùng được nhưng chụp lại thì gợi ý chuẩn hơn. Mỗi tấm nói một chuyện, chuyện nặng hơn trước */
+function Advice({ photo }: { photo: NewPhoto }) {
+  const off = offFloor(photo.gravity, photo),
+    why = off === 'up' ? 'không thấy mặt sàn, chụp thẳng hơn' : off === 'down' ? 'chỉ thấy mặt sàn, chụp thẳng hơn' : photo.wide ? 'chụp 0,5x, chụp lại ở 1x' : null
+  return why && <span>Tấm này {why} sẽ chuẩn hơn</span>
 }
 function Filled({ cell, number, open, onOpen }: { cell: Cell; number: number; open: boolean; onOpen: () => void }) {
   const url = useBlobUrl(cell.thumb ?? null),

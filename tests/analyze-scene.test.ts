@@ -5,16 +5,18 @@ import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { analyzeScene, type AnalyzeInput, type AnalyzeOptions, type FailReason, type Outcome } from '../src/ai/analyze'
 import { MODELS, forgetBusy } from '../src/ai/models'
-import { readResult, type AiScene } from '../src/ai/read-result'
+import { placeShot, readResult, type AiScene } from '../src/ai/read-result'
 import { addSpot, askAi, askLostOnes, finishAsking, isAnswered, runAnalysis, stopAsking, takeOffer, useRules, watchLostOnes } from '../src/app/analyze-scene'
 import { askingNow, onAsking, stopAll } from '../src/app/asking'
 import { recentErrors } from '../src/app/errors'
 import { pickPoses } from '../src/core/pick'
+import type { Gravity } from '../src/core/tilt'
 import { createScene, db, deleteScene, getScene, markDone, setShots, updateShot } from '../src/data/db'
 import { shrink } from '../src/data/images'
 import { saveSettings } from '../src/data/settings'
 import type { PoseState, SceneShot } from '../src/data/types'
-import { poseById, poses, type People, type Prop } from '../src/ve'
+import { poseById, poses, type OverviewPhoto, type People, type Prop } from '../src/ve'
+import { lean } from './apple-note'
 
 vi.mock('../src/ai/analyze', async (real) => ({ ...(await real<typeof import('../src/ai/analyze')>()), analyzeScene: vi.fn() }))
 vi.mock('../src/data/images', async (real) => ({ ...(await real<typeof import('../src/data/images')>()), shrink: vi.fn() }))
@@ -25,8 +27,8 @@ const ask = vi.mocked(analyzeScene),
   answer = (scene: Partial<AiScene> = {}): Outcome => ({ ok: true, scene: { ...sample.scene, ...scene }, ms: 1, model: 'm' }),
   fail = (reason: FailReason): Outcome => ({ ok: false, reason, detail: `chi tiết ${reason}`, model: 'm' }),
   blob = (mark: number) => new Blob([new Uint8Array([mark])], { type: 'image/jpeg' }),
-  newScene = (o: { photos?: number; people?: People; note?: string } = {}) =>
-    createScene({ people: o.people ?? 1, note: o.note, photos: Array.from({ length: o.photos ?? 3 }, (_, i) => ({ blob: blob(i + 1), width: 1536, height: 2048, focal35: 26, wide: false })) }),
+  newScene = (o: { photos?: number; people?: People; note?: string; gravity?: Gravity } = {}) =>
+    createScene({ people: o.people ?? 1, note: o.note, photos: Array.from({ length: o.photos ?? 3 }, (_, i) => ({ blob: blob(i + 1), width: 1536, height: 2048, focal35: 26, gravity: o.gravity ?? null, wide: false })) }),
   read = async (id: string) => (await getScene(id))!,
   run = (id: string, o: Partial<{ onStep: (t: string) => void; signal: AbortSignal }> = {}) => runAnalysis(id, { onStep: () => {}, signal: new AbortController().signal, ...o }),
   posesOf = (shots: SceneShot[]) => shots.map((s) => s.poseId),
@@ -89,6 +91,34 @@ describe('AI trả lời được', () => {
     expect(new Set(s.shots.map((q) => q.id)).size).toBe(5)
     expect(s.shots[0]).toMatchObject({ light: 'trai', sun: 'gat', stand: 'Đứng trước tường vàng, cách tường hai bước', doubtful: false })
     expect([s.reason, s.offer]).toEqual([undefined, undefined])
+  })
+  it('ảnh có ghi máy ngửa 8 độ: cỡ người tính theo số đo, không theo số AI đoán, bỏ qua gợi ý rồi hỏi lại cũng vậy', async () => {
+    ask.mockResolvedValue(answer({ horizons: [0.5, 0.5, 0.5] }))
+    const { id } = await newScene({ gravity: lean(8) }),
+      flat = await newScene()
+    await run(id)
+    await run(flat.id)
+    const s = await read(id),
+      h = s.photos[0]!.horizon
+    expect(h).toBeCloseTo(0.6055, 3)
+    expect(s.photos.map((p) => p.horizon)).toEqual([h, h, h])
+    const real: OverviewPhoto = { id: 'do', image: null as never, width: 1536, height: 2048, focal35: 26, horizon: h, number: null }
+    expect(s.shots.map((q) => q.scale)).toEqual(sample.scene.shots.map((q) => placeShot(q, real).spot.scale))
+    expect(s.shots.map((q) => q.scale)).not.toEqual((await read(flat.id)).shots.map((q) => q.scale))
+    await setShots(id, { shots: [] })
+    await run(id)
+    expect((await read(id)).photos[0]!.horizon).toBe(h)
+  })
+  it('máy ngửa 25 độ mà không có AI: người đứng ở đáy ảnh, cao chưa tới một phần sáu ảnh', async () => {
+    const { id } = await newScene({ gravity: lean(25) })
+    await useRules(id)
+    const { shots, photos } = await read(id)
+    expect(shots).toHaveLength(3)
+    expect(photos[0]!.horizon).toBeCloseTo(0.85, 2)
+    for (const q of shots) {
+      expect(q.y, q.poseId).toBeGreaterThan(0.9)
+      expect(q.scale * 1.62, q.poseId).toBeLessThan(1 / 6)
+    }
   })
   it('gửi ảnh cạnh dài 1024, chất lượng 0,8, theo thứ tự tấm, kèm số người và ghi chú, hỏi theo model đã chọn', async () => {
     ask.mockResolvedValue(answer())

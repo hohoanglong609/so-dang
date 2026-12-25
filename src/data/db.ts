@@ -3,6 +3,7 @@ import { Dexie, type Table } from 'dexie'
 import type { FailReason } from '../ai/analyze'
 import { groupByPhoto } from '../core/group-shots'
 import { newId } from '../core/id'
+import { floorHorizon, trueHorizon } from '../core/tilt'
 import type { People } from '../ve'
 import { fromBytes, jpegSize, shrink, toBytes, type NewPhoto } from './images'
 import { withRevive } from './revive'
@@ -55,7 +56,10 @@ export async function createScene(input: NewScene): Promise<Scene> {
       people: input.people,
       ...(input.note ? { note: input.note } : {}),
       source: 'quy_tac',
-      photos: input.photos.map(({ blob, width, height, focal35 }) => ({ id: newId(), blob, width, height, focal35, horizon: 0.5 })),
+      photos: input.photos.map(({ blob, width, height, focal35, gravity }) => {
+        const horizon = floorHorizon(gravity, { width, height, focal35 })
+        return { id: newId(), blob, width, height, focal35, horizon, ...(gravity ? { level: true } : {}) }
+      }),
       shots: [],
       createdAt: at,
       updatedAt: at,
@@ -195,7 +199,7 @@ export const withPatch = <S extends StoredScene>(s: S, p: ScenePatch): S => ({
   offer: p.offer === undefined ? s.offer : (p.offer ?? undefined),
   // Gợi ý khác về, hoặc đã nhận rồi, thì câu "không" cũ hết hiệu lực
   offerHidden: p.offerHidden ?? (p.offer === undefined ? s.offerHidden : undefined),
-  photos: s.photos.map((q, i) => ({ ...q, horizon: p.horizons?.[i] ?? q.horizon })),
+  photos: s.photos.map((q, i) => ({ ...q, horizon: trueHorizon(q, p.horizons?.[i]) })),
 })
 /** Muốn sửa dựa trên các chỗ đang có thì đưa vào một hàm: nó chạy trên đúng bản trong kho, không ai chen vào giữa lúc đọc và lúc ghi. Trả null thì thôi */
 export const setShots = (sceneId: string, patch: ScenePatch | ((now: StoredScene) => ScenePatch | null)): Promise<void> =>

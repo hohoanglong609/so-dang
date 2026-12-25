@@ -308,9 +308,6 @@ export function snapToFloor(photo: OverviewPhoto, spot: Spot): { spot: Spot; dou
   if (k > 0.78 && k < 1.28) return { spot: { ...spot, scale: spot.scale / k }, doubtful: false }
   return { spot, doubtful: k < 0.6 || k > 1.75 }
 }
-/** Tiêu cự của tấm ảnh chia cho chiều cao tấm ảnh: máy ngửa thêm một chút thì mọi thứ tụt xuống chừng này lần chiều cao ảnh */
-export const focalShare = ({ width, height, focal35 }: Pick<OverviewPhoto, 'width' | 'height' | 'focal35'>): number =>
-  mayCuaAnh({ id: '', hinh: null as never, w: width, h: height, focal35 }, { id: '', x: 0.5, y: 1, s: 1, lat: false, ben: null }).f / height
 /** Ba chỗ dùng được ở mọi nơi, khi không có AI. poseIds: thay bằng dáng khác, tối đa ba */
 export const defaultSpots = (people: People, photo: OverviewPhoto, poseIds?: string[]): Spot[] =>
   choMacDinh(people, toPhoto(photo), poseIds).map((c) => ({

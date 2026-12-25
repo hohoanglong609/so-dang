@@ -1,9 +1,13 @@
-// Ảnh người dùng chọn: đọc tiêu cự từ file gốc, rồi vẽ lại thành JPEG nhỏ, đứng đúng chiều, không còn EXIF.
+// Ảnh người dùng chọn: đọc tiêu cự và độ nghiêng của máy từ file gốc, rồi vẽ lại thành JPEG nhỏ, đứng đúng chiều, không còn EXIF.
+import { gravityIn, type Gravity } from '../core/tilt'
+
 export interface NewPhoto {
   blob: Blob
   width: number
   height: number
   focal35: number
+  /** Máy nghiêng thế nào lúc chụp. null: ảnh không ghi */
+  gravity: Gravity | null
   /** Chụp 0,5x: tiêu cự dưới 20 */
   wide: boolean
 }
@@ -29,8 +33,8 @@ const USUAL_FOCAL = 26
 const NO_MEMORY = 'Máy hết bộ nhớ khi thu nhỏ ảnh, đóng bớt ứng dụng rồi thử lại'
 
 export async function readPhoto(file: Blob): Promise<NewPhoto> {
-  const focal35 = await readFocal(file)
-  return { ...(await shrink(file, LONG_SIDE, QUALITY)), focal35, wide: focal35 < 20 }
+  const camera = await readCamera(file)
+  return { ...(await shrink(file, LONG_SIDE, QUALITY)), ...camera, wide: camera.focal35 < 20 }
 }
 
 let line: Promise<unknown> = Promise.resolve()
@@ -103,14 +107,15 @@ export function fitSize(width: number, height: number, longSide: number): { widt
 
 /** Không đọc được, hoặc số vô lý, thì coi như ống kính 1x của iPhone */
 export const focalFrom = (value: unknown): number => (typeof value === 'number' && value >= 10 && value <= 200 ? value : USUAL_FOCAL)
-async function readFocal(file: Blob): Promise<number> {
+/** Đọc từ file gốc: ảnh thu nhỏ không còn EXIF */
+export async function readCamera(file: Blob): Promise<Pick<NewPhoto, 'focal35' | 'gravity'>> {
   try {
     const { default: exifr } = await import('exifr'),
-      tags = await exifr.parse(await file.arrayBuffer(), { pick: ['FocalLengthIn35mmFormat'] })
-    return focalFrom(tags?.FocalLengthIn35mmFormat)
+      tags = await exifr.parse(await file.arrayBuffer(), { pick: ['FocalLengthIn35mmFormat', 'MakerNote'], makerNote: true })
+    return { focal35: focalFrom(tags?.FocalLengthIn35mmFormat), gravity: gravityIn(tags?.makerNote) }
   } catch {
     // Ảnh chụp màn hình, ảnh qua Zalo không có EXIF. Hỏng thật thì bước thu nhỏ sẽ báo
-    return USUAL_FOCAL
+    return { focal35: USUAL_FOCAL, gravity: null }
   }
 }
 
