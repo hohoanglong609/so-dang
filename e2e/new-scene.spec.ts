@@ -578,6 +578,30 @@ test('rời màn chờ thì AI vẫn xem, quay lại thấy đúng chỗ đang d
   expect(calls).toHaveLength(1)
 })
 
+test('rời màn thì trả bộ nhớ của ảnh cho máy, nhưng không trả lúc trình duyệt có khi còn đang mở dở', async ({ page }) => {
+  await page.clock.install()
+  await page.addInitScript(() => {
+    const kept = new Set<string>(),
+      { createObjectURL, revokeObjectURL } = URL
+    Object.assign(window, { kept })
+    URL.createObjectURL = (it) => {
+      const url = createObjectURL(it)
+      kept.add(url)
+      return url
+    }
+    URL.revokeObjectURL = (url) => (kept.delete(url), revokeObjectURL(url))
+  })
+  const kept = () => page.evaluate(() => (window as unknown as { kept: Set<string> }).kept.size)
+  await page.goto('/#/canh/moi')
+  await choose(page)
+  await expect.poll(kept).toBe(3)
+  await button(page, 'Cảnh').click()
+  await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+  expect(await kept()).toBe(3)
+  await page.clock.fastForward('00:10')
+  await expect.poll(kept).toBe(0)
+})
+
 test('không đồng ý gửi ảnh: không gửi gì, vẫn có gợi ý, hỏi lại thì lại xin phép', async ({ page }) => {
   await settle(page, { aiConsentAt: undefined })
   const calls = await google(page, done)
@@ -664,6 +688,8 @@ test.describe('chọn món đồ rồi làm tiếp liền tay', () => {
   const select = async (page: Page, i: number) => {
     await cards(page).nth(i).click()
     await expect(cards(page).nth(i)).toHaveAttribute('aria-pressed', 'true')
+    // Sang thẻ của tấm khác thì khung ảnh được thay, mà tapAtOnce không biết đợi
+    await expect(stage(page)).toBeVisible()
   }
   /** Mở dải đổi dáng là trang cuộn xuống, màn thấp thì hình nằm khuất phía trên: về đầu trang rồi mới đặt tay */
   const inPicture = async (page: Page, x: number, y: number) => {

@@ -10,7 +10,8 @@ export function useBlobUrl(blob: Blob | null): string | undefined {
     setUrl(made)
     return () => {
       setUrl(undefined)
-      URL.revokeObjectURL(made)
+      // Trả ngay thì tấm nào còn đang mở dở là Safari báo lỗi không tải được
+      setTimeout(() => URL.revokeObjectURL(made), 10_000)
     }
   }, [blob])
   return url

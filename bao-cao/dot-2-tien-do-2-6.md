@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 17 giờ 08 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 17 giờ 41 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -32,7 +32,7 @@ Không có.
 
 ## Bước tiếp theo
 
-Trọn bộ trên WebKit, bài mới với `pw.cham-tay` và `pw.slow`, làm hỏng thử trong bản chép riêng, bấm thử ở 360, 390, 430 và 390 × 664, rồi viết báo cáo, ảnh, `TASKS.md`.
+Bài mới với `pw.cham-tay` và `pw.slow`, làm hỏng thử trong bản chép riêng, bấm thử ở 360, 390, 430 và 390 × 664, rồi viết báo cáo, ảnh, `TASKS.md`. Sau lần sửa mã cuối: `npm run check`, trọn bộ Chrome, trọn bộ WebKit.
 
 ## Số đo để ghi vào báo cáo
 
@@ -74,6 +74,15 @@ Nâng từ bản cũ lên bản mới ở cùng địa chỉ, kho có hai cảnh
 - `tests/data.test.ts` "xóa mềm: không thấy nữa nhưng dữ liệu còn" thành "cảnh đã xóa thì không thấy, không sửa được nữa", và bỏ khúc xóa ở bài "sửa cảnh thì ghi lại nguyên byte cũ": phiếu bảo xóa hẳn ảnh. Hai bài so byte bằng `toEqual` nay so bằng `toStrictEqual`, vì `toEqual` coi hai `ArrayBuffer` khác nội dung là bằng nhau.
 - `tests/analyze-scene.test.ts` "không xem thì bỏ" thành "không xem thì cất đi chứ không vứt", và `e2e/new-scene.spec.ts` "mất mạng giữa chừng rồi có lại" đổi khúc bấm "Không": phiếu bảo giữ câu trả lời của AI và đổi dòng chữ.
 
+## Lỗi tự tìm ra lúc soát
+
+Trọn bộ trên WebKit lượt đầu: 278 xanh, 4 đỏ, cả bốn là bài có từ trước phiếu này. Đã tìm ra nguyên nhân thật của từng bài:
+
+- "rời màn chờ thì AI vẫn xem…": app trả đường dẫn tạm của ảnh đúng lúc WebKit còn đang mở dở, bảng điều khiển báo "Failed to load resource". Có từ trước: mã trước phiếu đỏ 12 trên 48. Sửa ở app (`src/ui/use-blob-url.ts`, trả sau 10 giây), nay 48 trên 48, kèm bài thử mới cho việc trả bộ nhớ.
+- "có bản mới thì màn đầu mời tải…": bài thử nạp lại trang đúng lúc trình duyệt còn đang hỏi bản mới, WebKit để bản mới kẹt ở khúc cài. Đo riêng: như cũ hỏng 3 trên 20, cố ý 8 trên 20, đợi hỏi xong rồi mới nạp lại thì 0 trên 20. Bài thử nay đợi.
+- "chạm người, chạm khung vàng…": Playwright coi nút nằm sau màn chỉnh là thấy, nên bài thử chạm khi màn chỉnh chưa đóng. Cho màn chỉnh đóng chậm 0,4 giây thì bài cũ đỏ 4 trên 4, bài mới xanh 4 trên 4.
+- "máy đầy: câu đỏ hiện…": chọn thẻ của tấm khác rồi chạm ngay lúc khung ảnh đang được thay. Cho ảnh mở chậm 0,3 giây thì bài cũ đỏ 4 trên 4, bài mới xanh 4 trên 4.
+
 ## Kết quả lệnh gần nhất
 
-`npm run check` xanh, 851 test. Trọn bộ e2e trên Chrome: 279 trên 279, không bài nào phải chạy lại (9,3 phút), trước khi thêm ba bài sau cùng.
+`npm run check` xanh, 851 test. Trọn bộ e2e trên Chrome: 279 trên 279, không bài nào phải chạy lại (9,3 phút), trước khi thêm bốn bài sau cùng. Trọn bộ trên WebKit lượt đầu: 278 trên 282, bốn bài đỏ đã sửa, phải chạy lại trọn bộ sau lần sửa cuối.

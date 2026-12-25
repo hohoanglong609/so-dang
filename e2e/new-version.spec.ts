@@ -71,6 +71,8 @@ const tryPage = async (page: Page, name: string) => {
 test('có bản mới thì màn đầu mời tải, không tự nạp lại, bấm mới đổi', async ({ page }) => {
   await firstOpen(page)
   await page.reload()
+  // Nạp lại trang đúng lúc trình duyệt còn đang hỏi bản mới thì WebKit để bản mới kẹt mãi ở khúc cài
+  await settled(page)
   await expect(button(page, 'Tải bản mới')).toHaveCount(0)
   site = 'moi'
   await page.reload()
