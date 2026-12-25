@@ -46,6 +46,8 @@ const DEEP = 'Có chiều sâu',
       x.drawImage(c, 0, 0, 16, 20)
       return [...x.getImageData(0, 0, 16, 20).data]
     }),
+  /** Phông tới sau thì chữ rộng khác: đo bề rộng chữ phải đợi */
+  lettered = (page: Page) => page.evaluate(() => document.fonts.ready.then(() => undefined)),
   apart = (a: number[], b: number[]) => a.reduce((n, v, i) => n + Math.abs(v - b[i]!), 0) / a.length
 
 for (const [cho, name, plain] of WAYS)
@@ -153,7 +155,7 @@ test('đang tắt mà kéo người, lật người, chỉnh dáng, chỉnh khun
   expect(await kept(page, 1)).toMatchObject({ depth, edit: now.edit, shot: now.shot, x: now.x })
 })
 
-test('đang tắt mà đổi sang dáng không hợp: nói trước là bật lên cũng chưa có chiều sâu', async ({ page }) => {
+test('đang tắt mà kéo người ra khỏi lối đi: nói trước là bật lên cũng chưa có chiều sâu, kéo về thì có lại', async ({ page }) => {
   await open(page, 2)
   await button(page, PLAIN).click()
   await expect(button(page, 'So hai cách')).toBeVisible()
@@ -335,6 +337,7 @@ test('cảnh của AI: chỗ AI gắn chiều sâu thì có hai nút, chỗ khô
   await picks(page).nth(0).click()
   await expect(title(page)).toHaveText(called('Toàn thân cao hơn'))
   // Chữ nằm giữa nút chứ không tràn về một bên, và hàng nút không dính vào tên bài khi tên xuống hai dòng
+  await lettered(page)
   const room = await page.evaluate(() => {
     const text = (e: Element) => {
       const r = document.createRange()
@@ -375,6 +378,7 @@ test('bốn tab của thư viện vừa một hàng, tab nào mở mới tải �
   await page.setViewportSize({ width: 360, height: 780 })
   await page.goto('/#/dang')
   await expect(tabs(page)).toHaveText(['32 dáng', '9 bố cục', 'Chiều sâu', 'Góc máy'])
+  await lettered(page)
   for (const t of await tabs(page).all()) {
     const { cut, height } = await t.evaluate((e) => ({ cut: e.scrollWidth > e.clientWidth, height: e.getBoundingClientRect().height }))
     expect([cut, height >= 44]).toEqual([false, true])

@@ -1,4 +1,4 @@
-// Hai ảnh minh họa đi kèm app, dùng cho bài Cách chụp khi không có ảnh chỗ thật.
+// Ảnh minh họa đi kèm app, dùng cho bài Cách chụp khi không có ảnh chỗ thật.
 import { readFileSync } from 'node:fs'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import type { Illustration } from '../src/core/illustration'
