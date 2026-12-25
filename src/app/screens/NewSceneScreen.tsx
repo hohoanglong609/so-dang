@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { newId } from '../../core/id'
 import { createScene } from '../../data/db'
 import { readPhoto, shrink, type NewPhoto } from '../../data/images'
+import { askToKeep } from '../../data/keep'
 import { loadSettings } from '../../data/settings'
 import { BackButton } from '../../ui/BackButton'
 import { Icon } from '../../ui/Icon'
@@ -117,6 +118,7 @@ export function NewSceneScreen() {
     setUnsaved(false)
     try {
       const { id } = await createScene({ people, note: note.trim(), photos: good.map((c) => c.photo!), cover: good[0]!.thumb })
+      void askToKeep()
       if (mayAsk) askAi(id)
       // Không gửi, không có khóa, không có mạng thì có gợi ý ngay, khỏi qua màn Chờ. Máy không cho ghi thì màn sau nói
       const quick = !mayAsk || !aiKey || !navigator.onLine

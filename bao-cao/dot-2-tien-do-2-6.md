@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 15 giờ 25 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 15 giờ 29 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -8,13 +8,15 @@ Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
 Việc 1: `src/data/revive.ts`, mọi hàm của `src/data/db.ts` đi qua `withRevive`, `App.tsx` gọi `watchStore`, hàng chờ ghi bù khi kho sống lại, AI đang xem thì không tải lại trang, ảnh trong bộ nhớ nhớ thêm byte (`fromBytes`, `toBytes`, `fresh` trong `src/data/images.ts`), hình nhỏ ở thư viện tự có lại. Bài thử: `tests/revive.test.ts`, `e2e/background.spec.ts`.
 
+Việc 2: `src/data/keep.ts`, gọi sau khi tạo cảnh và lúc mở app khi đã có cảnh thật, dòng "Giữ dữ liệu lâu dài" ở Kiểm tra máy và trong báo cáo. WebKit của Playwright có API, trả lời "chưa".
+
 ## Đang dở
 
 Không có.
 
 ## Bước tiếp theo
 
-Việc 2 của `viec/2-6.md`: xin iPhone giữ dữ liệu (`src/data/keep.ts`).
+Việc 3 của `viec/2-6.md`: xóa cảnh là trả chỗ trống. Viết bài "cảnh còn dùng giống từng byte" trước hàm dọn.
 
 Việc 4 nhớ gọi `hold` của `revive.ts` khi đang có ảnh đã chọn: tải lại trang là mất ảnh.
 
@@ -46,4 +48,4 @@ Bản cũ mất ở 6 trên 12 lần, bản mới 0 trên 13. Lỗi gốc: `Unkn
 
 ## Kết quả lệnh gần nhất
 
-`npm run check` xanh, 827 test. `e2e/background.spec.ts` trên Chrome, lặp 6 lượt: 90 trên 90.
+`npm run check` xanh, 830 test. `e2e/background.spec.ts` lặp 6 lượt: Chrome 90 trên 90, WebKit của máy này 90 trên 90.

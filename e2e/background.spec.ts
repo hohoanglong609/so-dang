@@ -225,6 +225,27 @@ test('đứt lúc đang ở thư viện: thả tim vẫn giữ', async ({ page }
   await expect(heart).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('xin máy giữ dữ liệu: ngay sau khi có cảnh thật đầu tiên, và mỗi lần mở app khi đã có cảnh. Chỉ có cảnh mẫu thì chưa xin', async ({ page }) => {
+  await page.addInitScript(() => {
+    const persist = async () => ((sessionStorage['đã xin'] = Number(sessionStorage['đã xin'] ?? 0) + 1), false)
+    Object.defineProperty(navigator, 'storage', { value: { persisted: async () => false, persist }, configurable: true })
+  })
+  const asked = () => page.evaluate(() => Number(sessionStorage['đã xin'] ?? 0))
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Xem thử với cảnh mẫu' }).click()
+  await ready(page)
+  await page.reload()
+  await ready(page)
+  expect(await asked()).toBe(0)
+  await page.goto('/#/canh/moi')
+  await page.getByLabel('Ảnh của chỗ đó').setInputFiles(PHOTOS)
+  await button(page, 'Gợi ý cho tôi').click()
+  await expect(cards(page)).toHaveCount(3)
+  expect(await asked()).toBe(1)
+  await page.reload()
+  await expect.poll(asked).toBeGreaterThan(1)
+})
+
 test('hình nhỏ ở thư viện mất theo kho: ô đó tự có hình lại', async ({ page }) => {
   await page.goto('/#/dang')
   const picture = page.locator('.poses li').first().locator('img')
