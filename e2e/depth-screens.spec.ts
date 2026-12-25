@@ -1,4 +1,5 @@
 // Phiếu 2-5: tắt, bật, so hai cách ở màn Cách chụp; hai tab chiều sâu và góc máy trong thư viện.
+import { readFileSync } from 'node:fs'
 import { expect, type Page } from '@playwright/test'
 import { firstOpen, serveBuilt, type BuiltApp } from './built-app'
 import { atStep, button, cards, dialog, stage, steps, still, test } from './scene-page'
@@ -287,6 +288,45 @@ test('tải lại lúc đang so: hình so sánh mở lại, đóng thì vẫn �
   await expect(sheet(page)).toHaveCount(0)
   await expect(page).toHaveURL(/hinh=chup$/)
   await button(page, 'Tạm dừng').click()
+})
+
+test('cảnh của AI: chỗ AI gắn chiều sâu thì có hai nút, chỗ không gắn thì không, kể cả ở màn hẹp và khi máy bật Giảm chuyển động', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 360, height: 664 })
+  await page.goto('/#/canh/mau?cho=1&hinh=canh')
+  await expect(stage(page)).toHaveAttribute('data-ready', '2')
+  const answer = JSON.parse(readFileSync('mau/ket-qua-ai-mau.json', 'utf8'))
+  answer.shots[0].depth = { kind: 'tach_nen', label: 'tường vàng', box_2d: [200, 100, 800, 900] }
+  await page.evaluate(async (raw) => {
+    const [reader, store, engine] = ['/src/ai/read-result.ts', '/src/data/db.ts', '/src/ve/index.ts'],
+      { readResult, placeShot } = await import(/* @vite-ignore */ reader!),
+      { db } = await import(/* @vite-ignore */ store!),
+      { poses } = await import(/* @vite-ignore */ engine!),
+      sample = await db.scenes.get('mau'),
+      { scene } = readResult(raw, { photoCount: 3, people: 1, poses })
+    const shots = scene.shots.map((a: { photo: number }, i: number) => {
+      const { id, width, height, focal35, horizon } = sample.photos[a.photo]
+      return { ...placeShot(a, { id: `${id}@thu`, image: null, width, height, focal35, horizon, number: 1 }).spot, id: `ai-${i}`, photo: a.photo, doubtful: false }
+    })
+    await db.scenes.put({ ...sample, id: 'cua-ai', source: 'ai', shots })
+  }, JSON.stringify(answer))
+  await page.goto('about:blank')
+  await page.goto('/#/canh/cua-ai?cho=1&hinh=chup')
+  await atStep(page, 'shoot-0')
+  await expect(title(page)).toHaveText(called('Tách khỏi nền'))
+  await expect(steps(page)).toContainText(['Đừng đứng dính vào tường vàng'])
+  for (const b of await page.locator('.ways button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  await button(page, 'So hai cách').click()
+  await drawn(page)
+  // Cả hai hình, dòng chữ và nút Đóng đều nằm trong màn thấp
+  for (const part of [picks(page).nth(0), picks(page).nth(1), sheet(page).getByRole('button', { name: 'Đóng' })]) await expect(part).toBeInViewport({ ratio: 1 })
+  await picks(page).nth(0).click()
+  await expect(title(page)).toHaveText(called('Toàn thân cao hơn'))
+  await button(page, 'Chọn chỗ').click()
+  await cards(page).nth(1).click()
+  await button(page, 'Cách chụp').click()
+  await atStep(page, 'shoot-0')
+  await expect(ways(page)).toHaveCount(0)
 })
 
 /* ---------- Thư viện: hai tab mới ---------- */
