@@ -1,7 +1,7 @@
 // Kho đứt lúc app nằm nền: mở lại, chạy lại đúng một lần, không sinh ra hai bản, lần ghi cũ không đè lên lần ghi mới.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createScene, db, deleteScene, ensureSampleScene, getImage, getScene, markDone, poseStates, recentScenes, saveImage, setFavorite, setShots, updateShot, type NewScene } from '../src/data/db'
+import { cleanDeleted, createScene, db, deleteScene, ensureSampleScene, getImage, getScene, markDone, poseStates, recentScenes, saveImage, setFavorite, setShots, updateShot, type NewScene } from '../src/data/db'
 import { hold, watchStore, withRevive } from '../src/data/revive'
 import type { SceneShot } from '../src/data/types'
 
@@ -196,6 +196,24 @@ describe('mọi hàm của kho sống qua một lần đứt', () => {
     expect((await getScene(id))!.shots[0]!.doneAt).toBeDefined()
     expect(await recentScenes()).toMatchObject([{ id, done: 1 }])
     expect(await poseStates()).toHaveLength(1)
+  })
+  it('đứt giữa lúc dọn cảnh đã xóa: mở lại kho rồi dọn tiếp, không phải đợi lần mở app sau', async () => {
+    const ids = [await withShots(shot('a')), await withShots(shot('b')), await withShots(shot('c'))],
+      put = IDBObjectStore.prototype.put
+    for (const id of ids.slice(0, 2)) {
+      await db.scenes.update(id, { deletedAt: '2026-12-20T08:00:00.000Z' })
+      await db.cards.update(id, { deleted: true })
+    }
+    let times = 0
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, ...a: Parameters<typeof put>) {
+      // Xong cảnh thứ nhất, cảnh thứ hai mới bỏ ảnh, chưa sửa dòng nhỏ thì đứt
+      if (++times !== 4) return put.apply(this, a)
+      cut()
+      throw lost()
+    })
+    await cleanDeleted()
+    expect((await db.scenes.bulkGet(ids)).map((s) => s!.photos.length)).toEqual([0, 0, 2])
+    expect((await recentScenes()).map((s) => s.id)).toEqual([ids[2]])
   })
   it('tạo cảnh đã vào kho rồi mới đứt, chưa kịp báo: chạy lại không thành hai cảnh', async () => {
     unconfirmed = true

@@ -311,6 +311,8 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
             try {
               await deleteScene(scene.id)
               stopAsking(scene.id)
+              // Thứ chưa vào máy của cảnh này thì khỏi ghi bù
+              hold(scene.id, null)
             } catch (e) {
               recordThrown(e, 'Xóa cảnh')
               return setUnsaved(true)
@@ -459,7 +461,7 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
       )}
       {asking ? (
         <div style={{ marginTop: 20 }}>
-          <p>Xóa cảnh này cùng các chỗ đã chỉnh?</p>
+          <p>Xóa cảnh này cùng các chỗ đã chỉnh? Ảnh gốc vẫn nằm trong thư viện ảnh của iPhone.</p>
           <div className="row" style={{ marginTop: 8 }}>
             <button className="btn" onClick={() => setAsking(false)}>
               Giữ lại

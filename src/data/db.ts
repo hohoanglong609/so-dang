@@ -1,4 +1,4 @@
-// Cất và đọc dữ liệu trong máy. Mọi thay đổi ghi ngay, xóa là xóa mềm.
+// Cất và đọc dữ liệu trong máy. Mọi thay đổi ghi ngay. Xóa dáng là xóa mềm, xóa cảnh thì bỏ hẳn ảnh để trả chỗ trống.
 import { Dexie, type Table } from 'dexie'
 import type { FailReason } from '../ai/analyze'
 import { groupByPhoto } from '../core/group-shots'
@@ -81,17 +81,38 @@ const liveScene = async (id: string): Promise<RawScene | undefined> => {
   return s?.deletedAt ? undefined : s
 }
 
+/** Bỏ hẳn, không lấy lại được: ảnh, chỗ đứng, gợi ý đang chờ, ảnh đã chụp của cảnh này */
 export function deleteScene(id: string): Promise<void> {
   const at = now()
-  return withRevive(() =>
-    db.transaction('rw', db.scenes, db.cards, async () => {
-      await db.scenes.where({ id }).modify((s) => {
-        if (!s.deletedAt) s.deletedAt = s.updatedAt = at
-      })
-      await db.cards.update(id, { deleted: true })
-    }),
-  )
+  return withRevive(() => empty(id, at))
 }
+/**
+ * Dọn những cảnh xóa bằng bản trước, hồi đó xóa chỉ là đánh dấu, ảnh vẫn nằm trong kho.
+ * Mỗi cảnh một lượt ghi: đứt giữa chừng thì lần mở sau dọn tiếp. Dọn xong thì dòng ở cards còn 0 tấm nên không phải đọc lại cảnh
+ */
+export const cleanDeleted = (): Promise<void> =>
+  withRevive(async () => {
+    for (const id of await db.scenes.toCollection().primaryKeys()) {
+      const { deleted, photos } = (await db.cards.get(id)) ?? (await addCard(id))
+      if (deleted && photos) await empty(id)
+    }
+  })
+/** Cảnh đã xóa chỉ còn một dòng có deletedAt, để bản sao lưu cũ không làm nó sống lại. at: xóa lúc này. Không gửi thì chỉ đụng cảnh đã xóa từ trước */
+const empty = (id: string, at?: string): Promise<void> =>
+  db.transaction('rw', db.scenes, db.cards, db.images, async () => {
+    const s = await db.scenes.get(id),
+      deletedAt = s?.deletedAt ?? at
+    if (!s || !deletedAt) return
+    const gone = { photos: [], shots: [], offer: undefined, deletedAt, updatedAt: s.deletedAt ? s.updatedAt : deletedAt }
+    // Ghi một lần, một dòng nhỏ: máy đầy thì vẫn xóa được
+    await db.scenes.update(id, gone)
+    await db.cards.put(cardOf({ ...s, ...gone }))
+    await db.images
+      .where('id')
+      .anyOf(s.shots.flatMap((q) => q.resultImageId ?? []))
+      .filter((i) => i.kind === 'da_chup')
+      .delete()
+  })
 
 export const SCENE_GONE = 'Không tìm thấy cảnh này, có thể đã bị xóa'
 /** Đọc rồi ghi trong cùng một lượt khóa bảng: hai lần sửa liền nhau xếp hàng, không đè mất của nhau. Làm thẳng trên dạng trong kho, không đụng tới ảnh. change trả null thì thôi */

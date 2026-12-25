@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 15 giờ 29 ngày 25/12/2026, giờ Việt Nam.
+Cập nhật: 15 giờ 50 ngày 25/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -10,15 +10,15 @@ Việc 1: `src/data/revive.ts`, mọi hàm của `src/data/db.ts` đi qua `withR
 
 Việc 2: `src/data/keep.ts`, gọi sau khi tạo cảnh và lúc mở app khi đã có cảnh thật, dòng "Giữ dữ liệu lâu dài" ở Kiểm tra máy và trong báo cáo. WebKit của Playwright có API, trả lời "chưa".
 
+Việc 3: `deleteScene` bỏ hẳn ảnh, chỗ đứng, gợi ý đang chờ, ảnh thu nhỏ, ảnh đã chụp của cảnh; `cleanDeleted` dọn lúc mở app, mỗi cảnh một lượt ghi, chỉ đụng cảnh có `deletedAt`. Câu hỏi trước khi xóa đổi theo phiếu. Xóa cảnh thì buông luôn thay đổi chưa vào máy của cảnh đó. Bài thử: `tests/data.test.ts` nhóm "xóa cảnh là trả chỗ trống", `tests/revive.test.ts`, `e2e/scene-mishaps.spec.ts`, `e2e/scene.spec.ts`.
+
 ## Đang dở
 
 Không có.
 
 ## Bước tiếp theo
 
-Việc 3 của `viec/2-6.md`: xóa cảnh là trả chỗ trống. Viết bài "cảnh còn dùng giống từng byte" trước hàm dọn.
-
-Việc 4 nhớ gọi `hold` của `revive.ts` khi đang có ảnh đã chọn: tải lại trang là mất ảnh.
+Việc 4 của `viec/2-6.md`: rời Cảnh mới rồi quay lại thì ảnh đã chọn còn nguyên. Nhớ gọi `hold` của `revive.ts` khi đang có ảnh đã chọn: tải lại trang là mất ảnh.
 
 ## Số đo để ghi vào báo cáo
 
@@ -42,10 +42,23 @@ Tắt thật tiến trình giữ kho của WebKit (bản Playwright, không ph�
 
 Bản cũ mất ở 6 trên 12 lần, bản mới 0 trên 13. Lỗi gốc: `UnknownError: An internal error was encountered in the Indexed Database server` ở kho, `NotFoundError` và `NotReadableError` ở ảnh, vì WebKit để nội dung `Blob` cùng tiến trình với kho.
 
+Xóa cảnh trả chỗ, đo trên WebKit chạy bản đóng gói, bốn cảnh năm tấm rồi xóa ba:
+
+| | Bản cũ | Bản mới |
+| --- | --- | --- |
+| File kho khi có bốn cảnh | 4,71 MB | 4,71 MB |
+| Trống bên trong sau khi xóa ba cảnh | 0 MB | 3,47 MB |
+| File kho sau khi tạo lại ba cảnh | 8,19 MB | 4,72 MB |
+
+File kho không tự co lại sau khi xóa: chỗ trống nằm bên trong, cảnh sau dùng. Nên số "Dung lượng đã dùng" ở Kiểm tra máy không giảm ngay.
+
+Nâng từ bản cũ lên bản mới ở cùng địa chỉ, kho có hai cảnh đã xóa và hai cảnh còn dùng: hai cảnh đã xóa còn 0 tấm, hai cảnh còn dùng giống từng byte, mở cảnh tạo bằng bản cũ có đủ 3 thẻ, không câu đỏ.
+
 ## Bài cũ phải đổi, kèm lý do
 
 - `tests/data.test.ts` "cất ảnh thu nhỏ hỏng" và `e2e/new-scene.spec.ts` "máy hết chỗ lúc lưu" làm hỏng `add`. Tạo cảnh nay ghi bằng `put` theo phiếu, nên bài làm hỏng `put`.
+- `tests/data.test.ts` "xóa mềm: không thấy nữa nhưng dữ liệu còn" thành "cảnh đã xóa thì không thấy, không sửa được nữa", và bỏ khúc xóa ở bài "sửa cảnh thì ghi lại nguyên byte cũ": phiếu bảo xóa hẳn ảnh. Hai bài so byte bằng `toEqual` nay so bằng `toStrictEqual`, vì `toEqual` coi hai `ArrayBuffer` khác nội dung là bằng nhau.
 
 ## Kết quả lệnh gần nhất
 
-`npm run check` xanh, 830 test. `e2e/background.spec.ts` lặp 6 lượt: Chrome 90 trên 90, WebKit của máy này 90 trên 90.
+`npm run check` xanh, 839 test. Bài e2e của việc 3: Chrome và WebKit xanh.
