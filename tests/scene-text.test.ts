@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { changePose, poseById, poses, shootLesson, type OverviewPhoto, type Spot } from '../src/ve'
-import { LIGHT_TEXT, LIGHT_UNKNOWN, isLandscape, leansOnRailing, neededProp, shootFacts } from '../src/core/scene-text'
+import { LIGHT_TEXT, LIGHT_UNKNOWN, isLandscape, leansOnRailing, neededProp, propOf, shootFacts } from '../src/core/scene-text'
 import { sampleScene } from '../src/data/sample-scene'
 
 const photo: OverviewPhoto = { id: 'chu', image: null as never, width: 1650, height: 2200, focal35: 26, horizon: 0.5, number: 1 }
@@ -20,6 +20,7 @@ describe('dáng cần đồ để dựa', () => {
     ['dung-xoay-tay-dua-len', null], // không ghi đồ gì
   ])('%s: %s', (id, want) => {
     expect(neededProp(own(id))).toBe(want)
+    expect(propOf(poseById(id)!)).toBe(want)
   })
   it('AI đã chỉ chỗ thì đồ có sẵn ở đó, không nhắc', () => {
     expect(neededProp({ ...own('ngoi-ghe-bat-cheo'), stand: 'Ngồi ghế cạnh cửa sổ' })).toBeNull()

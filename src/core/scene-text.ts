@@ -23,14 +23,21 @@ export function lightText({ light, sun }: Pick<Spot, 'light' | 'sun'>): string {
 export const LIGHT_UNKNOWN = 'Giơ bàn tay ra rồi xoay người một vòng. Phía nào lòng bàn tay sáng đều thì quay mặt về phía đó'
 const PROP_TEXT: Partial<Record<Prop, string>> = { ghe: 'ghế', tuong: 'bức tường', cau_thang: 'bậc thềm', cua_so: 'cửa sổ', lan_can: 'lan can' }
 
-/** Món đồ dáng này phải có. Dáng ghi "khong" hoặc "loi_di" thì đứng tự do được, đồ còn lại chỉ là gợi ý thêm (SPEC mục 7) */
-const mustHave = (pose: Pose): Prop | undefined => (pose.props.includes('khong') || pose.props.includes('loi_di') ? undefined : pose.props[0])
+/** Dáng ghi "khong" hoặc "loi_di" thì đứng tự do được, đồ còn lại chỉ là gợi ý thêm (SPEC mục 7) */
+export const standsFree = (pose: Pose): boolean => pose.props.includes('khong') || pose.props.includes('loi_di')
+/** Món đồ dáng này phải có */
+const mustHave = (pose: Pose): Prop | undefined => (standsFree(pose) ? undefined : pose.props[0])
+
+/** Tên món đồ dáng này phải có. null: đứng đâu cũng được */
+export function propOf(pose: Pose): string | null {
+  const prop = mustHave(pose)
+  return (prop && PROP_TEXT[prop]) ?? null
+}
 
 /** Tên món đồ phải kéo người tới, khi dáng cần đồ mà chỗ này do người dùng tự đặt */
 export function neededProp(spot: Spot): string | null {
-  const pose = poseById(spot.poseId),
-    prop = spot.stand === null && pose ? mustHave(pose) : undefined
-  return (prop && PROP_TEXT[prop]) ?? null
+  const pose = poseById(spot.poseId)
+  return spot.stand === null && pose ? propOf(pose) : null
 }
 export const leansOnRailing = (pose: Pose): boolean => mustHave(pose) === 'lan_can'
 

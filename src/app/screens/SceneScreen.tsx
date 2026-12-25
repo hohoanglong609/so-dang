@@ -1,8 +1,8 @@
 // Màn cảnh: Chọn chỗ, Tạo dáng, Cách chụp trên cùng một cảnh. Đường dẫn giữ chỗ và hình đang xem.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { buildFigure, changePose, isBuilt, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type Lesson, type OverviewPhoto, type Prop, type Side, type Spot } from '../../ve'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { changePose, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type OverviewPhoto, type Prop, type Side, type Spot } from '../../ve'
 import { isChanged } from '../../core/kept'
 import { BASE, saveQueue } from '../../core/save-queue'
 import { leansOnRailing, neededProp, shootFacts } from '../../core/scene-text'
@@ -14,17 +14,19 @@ import { EditPose } from '../../ui/edit/EditPose'
 import { EditShot } from '../../ui/edit/EditShot'
 import { SpotBoard } from '../../ui/edit/SpotBoard'
 import { useEditing } from '../../ui/edit/use-editing'
-import { loadFonts } from '../../ui/late-fonts'
+import { fontsSoon } from '../../ui/late-fonts'
 import { LessonPlayer } from '../../ui/LessonPlayer'
 import { Pick } from '../../ui/Pick'
 import { PoseStrip } from '../../ui/PoseStrip'
 import { ResultStrip } from '../../ui/ResultStrip'
+import { ShootDetails } from '../../ui/ShootDetails'
 import { Stage } from '../../ui/Stage'
+import { useBuilt } from '../../ui/use-built'
 import type { LessonStart } from '../../ui/use-lesson'
 import { fromLibrary, isAnswered, NO_OFFER, stopAsking, takeOffer } from '../analyze-scene'
 import { recordThrown } from '../errors'
-import { rememberPlace, stepAtOpen, withStep } from '../resume'
 import { useAsking } from '../use-asking'
+import { useLessonPlace } from '../use-lesson-place'
 import { AiNews, PropPick } from './NoAi'
 
 type View = 'canh' | 'dang' | 'chup'
@@ -32,12 +34,7 @@ const VIEWS = [
     ['canh', 'Chọn chỗ'],
     ['dang', 'Tạo dáng'],
     ['chup', 'Cách chụp'],
-  ] as const satisfies readonly (readonly [View, string])[],
-  SIDES = [
-    ['trai', 'Trái'],
-    ['giua', 'Giữa'],
-    ['phai', 'Phải'],
-  ] as const satisfies readonly (readonly [Side, string])[]
+  ] as const satisfies readonly (readonly [View, string])[]
 
 /* Dòng nhắc kéo người: làm được một lần là biết, không hiện lại nữa */
 const HINT_KEY = 'so-dang:da-biet-keo-nguoi'
@@ -62,12 +59,6 @@ const noteUnsaved = (e: unknown): never => {
   recordThrown(e, 'Lưu cảnh')
   throw e
 }
-/** Phông chữ trên canvas phải có trước lần vẽ đầu tiên. Quá lâu thì vẽ bằng phông của máy */
-const fonts = () =>
-  Promise.race([
-    loadFonts().catch(() => undefined),
-    new Promise((r) => setTimeout(r, 1500)),
-  ])
 
 export function SceneScreen() {
   const { id = '' } = useParams(),
@@ -83,7 +74,7 @@ export function SceneScreen() {
     void (async () => {
       try {
         if (isSample(id)) await ensureSampleScene(id)
-        const [found, known] = await Promise.all([getScene(id), poseStates(), fonts()])
+        const [found, known] = await Promise.all([getScene(id), poseStates(), fontsSoon()])
         if (!on) return
         states.current = known
         if (!found) setProblem('Không thấy cảnh này trong máy.')
@@ -489,30 +480,13 @@ interface LessonViewProps {
   onLeave: () => void
 }
 function LessonView({ kind, shot, photo, lost, start, covered, lightKnown, tabs, trouble, link, children, onSide, onLeave }: LessonViewProps) {
-  // Dựng người mẫu mất 0,1 đến 0,4 giây: cho hiện nút vừa bấm trước đã rồi mới dựng
-  const [built, setBuilt] = useState(() => isBuilt(shot)),
-    ready = built && (kind === 'dang' || photo !== null),
-    { pathname, search } = useLocation(),
-    here = pathname + search,
-    // Mở lại app: bài đầu tiên vào thẳng bước đang xem lúc trước
-    [opened] = useState(() => stepAtOpen(here)),
-    first = useRef<Lesson | null>(null),
-    remember = useCallback((step: number) => rememberPlace(withStep(here, step)), [here])
-  useEffect(() => {
-    if (built) return
-    const t = setTimeout(() => {
-      buildFigure(shot)
-      setBuilt(true)
-    }, 20)
-    return () => clearTimeout(t)
-  }, [built, shot])
-  const pose = poseById(shot.poseId)!,
+  const ready = useBuilt(shot) && (kind === 'dang' || photo !== null),
+    { onStep, resume } = useLessonPlace(),
+    pose = poseById(shot.poseId)!,
     shoot = useMemo(() => (ready && kind === 'chup' && photo ? shootLesson(photo, shot) : null), [ready, kind, photo, shot]),
     lesson = useMemo(() => shoot ?? (ready && kind === 'dang' ? poseLesson(shot) : null), [shoot, ready, kind, shot]),
     column = lesson?.steps.findIndex((s) => s.kind === 'cot' || s.kind === 'lech') ?? -1,
-    resumed = opened > 0 && (first.current ??= lesson) === lesson,
-    // Đứng yên ở bước đó: tự chạy thì vài giây đã trôi sang bước khác
-    from: LessonStart | null = start && column >= 0 ? { step: column, autoPlay: false } : resumed ? { step: opened, autoPlay: false } : null
+    from: LessonStart | null = start && column >= 0 ? { step: column, autoPlay: false } : resume(lesson)
   if (!lesson)
     return (
       <>
@@ -530,7 +504,7 @@ function LessonView({ kind, shot, photo, lost, start, covered, lightKnown, tabs,
     <LessonPlayer
       lesson={lesson}
       start={from}
-      onStep={remember}
+      onStep={onStep}
       covered={covered}
       heading={shoot ? `Bố cục: ${shoot.title.toLowerCase()}` : lesson.title}
       link={link}
@@ -539,25 +513,7 @@ function LessonView({ kind, shot, photo, lost, start, covered, lightKnown, tabs,
       onLeave={onLeave}
     >
       {shoot && (
-        <>
-          <dl className="facts" style={{ marginTop: 12 }}>
-            {shootFacts(shot, shoot.steps, lightKnown).map(([name, line]) => (
-              <div key={name} style={{ display: 'contents' }}>
-                <dt>{name}</dt>
-                <dd>{line}</dd>
-              </div>
-            ))}
-          </dl>
-          {pose.people === 1 && !shoot.facts.centered && (
-            <div style={{ marginTop: 14 }}>
-              <h3>Đặt người ở</h3>
-              <Pick label="Đặt người ở" options={SIDES} value={shoot.facts.side} onPick={onSide} />
-            </div>
-          )}
-          <p className="small" style={{ marginTop: 14 }}>
-            Máy chưa hiện lưới? Vào Cài đặt, mục Camera, bật Lưới và thước cân bằng.
-          </p>
-        </>
+        <ShootDetails facts={shootFacts(shot, shoot.steps, lightKnown)} side={pose.people === 1 && !shoot.facts.centered ? shoot.facts.side : null} onSide={onSide} />
       )}
       {trouble}
       {children}

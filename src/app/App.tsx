@@ -11,6 +11,9 @@ import { InstallScreen } from './screens/InstallScreen'
 const NewSceneScreen = lazy(() => import('./screens/NewSceneScreen').then((m) => ({ default: m.NewSceneScreen })))
 const WaitScreen = lazy(() => import('./screens/WaitScreen').then((m) => ({ default: m.WaitScreen })))
 const SceneScreen = lazy(() => import('./screens/SceneScreen').then((m) => ({ default: m.SceneScreen })))
+const LibraryScreen = lazy(() => import('./screens/LibraryScreen').then((m) => ({ default: m.LibraryScreen })))
+const PoseScreen = lazy(() => import('./screens/PoseScreen').then((m) => ({ default: m.PoseScreen })))
+const QuickPickScreen = lazy(() => import('./screens/QuickPickScreen').then((m) => ({ default: m.QuickPickScreen })))
 const SettingsScreen = lazy(() => import('./screens/SettingsScreen').then((m) => ({ default: m.SettingsScreen })))
 const DiagnosticsScreen = lazy(() => import('./screens/DiagnosticsScreen').then((m) => ({ default: m.DiagnosticsScreen })))
 const AiLab = lazy(() => import('../dev/AiLab').then((m) => ({ default: m.AiLab })))
@@ -56,6 +59,9 @@ export function App() {
           <Route path="/canh/moi" element={<NewSceneScreen />} />
           <Route path="/canh/:id/dang-xem" element={<WaitScreen />} />
           <Route path="/canh/:id" element={<SceneScreen />} />
+          <Route path="/dang" element={<LibraryScreen />} />
+          <Route path="/dang/:poseId" element={<PoseScreen />} />
+          <Route path="/chon-nhanh" element={<QuickPickScreen />} />
           <Route path="/cai-dat" element={<SettingsScreen />} />
           <Route path="/cai-dat/may" element={<DiagnosticsScreen />} />
           <Route path="/cai-app" element={canInstall() ? <InstallScreen /> : <Navigate to="/" replace />} />

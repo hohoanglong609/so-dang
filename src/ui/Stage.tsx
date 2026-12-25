@@ -6,7 +6,15 @@ import { onLateFonts } from './late-fonts'
 const MAX_WIDTH = 1300, // điểm ảnh. Rộng hơn thì iPhone vẽ chậm mà mắt không thấy khác
   EDGE = 24 // iPhone coi vuốt từ mép vào chừng này là lùi trang
 
-export function Stage({ onLeave, children }: { onLeave?: () => void; children: ReactNode }) {
+interface Props {
+  onLeave?: () => void
+  /** Nút lùi về đâu, đọc cho người dùng VoiceOver */
+  leaveName?: string
+  /** Nền hồng của hình người mẫu trong lúc chưa vẽ xong, thay cho nền tối của ảnh */
+  light?: boolean
+  children: ReactNode
+}
+export function Stage({ onLeave, leaveName = 'Về trang Cảnh', light = false, children }: Props) {
   const box = useRef<HTMLDivElement>(null)
   // Kéo người hay xoay hình từ sát mép màn hình thì đừng để iPhone lùi trang. Chỉ chặn ở mép, chỗ khác vẫn vuốt dọc để cuộn được
   useEffect(() => {
@@ -19,10 +27,10 @@ export function Stage({ onLeave, children }: { onLeave?: () => void; children: R
     return () => el.removeEventListener('touchstart', guard)
   }, [])
   return (
-    <div className="stage" ref={box}>
+    <div className={light ? 'stage light' : 'stage'} ref={box}>
       {children}
       {onLeave && (
-        <button className="leave" aria-label="Về trang Cảnh" onClick={onLeave}>
+        <button className="leave" aria-label={leaveName} onClick={onLeave}>
           <Icon name="back" />
         </button>
       )}

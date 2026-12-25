@@ -5,6 +5,7 @@ import { SAMPLE_ID, recentScenes } from '../../data/db'
 import type { SceneCard } from '../../data/types'
 import { TabBar } from '../../ui/TabBar'
 import { useBlobUrl } from '../../ui/use-blob-url'
+import { from } from '../../ui/use-leave'
 import { recordThrown } from '../errors'
 import { useAsking } from '../use-asking'
 
@@ -65,6 +66,9 @@ export function HomeScreen({ takeNew }: { takeNew: (() => void) | null }) {
           </Link>
         )
       )}
+      <Link className="link" to="/chon-nhanh" state={from('Cảnh')}>
+        Không có mạng? Chọn nhanh một dáng
+      </Link>
       <div className="grow" />
       <TabBar current="/" />
     </main>

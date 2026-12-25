@@ -241,7 +241,8 @@ export async function ensureSampleScene(id: string = SAMPLE_ID): Promise<string>
   })
   return id
 }
-async function loadSample(path: string, { focal35, horizon }: SampleScene): Promise<RawPhoto> {
+/** Tải một tấm ảnh đi kèm app */
+export async function loadSample(path: string, { focal35, horizon }: Pick<SampleScene, 'focal35' | 'horizon'>): Promise<RawPhoto> {
   const answer = await fetch(import.meta.env.BASE_URL + path)
   if (!answer.ok) throw new Error(`${path}: ${answer.status}`)
   const bytes = await answer.arrayBuffer(),
