@@ -1,7 +1,7 @@
 // Thư viện dáng, chín bố cục, một dáng và chọn nhanh: lọc, tìm, xem rồi lùi về, yêu thích, hai bài trên ảnh minh họa.
-import { expect, type Locator, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { firstOpen, serveBuilt, type BuiltApp } from './built-app'
-import { atStep, button, drag, holdsSwipe, onStage, say, stage, steps, test } from './scene-page'
+import { atStep, button, doubleTap, drag, holdsSwipe, middle, onStage, say, stage, steps, test } from './scene-page'
 
 const cells = (page: Page) => page.locator('.poses li'),
   names = (page: Page) => cells(page).locator('a > b').allInnerTexts(),
@@ -20,35 +20,6 @@ const cells = (page: Page) => page.locator('.poses li'),
     await page.goto('about:blank')
     await page.goto(`/#${path}`)
   }
-/**
- * Chạm hai lần liền một chỗ trên màn do arrange mở ra. Máy thử bận thì hai cú thành ra cách nhau quá 0,4 giây,
- * không còn là chạm đúp nữa: mở lại màn rồi chạm lại
- */
-async function doubleTap(page: Page, wait: number, arrange: () => Promise<readonly [number, number]>) {
-  type Taps = { taps: number[] }
-  await page.addInitScript(() => {
-    const taps = ((window as unknown as Taps).taps = [] as number[])
-    addEventListener('pointerdown', (e) => taps.push(e.timeStamp), true)
-  })
-  await expect(async () => {
-    const [x, y] = await arrange()
-    // Không đợi app xử lý xong cú đầu: ngón tay thật không đợi, và máy chậm thì đợi là quá 0,4 giây
-    const first = page.touchscreen.tap(x, y)
-    await page.waitForTimeout(wait)
-    await Promise.all([first, page.touchscreen.tap(x, y)])
-    const apart = await page.evaluate(() => {
-      const [a, b] = (window as unknown as Taps).taps.slice(-2)
-      return b! - a!
-    })
-    expect(apart).toBeLessThan(400)
-  }).toPass({ timeout: 40_000 })
-  // Đủ lâu để cú thứ hai, nếu lọt, kịp đổi màn
-  await page.waitForTimeout(500)
-}
-const middle = async (it: Locator) => {
-  const { x, y, width, height } = (await it.boundingBox())!
-  return [x + width / 2, y + height / 2] as const
-}
 const WALL = 'Tựa tường, một chân co',
   // Vẽ lần lượt cả lưới hình: máy chậm bốn lần thì 18 hình mất 20 giây, quá mức chờ 15 giây của một câu kiểm
   WHOLE_GRID = { timeout: 60_000 }

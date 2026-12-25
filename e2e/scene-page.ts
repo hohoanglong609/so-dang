@@ -95,3 +95,32 @@ export const places = async (page: Page, index = 0) => {
     px = ([x, y]: number[]): [number, number] => [box.x + x! * box.width, box.y + y! * box.height]
   return { person: px(at.person), face: px(at.face), corner: px(at.corner) }
 }
+/**
+ * Chạm hai lần liền một chỗ trên màn do arrange mở ra. Máy thử bận thì hai cú thành ra cách nhau quá 0,4 giây,
+ * không còn là chạm đúp nữa: mở lại màn rồi chạm lại
+ */
+export async function doubleTap(page: Page, wait: number, arrange: () => Promise<readonly [number, number]>) {
+  type Taps = { taps: number[] }
+  await page.addInitScript(() => {
+    const taps = ((window as unknown as Taps).taps = [] as number[])
+    addEventListener('pointerdown', (e) => taps.push(e.timeStamp), true)
+  })
+  await expect(async () => {
+    const [x, y] = await arrange()
+    // Không đợi app xử lý xong cú đầu: ngón tay thật không đợi, và máy chậm thì đợi là quá 0,4 giây
+    const first = page.touchscreen.tap(x, y)
+    await page.waitForTimeout(wait)
+    await Promise.all([first, page.touchscreen.tap(x, y)])
+    const apart = await page.evaluate(() => {
+      const [a, b] = (window as unknown as Taps).taps.slice(-2)
+      return b! - a!
+    })
+    expect(apart).toBeLessThan(400)
+  }).toPass({ timeout: 40_000 })
+  // Đủ lâu để cú thứ hai, nếu lọt, kịp đổi màn
+  await page.waitForTimeout(500)
+}
+export const middle = async (it: Locator) => {
+  const { x, y, width, height } = (await it.boundingBox())!
+  return [x + width / 2, y + height / 2] as const
+}

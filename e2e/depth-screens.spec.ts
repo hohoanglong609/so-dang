@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, type Page } from '@playwright/test'
 import { firstOpen, serveBuilt, type BuiltApp } from './built-app'
-import { atStep, button, cards, dialog, stage, steps, still, test } from './scene-page'
+import { atStep, button, cards, dialog, doubleTap, middle, stage, steps, still, test } from './scene-page'
 
 test.describe.configure({ mode: 'parallel' })
 
@@ -264,13 +264,12 @@ test('đang so mà bấm lùi, Đóng, chạm ra ngoài, bấm Escape: chỉ đ�
 })
 
 test('chạm đúp vào "So hai cách" không chọn nhầm hình, mở rồi đóng liền không để lại hình đang vẽ dở', async ({ page }) => {
-  await open(page, 2)
-  await steps(page).nth(1).scrollIntoViewIfNeeded()
-  const { x, y, width, height } = (await button(page, 'So hai cách').boundingBox())!,
-    [cx, cy] = [x + width / 2, y + height / 2]
-  await page.touchscreen.tap(cx, cy)
-  await page.touchscreen.tap(cx, cy)
-  await expect(sheet(page)).toBeVisible()
+  await doubleTap(page, 60, async () => {
+    await page.goto('about:blank')
+    await open(page, 2)
+    await steps(page).nth(1).scrollIntoViewIfNeeded()
+    return middle(button(page, 'So hai cách'))
+  })
   await drawn(page)
   await expect(picks(page).nth(1)).toHaveAttribute('aria-pressed', 'true')
   expect((await kept(page, 2)).depthOff ?? false).toBe(false)
@@ -430,9 +429,12 @@ test('mở thẳng bằng đường dẫn, tải lại, thẻ lạ, chạm đúp
     await expect(tiles(page).first()).toBeVisible()
   }
   // Lần chạm thứ hai rơi vào giữa hình của bài: không được bỏ qua bước đầu
-  const { x, y } = (await tile(page, 'Tách khỏi nền').boundingBox())!
-  await page.touchscreen.tap(x + 250, y + 100)
-  await page.touchscreen.tap(x + 250, y + 100)
+  await doubleTap(page, 60, async () => {
+    await page.goto('about:blank')
+    await page.goto('/#/dang?xem=chieu-sau')
+    const { x, y } = (await tile(page, 'Tách khỏi nền').boundingBox())!
+    return [x + 250, y + 100]
+  })
   await atStep(page, 'shoot-0')
   await expect(title(page)).toHaveText(called('Tách khỏi nền'))
 })

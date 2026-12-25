@@ -18,6 +18,7 @@ import { TabBar } from '../../ui/TabBar'
 import { from, useLeave } from '../../ui/use-leave'
 import { NOT_SAVED, usePoseStates } from '../../ui/use-pose-states'
 import { useScroll } from '../../ui/use-scroll'
+import { recordThrown } from '../errors'
 import { useIllustration } from '../use-illustration'
 import { IllustratedShoot } from './IllustratedShoot'
 
@@ -288,11 +289,14 @@ function Shipped({ path, mark }: { path: string; mark?: 'good' | 'bad' }) {
   const shipped = import.meta.env.BASE_URL + path,
     [url, setUrl] = useState(shipped)
   useEffect(() => () => void (url !== shipped && URL.revokeObjectURL(url)), [url])
-  const again = async () => {
-    if (url !== shipped) return
-    const answer = await fetch(shipped).catch(() => null)
-    if (answer?.ok) setUrl(URL.createObjectURL(await answer.blob()))
-  }
+  const again = () =>
+    url === shipped &&
+    fetch(shipped)
+      .then((answer) => answer.blob())
+      .then(
+        (blob) => setUrl(URL.createObjectURL(blob)),
+        (e) => recordThrown(e, 'Mở ảnh góc máy, chiều sâu'),
+      )
   return (
     <i className={mark}>
       <img src={url} alt="" width={660} height={880} loading="lazy" onError={() => void again()} />
