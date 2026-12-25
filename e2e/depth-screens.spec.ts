@@ -264,7 +264,7 @@ test('đang so mà bấm lùi, Đóng, chạm ra ngoài, bấm Escape: chỉ đ�
 })
 
 test('chạm đúp vào "So hai cách" không chọn nhầm hình, mở rồi đóng liền không để lại hình đang vẽ dở', async ({ page }) => {
-  await doubleTap(page, 60, async () => {
+  await doubleTap(page, 200, async () => {
     await page.goto('about:blank')
     await open(page, 2)
     await steps(page).nth(1).scrollIntoViewIfNeeded()
