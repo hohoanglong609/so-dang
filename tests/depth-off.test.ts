@@ -77,11 +77,13 @@ it('đang tắt chiều sâu là chỗ của người dùng, bật lại thì tr
   const s = asShot(deep[0]!)
   expect([s, { ...s, depthOff: true }, { ...s, depthOff: undefined }, { ...s, depthOff: false }].map(isKept)).toEqual([false, true, false, false])
 })
-it('đứng cách mấy bước khớp với câu trong bài', () => {
+it('hình so hai cách ghi số bước, số zoom khớp với câu trong bài', () => {
   for (const s of deep)
-    for (const spot of [s, { ...s, depth: null }]) {
+    for (const spot of [s, { ...s, depth: null }, framed(s, (e) => e.setZoom('2x')), posed(s)]) {
       // number là 0 thì bài nói thẳng "Đứng cách 3 bước"
-      const { steps, facts } = shootLesson({ ...photo, number: 0 }, spot)
-      expect(steps[1]!.lines[0]).toContain(`Đứng cách ${facts.away} bước,`)
+      const { steps, facts } = shootLesson({ ...photo, number: 0 }, spot),
+        now = editShot(photo, spot).summary
+      expect(steps[1]!.lines[0]).toContain(`Đứng cách ${now.steps} bước,`)
+      expect(now.zoom).toBe(facts.zoom)
     }
 })

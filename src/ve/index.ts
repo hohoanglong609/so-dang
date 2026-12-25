@@ -338,7 +338,6 @@ export function shootLesson(photo: OverviewPhoto, spot: Spot): ShootLesson {
       side: Q.ben,
       move: Q.di.huong,
       steps: Q.di.buoc,
-      away: Q.can.buoc,
       meters: Q.can.m,
       tooClose: Q.can.gan,
       outside: Q.thieu,

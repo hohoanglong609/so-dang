@@ -2,8 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useSearchParams } from 'react-router-dom'
-import { drawResult, shootLesson, type OverviewPhoto, type Spot } from '../ve'
-import { isLandscape } from '../core/scene-text'
+import { drawResult, editShot, type OverviewPhoto, type Spot } from '../ve'
 import { screenChanged } from './edit/second-tap'
 import { quiet } from './quiet'
 import { from, useLeave } from './use-leave'
@@ -50,8 +49,8 @@ export function Compare({ photo, plain, deep, off, onPick, onClose }: Props) {
         [true, 'Chụp thường', plain],
         [false, 'Có chiều sâu', deep],
       ] as const).map(([off, name, spot]) => {
-        const { away, zoom } = shootLesson(photo, spot).facts
-        return { off, name, line: `Cách ${away} bước, bấm ${zoom}`, wide: isLandscape(spot), draw: (c: HTMLCanvasElement) => drawResult(c.getContext('2d')!, c.width, c.height, photo, spot) }
+        const { steps, zoom } = editShot(photo, spot).summary
+        return { off, name, line: `Cách ${steps} bước, bấm ${zoom}`, draw: (c: HTMLCanvasElement) => drawResult(c.getContext('2d')!, c.width, c.height, photo, spot) }
       }),
     )
   useLayoutEffect(() => {
@@ -110,7 +109,7 @@ export function Compare({ photo, plain, deep, off, onPick, onClose }: Props) {
                 onClose()
               }}
             >
-              <canvas style={{ aspectRatio: w.wide ? '4 / 3' : '3 / 4' }} />
+              <canvas />
               <b>{w.name}</b>
               <span>{w.line}</span>
             </button>

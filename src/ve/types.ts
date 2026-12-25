@@ -177,8 +177,6 @@ export interface ShootFacts {
   side: Side
   move: 'tien' | 'lui' | 'yen'
   steps: number
-  /** Đứng cách người mẫu mấy bước, và mấy mét */
-  away: number
   meters: number
   /** Gần dưới 0,8 m, mặt dễ méo */
   tooClose: boolean

@@ -1533,9 +1533,11 @@ a.btn {
   background: none;
   line-height: 1.35;
 }
+/* Máy cầm ngang thì bộ máy bỏ chiều sâu, nên hai hình lúc nào cũng dọc */
 .both canvas {
   display: block;
   width: 100%;
+  aspect-ratio: 3/4;
   border-radius: 14px;
   background: var(--accent-soft);
 }
