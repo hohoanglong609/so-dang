@@ -1,5 +1,5 @@
-// Trang thử chỉnh ngay trên hình, chạy trên cảnh mẫu. Đợt 1 thay bằng màn cảnh thật, hai màn chỉnh trong src/ui/edit giữ nguyên.
-import { useEffect, useMemo, useRef, useState } from 'react'
+// Trang thử chỉnh ngay trên hình, chạy trên hai cảnh mẫu hoặc một tấm ảnh vừa chọn từ máy. Không lưu gì. Các màn chỉnh trong src/ui/edit là bản app đang dùng.
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   buildFigure,
@@ -16,19 +16,25 @@ import {
   type Prop,
   type Spot,
 } from '../ve'
-import { sampleScene } from '../data/sample-scene'
+import { decode, readPhoto, release, type Decoded } from '../data/images'
+import { depthScene, sampleScene, type SampleScene, type SampleShot } from '../data/sample-scene'
+import { EditDepth } from '../ui/edit/EditDepth'
 import { EditPose } from '../ui/edit/EditPose'
 import { EditShot } from '../ui/edit/EditShot'
 import { SpotBoard } from '../ui/edit/SpotBoard'
 import { useEditing } from '../ui/edit/use-editing'
 import { Stage } from '../ui/Stage'
 
-async function load(src: string, number: number): Promise<OverviewPhoto> {
+async function load(src: string, number: number, { focal35, horizon }: SampleScene): Promise<OverviewPhoto> {
   const image = new Image()
   image.src = import.meta.env.BASE_URL + src
   await image.decode()
-  return { id: src, image, width: image.naturalWidth, height: image.naturalHeight, focal35: sampleScene.focal35, horizon: sampleScene.horizon, number }
+  return { id: src, image, width: image.naturalWidth, height: image.naturalHeight, focal35, horizon, number }
 }
+/** Người đứng giữa tấm ảnh vừa chọn, chờ được kéo đi */
+const alone: SampleShot[] = [
+  { photo: 0, spot: { poseId: 'dung-tay-dut-tui', x: 0.5, y: 0.8, scale: 0.2, mirrored: false, side: null, light: 'trai', stand: null, camera: null, why: null, clean: [] } },
+]
 type View = 'spot' | 'pose' | 'shoot'
 const NEEDS: Partial<Record<Prop, string>> = { ghe: 'ghế', tuong: 'bức tường', cau_thang: 'bậc thềm', cua_so: 'cửa sổ', lan_can: 'lan can' }
 const VIEWS: [View, string][] = [
@@ -37,26 +43,88 @@ const VIEWS: [View, string][] = [
   ['shoot', 'Cách chụp'],
 ]
 
+type Source = 'pho' | 'den' | 'may'
 export function TryScreen() {
+  const [source, setSource] = useState<Source>('pho'),
+    [photos, setPhotos] = useState<{ of: Source; list: OverviewPhoto[] } | null>(null),
+    [failed, setFailed] = useState<string | null>(null),
+    picker = useRef<HTMLInputElement>(null),
+    count = useRef(0)
+  useEffect(() => {
+    if (source === 'may') return
+    const scene = source === 'den' ? depthScene : sampleScene
+    let on = true
+    void Promise.all([Promise.all(scene.photos.map((p, i) => load(p, i + 1, scene))), document.fonts.load("600 16px 'Be Vietnam Pro'", 'Đứng')]).then(([list]) => on && setPhotos({ of: source, list }))
+    return () => {
+      on = false
+    }
+  }, [source])
+  // Đổi tấm khác thì trả bộ nhớ của tấm cũ, sau khi không còn ai vẽ nó nữa
+  useEffect(() => {
+    if (photos?.of !== 'may') return
+    const image = photos.list[0]!.image as Decoded
+    return () => release(image)
+  }, [photos])
+  const take = async (file: File | undefined) => {
+    if (!file) return
+    setFailed(null)
+    try {
+      const p = await readPhoto(file),
+        image = await decode(p.blob)
+      setPhotos({ of: 'may', list: [{ id: `may-${++count.current}`, image, width: p.width, height: p.height, focal35: p.focal35, horizon: 0.5, number: null }] })
+      setSource('may')
+    } catch (e) {
+      setFailed(e instanceof Error ? e.message : 'Không mở được ảnh này')
+    }
+  }
+  if (photos?.of !== source) return <main className="screen full" />
+  return (
+    <TryScene key={source === 'may' ? photos.list[0]!.id : source} photos={photos.list} shots={source === 'pho' ? sampleScene.shots : source === 'den' ? depthScene.shots : alone}>
+      <div className="chips" style={{ marginTop: 14 }} role="group" aria-label="Cảnh để thử">
+        <button aria-pressed={source === 'pho'} onClick={() => setSource('pho')}>
+          Phố tường vàng
+        </button>
+        <button aria-pressed={source === 'den'} onClick={() => setSource('den')}>
+          Phố đèn lồng
+        </button>
+        <button aria-pressed={source === 'may'} onClick={() => picker.current!.click()}>
+          Ảnh của tôi
+        </button>
+      </div>
+      <p className="small" style={{ marginTop: 6 }}>
+        {failed ?? 'Ảnh của tôi: chọn một tấm chụp cầm máy thẳng, không có người. Ảnh chỉ nằm trên máy này, rời trang là hết.'}
+      </p>
+      <input
+        ref={picker}
+        type="file"
+        accept="image/*"
+        hidden
+        aria-label="Ảnh để thử"
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          e.target.value = '' // chọn lại đúng ảnh cũ thì vẫn báo
+          void take(file)
+        }}
+      />
+    </TryScene>
+  )
+}
+
+function TryScene({ photos, shots, children }: { photos: OverviewPhoto[]; shots: SampleShot[]; children: ReactNode }) {
   const navigate = useNavigate(),
-    [photos, setPhotos] = useState<OverviewPhoto[]>([]),
-    [spots, setSpots] = useState<Spot[]>(() => sampleScene.shots.map((s) => s.spot)),
+    [spots, setSpots] = useState<Spot[]>(() => shots.map((s) => s.spot)),
     [index, setIndex] = useState(0),
     [view, setView] = useState<View>('spot'),
     [told, setTold] = useState(false),
     { editing, open, close } = useEditing()
-  useEffect(() => {
-    void Promise.all([Promise.all(sampleScene.photos.map((p, i) => load(p, i + 1))), document.fonts.load("600 16px 'Be Vietnam Pro'", 'Đứng')]).then(([all]) => setPhotos(all))
-  }, [])
-  const at = sampleScene.shots[index]!.photo,
-    photo = photos[at],
-    here = useMemo(() => sampleScene.shots.map((_, i) => i).filter((i) => sampleScene.shots[i]!.photo === at), [at]),
+  const at = shots[index]!.photo,
+    photo = photos[at]!,
+    here = useMemo(() => shots.map((_, i) => i).filter((i) => shots[i]!.photo === at), [shots, at]),
     mine = useMemo(() => here.map((i) => spots[i]!), [here, spots]),
     spot = spots[index]!,
     pose = poseById(spot.poseId)!,
     need = spot.stand === null ? NEEDS[pose.props[0]!] : undefined,
     set = (s: Spot) => setSpots((all) => all.map((q, i) => (i === index ? s : q)))
-  if (!photo) return <main className="screen full" />
   return (
     <main className="screen full" style={{ paddingBottom: 24 }}>
       <Stage onLeave={() => navigate('/')}>
@@ -99,17 +167,22 @@ export function TryScreen() {
           Chỉnh cách chụp
         </button>
       </div>
+      <button className="btn main" style={{ marginTop: 10 }} onClick={() => open('sau')}>
+        Chọn vật tạo chiều sâu
+      </button>
       <PoseStrip key={pose.people} selected={spot.poseId} people={pose.people} onPick={(id) => set(changePose(spot, id))} />
       <div className="row">
         <button className="btn" onClick={() => set(mirrorSpot(spot))}>
           Lật người
         </button>
-        <button className="btn" onClick={() => set(sampleScene.shots[index]!.spot)}>
+        <button className="btn" onClick={() => set(shots[index]!.spot)}>
           Về như gợi ý
         </button>
       </div>
+      {children}
       {editing === 'dang' && <EditPose photo={photo} spot={spot} onSave={set} onClose={close} />}
       {editing === 'chup' && <EditShot photo={photo} spot={spot} onSave={set} onClose={close} />}
+      {editing === 'sau' && <EditDepth photo={photo} spot={spot} onSave={set} onClose={close} />}
     </main>
   )
 }

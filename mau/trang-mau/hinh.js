@@ -3,9 +3,9 @@ import { dungNguoi, latNguoi, latLuoi, veLuoi, tachNet, veMat, doTua, hopKhoi, M
 import { DANG, CHUP, CAO_MAY } from './dang.js'
 import { THU_VIEN } from './du-lieu.js'
 import { benHop } from './bo-cuc.js'
-import { tiLe, caoCamBien, caoMay, khungCaoM, cachDung, diMayBuoc, BUOC } from './tinh-khung.js'
+import { tiLe, caoCamBien, caoMay, khungCaoM, cachDung, diMayBuoc, BUOC, ZOOM_MM } from './tinh-khung.js'
 import { catDuoi, dangRieng } from './khung-rieng.js'
-import { cachTienCanh, cotNen, cotTienCanh, denCua, doBong, hoaCanh, khungSau, laySau, phongNen, zoomSau } from './chieu-sau.js'
+import { cachTienCanh, cotNen, cotTienCanh, denCua, doBong, hoaCanh, khungLayDinh, khungSau, laySau, LAT_NEN_CAO, matDinh, NEN_CAO, phongNen, thuDuoc, zoomSau } from './chieu-sau.js'
 
 export const CHU = "'Be Vietnam Pro', system-ui, sans-serif"
 export const M = { nen: '#10202F', khung: '#FFD34D', nhan: '#A63D60', nhat: '#FBE6EC', muc: '#2B2328', don: '#FF6B5E', sang: '#FFF3C4' }
@@ -385,18 +385,28 @@ export function mayCuaAnh(anh, chup) {
 }
 export const xaGan = (anh, y) => (y - (anh.chanTroi ?? 0.5)) / 1.5 // cỡ người đúng phối cảnh khi máy cao 1,5 m
 export function doChup(anh, chup) {
+  let Q = doMot(anh, chup)
+  // Vật ở xa mà cao thì zoom vào là mất đỉnh: bớt zoom, tới 1x vẫn mất thì ngồi xuống lấy trọn nó. Người dùng đã tự chọn zoom, tự kéo khung thì theo người dùng
+  if (Q.sau?.loai === 'nen_xa' && !chup.may?.khung && !chup.may?.zoom)
+    for (const z of ['2x', '1x']) if (ZOOM_MM[z] < ZOOM_MM[Q.d.photo.zoom] && matDinh(Q, anh, chup)) Q = doMot(anh, chup, z)
+  return Q
+}
+function doMot(anh, chup, epZoom = null) {
   const D = layDang(chup.id, chup.lat),
     kh = chup.may?.khung,
-    d0 = chup.may ? dangRieng(theoId[chup.id], D, chup.may) : theoId[chup.id],
+    layTron = epZoom === '1x',
+    d1 = chup.may ? dangRieng(theoId[chup.id], D, chup.may) : theoId[chup.id],
+    d0 = layTron ? { ...d1, photo: { ...d1.photo, framing: 'toan_than' } } : d1,
     C = mayCuaAnh(anh, chup),
-    S0 = laySau(anh, chup, d0),
+    S1 = laySau(anh, chup, d0),
+    S0 = layTron && S1 ? { ...S1, K: NEN_CAO } : S1,
     caoM0 = khungCaoM(d0, D.mat.y, D.rong, 1.6, D.rongDau),
     // Tiền cảnh: máy phải đứng sau vật che góc. Vật nằm quá xa người thì khung nào cũng không với tới, bỏ cách này
     itNhat = S0?.loai === 'tien_canh' ? cachTienCanh(S0, anh, C) : 0,
     voi = !itNhat || kh || itNhat < cachDung({ ...d0, photo: { ...d0.photo, zoom: '3x' } }, caoM0).m * 1.7,
     // Khung đã tự kéo thì ba cách tự quyết khung thôi không dùng nữa
     S = S0 && !(kh && S0.K.rieng) && voi ? S0 : null,
-    d = S && !kh ? { ...d0, photo: { ...d0.photo, zoom: zoomSau(S, d0, caoM0, C.D, chup.may?.zoom, itNhat) } } : d0,
+    d = S && !kh ? { ...d0, photo: { ...d0.photo, zoom: epZoom ?? zoomSau(S, d0, caoM0, C.D, chup.may?.zoom, itNhat) } } : d0,
     caoCam = chup.may?.cao ?? S?.K.cao ?? (gocThap(chup, d0) ? 'ngang_goi' : caoMay(d0)),
     // Bài có hạ máy thì hình trong máy vẽ đúng theo độ cao mới: người nhìn từ dưới lên, đường chân trời hạ xuống
     tam = S?.K.ha || (!S && gocThap(chup, d0)) ? (chup.may?.cao ? null : S?.K.tam) ?? CAO_MAY[caoCam] : null,
@@ -466,7 +476,7 @@ export function doChup(anh, chup) {
   }
   if (g.framing === 'toan_than') cao = max(cao, ((b[3] - my) / (2 / 3)) * 1.05, (my - b[1]) * 3 * 1.05, (b[2] - b[0]) / 0.9 / a)
   // Kéo nền lại gần: đặt người ở cột nào thấy được vật phía sau nhiều nhất
-  const benNen = S?.loai === 'nen_xa' ? cotNen(S, { b, m: { x: mx }, rong: cao * a, phong: phongNen(C.D, cachDung(d, cao / km).m) }) : null,
+  const benNen = S?.loai === 'nen_xa' ? cotNen(S, { b, m: { x: mx }, rong: cao * a, phong: phongNen(C.D, cachDung(d, cao / km).m, layTron ? 0.12 : 1) }) : null,
     benChon = chup.ben ?? benNen ?? (itNhat && S ? cotTienCanh(S, mx, benHop(d, chup)) : benHop(d, chup)),
     cot = { giua: 0.5, trai: 1 / 3, phai: 2 / 3 }[benChon]
   let rongThem = false
@@ -501,11 +511,19 @@ export function doChup(anh, chup) {
     }
   }
   // Tiền cảnh: lùi cho đủ để đứng sau vật che góc. Máy ngang gối: lùi cho đủ 2 mét, gần hơn thì chân phình to
-  const phaiXa = S && itNhat ? itNhat : !S && goc.tam && caoCam === 'ngang_goi' ? 2 : 0
+  const phaiXa = S && itNhat ? itNhat : (!S || layTron) && goc.tam && caoCam === 'ngang_goi' ? 2 : 0
   if (phaiXa) {
     const co = phaiXa / cachDung(d, cao / km).m
     if (co > 1.02) {
       cao *= min(co, 1.8)
+      rongThem = true
+    }
+  }
+  if (S && layTron) {
+    const nay = ZOOM_MM['1x'] / caoCamBien(true, a) / C.f,
+      can = khungLayDinh(S, { chan: b[3], ch: (anh.chanTroi ?? 0.5) * anh.h, ha: goc.ha, nay })
+    if (can > cao) {
+      cao = min(can, 4.2 * km)
       rongThem = true
     }
   }
@@ -549,16 +567,16 @@ export function doChup(anh, chup) {
     cao: caoCam,
     ...goc,
     thieu: ho > 0.04 || cao < caoDung * 0.88,
-    ...them2(S, { b, mx, C, can, ben }),
+    ...them2(S, { b, mx, C, can, ben, thu: layTron && ((m) => thuDuoc(m, [x, y, x + rong, y + cao], anh, [mx, (anh.chanTroi ?? 0.5) * anh.h], b[3] - (b[3] - (anh.chanTroi ?? 0.5) * anh.h) * goc.ha, LAT_NEN_CAO)) }),
   }
 }
 // Phần chiều sâu ghi kèm vào kết quả đo: phong là nền xa to lên mấy lần, trai và tren là góc nào có tiền cảnh
-function them2(S, { b, mx, C, can, ben }) {
+function them2(S, { b, mx, C, can, ben, thu }) {
   if (!S) return {}
   const giua = S.hop ? (S.hop[0] + S.hop[2]) / 2 : (b[0] + b[2]) / 2,
     tren = !!S.hop && S.hop[3] < b[1] + (b[3] - b[1]) * 0.45 // cành lá treo trên cao thì che góc trên
   return {
-    sau: { ...S, phong: S.loai === 'nen_xa' ? phongNen(C.D, can.m) : 1, trai: ben === 'giua' ? giua < mx : ben === 'phai', tren },
+    sau: { ...S, phong: S.loai !== 'nen_xa' ? 1 : thu ? thu(phongNen(C.D, can.m, 0.12)) : phongNen(C.D, can.m), trai: ben === 'giua' ? giua < mx : ben === 'phai', tren },
   }
 }
 
@@ -741,7 +759,8 @@ export const mauHang = (anh) => {
   return anh.hang
 }
 // nhap: đang kéo, dùng lại tem cũ cho nhanh. dem: đánh số các chỗ. soDau: số của chỗ đầu tiên, khi các chỗ chia ra nhiều tấm ảnh
-export function veTrenAnh(x, cw, ch, { anh, ds, chon, V, kieu = 'mau', nhap = false, dem = true, soDau = 1, u = cw / 390 }) {
+// khung: vẽ bốn góc vàng của khung hình sẽ chụp. duoi: vẽ thêm gì đó lên ảnh, nằm dưới người
+export function veTrenAnh(x, cw, ch, { anh, ds, chon, V, kieu = 'mau', nhap = false, dem = true, khung = true, duoi = null, soDau = 1, u = cw / 390 }) {
   const kv = cw / (V[2] - V[0]),
     P = (a, b) => [(a - V[0]) * kv, (b - V[1]) * kv],
     c = ds[chon],
@@ -774,6 +793,7 @@ export function veTrenAnh(x, cw, ch, { anh, ds, chon, V, kieu = 'mau', nhap = fa
       x.fillText(chu, a, b + 0.5 * u)
     }
   x.drawImage(anh.hinh, ax, ay, anh.w * kv, anh.h * kv)
+  duoi?.()
   // nhóm hai, ba người: chỗ chưa chọn chỉ hiện vòng tròn trên sàn cho đỡ rối
   if (dem && nhom)
     ds.forEach((c2, i) => {
@@ -807,7 +827,7 @@ export function veTrenAnh(x, cw, ch, { anh, ds, chon, V, kieu = 'mau', nhap = fa
   const Q = doChup(anh, c),
     k = Q.khung,
     [kx, ky] = P(k.x, k.y)
-  goc4(x, { x: kx, y: ky, w: k.w * kv, h: k.h * kv }, u, 2.6)
+  if (khung) goc4(x, { x: kx, y: ky, w: k.w * kv, h: k.h * kv }, u, 2.6)
   if (dem)
     ds.forEach((c2, i) => {
       if (i !== chon && nhom) return

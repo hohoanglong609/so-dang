@@ -1,0 +1,162 @@
+// Chọn vật tạo chiều sâu ngay trên ảnh, chạy trên trang thử #/thu/chinh: chạm, khoanh, đổi tên, xem ảnh sẽ ra, lưu.
+import { expect, test, type Page } from '@playwright/test'
+
+const watch = (page: Page) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  return errors
+}
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const still = (page: Page) => page.waitForSelector('.board canvas[data-state="fine"]')
+const tell = (page: Page) => page.locator('.panel .tell')
+const open = async (page: Page) => {
+  await page.goto('/#/thu/chinh')
+  await page.waitForSelector('.stage canvas[data-ready="2"]')
+  await button(page, 'Chọn vật tạo chiều sâu').click()
+  await expect(page.getByRole('dialog', { name: 'Chọn vật tạo chiều sâu' })).toBeVisible()
+  await still(page)
+}
+/** Điểm (x, y) phần nghìn của tấm ảnh đang nằm ở đâu trên màn hình. Ảnh 3:4 nằm giữa hình, thấy trọn bề ngang */
+const onPhoto = async (page: Page, x: number, y: number): Promise<[number, number]> => {
+  const b = (await page.locator('.board canvas').boundingBox())!,
+    wide = Math.min(b.width, b.height * 0.75),
+    high = wide / 0.75
+  return [b.x + (b.width - wide) / 2 + (x / 1000) * wide, b.y + (b.height - high) / 2 + (y / 1000) * high]
+}
+/** Màu trung bình của hình nhỏ "ảnh sẽ ra": đổi vật thì hình phải đổi theo */
+const small = (page: Page) =>
+  page.locator('.told canvas').evaluate((c: HTMLCanvasElement) => {
+    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data
+    let s = 0
+    for (let i = 0; i < d.length; i += 40) s = (s * 31 + d[i]!) % 1_000_003
+    return s
+  })
+
+test('chạm cửa: app nhận ra khung cửa, dời người vào, lưu lại thì bài Cách chụp đổi theo', async ({ page }) => {
+  const errors = watch(page)
+  await open(page)
+  await expect(tell(page)).toContainText('Chọn một vật trong ảnh')
+  await expect(button(page, 'Hoàn tác')).toBeDisabled()
+  await page.waitForTimeout(400)
+  const before = await small(page)
+
+  await page.mouse.click(...(await onPhoto(page, 720, 400)))
+  await expect(button(page, 'Khung cửa')).toHaveAttribute('aria-pressed', 'true')
+  await expect(button(page, 'Khung cửa')).toBeInViewport()
+  await expect(tell(page)).toContainText('Khung trong khung.')
+  await expect(tell(page)).toContainText('Canh cho thấy trọn khung cửa')
+  await expect.poll(() => small(page)).not.toBe(before)
+  await still(page)
+
+  await button(page, 'Ảnh sẽ ra').click()
+  await still(page)
+  await expect(button(page, 'Ảnh sẽ ra')).toHaveAttribute('aria-pressed', 'true')
+  await button(page, 'Xong').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await button(page, 'Cách chụp').click()
+  await expect(page.locator('.caption')).toContainText('Đừng đứng sát, mất khung cửa')
+  expect(errors).toEqual([])
+})
+
+test('đổi tên, khoanh, hoàn tác, về gốc, rồi Hủy thì không lưu gì', async ({ page }) => {
+  const errors = watch(page)
+  await open(page)
+  await page.mouse.click(...(await onPhoto(page, 400, 930)))
+  await expect(button(page, 'Lối đi')).toHaveAttribute('aria-pressed', 'true')
+  await button(page, 'Bậc thang').click()
+  await expect(tell(page)).toContainText('Để bậc thang chạy tới chân người')
+
+  // Khoanh quanh cửa gỗ
+  const [cx, cy] = await onPhoto(page, 720, 520),
+    [ex, ey] = await onPhoto(page, 960, 720)
+  await page.mouse.move(ex, cy)
+  await page.mouse.down()
+  for (let i = 1; i <= 26; i++) {
+    const a = (i / 26) * Math.PI * 2
+    await page.mouse.move(cx + (ex - cx) * Math.cos(a), cy + (ey - cy) * Math.sin(a))
+    await page.waitForTimeout(12)
+  }
+  await page.mouse.up()
+  await expect(button(page, 'Cổng')).toHaveAttribute('aria-pressed', 'true')
+  await still(page)
+
+  await button(page, 'Hoàn tác').click()
+  await expect(button(page, 'Bậc thang')).toHaveAttribute('aria-pressed', 'true')
+  await button(page, 'Làm lại').click()
+  await expect(button(page, 'Cổng')).toHaveAttribute('aria-pressed', 'true')
+  await button(page, 'Bỏ hết chỉnh sửa, về như app gợi ý').click()
+  await expect(tell(page)).toContainText('Chọn một vật trong ảnh')
+  await button(page, 'Hoàn tác').click()
+
+  await button(page, 'Hủy').click()
+  await button(page, 'Chạm lần nữa để bỏ phần vừa chỉnh').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await button(page, 'Cách chụp').click()
+  await expect(page.locator('.caption')).not.toContainText('cổng')
+  expect(errors).toEqual([])
+})
+
+test('dáng ngồi không dùng được khung cửa: báo, rồi đổi sang dáng đứng bằng một nút', async ({ page }) => {
+  await page.goto('/#/thu/chinh')
+  await page.waitForSelector('.stage canvas[data-ready="2"]')
+  await button(page, 'Ngồi bệt, ôm gối').click()
+  await button(page, 'Chọn vật tạo chiều sâu').click()
+  await still(page)
+  await page.mouse.click(...(await onPhoto(page, 720, 400)))
+  await expect(page.locator('.toast.bad')).toHaveText('Dáng này chưa hợp với khung cửa')
+  await button(page, 'Đổi sang dáng đứng').click()
+  await expect(page.locator('.toast.bad')).toHaveCount(0)
+  await expect(tell(page)).toContainText('Khung trong khung.')
+})
+
+for (const [width, height] of [
+  [360, 640],
+  [390, 844],
+  [430, 932],
+] as const)
+  test(`màn ${width} × ${height}: không tràn ngang, nút nào cũng bấm được, hình còn đủ to`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await open(page)
+    await page.mouse.click(...(await onPhoto(page, 720, 400)))
+    await expect(button(page, 'Khung cửa')).toBeInViewport()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    const board = (await page.locator('.board').boundingBox())!,
+      panel = (await page.locator('.editor .panel').boundingBox())!
+    expect(board.height).toBeGreaterThan(height * 0.55)
+    expect(panel.y + panel.height).toBeLessThanOrEqual(height + 0.5)
+    for (const name of ['Xong', 'Hủy', 'Hoàn tác', 'Ảnh sẽ ra', 'Khung cửa']) {
+      const b = (await button(page, name).boundingBox())!
+      expect(Math.min(b.width, b.height), name).toBeGreaterThanOrEqual(43.5)
+    }
+    // Chữ dài nhất vẫn nằm trọn trong ô
+    const cut = await tell(page).evaluate((e) => e.scrollHeight - e.clientHeight)
+    expect(cut).toBeLessThanOrEqual(1)
+  })
+
+test('trang thử: đổi sang cảnh kia, rồi mở một tấm ảnh trong máy để chạm thử', async ({ page }) => {
+  const errors = watch(page)
+  await page.goto('/#/thu/chinh')
+  await page.waitForSelector('.stage canvas[data-ready="2"]')
+  await button(page, 'Phố đèn lồng').click()
+  await expect(button(page, 'Chỗ 7')).toBeVisible()
+  await button(page, 'Chọn vật tạo chiều sâu').click()
+  await still(page)
+  await page.mouse.click(...(await onPhoto(page, 500, 410)))
+  await expect(button(page, 'Tòa nhà')).toHaveAttribute('aria-pressed', 'true')
+  await button(page, 'Xong').click()
+
+  await page.getByLabel('Ảnh để thử', { exact: true }).setInputFiles('public/canh-mau/den-2.jpg')
+  await expect(button(page, 'Ảnh của tôi')).toHaveAttribute('aria-pressed', 'true')
+  await page.waitForSelector('.stage canvas[data-ready="1"]')
+  await button(page, 'Chọn vật tạo chiều sâu').click()
+  await still(page)
+  await page.mouse.click(...(await onPhoto(page, 500, 420)))
+  await expect(button(page, 'Cổng')).toHaveAttribute('aria-pressed', 'true')
+  await button(page, 'Xong').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await page.getByLabel('Ảnh để thử', { exact: true }).setInputFiles({ name: 'hong.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('không phải ảnh') })
+  await expect(page.getByText('Không mở được ảnh này, thử ảnh JPEG hoặc PNG')).toBeVisible()
+  expect(errors).toEqual([])
+})

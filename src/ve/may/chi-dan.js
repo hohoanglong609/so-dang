@@ -3,7 +3,7 @@ import { dungNguoi, doTua, MAU } from './nguoi-mau.js'
 import { SAI } from './dang.js'
 import { cacBuoc } from './bo-cuc.js'
 import { phanKhung } from './khung-rieng.js'
-import { doBong, mepNuoc, nenMoi, tienCanh, toNhap, veBongNuoc, veMo, vePhong, veTienCanh } from './chieu-sau.js'
+import { diemTu, doBong, LAT_NEN_CAO, mepNuoc, nenMoi, NEN_CAO, tienCanh, toNhap, veBongNuoc, veMo, vePhong, veTienCanh } from './chieu-sau.js'
 import { tiLe, ZOOM_MM, caoCamBien } from './tinh-khung.js'
 import { CHU, M, giay, kep, pha, layDang, tem, bongDat, veBong, temAnh, datTem, nhan, doChup, veChoDung, veCanh, veDuoi } from './hinh.js'
 const { max, min, abs, sin, cos, PI, round } = Math,
@@ -116,7 +116,7 @@ export function veAnhMay(x0, bai, V, P, o, kvTem, vung, kieu, { sau = 0, sang = 
     nen = (z, a = anh) => {
       z.imageSmoothingEnabled = true
       z.imageSmoothingQuality = nhap ? 'low' : 'high'
-      if (abs(m - 1) > 0.01 || abs(ha - 1) > 0.02) vePhong(z, a, U, kv, m, neo, ha)
+      if (abs(m - 1) > 0.01 || abs(ha - 1) > 0.02) vePhong(z, a, U, kv, m, neo, ha, S?.K === NEN_CAO ? LAT_NEN_CAO : null)
       else veCanh(z, a, U, kv)
     }
   x0.save()
@@ -196,8 +196,9 @@ function hieuUng(bai, i, s) {
   const S = bai.Q.sau,
     tim = (l) => bai.buoc.findIndex((b) => b.loai === l),
     di = (j, a, b) => (j < 0 || i < j ? 0 : i > j ? 1 : doan(s, a, b)),
-    j = S ? tim(S.loai === 'nen_xa' ? 'zoom' : 'sau') : -1,
-    sau = di(j, S?.loai === 'nen_xa' ? 1.1 : 1, S?.loai === 'nen_xa' ? 2.7 : 2.1)
+    xa = S?.loai === 'nen_xa' && S.K !== NEN_CAO,
+    j = S ? tim(xa ? 'zoom' : 'sau') : -1,
+    sau = di(j, xa ? 1.1 : 1, xa ? 2.7 : 2.1)
   return { sau, sang: di(tim('sang'), 1.1, 2.1), tuong: S?.loai === 'tach_nen' && i === j ? 1 - sau : 0 }
 }
 
@@ -452,7 +453,9 @@ function thanhZoom(x, P, chon, u, s, khoanh) {
 
 /* ---------- Dấu của bước chiều sâu và bước lấy sáng ---------- */
 // Khoanh vật tạo chiều sâu bằng viền vàng, khác với vòng đỏ là chỗ sai
-function khoanhVat(x, [a, b, c, d], u, p, { vom = false, mo = 1 } = {}) {
+/** Cổng, vòm cây thì khoanh theo vòm. Cửa thì khoanh vuông. hop: [trái, trên, phải, dưới] */
+export const laVom = (ten, [a, b, c, d]) => d - b > (c - a) * 0.8 && !/cửa/i.test(ten)
+export function khoanhVat(x, [a, b, c, d], u, p, { vom = false, mo = 1 } = {}) {
   if (p <= 0 || mo <= 0) return
   const w = c - a,
     h = d - b,
@@ -517,7 +520,7 @@ function dauSau(x, bai, b, P, pt, V, E, { u, s, chu, dat, mau, bi }) {
     },
     chan = pt(Q.mat.x, Q.bao[3])
   if (S.loai === 'khung_trong_khung') {
-    khoanhVat(x, o, u, p, { vom: h[3] - h[1] > (h[2] - h[0]) * 0.8 })
+    khoanhVat(x, o, u, p, { vom: laVom(S.ten, h) })
     if (dat) ten((o[0] + o[2]) / 2, o[1] + 22 * u)
   } else if (S.loai === 'nen_xa') {
     khoanhVat(x, o, u, p)
@@ -531,7 +534,7 @@ function dauSau(x, bai, b, P, pt, V, E, { u, s, chu, dat, mau, bi }) {
   } else if (S.loai === 'duong_dan') {
     // Hai mép đường chụm về chân người, mũi tên nối nhau chạy dọc đường
     const day = P.y + P.h,
-      tu = pt((h[0] + h[2]) / 2, N.ch),
+      tu = pt(diemTu(h, anh.w), N.ch),
       // Mép đường là hai đường từ góc dưới của vật chạy tới điểm tụ, vẽ từ mép dưới khung tới ngang chân
       mep = (l, y) => {
         const g = pt(...N.san(l < 0 ? h[0] : h[2], h[3]))
@@ -815,6 +818,10 @@ export function veBuoc(
         const h = k.h * 0.4
         V = [Q.mat.x - (h * a) / 2, Q.mat.y - h * 0.3, Q.mat.x + (h * a) / 2, Q.mat.y + h * 0.7]
       }
+      if (b.kieu === 'matdinh') {
+        const h = k.h * 0.6
+        V = [Q.mat.x - (h * a) / 2, Q.bao[3] - h * 0.94, Q.mat.x + (h * a) / 2, Q.bao[3] + h * 0.06]
+      }
       if (b.kieu === 'satnen' || b.kieu === 'nennho') V = V1
       // Đứng gần mà để 1x thì nền nhỏ hơn cả lúc chụp tấm tổng quát. Thu nhỏ quá thì nhà hai bên cong, nên dừng ở ba phần tư
       const gan1 = b.kieu === 'nennho' ? kep((Q.khungM * ZOOM_MM['1x']) / caoCamBien(true, a) / Q.C.D, 0.74, 1) : null,
@@ -835,6 +842,7 @@ export function veBuoc(
         vongDo(x, [q[0], q[1], max(24 * u, (h[2] - h[0]) * kv * 0.7), max(24 * u, (h[3] - h[1]) * kv * 0.66)], u, p)
       }
       if (b.kieu === 'cat') net(P.x, P.y + P.h - 6 * u, P.x + P.w, P.y + P.h - 6 * u)
+      if (b.kieu === 'matdinh') net(P.x, P.y + 6 * u, P.x + P.w, P.y + 6 * u)
       if (b.kieu === 'mep2') net(P.x + 6 * u, P.y, P.x + 6 * u, P.y + P.h)
       if (b.kieu === 'che') {
         const q = pt(Q.mat.x, Q.mat.y)

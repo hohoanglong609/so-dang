@@ -1,7 +1,8 @@
 // Cửa duy nhất từ app vào bộ máy vẽ. App chỉ import từ đây, không import từ ./may.
 // Thư mục ./may là phần Long đã duyệt: không sửa. Test tests/may-ve.test.ts canh giữ điều đó.
-import { veTrenAnh, veDang, doChup, vungCaCanh, layDang, daCo, mayCuaAnh, theoId } from './may/hinh.js'
-import { soanChup, veBuoc, coDongTay } from './may/chi-dan.js'
+import { veTrenAnh, veDang, doChup, vungCaCanh, layDang, daCo, mayCuaAnh, theoId, nhan, M } from './may/hinh.js'
+import { soanChup, veBuoc, coDongTay, khoanhVat, laVom } from './may/chi-dan.js'
+import { diemTu } from './may/chieu-sau.js'
 import { soanDang } from './may/chi-dang.js'
 import { BO_CUC, benHop } from './may/bo-cuc.js'
 import * as boCuc from './may/bo-cuc.js'
@@ -16,6 +17,7 @@ import type { AnhMay, ChoMay, MayRieng } from './may/kieu.js'
 import type {
   Box,
   Composition,
+  Depth,
   Figure,
   FigureStyle,
   Lesson,
@@ -152,6 +154,60 @@ export function drawSpots(
     kieu: o.figure ?? 'mau',
     nhap: o.draft ?? false,
     soDau: o.firstNumber ?? 1,
+  })
+}
+/** Ảnh tổng quát với một người, và viền kèm tên quanh vật tạo chiều sâu. Con đường thì vẽ hai mép chụm về phía xa. grow: viền đã vẽ được mấy phần, 0..1 */
+export function drawObject(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  o: { photo: OverviewPhoto; spot: Spot; object: Depth | null; grow?: number; draft?: boolean },
+): void {
+  const anh = toPhoto(o.photo),
+    V = vungCaCanh(anh, width / height),
+    k = width / (V[2] - V[0]),
+    u = width / 390,
+    object = o.object,
+    box = object?.box,
+    px = (x: number) => ((x / 1000) * anh.w - V[0]) * k,
+    py = (y: number) => ((y / 1000) * anh.h - V[1]) * k,
+    grow = clamp(o.grow ?? 1, 0, 1),
+    path = object?.kind === 'duong_dan',
+    outline = () => {
+      if (!object || !box) return
+      const [top, left, bottom, right] = box
+      if (!path) {
+        const area: [number, number, number, number] = [px(left), py(top), px(right), py(bottom)]
+        return khoanhVat(ctx, area, u, grow, { vom: object.kind === 'khung_trong_khung' && laVom(object.label, area) })
+      }
+      const far = [px(diemTu([left, top, right, bottom], 1000)), py(anh.chanTroi! * 1000)] as const
+      ctx.save()
+      ctx.lineCap = 'round'
+      for (const [wide, color] of [
+        [8, 'rgba(16,32,47,.6)'],
+        [4.5, M.khung],
+      ] as const)
+        for (const x of [px(left), px(right)]) {
+          ctx.lineWidth = wide * u
+          ctx.strokeStyle = color
+          ctx.beginPath()
+          ctx.moveTo(x, py(bottom))
+          ctx.lineTo(x + (far[0] - x) * grow * 0.86, py(bottom) + (far[1] - py(bottom)) * grow * 0.86)
+          ctx.stroke()
+        }
+      ctx.restore()
+    },
+    front = object?.kind === 'tien_canh' // vật ở trước người thì viền cũng nằm trước người
+  veTrenAnh(ctx, width, height, { anh, ds: [toSpot(o.spot)], chon: 0, V, nhap: o.draft ?? false, dem: false, khung: false, duoi: front ? null : outline })
+  if (front) outline()
+  if (!object || !box || grow < 1) return
+  // Tên vật nằm trên viền, không chui xuống dưới hàng nút ở đầu và cuối hình
+  const room = 62 * u
+  nhan(ctx, object.label.charAt(0).toUpperCase() + object.label.slice(1), px((box[1] + box[3]) / 2), path ? py(box[2]) - 26 * u : py(box[0]), u, {
+    nen: M.khung,
+    mau: M.muc,
+    co: 14,
+    bien: [0, room, width, height - room],
   })
 }
 /** Vùng chạm của một người mẫu, 0..1 theo canvas có tỉ lệ rộng / cao này */
