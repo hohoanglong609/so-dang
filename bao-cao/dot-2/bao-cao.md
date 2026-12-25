@@ -576,10 +576,10 @@ Các phần này chưa có mẫu riêng, nên đặt cạnh mẫu gần nhất.
 | Lệnh | Kết quả |
 | --- | --- |
 | `npm run check` | xanh: 971 test trong 40 file, build được |
-| `npm run e2e` trên máy cloud, Chrome | đang chạy lại lượt cuối |
-| Trọn bộ trên WebKit của máy cloud, đúng bản GitHub dùng | đang chạy lại lượt cuối |
+| `npm run e2e` trên máy cloud, Chrome | xanh: 293 trên 293, 9,1 phút, không bài nào phải chạy lại |
+| Trọn bộ trên WebKit của máy cloud, đúng bản GitHub dùng | xanh: 293 trên 293, 12 phút, không bài nào phải chạy lại |
 | Bài mới và bài vừa đổi, mỗi bài 6 lượt | Chrome 384 trên 384. WebKit 382 trên 384: hai lượt đỏ cùng một bài thử đọc danh sách sớm quá, sửa rồi chạy lại 24 trên 24 |
-| Bài mới và bài vừa đổi, mỗi thao tác chậm thêm 1,1 giây | 62 trên 62 |
+| Bài mới và bài vừa đổi, mỗi thao tác chậm thêm 1,1 giây | 64 trên 64 |
 | Bài mới và bài vừa đổi, mã trong trang chạy chậm | 59 trên 59 |
 | Tắt thật tiến trình giữ kho của WebKit, bản đóng gói | 23 trên 23 ca đúng cả kho lẫn màn hình |
 | Làm hỏng thử | 111 trên 111 đỏ |
