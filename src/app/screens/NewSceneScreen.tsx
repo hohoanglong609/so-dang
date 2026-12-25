@@ -2,8 +2,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { newId } from '../../core/id'
+import { offFloor } from '../../core/tilt'
 import { createScene } from '../../data/db'
 import { readPhoto, shrink, type NewPhoto } from '../../data/images'
+import { askToKeep } from '../../data/keep'
 import { loadSettings } from '../../data/settings'
 import { BackButton } from '../../ui/BackButton'
 import { Icon } from '../../ui/Icon'
@@ -12,6 +14,7 @@ import { useBlobUrl } from '../../ui/use-blob-url'
 import type { People } from '../../ve'
 import { askAi, finishAsking } from '../analyze-scene'
 import { Consent } from '../Consent'
+import { draftNow, editDraft, useDraft, type Cell } from '../draft'
 import { recordThrown } from '../errors'
 
 const PLACES = ['Chính diện', 'Chếch một bên', 'Lùi ra xa', 'Góc khác', 'Góc khác'],
@@ -21,35 +24,27 @@ const PLACES = ['Chính diện', 'Chếch một bên', 'Lùi ra xa', 'Góc khác
     [3, '3 người'],
   ] as const satisfies readonly (readonly [People, string])[]
 
-/** Một ô ảnh: đang đọc, đọc xong, hoặc không mở được */
-interface Cell {
-  key: string
-  photo?: NewPhoto
-  thumb?: Blob
-  problem?: string
-}
+/* ---------- Sống ngoài màn: rời màn thì ảnh vẫn đọc tiếp, cảnh vẫn ghi tiếp ---------- */
+let line = Promise.resolve(),
+  /** Màn này đang mở */
+  here = false
+const setCells = (change: (now: Cell[]) => Cell[]) => editDraft({ cells: change(draftNow().cells) })
+const isSending = () => ['saving', 'made'].includes(draftNow().sent ?? '')
 
 export function NewSceneScreen() {
-  const [cells, setCells] = useState<Cell[]>([]),
+  const { cells, people, note, sent } = useDraft(),
     // Ô đang mở ra để đổi hoặc xóa
     [open, setOpen] = useState<string | null>(null),
     [tooMany, setTooMany] = useState(false),
-    [people, setPeople] = useState<People>(1),
-    [note, setNote] = useState(''),
     [asking, setAsking] = useState(false),
-    [saving, setSaving] = useState(false),
-    [unsaved, setUnsaved] = useState(false),
     picker = useRef<HTMLInputElement>(null),
     changer = useRef<HTMLInputElement>(null),
-    alive = useRef(true),
-    line = useRef(Promise.resolve()),
-    dropped = useRef(new Set<string>()),
-    sent = useRef(false),
     navigate = useNavigate()
   useEffect(() => {
-    alive.current = true
+    here = true
     return () => {
-      alive.current = false
+      here = false
+      if (draftNow().sent === 'made') editDraft(null)
     }
   }, [])
 
@@ -66,8 +61,9 @@ export function NewSceneScreen() {
   /* ---------- Đọc ảnh ---------- */
   const read = (key: string, file: File) => {
     // Từng tấm một: ảnh 12 triệu điểm ảnh mở ra chiếm gần 50 MB, năm tấm một lúc thì iPhone tắt app
-    line.current = line.current.then(async () => {
-      if (!alive.current || dropped.current.has(key)) return
+    line = line.then(async () => {
+      // Đã xóa hoặc đã đổi tấm khác
+      if (!draftNow().cells.some((c) => c.key === key)) return
       const cell: Cell = { key }
       try {
         cell.photo = await readPhoto(file)
@@ -95,13 +91,11 @@ export function NewSceneScreen() {
   const change = ([file]: File[]) => {
     if (!file || !open) return
     const key = newId()
-    dropped.current.add(open)
     setCells((now) => now.map((c) => (c.key === open ? { key } : c)))
     setOpen(null)
     read(key, file)
   }
   const remove = () => {
-    dropped.current.add(open!)
     setCells((now) => now.filter((c) => c.key !== open))
     setOpen(null)
     setTooMany(false)
@@ -110,23 +104,22 @@ export function NewSceneScreen() {
   /* ---------- Bấm nút ---------- */
   const go = async (mayAsk: boolean) => {
     // Chạm đúp: lần thứ hai tới trước khi nút kịp tắt
-    if (sent.current) return
-    sent.current = true
+    if (isSending()) return
     setAsking(false)
-    setSaving(true)
-    setUnsaved(false)
+    editDraft({ sent: 'saving' })
     try {
       const { id } = await createScene({ people, note: note.trim(), photos: good.map((c) => c.photo!), cover: good[0]!.thumb })
+      // Màn sau chưa mở ra thì ảnh vẫn phải nằm đây, rời màn mới bỏ
+      editDraft(here ? { sent: 'made' } : null)
+      void askToKeep()
       if (mayAsk) askAi(id)
       // Không gửi, không có khóa, không có mạng thì có gợi ý ngay, khỏi qua màn Chờ. Máy không cho ghi thì màn sau nói
       const quick = !mayAsk || !aiKey || !navigator.onLine
       if (quick) await finishAsking(id).catch((e) => recordThrown(e, 'Gợi ý cho cảnh'))
-      if (alive.current) navigate(quick ? `/canh/${id}?cho=1&hinh=canh` : `/canh/${id}/dang-xem`, { replace: true })
+      if (here) navigate(quick ? `/canh/${id}?cho=1&hinh=canh` : `/canh/${id}/dang-xem`, { replace: true })
     } catch (e) {
       recordThrown(e, 'Tạo cảnh')
-      sent.current = false
-      setSaving(false)
-      setUnsaved(true)
+      editDraft({ sent: 'failed' })
     }
   }
   return (
@@ -145,7 +138,7 @@ export function NewSceneScreen() {
               </button>
             )}
             <span>{place}</span>
-            {cells[i]?.photo?.wide && <span>Tấm này chụp 0,5x, chụp lại ở 1x sẽ chuẩn hơn</span>}
+            {cells[i]?.photo && <Advice photo={cells[i].photo} />}
           </li>
         ))}
       </ul>
@@ -173,7 +166,7 @@ export function NewSceneScreen() {
       )}
       <h3 style={{ marginTop: 18 }}>Mấy người mẫu?</h3>
       <div style={{ marginTop: 6 }}>
-        <Pick label="Mấy người mẫu" options={PEOPLE} value={people} onPick={setPeople} />
+        <Pick label="Mấy người mẫu" options={PEOPLE} value={people} onPick={(people) => editDraft({ people })} />
       </div>
       <label style={{ marginTop: 16 }}>
         <h3>
@@ -182,16 +175,16 @@ export function NewSceneScreen() {
             Không ghi cũng được
           </span>
         </h3>
-        <input className="field" style={{ marginTop: 6 }} value={note} maxLength={200} enterKeyHint="done" onChange={(e) => setNote(e.target.value)} />
+        <input className="field" style={{ marginTop: 6 }} value={note} maxLength={200} enterKeyHint="done" onChange={(e) => editDraft({ note: e.target.value })} />
       </label>
       <div className="grow" />
-      <div className={consenting || unsaved ? 'dock solid' : 'dock'}>
-        {unsaved && <p className="warn">Không lưu được cảnh này. Máy có thể đã hết chỗ trống, xóa bớt rồi bấm lại.</p>}
+      <div className={consenting || sent === 'failed' ? 'dock solid' : 'dock'}>
+        {sent === 'failed' && <p className="warn">Không lưu được cảnh này. Máy có thể đã hết chỗ trống, xóa bớt rồi bấm lại.</p>}
         {consenting ? (
           <Consent onAnswer={(agreed) => void go(agreed)} />
         ) : (
           <>
-            <button className="btn main big" disabled={!sendable || saving} onClick={() => (aiKey && !aiConsentAt ? setAsking(true) : void go(true))}>
+            <button className="btn main big" disabled={!sendable || isSending()} onClick={() => (aiKey && !aiConsentAt ? setAsking(true) : void go(true))}>
               Gợi ý cho tôi
             </button>
             <p className="small">{aiKey ? 'Ảnh được gửi cho Google để phân tích. Chỉ gửi ảnh không có mặt người.' : 'Chưa có khóa AI nên ảnh không gửi đi đâu.'}</p>
@@ -200,6 +193,12 @@ export function NewSceneScreen() {
       </div>
     </main>
   )
+}
+/** Tấm này dùng được nhưng chụp lại thì gợi ý chuẩn hơn. Mỗi tấm nói một chuyện, chuyện nặng hơn trước */
+function Advice({ photo }: { photo: NewPhoto }) {
+  const off = offFloor(photo.gravity, photo),
+    why = off === 'up' ? 'không thấy mặt sàn, chụp thẳng hơn' : off === 'down' ? 'chỉ thấy mặt sàn, chụp thẳng hơn' : photo.wide ? 'chụp 0,5x, chụp lại ở 1x' : null
+  return why && <span>Tấm này {why} sẽ chuẩn hơn</span>
 }
 function Filled({ cell, number, open, onOpen }: { cell: Cell; number: number; open: boolean; onOpen: () => void }) {
   const url = useBlobUrl(cell.thumb ?? null),

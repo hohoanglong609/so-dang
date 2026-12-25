@@ -1,7 +1,7 @@
 // Thư viện dáng, chín bố cục, một dáng và chọn nhanh: lọc, tìm, xem rồi lùi về, yêu thích, hai bài trên ảnh minh họa.
 import { expect, type Page } from '@playwright/test'
 import { firstOpen, serveBuilt, type BuiltApp } from './built-app'
-import { atStep, button, doubleTap, drag, holdsSwipe, middle, onStage, say, stage, steps, test } from './scene-page'
+import { atStep, button, doubleTap, drag, holdsSwipe, middle, onStage, say, slowReads, stage, steps, test } from './scene-page'
 
 const cells = (page: Page) => page.locator('.poses li'),
   names = (page: Page) => cells(page).locator('a > b'),
@@ -436,6 +436,143 @@ test('chọn nhanh: chạm đúp thì chỉ qua một câu, lùi cũng chỉ m�
   })
   await ask('Có gì để dựa vào?')
 })
+test.describe('Tôi chụp xong rồi, dáng không thuộc cảnh nào', () => {
+  const PICKED = '/chon-nhanh?noi=bien&dua=khong&nguoi=1',
+    picked = (page: Page) => page.locator('.picked li'),
+    /** Những dáng đang có dấu tích */
+    ticked = (page: Page) => picked(page).filter({ has: page.getByRole('img', { name: 'Đã chụp' }) }).locator('b'),
+    done = (page: Page) => button(page, 'Tôi chụp xong rồi'),
+    inStore = (page: Page): Promise<{ poseId: string; favorite: boolean; shotAt?: string }[]> =>
+      page.evaluate(async () => {
+        const db = '/src/data/db.ts'
+        return (await import(/* @vite-ignore */ db)).poseStates()
+      })
+
+  test('từ Chọn nhanh: lùi về đúng ba dáng đó, dáng vừa chụp có dấu tích ở góc hình, quá 24 giờ thì hết', async ({ page }) => {
+    await page.goto(`/#${PICKED}`)
+    await expect(picked(page).locator('img')).toHaveCount(3)
+    await expect(page).toHaveURL(/dang=/)
+    const shown = await picked(page).locator('b').allInnerTexts(),
+      three = page.url()
+    await expect(ticked(page)).toHaveCount(0)
+    await picked(page).nth(2).getByRole('link').click()
+    await expect(stage(page)).toHaveAttribute('data-angle', /./)
+    // Xem hình, xem bài Tạo dáng thì chưa chụp gì
+    await expect(done(page)).toHaveCount(0)
+    // Nút này nằm gần đúng chỗ vừa chạm thẻ. Chạm lại trong 0,4 giây thì app coi là chạm đúp và bỏ qua
+    await page.waitForTimeout(400)
+    await button(page, 'Tạo dáng').click()
+    await atStep(page, 'pose-0')
+    await expect(done(page)).toHaveCount(0)
+    await button(page, 'Đưa máy cho người chụp').click()
+    await atStep(page, 'shoot-0')
+    await done(page).click()
+
+    await expect(picked(page).locator('b')).toHaveText(shown)
+    await expect(ticked(page)).toHaveText([shown[2]!])
+    // Dấu nằm trọn trong góc trên bên phải của tấm hình
+    const [mark, picture] = await Promise.all([picked(page).nth(2).getByRole('img', { name: 'Đã chụp' }).boundingBox(), picked(page).nth(2).locator('img').boundingBox()])
+    expect(mark!.x + mark!.width).toBeLessThan(picture!.x + picture!.width)
+    expect(mark!.x).toBeGreaterThan(picture!.x + picture!.width / 2)
+    expect(mark!.y).toBeGreaterThan(picture!.y)
+    expect(mark!.y + mark!.height).toBeLessThan(picture!.y + picture!.height / 2)
+    await page.reload()
+    await expect(ticked(page)).toHaveText([shown[2]!])
+    // Lần chọn sau thì né dáng vừa chụp
+    await fresh(page, PICKED)
+    await expect(picked(page)).toHaveCount(3)
+    expect(await picked(page).locator('b').allInnerTexts()).not.toContain(shown[2])
+
+    const { shotAt } = (await inStore(page))[0]!
+    for (const [hours, marks] of [[23, 1], [25, 0]] as const) {
+      await page.clock.setFixedTime(Date.parse(shotAt!) + hours * 3_600_000)
+      await page.goto('about:blank')
+      await page.goto(three)
+      await expect(picked(page).locator('b')).toHaveText(shown)
+      await expect(picked(page).locator('img')).toHaveCount(3)
+      await expect(ticked(page), `sau ${hours} giờ`).toHaveCount(marks)
+    }
+  })
+
+  test('từ thư viện: về đúng chỗ đang lọc, giữ tim. Mở thẳng bằng đường dẫn thì về thư viện', async ({ page }) => {
+    await page.goto('/#/dang')
+    await heart(page, WALL).click()
+    await button(page, 'Tường').click()
+    await expect(cells(page)).toHaveCount(4)
+    const listed = await names(page).allInnerTexts()
+    await page.getByRole('link', { name: WALL }).click()
+    await button(page, 'Cách chụp').click()
+    await atStep(page, 'shoot-0')
+    await done(page).click()
+    await expect(names(page)).toHaveText(listed)
+    await expect(button(page, 'Tường')).toHaveAttribute('aria-pressed', 'true')
+    await expect(heart(page, WALL)).toHaveAttribute('aria-pressed', 'true')
+    await expect.poll(() => inStore(page)).toMatchObject([{ poseId: 'tua-tuong-co-chan', favorite: true, shotAt: expect.any(String) }])
+
+    await fresh(page, '/dang/hai-nguoi-di-canh-nhau?hinh=chup')
+    await atStep(page, 'shoot-0')
+    await done(page).click()
+    await expect(cells(page)).toHaveCount(21)
+    await expect.poll(async () => (await inStore(page)).map((s) => s.poseId).sort()).toEqual(['hai-nguoi-di-canh-nhau', 'tua-tuong-co-chan'])
+  })
+
+  test('bài của chín bố cục, chiều sâu, góc máy không có nút này', async ({ page }) => {
+    for (const path of ['bo-cuc&bai=ngoi', 'chieu-sau&bai=tien_canh', 'goc-may&bai=ngang_goi']) {
+      await fresh(page, `/dang?xem=${path}`)
+      await atStep(page, 'shoot-0')
+      await expect(page.locator('dl')).toBeVisible()
+      await expect(done(page)).toHaveCount(0)
+    }
+  })
+
+  test('chạm đúp: về đúng ba dáng vừa ra, không đổi sang ba dáng khác, không lùi thêm bước nữa', async ({ page }) => {
+    test.slow()
+    for (const gap of [80, 250]) {
+      await doubleTap(page, gap, async () => {
+        await fresh(page, PICKED)
+        await picked(page).first().getByRole('link').click()
+        await button(page, 'Cách chụp').click()
+        await atStep(page, 'shoot-0')
+        await done(page).scrollIntoViewIfNeeded()
+        return middle(done(page))
+      })
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Thử 3 dáng này')
+      expect(/dang=([^&]*)/.exec(decodeURIComponent(page.url()))![1]!.split(',')).toHaveLength(3)
+      await expect(ticked(page)).toHaveCount(1)
+    }
+  })
+
+  test('máy hết chỗ: vẫn về màn trước, có câu báo, không giữ dấu tích giả. Có chỗ rồi bấm lại thì được', async ({ page }) => {
+    // Màn thấp: về lại thì trang đang cuộn dở, câu báo mà trôi theo đầu trang là không ai thấy
+    await page.setViewportSize({ width: 390, height: 520 })
+    await page.goto(`/#${PICKED}`)
+    await expect(picked(page).locator('img')).toHaveCount(3)
+    await page.evaluate(() => {
+      const put = IDBObjectStore.prototype.put
+      IDBObjectStore.prototype.put = () => {
+        throw new DOMException('đầy', 'QuotaExceededError')
+      }
+      Object.assign(window, { freeUp: () => (IDBObjectStore.prototype.put = put) })
+    })
+    const shoot = async () => {
+        await page.evaluate(() => scrollTo(0, 999))
+        await picked(page).last().getByRole('link').click()
+        await button(page, 'Cách chụp').click()
+        await atStep(page, 'shoot-0')
+        await done(page).click()
+        await expect(picked(page)).toHaveCount(3)
+        await expect.poll(() => scrolled(page)).toBeGreaterThan(120)
+      },
+      sorry = page.getByText('Chưa lưu được thay đổi vừa rồi. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại.')
+    await shoot()
+    await expect(sorry).toBeInViewport({ ratio: 1 })
+    await expect(ticked(page)).toHaveCount(0)
+    await page.evaluate(() => (window as unknown as { freeUp: () => void }).freeUp())
+    await shoot()
+    await expect(ticked(page)).toHaveCount(1)
+    await expect(sorry).toHaveCount(0)
+  })
+})
 for (const [where, path, card] of [
   ['thư viện', '/dang', '.poses li'],
   ['chín bố cục', '/dang?xem=bo-cuc', '.pairs li'],
@@ -511,14 +648,7 @@ test('kho dữ liệu trong máy trả lời chậm mà đã chạm tim: tim cũ
   await heart(page, WALL).click()
   await expect(heart(page, WALL)).toHaveAttribute('aria-pressed', 'true')
   // Từ đây mỗi lần đọc trọn kho thì 2 giây sau mới có câu trả lời
-  await page.addInitScript(() => {
-    const getAll = IDBObjectStore.prototype.getAll
-    IDBObjectStore.prototype.getAll = function (...asked) {
-      const request = getAll.apply(this, asked)
-      Object.defineProperty(request, 'onsuccess', { set: (done: (e: Event) => void) => request.addEventListener('success', (e) => setTimeout(done, 2000, e)) })
-      return request
-    }
-  })
+  await slowReads(page)
   await page.reload()
   const other = heart(page, 'Đứng xoay người, một tay đưa lên')
   await other.click()
@@ -550,6 +680,31 @@ test('ảnh minh họa tải mãi chưa xong thì hình 32 dáng vẫn hiện', 
   await expect(slow).toBeVisible()
   await fresh(page, '/dang?xem=bo-cuc&bai=ngoi')
   await expect(slow).toBeVisible()
+})
+
+test('rời Thư viện đúng lúc ảnh minh họa vừa tải xong: quay lại vẫn vẽ được hình', async ({ page }) => {
+  let arrive = () => {}
+  const late = new Promise<void>((ok) => (arrive = ok))
+  await page.route('**/canh-mau/*.jpg', async (r) => (await late, r.continue()))
+  // Máy đang bận: màn đã gỡ khỏi trang mà lệnh dọn của React tới trễ hai giây, ảnh về đúng khúc đó
+  await page.addInitScript(() => {
+    const post = MessagePort.prototype.postMessage as (...x: unknown[]) => void
+    MessagePort.prototype.postMessage = function (...x: unknown[]) {
+      if (!document.body?.dataset.busy || document.querySelector('.pairs')) return post.apply(this, x)
+      delete document.body.dataset.busy
+      setTimeout(() => post.apply(this, x), 2000)
+    }
+  })
+  await page.goto('/#/dang?xem=bo-cuc')
+  await expect(page.locator('.pairs li')).toHaveCount(9)
+  await page.evaluate(() => (document.body.dataset.busy = 'có'))
+  await page.getByRole('link', { name: 'Cài đặt' }).click()
+  await expect(page.locator('.pairs')).toHaveCount(0)
+  const photo = page.waitForResponse('**/canh-mau/*.jpg')
+  arrive()
+  await photo
+  await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+  await expect(cells(page).first().locator('img')).toBeVisible()
 })
 
 test.describe('không tải được ảnh minh họa', () => {

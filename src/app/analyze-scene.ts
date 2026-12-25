@@ -4,9 +4,11 @@ import { askOrder } from '../ai/models'
 import { placeShot, type AiScene } from '../ai/read-result'
 import { newId } from '../core/id'
 import { isKept } from '../core/kept'
-import { fillShots, pickPoses, type PlacedSpot } from '../core/pick'
+import { ENOUGH, fillShots, pickPoses, type PlacedSpot } from '../core/pick'
+import { trueHorizon } from '../core/tilt'
 import { getScene, poseStates, SCENE_GONE, setShots, type ScenePatch, type StoredScene } from '../data/db'
 import { shrink, toBase64 } from '../data/images'
+import { hold } from '../data/revive'
 import { loadSettings } from '../data/settings'
 import type { AiOffer, PoseState, Scene, SceneShot } from '../data/types'
 import { quiet } from '../ui/quiet'
@@ -22,7 +24,7 @@ interface Options {
 
 /** Phép đặt người chỉ cần cỡ ảnh, tiêu cự và đường chân trời, không cần hình. Mã khác mã lúc vẽ để bộ máy khỏi nhớ lẫn */
 const measures = (photos: StoredScene['photos'], horizons: number[] = []): OverviewPhoto[] =>
-  photos.map(({ id, width, height, focal35, horizon }, i) => ({ id: `${id}@dat-cho`, image: null as never, width, height, focal35, horizon: horizons[i] ?? horizon, number: null }))
+  photos.map((p, i) => ({ id: `${p.id}@dat-cho`, image: null as never, width: p.width, height: p.height, focal35: p.focal35, horizon: trueHorizon(p, horizons[i]), number: null }))
 const toShots = (spots: PlacedSpot[]): SceneShot[] => spots.map(({ spot, photo, doubtful }) => ({ ...spot, id: newId(), photo, doubtful }))
 
 /* ---------- Gợi ý không cần AI ---------- */
@@ -30,10 +32,21 @@ const toShots = (spots: PlacedSpot[]): SceneShot[] => spots.map(({ spot, photo, 
 export function fromLibrary(now: StoredScene, states: PoseState[], prop = now.prop): Pick<ScenePatch, 'source' | 'prop' | 'shots'> {
   const kept = now.shots.filter(isKept),
     picks = pickPoses(poses, { people: now.people, place: now.place, prop }, states, Date.now(), kept.map((q) => q.poseId)),
-    filled = fillShots(kept.map((q) => ({ spot: q, photo: q.photo, doubtful: q.doubtful })), picks, measures(now.photos), now.people),
+    // Cảnh có chỗ thêm tay thì nhiều hơn ba: chỗ nào của app cũng phải có chỗ khác thay vào
+    count = Math.max(ENOUGH, now.shots.length),
+    filled = fillShots(kept.map((q) => ({ spot: q, photo: q.photo, doubtful: q.doubtful })), picks, measures(now.photos), now.people, count),
     fresh = toShots(filled.slice(kept.length)),
     shots = now.shots.flatMap((q) => (isKept(q) ? q : (fresh.shift() ?? [])))
   return { source: 'quy_tac', prop, shots: [...shots, ...fresh] }
+}
+/** Thêm một chỗ ở tấm chưa có chỗ nào: dáng kế tiếp cảnh chưa dùng, đứng giữa tấm. Trả về cả bộ mới, và chỗ vừa thêm đứng thứ mấy (từ 0) */
+export function addSpot(now: StoredScene, states: PoseState[], photo: number): { shots: SceneShot[]; at: number } {
+  const { people, place, prop } = now,
+    picks = pickPoses(poses, { people, place, prop }, states, Date.now(), now.shots.map((q) => q.poseId)),
+    [spot] = toShots(fillShots([], picks, [measures(now.photos)[photo]!], people, 1)),
+    // Theo thứ tự tấm. AI có khi đặt tấm đẹp nhất lên trước, các chỗ đó giữ nguyên thứ tự
+    at = now.shots.findLastIndex((q) => q.photo < photo) + 1
+  return { shots: now.shots.toSpliced(at, 0, { ...spot!, photo, mine: true }), at }
 }
 /** Dùng gợi ý không cần AI. Có prop là người dùng vừa chọn món đồ để dựa: đổi dáng những chỗ chưa ai đụng tới */
 export async function useRules(sceneId: string, prop?: Prop): Promise<void> {
@@ -76,8 +89,12 @@ export const isAnswered = (sceneId: string): boolean => unwritten.has(sceneId)
 async function askOnce(sceneId: string, o: Options): Promise<'ai' | FailReason> {
   const found = unwritten.get(sceneId) ?? (await getAnswer(sceneId, o))
   if (typeof found === 'string') return found
-  // Đã có chỗ đứng là người dùng đã vào cảnh rồi: đợi họ chịu xem mới thay
-  await setShots(sceneId, (now) => (now.shots.length ? { offer: found, reason: null } : { ...found, source: 'ai', reason: null })).catch((e: unknown) => {
+  await setShots(sceneId, (now) => {
+    // Kho đứt ngay sau khi ghi xong thì hàm này chạy lại, mà câu trả lời đã nằm trong cảnh rồi
+    if (now.source === 'ai') return null
+    // Đã có chỗ đứng là người dùng đã vào cảnh rồi: đợi họ chịu xem mới thay
+    return now.shots.length ? { offer: found, reason: null } : { ...found, source: 'ai', reason: null }
+  }).catch((e: unknown) => {
     unwritten.set(sceneId, found)
     throw e
   })
@@ -120,7 +137,9 @@ async function place(scene: Scene, { title, summary, warning, place, horizons, s
     placed.push({ ...placeShot(shot, photos[shot.photo]!), photo: shot.photo })
   }
   const at = place ?? undefined,
-    picks = pickPoses(poses, { people: scene.people, place: at }, await poseStates(), Date.now(), placed.map((v) => v.spot.poseId))
+    // Kho hỏng đúng lúc này thì chỉ thiếu phần tim và dáng chụp hôm nay, không vì vậy mà bỏ cả câu trả lời của AI
+    states = await poseStates().catch(() => []),
+    picks = pickPoses(poses, { people: scene.people, place: at }, states, Date.now(), placed.map((v) => v.spot.poseId))
   return { title, summary, warning, place: at, horizons, shots: toShots(fillShots(placed, picks, photos, scene.people)) }
 }
 
@@ -135,8 +154,6 @@ export function takeOffer({ offer, shots }: StoredScene): ScenePatch | null {
   })
   return { ...offer, source: 'ai', reason: null, offer: null, shots: [...kept, ...offer.shots] }
 }
-/** Không xem */
-export const NO_OFFER: ScenePatch = { offer: null, reason: 'cancelled' }
 
 /* ---------- Các lượt đang hỏi ---------- */
 function start(sceneId: string): Asking {
@@ -151,11 +168,17 @@ function start(sceneId: string): Asking {
           if (e instanceof Error && e.message === SCENE_GONE) unwritten.delete(sceneId)
           else recordThrown(e, 'Gợi ý cho cảnh')
         })
-        .then(() => setAsking(sceneId, null)),
+        .then(() => {
+          setAsking(sceneId, null)
+          keepPage(sceneId, isAnswered(sceneId) ? () => askAi(sceneId) : null)
+        }),
     }
   setAsking(sceneId, job)
+  keepPage(sceneId, () => {})
   return job
 }
+/** Câu trả lời đang đợi, hoặc chưa cất được, chỉ nằm trong bộ nhớ. Tải lại trang là phải hỏi lại, tốn thêm một lượt */
+const keepPage = (sceneId: string, again: (() => void) | null) => hold(`AI ${sceneId}`, again)
 /** Hỏi AI cho cảnh này. Đang hỏi dở thì nối vào lượt đó */
 export function askAi(sceneId: string): Asking {
   const job = askingNow().get(sceneId)
@@ -166,6 +189,7 @@ export function askAi(sceneId: string): Asking {
 /** Cảnh đã xóa: thôi hỏi, cũng không tự hỏi lại */
 export function stopAsking(sceneId: string): void {
   unwritten.delete(sceneId)
+  keepPage(sceneId, null)
   crossOff(sceneId)
   askingNow().get(sceneId)?.stop()
 }

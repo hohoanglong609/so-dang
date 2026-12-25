@@ -312,11 +312,16 @@ test('chụp xong thì về Chọn chỗ, thẻ có dấu tích và còn đó sa
 test('xóa cảnh phải hỏi lại', async ({ page }) => {
   await open(page)
   await button(page, 'Xóa cảnh').click()
+  await expect(page.getByText('Xóa cảnh này cùng các chỗ đã chỉnh? Ảnh gốc vẫn nằm trong thư viện ảnh của iPhone.', { exact: true })).toBeVisible()
   await button(page, 'Giữ lại').click()
   await expect(cards(page)).toHaveCount(5)
   await button(page, 'Xóa cảnh').click()
   await button(page, 'Xóa cảnh').click()
   await expect(page.getByRole('link', { name: 'Xem thử với cảnh mẫu' })).toBeVisible()
+  // Xóa rồi mở lại thì dựng lại được cả năm chỗ
+  await page.getByRole('link', { name: 'Xem thử với cảnh mẫu' }).click()
+  await ready(page)
+  await expect(cards(page)).toHaveCount(5)
   await page.goto('/#/canh/khong-co')
   await expect(page.getByText('Không thấy cảnh này trong máy.')).toBeVisible()
   await button(page, 'Về trang Cảnh').click()

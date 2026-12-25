@@ -11,6 +11,8 @@ export interface ScenePhoto {
   height: number
   focal35: number
   horizon: number
+  /** Đường chân trời tính từ độ nghiêng iPhone ghi trong ảnh. Không có dấu này thì nó là số đoán, AI trả lời thì được thay */
+  level?: true
 }
 /** edit và shot của Spot là phần người dùng đã chỉnh trên hình, lưu nguyên theo chỗ này */
 export interface SceneShot extends Spot {
@@ -42,6 +44,8 @@ export interface Scene {
   prop?: Prop
   /** Gợi ý của AI về lúc người dùng đã vào cảnh: nằm chờ, họ chịu xem mới thay các chỗ đang có */
   offer?: AiOffer
+  /** Đã nói không với gợi ý đang chờ: thôi mời, lúc nào muốn thì vẫn xem được */
+  offerHidden?: boolean
   photos: ScenePhoto[]
   shots: SceneShot[]
   createdAt: string

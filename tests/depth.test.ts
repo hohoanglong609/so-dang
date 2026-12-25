@@ -145,6 +145,14 @@ describe('bài chụp theo từng cách', () => {
   })
 })
 
+it('đổi sang dáng phải có ghế, có tường thì thôi tách khỏi nền, vì đồ đó không dời ra trước được. Năm cách kia giữ nguyên', () => {
+  const kinds: DepthKind[] = ['tach_nen', 'tien_canh', 'duong_dan', 'khung_trong_khung', 'nen_xa', 'phan_chieu'],
+    after = (poseId: string) => kinds.filter((k) => changePose(at(k), poseId).depth)
+  for (const id of ['khoanh-tay-tua-tuong', 'ngoi-ban-om-ly', 'gac-tay-lan-can']) expect(after(id)).toEqual(kinds.slice(1))
+  for (const id of ['nhin-qua-vai', 'dung-tay-dut-tui', 'dung-xoay-tay-dua-len']) expect(after(id)).toEqual(kinds)
+  expect(changePose(at('nen_xa'), 'ngoi-ban-om-ly').depth).toEqual(at('nen_xa').depth)
+})
+
 describe('cách không còn hợp thì quay về bài thường', () => {
   const plain = (s: Spot) => facts(s).depth === null && !kinds(s).includes('sau')
   it('dáng ngồi bệt, nhóm ba người, khung ngang', () => {

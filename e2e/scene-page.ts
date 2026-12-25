@@ -26,10 +26,19 @@ export const button = (page: Page, name: string) => page.getByRole('button', { n
   stage = (page: Page) => page.locator('.stage canvas'),
   steps = (page: Page) => page.locator('.steps button'),
   say = (page: Page) => page.locator('.say'),
-  cards = (page: Page) => page.locator('.results button'),
+  /** Thẻ của từng chỗ chụp. Thẻ "Thêm chỗ" của tấm chưa có ai thì không tính */
+  cards = (page: Page) => page.locator('.results button:not(.add)'),
+  adders = (page: Page) => page.locator('.results .add'),
   dialog = (page: Page) => page.getByRole('dialog'),
   still = (page: Page) => page.waitForSelector('.board canvas[data-state="fine"]'),
   atStep = (page: Page, step: string) => expect(stage(page)).toHaveAttribute('data-step', step)
+/** Sang app khác, hoặc quay lại */
+export const hide = (page: Page, hidden: boolean) =>
+  page.evaluate((hidden) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (hidden ? 'hidden' : 'visible') })
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, hidden)
 /** Mọi người trên tấm này đã đứng vào hình */
 export const ready = (page: Page, people = 2) => expect(stage(page)).toHaveAttribute('data-ready', String(people))
 export const open = async (page: Page, cho = 1) => {
@@ -125,6 +134,24 @@ export async function doubleTap(page: Page, wait: number, arrange: () => Promise
   // Đủ lâu để cú thứ hai, nếu lọt, kịp đổi màn
   await page.waitForTimeout(500)
 }
+/**
+ * Kho trả lời chậm: đọc trọn một bảng thì 2 giây sau mới xong. Phiên đọc phải còn mở suốt lúc đợi, như kho chậm thật.
+ * Chỉ giữ lại câu trả lời thì phiên đã đóng mất, trình duyệt không bao giờ làm vậy và Dexie báo lỗi
+ */
+export const slowReads = (page: Page) =>
+  page.addInitScript(() => {
+    const { getAll } = IDBObjectStore.prototype
+    IDBObjectStore.prototype.getAll = function (...asked) {
+      const late = {} as IDBRequest,
+        until = performance.now() + 2000,
+        wait = () => {
+          if (performance.now() < until) this.count().onsuccess = wait
+          else getAll.apply(this, asked).onsuccess = (e) => late.onsuccess!(e)
+        }
+      wait()
+      return late
+    }
+  })
 export const middle = async (it: Locator) => {
   const { x, y, width, height } = (await it.boundingBox())!
   return [x + width / 2, y + height / 2] as const

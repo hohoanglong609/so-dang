@@ -64,6 +64,7 @@ const check = (page: Page, text: string) => page.locator('.checks li', { hasText
  */
 const measured = async (page: Page) => {
   await expect(page.locator('.facts')).toContainText('Mở khi mất mạngChưa được')
+  await expect(page.locator('.facts')).not.toContainText('Đang xem')
   await expect(page.locator('.facts')).toContainText(/Dựng một dáng[\d,]+ giây/)
   await expect(page.locator('.checks li[data-state="wait"]')).toHaveCount(0)
 }
@@ -165,6 +166,25 @@ test('kiểm tra trước khi đi: từng dòng được hay chưa, dòng nào c
   await button(page, 'Cài đặt').click()
   await expect(page.locator('h1')).toHaveText('Cài đặt')
 })
+
+for (const [says, kept] of [
+  ['Có', true],
+  ['Chưa, cài app lên màn hình chính rồi mở lại', false],
+  ['Máy không cho biết', null],
+] as const)
+  test(`giữ dữ liệu lâu dài: "${says}", trên màn và trong báo cáo`, async ({ page }) => {
+    await page.addInitScript((kept) => {
+      const storage = kept === null ? undefined : { persisted: async () => false, persist: async () => kept }
+      Object.defineProperty(navigator, 'storage', { value: storage, configurable: true })
+    }, kept)
+    const pasted = await clipboard(page)
+    await diagnostics(page)
+    await expect(page.locator('.facts dt', { hasText: 'Giữ dữ liệu lâu dài' }).locator('+ dd')).toHaveText(says)
+    await measured(page)
+    await button(page, 'Chép báo cáo').click()
+    await expect(page.getByText('Đã chép báo cáo.')).toBeVisible()
+    expect((await pasted()).split('\n')).toContain(`Giữ dữ liệu lâu dài: ${says}`)
+  })
 
 test('khóa trả lời được, máy còn chỗ', async ({ page }) => {
   await disk(page, 900)

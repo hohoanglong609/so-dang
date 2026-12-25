@@ -87,6 +87,16 @@ describe('giữ hình đã vẽ', () => {
     expect(await read(url)).toBe('A')
     expect(again.at('dang/a')).toBe(url)
   })
+  it('đường dẫn đang giữ bị hỏng: bỏ đi rồi tìm lại thì có đường dẫn khác, cùng hình', async () => {
+    const shelf = drawingShelf('ban-1')
+    await shelf.keep('dang/a', png('A'))
+    const dead = shelf.at('dang/a')
+    shelf.drop('dang/a')
+    expect(shelf.at('dang/a')).toBeUndefined()
+    const url = await shelf.find('dang/a')
+    expect(url).not.toBe(dead)
+    expect(await read(url)).toBe('A')
+  })
   it('app lên bản mới thì bỏ hình cũ, không đụng kho của phần khác', async () => {
     await disk.open('workbox-precache')
     await drawingShelf('ban-1').keep('dang/a', png('A'))

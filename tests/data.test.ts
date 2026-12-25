@@ -3,17 +3,21 @@ import 'fake-indexeddb/auto'
 import { Dexie } from 'dexie'
 import { readFile } from 'node:fs/promises'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createScene, db, deleteScene, ensureSampleScene, getImage, getScene, markDone, poseStates, recentScenes, SAMPLE_ID, saveImage, setFavorite, setShots, updateShot, type NewScene } from '../src/data/db'
-import { fitSize, focalFrom, jpegSize, readPhoto, shrink, type NewPhoto } from '../src/data/images'
+import { cleanDeleted, createScene, db, deleteScene, ensureSampleScene, getImage, getScene, markDone, markPoseShot, poseStates, recentScenes, SAMPLE_ID, saveImage, setFavorite, setShots, updateShot, type NewScene } from '../src/data/db'
+import { fitSize, focalFrom, jpegSize, readPhoto, shrink, toBase64, type NewPhoto } from '../src/data/images'
 import { openPhoto } from '../src/data/overview'
 import { sampleScene } from '../src/data/sample-scene'
 import type { Scene, SceneShot, StoredImage } from '../src/data/types'
+import { horizonOf } from '../src/core/tilt'
+import { lean } from './apple-note'
 import { applyPoseEdit, applyShotEdit, editPose, editShot, moveSpot, poseLesson, shootLesson, type OverviewPhoto, type Spot } from '../src/ve'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 const file = (name: string) => readFile(new URL(`../public/canh-mau/${name}`, import.meta.url))
 const bytes = async (b: Blob) => new Uint8Array(await b.arrayBuffer())
-const newPhoto = (mark = 1): NewPhoto => ({ blob: new Blob([new Uint8Array([mark, 2, 3])], { type: 'image/jpeg' }), width: 1650, height: 2200, focal35: 24, wide: false })
+const newPhoto = (mark = 1): NewPhoto => ({ blob: new Blob([new Uint8Array([mark, 2, 3])], { type: 'image/jpeg' }), width: 1650, height: 2200, focal35: 24, gravity: null, wide: false })
+/** Ảnh iPhone ghi lại máy ngửa lên chừng này độ */
+const tilted = (deg: number): NewPhoto => ({ ...newPhoto(), gravity: lean(deg) })
 const input = (o: Partial<NewScene> = {}): NewScene => ({ people: 1, photos: [newPhoto(1), newPhoto(2), newPhoto(3)], ...o })
 const shot = (id: string, photo: number, o: Partial<SceneShot> = {}): SceneShot => ({
   id,
@@ -32,6 +36,8 @@ const shot = (id: string, photo: number, o: Partial<SceneShot> = {}): SceneShot 
   clean: [],
   ...o,
 })
+/** Thành chữ để so được từng byte: toEqual coi hai ArrayBuffer khác nội dung là bằng nhau */
+const plain = (v: unknown): string => JSON.stringify(v, (_, x: unknown) => (x instanceof ArrayBuffer ? [...new Uint8Array(x)].join() : x))
 /** Như tắt app rồi mở lại: mọi thứ phải đọc từ ổ, không còn gì trong bộ nhớ */
 const reopen = async () => {
   db.close()
@@ -42,6 +48,16 @@ const withShots = async (...shots: SceneShot[]) => {
   const s = await createScene(input())
   await setShots(s.id, { source: 'ai', shots })
   return s.id
+}
+
+/** Những cảnh bị kéo cả ảnh gốc ra khỏi kho trong lúc làm việc này */
+const readsDuring = async (work: () => Promise<unknown>) => {
+  const read: string[] = [],
+    note = (s: { id: string }) => (read.push(s.id), s)
+  db.scenes.hook('reading', note)
+  await work()
+  db.scenes.hook('reading').unsubscribe(note)
+  return read
 }
 
 // WebKit (Safari thẻ riêng tư, Playwright) không cho cất Blob vào IndexedDB. Kho giả vốn dễ tính nên phải bắt nó từ chối y như vậy
@@ -62,6 +78,7 @@ beforeEach(async () => {
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 describe('cảnh', () => {
@@ -76,6 +93,18 @@ describe('cảnh', () => {
     expect(new Set(all).size).toBe(4)
     for (const id of all) expect(id).toMatch(UUID)
     expect((await createScene(input({ title: 'Quán góc phố' }))).title).toBe('Quán góc phố')
+  })
+  it('tấm có ghi độ nghiêng của máy thì đường chân trời là số đo, tấm không ghi thì ở giữa ảnh', async () => {
+    const s = await createScene(input({ photos: [tilted(8), newPhoto(2), tilted(40)] }))
+    await reopen()
+    const { photos } = (await getScene(s.id))!
+    expect(photos[0]!.horizon).toBeCloseTo(horizonOf(lean(8), photos[0]!), 6)
+    expect(photos[0]!.horizon).toBeGreaterThan(0.59)
+    // Ngửa quá thì vẫn chừa chút mặt sàn để đứng
+    expect(photos.map((p) => p.horizon).slice(1)).toEqual([0.5, 0.85])
+    expect(photos.map((p) => p.level)).toEqual([true, undefined, true])
+    // Hướng trọng lực chỉ để tính, không cất
+    for (const p of photos) expect(p).not.toHaveProperty('gravity')
   })
   it('đóng mở lại cơ sở dữ liệu thì còn nguyên, ảnh đúng từng byte', async () => {
     const s = await createScene(input())
@@ -102,12 +131,10 @@ describe('cảnh', () => {
     expect((await recentScenes()).map((s) => s.id)).toEqual(all.slice(1, 11))
     expect((await recentScenes(2)).map((s) => s.id)).toEqual(all.slice(1, 3))
   })
-  it('xóa mềm: không thấy nữa nhưng dữ liệu còn', async () => {
+  it('cảnh đã xóa thì không thấy, không sửa được nữa', async () => {
     const id = await withShots(shot('a', 0))
-    at('2026-12-22T13:00:00Z')
     await deleteScene(id)
     expect(await getScene(id)).toBeUndefined()
-    expect(await db.scenes.get(id)).toMatchObject({ deletedAt: '2026-12-22T13:00:00.000Z', updatedAt: '2026-12-22T13:00:00.000Z', shots: [{ id: 'a' }] })
     await expect(updateShot(id, 'a', { x: 0.1 })).rejects.toThrow('Không tìm thấy cảnh')
     await expect(setShots(id, { source: 'ai', shots: [] })).rejects.toThrow('Không tìm thấy cảnh')
     await deleteScene('khong-co')
@@ -117,15 +144,6 @@ describe('cảnh', () => {
 
 describe('danh sách cảnh', () => {
   const cover = (mark = 9) => new Blob([new Uint8Array([mark, mark])], { type: 'image/jpeg' })
-  /** Những cảnh bị kéo cả ảnh gốc ra khỏi kho trong lúc làm việc này */
-  const readsDuring = async (work: () => Promise<unknown>) => {
-    const read: string[] = [],
-      note = (s: { id: string }) => (read.push(s.id), s)
-    db.scenes.hook('reading', note)
-    await work()
-    db.scenes.hook('reading').unsubscribe(note)
-    return read
-  }
   /** Canvas giả: ảnh thu nhỏ ghi lại byte đầu của ảnh nguồn và cạnh dài, để biết lấy từ tấm nào */
   const fakeCanvas = () => {
     let mark = 0
@@ -230,9 +248,123 @@ describe('danh sách cảnh', () => {
     expect(await readsDuring(recentScenes)).toEqual([])
   })
   it('cất ảnh thu nhỏ hỏng thì cả cảnh không được tạo dở', async () => {
-    vi.spyOn(db.cards, 'add').mockRejectedValueOnce(new DOMException('Hết chỗ', 'QuotaExceededError'))
+    vi.spyOn(db.cards, 'put').mockRejectedValueOnce(new DOMException('Hết chỗ', 'QuotaExceededError'))
     await expect(createScene(input({ cover: cover() }))).rejects.toThrow('Hết chỗ')
     expect(await db.scenes.count()).toBe(0)
+  })
+})
+
+describe('xóa cảnh là trả chỗ trống', () => {
+  const OLD = '2026-12-20T08:00:00.000Z',
+    image = (id: string, kind: StoredImage['kind'] = 'da_chup'): StoredImage => ({ id, kind, blob: new Blob([`${id} lớn`]), thumb: new Blob([`${id} nhỏ`]), width: 1600, height: 1200, createdAt: OLD, updatedAt: OLD }),
+    imageIds = async () => (await db.images.toCollection().primaryKeys()).sort()
+  /** Cảnh có đủ thứ: ba tấm, ảnh thu nhỏ, hai chỗ, một chỗ đã chụp có ảnh, gợi ý AI đang chờ */
+  const full = async (title: string) => {
+    const { id } = await createScene(input({ title, note: 'Áo trắng', cover: new Blob([`${title} bìa`]) }))
+    await setShots(id, { reason: 'network', shots: [shot('a', 0), shot('b', 1)], offer: { title: 'Phố', horizons: [0.4, 0.5, 0.6], shots: [shot('z', 2)] } })
+    await saveImage(image(`${title}-chup`))
+    await markDone(id, 'a', `${title}-chup`)
+    return id
+  }
+  /** Xóa kiểu bản trước: chỉ đánh dấu, còn ảnh và chỗ đứng vẫn nằm nguyên trong kho */
+  const oldDelete = async (id: string) => {
+    await db.scenes.update(id, { deletedAt: OLD, updatedAt: OLD })
+    await db.cards.update(id, { deleted: true })
+  }
+  /** Mọi dòng trong kho, trừ dòng của những cảnh này và ảnh đã chụp của nó */
+  const without = async (...gone: string[]) => plain(await Promise.all(db.tables.map(async (t) => (await t.toArray()).filter((row) => !gone.includes(row.id)))))
+  const emptied = (id: string, title: string) => ({ id, title, people: 1, note: 'Áo trắng', source: 'quy_tac', reason: 'network', photos: [], shots: [], createdAt: '2026-12-22T12:00:00.000Z' })
+
+  it('dọn cảnh đã xóa từ trước: cảnh đó còn 0 byte ảnh, cảnh còn dùng giống từng byte', async () => {
+    const [a, b, c, d] = [await full('a'), await full('b'), await full('c'), await full('d')]
+    // Ảnh không rõ của cảnh nào, và ảnh mẫu của dáng mà chỗ trong cảnh đã xóa trỏ nhầm tới: đều để yên
+    await saveImage(image('khong-ro'))
+    await saveImage(image('dang', 'dang_mau'))
+    await updateShot(a, 'b', { resultImageId: 'dang' })
+    await oldDelete(a)
+    await oldDelete(c)
+    await reopen()
+    const gone = [a, 'a-chup', c, 'c-chup'],
+      before = await without(...gone)
+    await cleanDeleted()
+    await reopen()
+    expect(await without(...gone)).toBe(before)
+    expect((await recentScenes()).map((s) => s.id).sort()).toEqual([b, d].sort())
+    for (const [id, title] of [
+      [a, 'a'],
+      [c, 'c'],
+    ] as const) {
+      expect(await db.scenes.get(id)).toEqual({ ...emptied(id, title), deletedAt: OLD, updatedAt: OLD })
+      expect(await db.cards.get(id)).toEqual({ id, title, photos: 0, total: 0, done: 0, deleted: true })
+    }
+    expect(await imageIds()).toEqual(['b-chup', 'd-chup', 'dang', 'khong-ro'])
+  })
+  it('dọn đứt giữa chừng: cảnh đang dọn dở chưa mất gì, lần mở sau dọn tiếp, cảnh còn dùng vẫn nguyên', async () => {
+    const gone = [await full('a'), await full('b')],
+      kept = await full('c'),
+      before = await without(...gone, 'a-chup', 'b-chup'),
+      count = async () => [(await db.scenes.bulkGet(gone)).filter((s) => s!.photos.length).length, await db.images.count()]
+    for (const id of gone) await oldDelete(id)
+    // Hỏng ở nhát ghi cuối của cảnh thứ hai: các nhát trước của cảnh đó phải được trả lại
+    const put = db.cards.put.bind(db.cards)
+    vi.spyOn(db.cards, 'put')
+      .mockImplementationOnce(put)
+      .mockRejectedValueOnce(new DOMException('Hết chỗ', 'QuotaExceededError'))
+    await expect(cleanDeleted()).rejects.toThrow('Hết chỗ')
+    await reopen()
+    expect(await count()).toEqual([1, 2])
+    await cleanDeleted()
+    expect(await count()).toEqual([0, 1])
+    expect(await without(...gone)).toBe(before)
+    expect((await recentScenes()).map((s) => s.id)).toEqual([kept])
+  })
+  it('dọn xong thì lần mở sau không đọc cảnh nào nữa', async () => {
+    const id = await full('a')
+    await full('b')
+    await oldDelete(id)
+    expect(await readsDuring(cleanDeleted)).toEqual([id])
+    expect(await readsDuring(cleanDeleted)).toEqual([])
+  })
+  it('chỉ đụng cảnh có deletedAt: dòng ở danh sách ghi nhầm là đã xóa thì cảnh vẫn nguyên', async () => {
+    const id = await full('a')
+    await db.cards.update(id, { deleted: true })
+    const before = await without()
+    await cleanDeleted()
+    expect(await without()).toBe(before)
+  })
+  it('cảnh xóa từ trước khi có danh sách cũng được dọn, và không hiện lại', async () => {
+    const id = await full('a')
+    await oldDelete(id)
+    await db.cards.clear()
+    await cleanDeleted()
+    expect((await db.scenes.get(id))!.photos).toEqual([])
+    expect(await recentScenes()).toEqual([])
+  })
+  it('xóa cảnh: bỏ hẳn ảnh, chỗ đứng, gợi ý đang chờ, ảnh thu nhỏ, ảnh đã chụp. Cảnh khác giống từng byte', async () => {
+    const [a, b] = [await full('a'), await full('b')],
+      before = await without(a, 'a-chup')
+    at('2026-12-22T13:00:00Z')
+    await deleteScene(a)
+    // Kho đứt mà chạy lại thì thành xóa hai lần: giờ xóa là giờ của lần đầu
+    at('2026-12-22T14:00:00Z')
+    await deleteScene(a)
+    await reopen()
+    const deletedAt = '2026-12-22T13:00:00.000Z'
+    expect(await db.scenes.get(a)).toEqual({ ...emptied(a, 'a'), deletedAt, updatedAt: deletedAt })
+    expect(await db.cards.get(a)).toEqual({ id: a, title: 'a', photos: 0, total: 0, done: 0, deleted: true })
+    expect(await imageIds()).toEqual(['b-chup'])
+    expect(await without(a)).toBe(before)
+    expect((await recentScenes()).map((s) => s.id)).toEqual([b])
+  })
+  it('máy đầy vẫn xóa được cảnh: chỉ ghi lại một dòng nhỏ, không ghi lại ảnh', async () => {
+    const { id } = await createScene(input({ photos: [{ ...newPhoto(), blob: new Blob([new Uint8Array(9_000)]) }], cover: new Blob([new Uint8Array(4_000)]) })),
+      put = IDBObjectStore.prototype.put
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, value: unknown, key?: IDBValidKey) {
+      if (plain(value).length > 1_000) throw new DOMException('Hết chỗ', 'QuotaExceededError')
+      return put.call(this, value, key)
+    })
+    await deleteScene(id)
+    expect(await recentScenes()).toEqual([])
   })
 })
 
@@ -260,11 +392,17 @@ describe('ảnh nằm trong kho dưới dạng byte', () => {
     await updateShot(id, 'a', { x: 0.1 })
     await markDone(id, 'a', 'anh-1')
     await setShots(id, { source: 'ai', shots: [shot('c', 2)], horizons: [0.44, 0.45, 0.46] })
-    expect((await db.scenes.get(id))!.photos).toEqual(before.map((p, i) => ({ ...p, horizon: [0.44, 0.45, 0.46][i] })))
-    await deleteScene(id)
-    expect((await db.scenes.get(id))!.photos.map((p) => p.blob)).toEqual(before.map((p) => p.blob))
+    expect((await db.scenes.get(id))!.photos).toStrictEqual(before.map((p, i) => ({ ...p, horizon: [0.44, 0.45, 0.46][i] })))
     expect(read).not.toHaveBeenCalled()
     read.mockRestore()
+  })
+  it('kho đứt thì Blob đang giữ cũng hết đọc được: gửi cho AI hay cất lại đều lấy từ byte đã nhớ', async () => {
+    const { id } = await createScene(input()),
+      { blob } = (await getScene(id))!.photos[1]!
+    vi.spyOn(Blob.prototype, 'arrayBuffer').mockRejectedValue(new DOMException('The object can not be found here.', 'NotFoundError'))
+    expect(await toBase64(blob)).toBe('AgID')
+    const again = await createScene(input({ photos: [{ ...newPhoto(), blob }] }))
+    expect((await db.scenes.get(again.id))!.photos[0]!.blob).toStrictEqual({ bytes: new Uint8Array([2, 2, 3]).buffer, type: 'image/jpeg' })
   })
   it('ảnh mẫu của dáng và ảnh vừa chụp cũng vậy, cả ảnh thu nhỏ', async () => {
     const image: StoredImage = { id: 'anh-1', kind: 'da_chup', blob: new Blob(['lớn'], { type: 'image/jpeg' }), thumb: new Blob(['nhỏ'], { type: 'image/png' }), width: 1600, height: 1200, createdAt: '2026-12-22T12:00:00.000Z', updatedAt: '2026-12-22T12:00:00.000Z' }
@@ -282,6 +420,17 @@ describe('ảnh nằm trong kho dưới dạng byte', () => {
 })
 
 describe('chỗ đứng', () => {
+  it('tấm đã đo độ nghiêng thì AI đoán gì cũng giữ số đo, gợi ý lần nào cũng vậy', async () => {
+    const s = await createScene(input({ photos: [tilted(8), newPhoto(2), newPhoto(3)] })),
+      measured = s.photos[0]!.horizon
+    await setShots(s.id, { source: 'ai', shots: [shot('a', 0)], horizons: [0.5, 0.46, 0.5] })
+    expect((await getScene(s.id))!.photos.map((p) => p.horizon)).toEqual([measured, 0.46, 0.5])
+    await setShots(s.id, { source: 'ai', shots: [shot('b', 0)], horizons: [0.4, 0.4, 0.4] })
+    await updateShot(s.id, 'b', { x: 0.2 })
+    const { photos } = (await getScene(s.id))!
+    expect(photos.map((p) => p.horizon)).toEqual([measured, 0.4, 0.4])
+    expect(photos[0]!.level).toBe(true)
+  })
   it('lưu các chỗ: cùng tấm thì nằm liền nhau, ghi đường chân trời của từng tấm', async () => {
     const s = await createScene(input({ title: 'Cũ' }))
     at('2026-12-22T12:05:00Z')
@@ -387,6 +536,18 @@ describe('chỗ đứng', () => {
     await setFavorite('nhin-qua-vai', false)
     expect((await poseStates()).find((s) => s.poseId === 'nhin-qua-vai')).toMatchObject({ favorite: false, shotAt: '2026-12-22T15:00:00.000Z' })
   })
+  it('chụp xong một dáng không thuộc cảnh nào: ghi giờ vào dáng đó, giữ dấu yêu thích', async () => {
+    await setFavorite('nhin-qua-vai', true)
+    at('2026-12-22T15:00:00Z')
+    await markPoseShot('nhin-qua-vai')
+    await markPoseShot('buoc-di-nhin-sang-ben')
+    await reopen()
+    const time = '2026-12-22T15:00:00.000Z'
+    expect(await poseStates()).toEqual([
+      { poseId: 'buoc-di-nhin-sang-ben', favorite: false, shotAt: time, updatedAt: time },
+      { poseId: 'nhin-qua-vai', favorite: true, shotAt: time, updatedAt: time },
+    ])
+  })
 })
 
 describe('chỗ đã chỉnh trên hình', () => {
@@ -484,8 +645,29 @@ describe('cảnh mẫu', () => {
     await updateShot('mau', 'mau-1', { x: 0.9 })
     await deleteScene('mau')
     expect(await getScene('mau')).toBeUndefined()
+    expect(await db.scenes.get('mau')).toMatchObject({ photos: [], shots: [] })
     await ensureSampleScene()
-    expect((await getScene('mau'))!.shots[0]!.x).toBe(sampleScene.shots[0]!.spot.x)
+    const back = (await getScene('mau'))!
+    expect(back.shots[0]!.x).toBe(sampleScene.shots[0]!.spot.x)
+    expect(back.photos).toHaveLength(3)
+    // Mở app lần nữa: cảnh mẫu vừa dựng lại không bị dọn nhầm, kể cả khi đã kéo
+    await updateShot('mau', 'mau-1', { x: 0.7 })
+    await cleanDeleted()
+    expect((await getScene('mau'))!).toMatchObject({ photos: { length: 3 }, shots: { 0: { x: 0.7 } } })
+  })
+  it('xóa cảnh mẫu bằng bản trước: mở app thì dọn, mở lại vẫn dựng được, dọn đúng lúc đang dựng cũng không mất', async () => {
+    const old = { deletedAt: '2026-12-20T08:00:00.000Z', updatedAt: '2026-12-20T08:00:00.000Z' }
+    await ensureSampleScene()
+    await db.scenes.update('mau', old)
+    await cleanDeleted()
+    expect((await db.scenes.get('mau'))!.photos).toEqual([])
+    await ensureSampleScene()
+    expect((await getScene('mau'))!.photos).toHaveLength(3)
+    await db.scenes.update('mau', old)
+    await db.cards.clear()
+    await Promise.all([cleanDeleted(), ensureSampleScene()])
+    expect((await getScene('mau'))!.photos).toHaveLength(3)
+    expect((await getScene('mau'))!.shots).toHaveLength(5)
   })
   it.each([
     ['mất mạng', async () => Promise.reject(new TypeError('Failed to fetch'))],

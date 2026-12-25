@@ -9,11 +9,13 @@ import { BASE, saveQueue } from '../../core/save-queue'
 import { leansOnRailing, neededProp, shootFacts } from '../../core/scene-text'
 import { NO_SAMPLE_PHOTOS, deleteScene, ensureSampleScene, getScene, markDone, poseStates, setShots, updateShot, withPatch, type ScenePatch } from '../../data/db'
 import { openPhoto } from '../../data/overview'
+import { hold } from '../../data/revive'
 import { isSample } from '../../data/sample-scene'
 import type { PoseState, Scene, SceneShot } from '../../data/types'
 import { Compare, useComparing } from '../../ui/Compare'
 import { EditPose } from '../../ui/edit/EditPose'
 import { EditShot } from '../../ui/edit/EditShot'
+import { screenChanged } from '../../ui/edit/second-tap'
 import { SpotBoard } from '../../ui/edit/SpotBoard'
 import { useEditing } from '../../ui/edit/use-editing'
 import { fontsSoon } from '../../ui/late-fonts'
@@ -25,7 +27,7 @@ import { ShootDetails } from '../../ui/ShootDetails'
 import { Stage } from '../../ui/Stage'
 import { useBuilt } from '../../ui/use-built'
 import type { LessonStart } from '../../ui/use-lesson'
-import { fromLibrary, isAnswered, NO_OFFER, stopAsking, takeOffer } from '../analyze-scene'
+import { addSpot, fromLibrary, isAnswered, stopAsking, takeOffer } from '../analyze-scene'
 import { recordThrown } from '../errors'
 import { useAsking } from '../use-asking'
 import { useLessonPlace } from '../use-lesson-place'
@@ -104,7 +106,7 @@ export function SceneScreen() {
     if (asking || !opened || !behind.current) return
     behind.current = false
     getScene(id).then(
-      (s) => setScene((now) => (s && now?.id === s.id ? { ...now, reason: s.reason, offer: s.offer } : now)),
+      (s) => setScene((now) => (s && now?.id === s.id ? { ...now, reason: s.reason, offer: s.offer, offerHidden: s.offerHidden } : now)),
       (e) => recordThrown(e, 'Mở cảnh'),
     )
   }, [id, asking, opened])
@@ -207,7 +209,17 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
   const leave = () => navigate('/')
 
   /* ---------- Sửa chỗ đang chọn, lưu ngay ---------- */
-  const [store] = useState(() => saveQueue<() => Promise<void>>((_, write) => write().catch(noteUnsaved), setUnsaved))
+  const [store] = useState(() =>
+    saveQueue<() => Promise<void>>(
+      (_, write) => write().catch(noteUnsaved),
+      (lost, again) => {
+        setUnsaved(lost)
+        hold(scene.id, lost ? again : null)
+      },
+    ),
+  )
+  // Cảnh vừa đọc lại từ kho: món hỏng của lần mở trước không còn trên màn, để nó ghi bù là đè lên thứ sắp sửa
+  useEffect(() => hold(scene.id, null), [])
   const save = (spot: Spot, more: Partial<SceneShot> = {}): SceneShot => {
     // Đang chụp thường thì các màn chỉnh nhận chỗ đứng đã bỏ chiều sâu: cách AI tìm ra vẫn phải nằm nguyên để bật lại được
     const next: SceneShot = { ...shot, ...spot, depth: shot.depth, ...more, mine: shot.mine || isChanged(shot, spot) },
@@ -253,12 +265,13 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
       }),
     )
   }
+  /** Ghi lại một câu người dùng vừa trả lời, không đụng tới chỗ nào */
+  const mark = (what: string, patch: ScenePatch) => {
+    onChange((now) => now && withPatch(now, patch))
+    store(what, () => setShots(scene.id, patch))
+  }
   const answerOffer = (take: boolean) => {
-    if (!take) {
-      onChange((now) => now && withPatch(now, NO_OFFER))
-      // Tới lúc ghi bù thì có thể đã hỏi lại và có gợi ý khác
-      return store('không xem', () => setShots(scene.id, () => (latest.current.scene.offer ? null : NO_OFFER)))
-    }
+    if (!take) return mark('không xem', { offerHidden: true })
     const patch = takeOffer(scene)
     if (!patch) return
     swap(patch)
@@ -286,6 +299,13 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
           changingPose={changingPose}
           onChangingPose={setChangingPose}
           onSelect={(cho) => goTo({ cho })}
+          onAdd={(photo) => {
+            const { shots, at } = addSpot(scene, states.current, photo)
+            // Các thẻ sau dồn lên dưới ngón tay: chạm đúp thì cú sau bỏ qua, nếu không là thêm luôn ở tấm bên cạnh
+            screenChanged()
+            swap({ source: scene.source, shots })
+            goTo({ cho: at })
+          }}
           onLeave={leave}
           onOpen={open}
           // Vừa tự tay đặt chỗ, đặt cỡ thì cỡ này là của người dùng, không còn đáng ngờ
@@ -296,10 +316,13 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
           onSave={save}
           onProp={(prop) => swap(fromLibrary(scene, states.current, prop))}
           onOffer={answerOffer}
+          onHeard={() => mark('đã hiểu', { warning: '' })}
           onDelete={async () => {
             try {
               await deleteScene(scene.id)
               stopAsking(scene.id)
+              // Thứ chưa vào máy của cảnh này thì khỏi ghi bù
+              hold(scene.id, null)
             } catch (e) {
               recordThrown(e, 'Xóa cảnh')
               return setUnsaved(true)
@@ -317,7 +340,8 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
           lost={photoLost}
           start={sided === shot}
           covered={editing !== null && !photoLost}
-          lightKnown={scene.source !== 'quy_tac'}
+          // Chỗ thêm ở tấm AI không nói gì tới thì không có mục sun: app cũng không biết nắng ở đâu
+          lightKnown={scene.source !== 'quy_tac' && (shot.light !== 'deu' || shot.sun !== undefined)}
           tabs={tabs}
           trouble={trouble}
           onLeave={leave}
@@ -360,17 +384,20 @@ interface SpotViewProps {
   onChangingPose: (open: boolean) => void
   load: (photo: number) => Promise<OverviewPhoto>
   onSelect: (index: number) => void
+  onAdd: (photo: number) => void
   onLeave: () => void
   onOpen: (what: 'dang' | 'chup') => void
   onMove: (spot: Spot) => void
-  onSave: (spot: Spot) => void
+  onSave: (spot: Spot, more?: Partial<SceneShot>) => void
   /** Cảnh không có AI: vừa chọn món đồ để dựa */
   onProp: (prop: Prop) => void
   /** Cảnh không có AI: xem hay không xem gợi ý AI vừa trả về */
   onOffer: (take: boolean) => void
+  /** Đã đọc lời AI nhắc về ảnh */
+  onHeard: () => void
   onDelete: () => void
 }
-function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose, onChangingPose, load, onSelect, onLeave, onOpen, onMove, onSave, onProp, onOffer, onDelete }: SpotViewProps) {
+function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose, onChangingPose, load, onSelect, onAdd, onLeave, onOpen, onMove, onSave, onProp, onOffer, onHeard, onDelete }: SpotViewProps) {
   const { shots } = scene,
     noAi = scene.source === 'quy_tac',
     shot = shots[index]!,
@@ -391,6 +418,15 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
   return (
     <>
       {noAi && <AiNews scene={scene} onOffer={onOffer} />}
+      {!noAi && scene.warning && (
+        <div className="news">
+          <p role="status">{scene.warning}</p>
+          {/* Dải này mất thì tấm ảnh dồn lên dưới ngón tay: chạm đúp thì cú sau bỏ qua */}
+          <button className="link" onClick={() => (screenChanged(), onHeard())}>
+            Đã hiểu
+          </button>
+        </div>
+      )}
       <Stage onLeave={onLeave}>
         {photo ? (
           <SpotBoard
@@ -410,7 +446,7 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
         {photo && hint && <div className="hint">{noAi ? 'Chạm vào sàn, chỗ muốn người mẫu đứng' : 'Kéo người để đổi chỗ, chạm người để chỉnh dáng'}</div>}
       </Stage>
       {tabs}
-      <ResultStrip shots={shots} selected={index} photoCount={scene.photos.length} load={load} onSelect={onSelect} />
+      <ResultStrip shots={shots} selected={index} photos={scene.photos} load={load} onSelect={onSelect} onAdd={onAdd} />
       {noAi && <PropPick value={scene.prop} onPick={onProp} />}
       <div className="row" style={{ marginTop: 4 }}>
         <button className="btn main" disabled={lost} onClick={() => onOpen('dang')}>
@@ -443,12 +479,20 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
       </div>
       {changingPose && (
         <div ref={strip} style={{ scrollMarginBottom: 'calc(var(--bottom) + 8px)' }}>
-          <PoseStrip poses={choices} selected={shot.poseId} onPick={(id) => onSave(changePose(shot, id))} />
+          <PoseStrip
+            poses={choices}
+            selected={shot.poseId}
+            onPick={(id) => {
+              const next = changePose(shot, id)
+              // Dáng mới không dùng được cách cũ thì bỏ luôn dấu chụp thường, vì không còn gì để tắt
+              onSave(next, next.depth ? {} : { depth: null, depthOff: undefined })
+            }}
+          />
         </div>
       )}
       {asking ? (
         <div style={{ marginTop: 20 }}>
-          <p>Xóa cảnh này cùng các chỗ đã chỉnh?</p>
+          <p>Xóa cảnh này cùng các chỗ đã chỉnh? Ảnh gốc vẫn nằm trong thư viện ảnh của iPhone.</p>
           <div className="row" style={{ marginTop: 8 }}>
             <button className="btn" onClick={() => setAsking(false)}>
               Giữ lại

@@ -1,8 +1,9 @@
 // Gợi ý không cần AI: chọn dáng hợp chỗ, rồi đặt vào ảnh cho đủ ba chỗ.
 import { describe, expect, it } from 'vitest'
-import { fillShots, pickPoses, type PickQuery } from '../src/core/pick'
+import { fillShots, pickPoses, shotLately, type PickQuery } from '../src/core/pick'
+import { focalShare } from '../src/core/tilt'
 import type { CustomPose, PoseState } from '../src/data/types'
-import { defaultSpots, floorMatch, poseById, poses, type OverviewPhoto, type People, type Pose, type Spot } from '../src/ve'
+import { defaultSpots, floorMatch, poseById, poses, shootLesson, type OverviewPhoto, type People, type Pose, type Spot } from '../src/ve'
 
 const NOW = Date.parse('2026-12-22T12:00:00Z')
 const HOUR = 3_600_000
@@ -59,6 +60,9 @@ describe('chọn dáng', () => {
     expect(pick(q, [state('gio-thoi-toc', { shotAt: hoursAgo(23) })])[2]).toBe('nhin-qua-vai')
     expect(pick(q, [state('gio-thoi-toc', { shotAt: hoursAgo(25) })])[2]).toBe('gio-thoi-toc')
     expect(pick({ people: 1, place: 'cafe', prop: 'ghe' }, [state('ngoi-ghe-bat-cheo', { shotAt: hoursAgo(1) })])[0]).not.toBe('ngoi-ghe-bat-cheo')
+    // Dấu tích ở Chọn nhanh theo đúng luật này
+    const marked = (o?: Partial<PoseState>) => shotLately(o && state('gio-thoi-toc', o), NOW)
+    expect([marked({ shotAt: hoursAgo(23) }), marked({ shotAt: hoursAgo(25) }), marked({ favorite: true }), marked()]).toEqual([true, false, false, false])
   })
   it('skip không bao giờ trả lại, kể cả khi hết dáng', () => {
     const q = { people: 3, place: 'thien_nhien', prop: 'khong' } as const,
@@ -167,6 +171,84 @@ describe('bù cho đủ ba chỗ', () => {
         }
       }
     }
+  })
+  describe('tấm chụp ngửa máy lên để lấy thứ gì đó cao', () => {
+    const up = (i: number, horizon = 0.7): OverviewPhoto => ({ ...photo(i), horizon }),
+      full = pickPoses(poses, { people: 1 }, [], NOW),
+      fits = (p: Pose) => p.photo.framing === 'toan_than' && p.photo.orientation === 'doc'
+    it('dáng toàn thân giữ trọn cảnh phía sau, bài chụp dùng được thật', () => {
+      for (const horizon of [0.6, 0.72, 0.85])
+        for (const p of poses.filter(fits)) {
+          const { spot } = fillShots([], [p], [up(0, horizon)], p.people)[0]!
+          expect(spot.depth, p.id).toEqual({ kind: 'nen_xa', label: 'cảnh phía sau', box: [30, 120, Math.round(horizon * 1000) + 10, 880] })
+          expect(shootLesson(up(0, horizon), spot).facts.depth, `${p.id} ở ${horizon}`).toBe('nen_xa')
+        }
+    })
+    it('máy cầm gần thẳng, dáng chụp gần, nhóm chụp ngang: như cũ', () => {
+      const depthOf = (p: Pose, horizon: number) => fillShots([], [p], [up(0, horizon)], p.people)[0]!.spot.depth?.kind
+      for (const p of poses) {
+        expect(depthOf(p, 0.57), p.id).toBe(depthOf(p, 0.5))
+        if (!fits(p)) expect(depthOf(p, 0.7), p.id).toBe(depthOf(p, 0.5))
+      }
+    })
+    it('tính theo độ nghiêng của máy: chụp ngang, chụp 0,5x cũng một mức như nhau', () => {
+      const at = (deg: number, o: Partial<OverviewPhoto>) => {
+        const lens = { ...photo(0), ...o },
+          pose = poseById('dung-tay-dut-tui')!
+        return fillShots([], [pose], [{ ...lens, horizon: 0.5 + Math.tan((deg * Math.PI) / 180) * focalShare(lens) }], 1)[0]!.spot.depth?.kind
+      }
+      for (const o of [{}, { width: 2200, height: 1650 }, { focal35: 13 }, { focal35: 24, width: 2200, height: 1650 }]) {
+        expect(at(5, o), JSON.stringify(o)).toBeUndefined()
+        expect(at(9, o), JSON.stringify(o)).toBe('nen_xa')
+        expect(at(-12, o), JSON.stringify(o)).toBeUndefined()
+      }
+    })
+    it('dáng toàn thân vào đúng tấm ngửa máy, dáng chụp gần vào tấm chụp thẳng', () => {
+      expect(full.map((p) => p.photo.framing)).toEqual(['toan_than', 'nua_nguoi', 'can_mat'])
+      for (const at of [0, 1, 2]) {
+        const got = fillShots([], full, [0, 1, 2].map((i) => (i === at ? up(i) : photo(i))), 1),
+          tall = got.find((g) => g.photo === at)!
+        expect(got.map((g) => g.photo).sort(), `tấm ${at}`).toEqual([0, 1, 2])
+        expect(poseById(tall.spot.poseId)!.photo.framing, `tấm ${at}`).toBe('toan_than')
+      }
+      // Không tấm nào ngửa, hay tấm nào cũng ngửa: theo thứ tự tấm như cũ
+      expect(fillShots([], full, three, 1).map((g) => g.photo)).toEqual([0, 1, 2])
+      expect(fillShots([], full, [0, 1, 2].map((i) => up(i)), 1).map((g) => g.photo)).toEqual([0, 1, 2])
+    })
+  })
+  describe('nửa người, cận mặt đứng tự do thì kèm cách tách khỏi nền', () => {
+    const alone = (p: Pose): Spot => fillShots([], [p], one, p.people)[0]!.spot,
+      lesson = (s: Spot) => {
+        const { title, steps, facts } = shootLesson(one[0]!, s)
+        return { title, steps, facts }
+      }
+    it('toàn thân thì không, để còn thấy cảnh. Dáng phải có ghế, có tường cũng không', () => {
+      const deep = poses.filter((p) => alone(p).depth)
+      expect(ids(deep)).toEqual([
+        'di-roi-ngoai-lai',
+        'nghieng-mat-phia-sang',
+        'gio-thoi-toc',
+        'nhin-qua-vai',
+        'hai-nguoi-khoac-vai',
+        'hai-nguoi-cham-dau',
+        'ba-nguoi-vai-chong-vai',
+        'ba-nguoi-chum-dau',
+      ])
+      for (const p of deep) expect(alone(p).depth).toEqual({ kind: 'tach_nen', label: 'nền phía sau', box: null })
+    })
+    it('một người: bài có bước đưa ra trước ba bước. Chỗ đã có sẵn thì không thêm gì', () => {
+      const got = fillShots([placed(0, { poseId: 'nhin-qua-vai' })], pickPoses(poses, { people: 1 }, [], NOW), three, 1),
+        says = got.map((g) => lesson(g.spot).steps.some((s) => s.lines.join(' ') === 'Đưa người mẫu ra trước ba bước'))
+      expect(got.map((g) => poseById(g.spot.poseId)!.photo.framing)).toEqual(['can_mat', 'toan_than', 'nua_nguoi'])
+      expect(says).toEqual([false, false, true])
+    })
+    it('hai, ba người cầm máy ngang: bộ máy tự bỏ, bài ra y như khi không có', () => {
+      for (const p of poses.filter((p) => p.people > 1 && p.photo.orientation === 'ngang')) {
+        const spot = alone(p)
+        expect(lesson(spot)).toEqual(lesson({ ...spot, depth: null }))
+        expect(lesson(spot).facts.depth).toBeNull()
+      }
+    })
   })
   it('người bù đứng đúng cỡ theo mặt sàn của tấm đó', () => {
     const tilted = [photo(0), { ...photo(1), horizon: 0.42 }, { ...photo(2), width: 2200, height: 1650 }]

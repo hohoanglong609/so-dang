@@ -75,7 +75,8 @@ export function LessonPlayer({ lesson, start = null, onStep, covered = false, he
   useEffect(() => onStep?.(player.step), [player.step, onStep])
   useEffect(() => freeze('che', covered), [covered, freeze])
   useEffect(() => {
-    const watch = new IntersectionObserver(([e]) => freeze('khuat', !e!.isIntersecting), { threshold: 0.15 })
+    // Máy bận thì hai tin "đã khuất", "đã hiện lại" tới chung một lượt: tin cuối mới đúng với lúc này
+    const watch = new IntersectionObserver((told) => freeze('khuat', !told.at(-1)!.isIntersecting), { threshold: 0.15 })
     watch.observe(canvas.current!)
     return () => watch.disconnect()
   }, [freeze])

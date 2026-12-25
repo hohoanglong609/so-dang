@@ -16,7 +16,7 @@ import { Icon } from '../../ui/Icon'
 import { Pick } from '../../ui/Pick'
 import { TabBar } from '../../ui/TabBar'
 import { from, useLeave } from '../../ui/use-leave'
-import { NOT_SAVED, usePoseStates } from '../../ui/use-pose-states'
+import { usePoseStates } from '../../ui/use-pose-states'
 import { useScroll } from '../../ui/use-scroll'
 import { recordThrown } from '../errors'
 import { useIllustration } from '../use-illustration'
@@ -139,7 +139,7 @@ interface PoseGridProps {
 }
 function PoseGrid({ filter, onChange, onLeave, onClear }: PoseGridProps) {
   useScroll('dang')
-  const { states, liked, toggle, unsaved } = usePoseStates(),
+  const { states, liked, toggle, trouble } = usePoseStates(),
     shown = filterPoses(poses, states ?? [], filter),
     row = useRef<HTMLDivElement>(null),
     // Nút 1 người chọn sẵn từ đầu, đừng để nó giấu dáng nhóm đã thả tim. Tắt Yêu thích thì trả lại
@@ -166,7 +166,7 @@ function PoseGrid({ filter, onChange, onLeave, onClear }: PoseGridProps) {
         {PROPS.map((p) => chip(PROP_NAME[p], filter.prop === p, () => ({ prop: filter.prop === p ? undefined : p })))}
         {chip('Yêu thích', !!filter.favorite, favorite)}
       </div>
-      {unsaved && <p className="warn afloat">{NOT_SAVED}</p>}
+      {trouble && <p className="warn afloat">{trouble}</p>}
       <ul className="poses" style={{ marginTop: 14 }}>
         {shown.map((p) => (
           <li key={p.id}>

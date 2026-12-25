@@ -30,9 +30,9 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | [2-3](viec/2-3.md) | Thư viện dáng, chín bố cục, chọn nhanh | xong |
 | [2-5](viec/2-5.md) | Chiều sâu trên màn hình: thư viện, so hai cách, tắt được | xong |
 | [2-7](viec/2-7.md) | Chạm vật ngay trong cảnh thật. Sau 2-4, khi Long đã duyệt hình | chưa |
-| [2-8](viec/2-8.md) | Biết máy nghiêng bao nhiêu lúc chụp. Khung chat làm, song song với 2-4 | đang làm, khung chat |
+| [2-8](viec/2-8.md) | Biết máy nghiêng bao nhiêu lúc chụp. Khung chat làm | xong |
 | [2-4](viec/2-4.md) | Nối và soát, làm sau cùng | chưa |
-| [2-6](viec/2-6.md) | Không mất gì khi ra ngoài, không AI vẫn có chiều sâu. Làm trước 2-4 | chưa |
+| [2-6](viec/2-6.md) | Không mất gì khi ra ngoài, không AI vẫn có chiều sâu. Làm trước 2-4 | đang làm |
 | [3-1](viec/3-1.md) | So ảnh vừa chụp với mẫu | chưa |
 | [3-2](viec/3-2.md) | Gửi bài chụp cho người khác | chưa |
 | [3-3](viec/3-3.md) | Sao lưu | chưa |
@@ -199,21 +199,39 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Ảnh của thẻ tải hỏng thì app tự lấy lại một lần. Vẫn hỏng thì ô ảnh trống, tên và câu vẫn đọc được.
 - Các câu SPEC và phiếu chưa có: "Chạm hình nào thì chụp theo cách đó."; "Đã đổi dáng, đổi khung hoặc dời người, nên bật lên cũng chưa có chiều sâu."; "Xem cách chụp"; "Về Chiều sâu"; "Về Góc máy"; và 18 câu trên thẻ, rút từ SPEC mục 15 (`src/core/depth-cards.ts`).
 
+**Đợt 2, phiếu 2-6**
+
+- Kho đứt thì mọi việc đang dở chạy lại theo đúng thứ tự đã bấm, việc bấm sau đứng đợi. Nhiều việc cùng hỏng thì chỉ mở lại kho một lần.
+- App không tự tải lại trang khi còn thứ chỉ nằm trong bộ nhớ: thay đổi chưa vào máy, AI đang xem, ảnh đang soạn. Lúc đó cứ 2 giây thử lại kho một lần. Máy không nhớ được là vừa tải lại thì cũng không tải, để khỏi lặp mãi.
+- Hạn 2 giây chỉ đếm lúc trang đang chạy, iPhone dừng app giữa chừng thì không tính. Mở lại kho mà treo quá 5 giây thì bỏ lượt đó, lần sau thử lại.
+- Ảnh đang mở được giữ thêm một bản trong bộ nhớ, vì kho đứt thì Safari làm hỏng luôn ảnh lấy ra từ kho.
+- Mở lại một cảnh thì lấy đúng bản trong máy. Thay đổi của lần mở trước mà app đã báo chưa lưu được, tới lúc đó vẫn chưa ghi bù xong, thì bỏ.
+- Xin iPhone giữ dữ liệu sau mỗi lần tạo cảnh, không riêng cảnh đầu, vì lần trước máy có thể chưa cho. Chỉ có cảnh mẫu thì chưa xin.
+- Xóa cảnh giữ lại phần chữ: tên, ghi chú, ngày tạo. Cảnh mẫu đã xóa cũng được dọn, mở lại thì dựng mới như cũ.
+- Rời Cảnh mới thì ảnh vẫn đọc tiếp, cảnh đang lưu vẫn lưu tiếp. Đã có ảnh hoặc ghi chú thì trang Cảnh chưa mời "Tải bản mới", vì bản mới tải lại trang là mất ảnh đang chọn. Chỉ đổi số người thì vẫn mời.
+- Bấm "Không" rồi thì dòng trên cùng là câu của phiếu, không nhắc lý do cũ như "Mất mạng". AI trả lời thêm lần nữa thì lại mời.
+- Dáng "Xoay tay đưa lên" không ghi cần đồ dựa gì nên lúc app tự chọn thì không kèm chiều sâu, đúng chữ của phiếu. Người dùng tự đổi sang dáng đó thì giữ cách đang có.
+- Cảnh có AI mà app phải bù thêm chỗ thì chỗ bù cũng có chiều sâu. Cảnh tạo từ trước chỉ có khi chọn lại món để dựa.
+- Lời AI nhắc về ảnh chỉ hiện ở cảnh đang dùng gợi ý của AI.
+- "Thêm chỗ": hết dáng chưa dùng thì lấy lại một dáng, vì 3 người chỉ có 5 dáng. Chỗ mới đứng sau các tấm số nhỏ hơn, chỗ AI đưa lên đầu vẫn ở đầu.
+- Chỗ thêm ở cảnh có AI thì dòng Sáng là câu thử bằng bàn tay, vì AI chưa nói gì về tấm đó. Cảnh AI cũ không ghi nắng ở đâu cũng vậy.
+- "Tôi chụp xong rồi" ở màn một dáng lùi về ngay rồi mới ghi, như ở cảnh. Ghi hỏng thì màn vừa lùi về báo và không để lại dấu tích. Mở thẳng bằng đường dẫn thì nút này đưa về thư viện. Bấm nhầm thì chưa gỡ được, 24 giờ sau dấu tự hết.
+- Dấu tích ở Chọn nhanh tính cả dáng chụp trong cảnh. Thư viện không có dấu này vì phiếu chỉ nói Chọn nhanh.
+- Nút mới nào mà bấm xong có thứ khác nằm đúng chỗ ngón tay thì chạm đúp chỉ tính cú đầu.
+
 ## Ý để sau
 
 - Chạm vật thì cắt theo đúng đường viền của nó, bằng một model nhỏ chạy ngay trên máy (MediaPipe). Thêm một thư viện và một file chừng 15 MB, nên cần Long đồng ý và phải đo trên iPhone. Hiện app khoanh theo hình chữ nhật.
 - Thư viện, tab Góc máy: thêm thẻ "Lấy trọn phía sau" cho nhà thờ, tòa tháp đứng gần. Khung chat đã dựng sẵn tấm ảnh mẫu thứ năm của Phố đèn lồng, chụp gần tòa tháp.
 - Máy cloud chạy được WebKit đúng bản GitHub dùng: lấy phần `ms-playwright/webkit-*` và thư viện hệ thống từ ảnh máy của Playwright ở `mcr.microsoft.com`, không cài gì vào kho. Bắt được lỗi WebKit trước khi đẩy, đỡ mỗi lượt đợi GitHub 16 phút. Muốn dùng lâu dài thì cần một script trong kho.
 - "So hai cách" ở chỗ dạy "Tách khỏi nền": hai hình cùng ghi "Cách 3 bước, bấm 2x", vì khác nhau ở chỗ đưa người ra trước ba bước và chuyển qua Chân dung. Chỗ đã tự chỉnh zoom hay kéo khung cũng có lúc như vậy. Có thể ghi thêm chỗ khác đó dưới hình.
-- Chụp theo Chọn nhanh hay theo thư viện thì app không biết dáng nào đã chụp, vì nút "Tôi chụp xong rồi" chỉ có trong cảnh. Lần chọn nhanh sau có thể gợi ý lại đúng dáng vừa chụp.
 - Cảnh nhiều tấm có một tấm hỏng: từ tấm hỏng quay lại tấm xem trước đó thì có lúc app vẽ một tấm ảnh đã đóng, bảng điều khiển báo lỗi rồi hình tự vẽ lại đúng. Có từ trước phiếu 2-0. Cách gặp lại và nguyên nhân ở `bao-cao/dot-2/bao-cao.md`.
-- Xin iPhone giữ dữ liệu của app (`navigator.storage.persist()`), để lúc máy đầy không tự xóa cảnh. SPEC chưa nói nên phiếu 2-1 chưa làm.
-- AI có trả về lời nhắc và câu tóm tắt cho cả cảnh. SPEC chưa nói hiện ở đâu nên app chưa hiện.
-- Cảnh bốn, năm tấm mà không có AI thì chỉ ba tấm đầu có người, vì SPEC mục 7 chỉ lấy ba dáng. Muốn xem hai tấm sau thì phải đợi AI. Nên có cách tự thêm một chỗ vào tấm đang trống.
-- Cảnh đã xóa vẫn giữ ảnh trong máy, vì SPEC ghi xóa mềm. Chưa nơi nào dọn, nên xóa cảnh không trả lại chỗ trống. Cần Long quyết: giữ bao lâu rồi xóa hẳn.
+- Chỗ thêm bằng thẻ "Thêm chỗ" chưa bỏ đi riêng được, muốn bỏ thì phải xóa cả cảnh. Nên có nút bỏ một chỗ do chính tay mình thêm.
 
 ## Nhật ký
 
+- 26/12/2026, 0 giờ 25: khung chat làm xong phiếu 2-8. Chụp ngửa máy lấy trọn nhà thờ, tòa nhà thì người mẫu đứng đúng dưới đất, đúng cỡ, có AI hay không: app đọc độ nghiêng iPhone ghi trong ảnh (`src/core/tilt.ts`, `readCamera`), số đo thắng số AI đoán. Tấm ngửa quá 7 độ mà không có AI thì dáng toàn thân kèm bài "Lấy trọn phía sau". Màn Cảnh mới nhắc tấm nào không thấy mặt sàn. Sửa thêm lỗi có từ trước: kéo xuống bấm một bước lúc máy bận thì hình đứng im luôn (`LessonPlayer.tsx`); máy đầy vừa ghi được trở lại mà sửa liền tay hai lần thì mất cú bấm cuối (`save-queue.ts`). `npm run check` xanh 986 bài. Chưa thử: iPhone thật, ảnh chọn từ thư viện trên iOS 27 còn ghi độ nghiêng không. Báo cáo ở `bao-cao/dot-2/bao-cao.md`, mục "Phiếu 2-8".
+- 26/12/2026, 0 giờ 14: Claude Code làm phiếu 2-6 trên cloud. App nằm nền mà Safari cắt kho dữ liệu thì tự mở lại rồi làm nốt việc dở (`src/data/revive.ts`), không mất cú kéo, cảnh đang tạo, dấu đã chụp, tim. Xin iPhone giữ dữ liệu (`src/data/keep.ts`). Xóa cảnh trả lại chỗ trống, kể cả cảnh xóa từ trước. Rời Cảnh mới thì ảnh đã chọn còn nguyên (`src/app/draft.ts`). "Không" chỉ cất gợi ý AI đi, xem lại được. Cảnh không AI có chiều sâu, tấm trống có thẻ "Thêm chỗ", lời AI nhắc về ảnh hiện ở Chọn chỗ, chụp theo một dáng cũng có nút "Tôi chụp xong rồi". Tắt thật tiến trình giữ kho của WebKit: bản cũ hỏng 6 trên 12 ca, bản mới đúng cả 23 ca. `npm run check` xanh 971 test, `npm run e2e` xanh 293 trên 293 trên Chrome và 293 trên 293 trên WebKit của máy cloud. Chưa thử: iPhone thật, khóa AI thật. Báo cáo ở `bao-cao/dot-2/bao-cao.md`, mục "Phiếu 2-6".
 - 25/12/2026, 19 giờ: khung chat tìm ra vì sao chụp ngửa máy thì người mẫu thành khổng lồ, đứng lơ lửng: app luôn coi như máy cầm thẳng. iPhone ghi sẵn độ nghiêng trong ảnh, `src/core/tilt.ts` đọc được, đang chạy ở trang thử. Phiếu 2-8 nối vào cảnh thật. Màn chọn vật: nhãn tên nằm hẳn trên nóc tháp, mặt tiền nhà thờ không còn bị gọi là cửa. Đã soát 16 cặp hình đợt 2 đặt cạnh mẫu: đúng thứ tự, chữ, màu, khoảng cách.
 - 25/12/2026, 18 giờ 30: khung chat làm việc 4 Duet chuyển sang, gộp ở #14: `npm run check` 889 bài, bấm thử 245 trên 245 ở Chrome và ở WebKit. Màn "Chọn vật tạo chiều sâu" (`src/ui/edit/EditDepth.tsx`): chạm một cái hoặc khoanh quanh vật, app đoán đó là gì ngay trên máy, dời người, soạn lại bài. 40 lần chạm trên 17 tấm thì 33 lần ra đúng vật hoặc đúng loại (ảnh dựng 21 trên 22, ảnh chụp thật 12 trên 18), Chrome và WebKit ra như nhau. WebKit trên GitHub bắt được một lỗi thật: Safari thu nhỏ ảnh khác Chrome nên nhận nhầm cửa thành cổng, đã sửa bằng cách app tự thu nhỏ. Bộ máy vẽ có thêm bài "Lấy trọn phía sau" cho vật cao, trước đây zoom vào là mất đỉnh. Trang thử có thêm cảnh Phố đèn lồng và nút "Ảnh của tôi". Viết phiếu 2-7 để nối vào cảnh thật. Chưa thử trên iPhone.
 - 25/12/2026, 12 giờ 45: Claude Code sửa các chỗ một agent khác soát ra ở phiếu 2-5, không có lỗi nặng hay vừa. Câu trên thẻ "Kéo nền lại gần" nay khớp với hình. Thêm bài thử cho 8 chỗ trước đây làm hỏng app mà không bài nào thấy. Bài thử chạm đúp đỏ trên GitHub là do cách bài thử gửi hai cú chạm, app không sai. `npm run check` xanh 791 test, `npm run e2e` xanh 237 trên 237 trên Chrome. 20 lỗi Duet gặp trên app đang chạy nằm ở `bao-cao/dot-2/kiem-thu-duet.md`, để phiếu 2-4 sửa.

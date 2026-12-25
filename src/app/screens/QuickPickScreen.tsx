@@ -1,6 +1,7 @@
 // Chọn nhanh: ba câu hỏi rồi ra 3 dáng, không cần ảnh, không cần mạng. SPEC mục 7.
 import { useEffect, useMemo } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { shotLately } from '../../core/pick'
 import { answer, askAgain, readPick, showNext, shownNow, type Question } from '../../core/quick-pick'
 import { FRAMING_TEXT, propOf } from '../../core/scene-text'
 import { poseById, poses } from '../../ve'
@@ -58,7 +59,7 @@ function Ask({ question, onAnswer }: { question: Question; onAnswer: (value: str
 }
 
 function Picked({ params, onShow }: { params: URLSearchParams; onShow: (seen: string[]) => void }) {
-  const { states } = usePoseStates(),
+  const { states, trouble } = usePoseStates(),
     { query, seen } = readPick(params),
     more = () => showNext(poses, query, states ?? [], Date.now(), seen),
     // Lần đầu chưa có gì trên đường dẫn: chọn xong hiện luôn, ghi lên đường dẫn sau
@@ -70,6 +71,7 @@ function Picked({ params, onShow }: { params: URLSearchParams; onShow: (seen: st
   return (
     <>
       <h1>Thử 3 dáng này</h1>
+      {trouble && <p className="warn afloat">{trouble}</p>}
       <ul className="picked" style={{ marginTop: 14 }}>
         {shown.map((id) => {
           const pose = poseById(id)!,
@@ -85,6 +87,7 @@ function Picked({ params, onShow }: { params: URLSearchParams; onShow: (seen: st
                     {need && `, cần ${need}`}
                   </span>
                 </span>
+                {shotLately(states?.find((s) => s.poseId === id), Date.now()) && <i role="img" aria-label="Đã chụp" />}
               </Link>
             </li>
           )

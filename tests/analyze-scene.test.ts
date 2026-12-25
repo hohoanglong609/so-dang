@@ -5,16 +5,18 @@ import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { analyzeScene, type AnalyzeInput, type AnalyzeOptions, type FailReason, type Outcome } from '../src/ai/analyze'
 import { MODELS, forgetBusy } from '../src/ai/models'
-import { readResult, type AiScene } from '../src/ai/read-result'
-import { askAi, askLostOnes, finishAsking, isAnswered, NO_OFFER, runAnalysis, stopAsking, takeOffer, useRules, watchLostOnes } from '../src/app/analyze-scene'
+import { placeShot, readResult, type AiScene } from '../src/ai/read-result'
+import { addSpot, askAi, askLostOnes, finishAsking, isAnswered, runAnalysis, stopAsking, takeOffer, useRules, watchLostOnes } from '../src/app/analyze-scene'
 import { askingNow, onAsking, stopAll } from '../src/app/asking'
 import { recentErrors } from '../src/app/errors'
 import { pickPoses } from '../src/core/pick'
+import type { Gravity } from '../src/core/tilt'
 import { createScene, db, deleteScene, getScene, markDone, setShots, updateShot } from '../src/data/db'
 import { shrink } from '../src/data/images'
 import { saveSettings } from '../src/data/settings'
-import type { SceneShot } from '../src/data/types'
-import { poseById, poses, type People, type Prop } from '../src/ve'
+import type { PoseState, SceneShot } from '../src/data/types'
+import { poseById, poses, type OverviewPhoto, type People, type Prop } from '../src/ve'
+import { lean } from './apple-note'
 
 vi.mock('../src/ai/analyze', async (real) => ({ ...(await real<typeof import('../src/ai/analyze')>()), analyzeScene: vi.fn() }))
 vi.mock('../src/data/images', async (real) => ({ ...(await real<typeof import('../src/data/images')>()), shrink: vi.fn() }))
@@ -25,8 +27,8 @@ const ask = vi.mocked(analyzeScene),
   answer = (scene: Partial<AiScene> = {}): Outcome => ({ ok: true, scene: { ...sample.scene, ...scene }, ms: 1, model: 'm' }),
   fail = (reason: FailReason): Outcome => ({ ok: false, reason, detail: `chi tiết ${reason}`, model: 'm' }),
   blob = (mark: number) => new Blob([new Uint8Array([mark])], { type: 'image/jpeg' }),
-  newScene = (o: { photos?: number; people?: People; note?: string } = {}) =>
-    createScene({ people: o.people ?? 1, note: o.note, photos: Array.from({ length: o.photos ?? 3 }, (_, i) => ({ blob: blob(i + 1), width: 1536, height: 2048, focal35: 26, wide: false })) }),
+  newScene = (o: { photos?: number; people?: People; note?: string; gravity?: Gravity } = {}) =>
+    createScene({ people: o.people ?? 1, note: o.note, photos: Array.from({ length: o.photos ?? 3 }, (_, i) => ({ blob: blob(i + 1), width: 1536, height: 2048, focal35: 26, gravity: o.gravity ?? null, wide: false })) }),
   read = async (id: string) => (await getScene(id))!,
   run = (id: string, o: Partial<{ onStep: (t: string) => void; signal: AbortSignal }> = {}) => runAnalysis(id, { onStep: () => {}, signal: new AbortController().signal, ...o }),
   posesOf = (shots: SceneShot[]) => shots.map((s) => s.poseId),
@@ -90,6 +92,34 @@ describe('AI trả lời được', () => {
     expect(s.shots[0]).toMatchObject({ light: 'trai', sun: 'gat', stand: 'Đứng trước tường vàng, cách tường hai bước', doubtful: false })
     expect([s.reason, s.offer]).toEqual([undefined, undefined])
   })
+  it('ảnh có ghi máy ngửa 8 độ: cỡ người tính theo số đo, không theo số AI đoán, bỏ qua gợi ý rồi hỏi lại cũng vậy', async () => {
+    ask.mockResolvedValue(answer({ horizons: [0.5, 0.5, 0.5] }))
+    const { id } = await newScene({ gravity: lean(8) }),
+      flat = await newScene()
+    await run(id)
+    await run(flat.id)
+    const s = await read(id),
+      h = s.photos[0]!.horizon
+    expect(h).toBeCloseTo(0.6055, 3)
+    expect(s.photos.map((p) => p.horizon)).toEqual([h, h, h])
+    const real: OverviewPhoto = { id: 'do', image: null as never, width: 1536, height: 2048, focal35: 26, horizon: h, number: null }
+    expect(s.shots.map((q) => q.scale)).toEqual(sample.scene.shots.map((q) => placeShot(q, real).spot.scale))
+    expect(s.shots.map((q) => q.scale)).not.toEqual((await read(flat.id)).shots.map((q) => q.scale))
+    await setShots(id, { shots: [] })
+    await run(id)
+    expect((await read(id)).photos[0]!.horizon).toBe(h)
+  })
+  it('máy ngửa 25 độ mà không có AI: người đứng ở đáy ảnh, cao chưa tới một phần sáu ảnh', async () => {
+    const { id } = await newScene({ gravity: lean(25) })
+    await useRules(id)
+    const { shots, photos } = await read(id)
+    expect(shots).toHaveLength(3)
+    expect(photos[0]!.horizon).toBeCloseTo(0.85, 2)
+    for (const q of shots) {
+      expect(q.y, q.poseId).toBeGreaterThan(0.9)
+      expect(q.scale * 1.62, q.poseId).toBeLessThan(1 / 6)
+    }
+  })
   it('gửi ảnh cạnh dài 1024, chất lượng 0,8, theo thứ tự tấm, kèm số người và ghi chú, hỏi theo model đã chọn', async () => {
     ask.mockResolvedValue(answer())
     await run((await newScene({ note: 'Áo trắng' })).id)
@@ -134,6 +164,32 @@ describe('AI trả lời được', () => {
     await run(id)
     expect(posesOf((await read(id)).shots).sort()).toEqual([first!, ...next].map((p) => p.id).sort())
   })
+})
+
+it('ghi xong rồi kho mới đứt, chưa kịp báo: chạy lại không đẻ ra câu "Có gợi ý từ AI" thừa', async () => {
+  const { id } = await newScene(),
+    start = db.transaction.bind(db) as (...a: unknown[]) => Promise<unknown>
+  let writes = 0
+  ask.mockResolvedValue(answer())
+  vi.spyOn(db, 'transaction').mockImplementation((async (...a: unknown[]) => {
+    const done = await start(...a)
+    if (a[0] === 'rw' && ++writes === 1) throw new DOMException('Connection to Indexed Database server lost. Refresh the page to try again', 'UnknownError')
+    return done
+  }) as never)
+  expect(await run(id)).toEqual({ source: 'ai' })
+  expect(writes).toBe(2)
+  const { source, shots, offer } = await read(id)
+  expect([source, shots.length, offer ?? null]).toEqual(['ai', 5, null])
+})
+
+it('AI vừa trả lời mà đọc kho hỏng: chỉ thiếu phần tim và dáng đã chụp, câu trả lời vẫn dùng', async () => {
+  const { id } = await newScene()
+  ask.mockImplementation(async () => {
+    vi.spyOn(db.poseStates, 'toArray').mockRejectedValue(new Error('Kho hỏng'))
+    return answer()
+  })
+  expect(await run(id)).toEqual({ source: 'ai' })
+  expect((await read(id)).shots).toHaveLength(5)
 })
 
 describe('AI không trả lời được', () => {
@@ -285,15 +341,28 @@ describe('AI về sau khi đã vào cảnh', () => {
     // Cảnh này giờ biết nắng ở đâu: chỗ giữ lại lấy theo chỗ AI trên chính tấm đó
     expect(s.shots[0]).toMatchObject({ x: 0.3, light: s.shots[1]!.light, sun: s.shots[1]!.sun })
   })
-  it('không xem thì bỏ, các chỗ đang có vẫn vậy, còn đường hỏi lại', async () => {
+  it('không xem thì cất đi chứ không vứt: các chỗ đang có vẫn vậy, lúc nào xem cũng được, không hỏi thêm', async () => {
     const id = await late(),
-      before = (await read(id)).shots
-    await setShots(id, NO_OFFER)
-    const s = await read(id)
-    expect(s).toMatchObject({ source: 'quy_tac', reason: 'cancelled', shots: before })
-    expect(s.offer).toBeUndefined()
+      { offer, shots } = await read(id)
+    await setShots(id, { offerHidden: true })
+    // Đổi thứ khác trong cảnh thì dấu vẫn còn
+    await setShots(id, { prop: 'ghe' })
+    expect(await read(id)).toMatchObject({ source: 'quy_tac', offerHidden: true, offer, shots })
+    const asked = ask.mock.calls.length
     await setShots(id, takeOffer)
-    expect((await read(id)).shots).toEqual(before)
+    const s = await read(id)
+    expect(s).toMatchObject({ source: 'ai', title: 'Phố tường vàng' })
+    expect([s.offer, s.offerHidden]).toEqual([undefined, undefined])
+    expect(posesOf(s.shots)).toEqual(sample.scene.shots.map((q) => q.poseId))
+    expect(ask).toHaveBeenCalledTimes(asked)
+  })
+  it('đã nói không, sau đó AI có câu trả lời mới: mời lại từ đầu', async () => {
+    const id = await late()
+    await setShots(id, { offerHidden: true })
+    ask.mockResolvedValue(answer({ title: 'Lần hai' }))
+    await run(id)
+    const s = await read(id)
+    expect([s.offer!.title, s.offerHidden]).toEqual(['Lần hai', undefined])
   })
   it('hỏi lại mà hỏng thì chỉ đổi lý do', async () => {
     const { id } = await newScene()
@@ -302,6 +371,83 @@ describe('AI về sau khi đã vào cảnh', () => {
     ask.mockResolvedValue(fail('quota'))
     await run(id)
     expect(await read(id)).toMatchObject({ reason: 'quota', shots: before })
+  })
+})
+
+describe('thêm chỗ ở tấm chưa có ai', () => {
+  const add = async (id: string, photo: number, states: PoseState[] = []) => {
+    const { shots, at } = addSpot(await read(id), states, photo)
+    await setShots(id, { shots })
+    return { at, spot: shots[at]!, shots: (await read(id)).shots }
+  }
+  it('đúng tấm đó, giữa tấm, dáng cảnh chưa dùng. Là chỗ của người dùng, các chỗ cũ không đổi', async () => {
+    const { id } = await newScene({ photos: 5 })
+    await useRules(id)
+    const before = (await read(id)).shots
+    expect(photosOf(before)).toEqual([0, 1, 2])
+    const last = await add(id, 4)
+    expect(last.at).toBe(3)
+    expect(last.spot).toMatchObject({ photo: 4, x: 0.5, mine: true, doubtful: false })
+    expect(last.shots).toEqual([...before, last.spot])
+    // Tấm 4 đứng trước tấm 5, nên chỗ vừa thêm mang số 4, chỗ kia thành số 5
+    const next = await add(id, 3)
+    expect(next.at).toBe(3)
+    expect(next.shots).toEqual([...before, next.spot, last.spot])
+    expect(new Set(posesOf(next.shots)).size).toBe(5)
+    expect(new Set(next.shots.map((q) => q.id)).size).toBe(5)
+  })
+  it('AI đặt tấm đẹp nhất lên trước: chỗ mới đứng sau tấm số nhỏ hơn, các chỗ của AI giữ thứ tự', async () => {
+    const [a, , b] = sample.scene.shots
+    ask.mockResolvedValue(answer({ shots: [{ ...b!, photo: 3 }, { ...a!, photo: 1 }, { ...sample.scene.shots[4]!, photo: 1 }] }))
+    const { id } = await newScene({ photos: 5 })
+    await run(id)
+    expect(photosOf((await read(id)).shots)).toEqual([3, 1, 1])
+    expect(photosOf((await add(id, 2)).shots)).toEqual([3, 1, 1, 2])
+    expect((await add(id, 0)).at).toBe(0)
+    expect(photosOf((await add(id, 4)).shots)).toEqual([0, 3, 1, 1, 2, 4])
+    expect(await read(id)).toMatchObject({ source: 'ai', title: 'Phố tường vàng' })
+  })
+  it('chọn như lúc gợi ý: hợp món để dựa, né dáng vừa chụp', async () => {
+    const { id } = await newScene({ photos: 4 })
+    await useRules(id, 'ghe')
+    const first = (await add(id, 3)).spot.poseId,
+      s = await read(id),
+      without = { ...s, shots: s.shots.filter((q) => q.photo !== 3) },
+      shotAt = new Date().toISOString()
+    expect(pickPoses(poses, { people: 1, prop: 'ghe' }, [], Date.now(), posesOf(without.shots))[0]!.id).toBe(first)
+    const other = addSpot(without, [{ poseId: first, favorite: false, shotAt, updatedAt: shotAt }], 3)
+    expect(other.shots[other.at]!.poseId).not.toBe(first)
+  })
+  it('ba người chỉ có năm dáng: hết dáng mới thì vẫn có người đứng ở tấm đó', async () => {
+    const { id } = await newScene({ photos: 4, people: 3 })
+    await useRules(id)
+    const s = await read(id),
+      all = poses.filter((p) => p.people === 3).map((p) => ({ ...s.shots[0]!, id: p.id, poseId: p.id })),
+      { shots, at } = addSpot({ ...s, shots: all }, [], 3)
+    expect(shots).toHaveLength(6)
+    expect(poseById(shots[at]!.poseId)!.people).toBe(3)
+  })
+  it('thêm rồi mới chọn món để dựa: chỗ đã thêm ở lại, ba chỗ của app đổi dáng, không mất chỗ nào', async () => {
+    const { id } = await newScene({ photos: 5 })
+    await useRules(id)
+    const old = (await add(id, 4), await add(id, 3)).shots
+    await useRules(id, 'ghe')
+    const { shots } = await read(id)
+    expect(photosOf(shots)).toEqual([0, 1, 2, 3, 4])
+    expect(shots.slice(3)).toEqual(old.slice(3))
+    for (const q of shots.slice(0, 3)) expect(propsOf(q)).toContain('ghe')
+    expect(new Set(posesOf(shots)).size).toBe(5)
+  })
+  it('AI về sau: chỗ đã thêm không bị thay', async () => {
+    const { id } = await newScene({ photos: 4 })
+    await useRules(id)
+    const { spot } = await add(id, 3)
+    ask.mockResolvedValue(answer())
+    await run(id)
+    await setShots(id, takeOffer)
+    const { shots } = await read(id)
+    expect(shots).toHaveLength(6)
+    expect(shots.filter((q) => q.photo === 3)).toEqual([spot])
   })
 })
 

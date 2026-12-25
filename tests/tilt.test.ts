@@ -1,33 +1,12 @@
 // iPhone ghi độ nghiêng của máy vào ảnh. Mẩu ghi chú dưới đây dựng bằng tay theo đúng khuôn của Apple, không lấy từ ảnh của ai
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
-import { floorHorizon, gravityIn, horizonOf, tiltOf, tiltText, type Gravity } from '../src/core/tilt'
-import { readGravity } from '../src/data/read-tilt'
+import { floorHorizon, focalShare, gravityIn, horizonOf, offFloor, tiltAt, tiltOf, tiltText, trueHorizon, type Gravity } from '../src/core/tilt'
+import { readCamera } from '../src/data/images'
+import { mayCuaAnh } from '../src/ve/may/hinh.js'
+import { lean, note, other, pull, withNote } from './apple-note'
 
-type Entry = { tag: number; type: number; count: number; value: number[] }
-/** Ghi chú của Apple: "Apple iOS", bản 1, thứ tự byte, rồi các thẻ 12 byte. Số không vừa 4 byte thì nằm ở cuối, tính từ đầu ghi chú */
-const note = (entries: Entry[], { little = false, cut = 0, name = 'Apple iOS\0' } = {}) => {
-  const data = 16 + entries.length * 12 + 4,
-    out = new Uint8Array(data + entries.length * 24),
-    v = new DataView(out.buffer)
-  out.set(new TextEncoder().encode(name))
-  v.setUint16(10, 1)
-  out.set(new TextEncoder().encode(little ? 'II' : 'MM'), 12)
-  v.setUint16(14, entries.length, little)
-  entries.forEach((e, i) => {
-    const at = 16 + i * 12,
-      far = data + i * 24
-    v.setUint16(at, e.tag, little)
-    v.setUint16(at + 2, e.type, little)
-    v.setUint32(at + 4, e.count, little)
-    v.setUint32(at + 8, far, little)
-    e.value.forEach((n, k) => v.setInt32(far + k * 4, n, little))
-  })
-  return out.slice(0, out.length - cut)
-}
-const other: Entry = { tag: 4, type: 9, count: 1, value: [1] },
-  pull = (g: Gravity, o = {}) => note([other, { tag: 8, type: 10, count: 3, value: g.flatMap((x) => [Math.round(x * 10000), 10000]) }], o),
-  close = (got: Gravity | null, want: Gravity) => want.forEach((x, i) => expect(got![i]).toBeCloseTo(x, 3))
+const close = (got: Gravity | null, want: Gravity) => want.forEach((x, i) => expect(got![i]).toBeCloseTo(x, 3))
 
 describe('đọc hướng trọng lực trong ghi chú của Apple', () => {
   it('hai thứ tự byte đều đọc được', () => {
@@ -58,8 +37,7 @@ describe('đọc hướng trọng lực trong ghi chú của Apple', () => {
 })
 
 describe('độ nghiêng và đường chân trời', () => {
-  const portrait = { width: 1536, height: 2048, focal35: 24 },
-    lean = (deg: number, [x, y] = [0, -1]): Gravity => [x! * Math.cos((deg * Math.PI) / 180), y! * Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)]
+  const portrait = { width: 1536, height: 2048, focal35: 24 }
   it('ngửa lên là số dương, chúi xuống là số âm', () => {
     expect(tiltOf(lean(7))).toBeCloseTo(7, 5)
     expect(tiltOf(lean(-12))).toBeCloseTo(-12, 5)
@@ -76,6 +54,17 @@ describe('độ nghiêng và đường chân trời', () => {
     expect(horizonOf(lean(5, [-1, 0]), wide)).toBeCloseTo(0.5809, 3)
     expect(horizonOf(lean(5), { ...portrait, focal35: 77 })).toBeGreaterThan(horizonOf(lean(5), portrait) + 0.1)
   })
+  it('từ đường chân trời suy ngược ra đúng độ nghiêng', () => {
+    for (const lens of [portrait, { width: 2048, height: 1536, focal35: 13 }, { ...portrait, focal35: 77 }])
+      for (const deg of [-15, 0, 7, 22]) expect(tiltAt({ ...lens, horizon: horizonOf(lean(deg), lens) })).toBeCloseTo(deg, 6)
+  })
+  it('tiêu cự tính theo chiều cao ảnh đúng bằng số bộ máy vẽ đang dùng', () => {
+    for (const [width, height] of [[1536, 2048], [2048, 1536], [1080, 1920], [1920, 1080], [1000, 1000]] as const)
+      for (const focal35 of [13, 24, 77]) {
+        const engine = mayCuaAnh({ id: '', hinh: null as never, w: width, h: height, focal35 }, { id: '', x: 0.5, y: 1, s: 1, lat: false, ben: null })
+        expect(focalShare({ width, height, focal35 }), `${width} × ${height}, ${focal35} mm`).toBeCloseTo(engine.f / height, 9)
+      }
+  })
   it('máy chúc thẳng xuống bàn hay ngửa lên trần thì không có đường chân trời trong ảnh', () => {
     expect(horizonOf(lean(-80), portrait)).toBeLessThan(0)
     expect(horizonOf(lean(80), portrait)).toBeGreaterThan(1)
@@ -84,13 +73,22 @@ describe('độ nghiêng và đường chân trời', () => {
 })
 
 describe('dùng trong app', () => {
-  const portrait = { width: 1536, height: 2048, focal35: 24 },
-    lean = (deg: number): Gravity => [0, -Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)]
+  const portrait = { width: 1536, height: 2048, focal35: 24 }
   it('nghiêng nhiều quá thì vẫn chừa chỗ cho mặt sàn, không có số thì coi như cầm thẳng', () => {
     expect(floorHorizon(null, portrait)).toBe(0.5)
     expect(floorHorizon(lean(8), portrait)).toBeCloseTo(horizonOf(lean(8), portrait), 6)
     expect(floorHorizon(lean(40), portrait)).toBe(0.85)
     expect(floorHorizon(lean(-60), portrait)).toBe(0.15)
+  })
+  it('tấm nào không thấy mặt sàn, tấm nào chỉ thấy mặt sàn', () => {
+    expect([null, lean(0), lean(20), lean(-20)].map((g) => offFloor(g, portrait))).toEqual([null, null, null, null])
+    expect(offFloor(lean(30), portrait)).toBe('up')
+    expect(offFloor(lean(-30), portrait)).toBe('down')
+  })
+  it('đã đo thì giữ số đo, chưa đo thì nghe theo AI, AI không nói thì để nguyên', () => {
+    expect(trueHorizon({ horizon: 0.61, level: true }, 0.5)).toBe(0.61)
+    expect(trueHorizon({ horizon: 0.5 }, 0.46)).toBe(0.46)
+    expect(trueHorizon({ horizon: 0.46 }, undefined)).toBe(0.46)
   })
   it('câu nói cho người dùng', () => {
     expect(tiltText(null, portrait)).toBe('Ảnh này không ghi độ nghiêng của máy, app coi như cầm thẳng.')
@@ -102,31 +100,16 @@ describe('dùng trong app', () => {
 })
 
 describe('đọc từ file ảnh', () => {
-  /** Ảnh mẫu của app, chèn thêm phần EXIF có ghi chú của Apple */
-  const withNote = async (n: Uint8Array) => {
-    const jpeg = new Uint8Array(await readFile(new URL('../public/canh-mau/pho-3.jpg', import.meta.url))),
-      exif = new Uint8Array(10 + 44 + n.length),
-      v = new DataView(exif.buffer),
-      t = 10
-    exif.set([0xff, 0xe1, (exif.length - 2) >> 8, (exif.length - 2) & 255, 0x45, 0x78, 0x69, 0x66, 0, 0, 0x4d, 0x4d, 0, 0x2a])
-    v.setUint32(t + 4, 8)
-    v.setUint16(t + 8, 1) // IFD0: một dòng, trỏ tới phần Exif
-    v.setUint16(t + 10, 0x8769)
-    v.setUint16(t + 12, 4)
-    v.setUint32(t + 14, 1)
-    v.setUint32(t + 18, 26)
-    v.setUint16(t + 26, 1) // Exif: một dòng, MakerNote
-    v.setUint16(t + 28, 0x927c)
-    v.setUint16(t + 30, 7)
-    v.setUint32(t + 32, n.length)
-    v.setUint32(t + 36, 44)
-    exif.set(n, t + 44)
-    return new Blob([jpeg.slice(0, 2), exif, jpeg.slice(2)], { type: 'image/jpeg' })
-  }
-  it('ảnh iPhone thì có, ảnh thường và file hỏng thì không', async () => {
-    close(await readGravity(await withNote(pull([-0.02, -0.985, 0.17]))), [-0.02, -0.985, 0.17])
-    expect(await readGravity(new Blob([await readFile(new URL('../public/canh-mau/pho-1.jpg', import.meta.url))]))).toBeNull()
-    expect(await readGravity(new Blob(['không phải ảnh']))).toBeNull()
-    expect(await readGravity(new Blob([]))).toBeNull()
+  const sample = async (name: string) => new Uint8Array(await readFile(new URL(`../public/canh-mau/${name}`, import.meta.url)))
+  it('ảnh iPhone: tiêu cự và độ nghiêng trong cùng một lần đọc', async () => {
+    const camera = await readCamera(new Blob([withNote(await sample('pho-3.jpg'), pull([-0.02, -0.985, 0.17]), 77)]))
+    expect(camera.focal35).toBe(77)
+    close(camera.gravity, [-0.02, -0.985, 0.17])
+  })
+  it('ghi chú hỏng thì vẫn còn tiêu cự', async () => {
+    expect(await readCamera(new Blob([withNote(await sample('pho-3.jpg'), pull([0, -1, 0], { cut: 12 }), 48)]))).toEqual({ focal35: 48, gravity: null })
+  })
+  it('ảnh thường, file hỏng, file rỗng: coi như 1x, cầm thẳng', async () => {
+    for (const part of [await sample('pho-1.jpg'), 'không phải ảnh', '']) expect(await readCamera(new Blob([part]))).toEqual({ focal35: 26, gravity: null })
   })
 })

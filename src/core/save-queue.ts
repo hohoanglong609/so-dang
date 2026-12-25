@@ -6,14 +6,21 @@ interface Item<T> {
 }
 /** Mã của món nền: các món khác nằm trên nó, nó chưa vào được máy thì chưa có chỗ để ghi chúng */
 export const BASE = 'cả bộ'
-/** tell(true): còn món chưa nằm trong máy */
-export function saveQueue<T>(write: (id: string, value: T) => Promise<void>, tell: (lost: boolean) => void): (id: string, value: T) => void {
-  const waiting = new Map<string, Item<T>>()
+/** tell(true): còn món chưa nằm trong máy, gọi again là ghi bù */
+export function saveQueue<T>(write: (id: string, value: T) => Promise<void>, tell: (lost: boolean, again: () => void) => void): (id: string, value: T) => void {
+  const waiting = new Map<string, Item<T>>(),
+    again = () => {
+      for (const [id, item] of [...waiting]) if (item.failed && !item.sending) void send(id, item)
+    }
   const send = async (id: string, item: Item<T>) => {
     item.sending = true
     // Nền hỏng thì ghi bù nền trước. Nền vào được là nó kéo theo các món hỏng cũ, nên thứ tự ghi vẫn đúng thứ tự bấm
     const base = waiting.get(BASE)
-    if (base?.failed && !base.sending && id !== BASE) await send(BASE, base)
+    if (base?.failed && !base.sending && id !== BASE) {
+      await send(BASE, base)
+      // Trong lúc đợi, món này đã được sửa tiếp và bản mới tự ghi rồi: ghi bản cũ sau là đè mất bản mới
+      if (waiting.get(id) !== item) return
+    }
     const ok = await write(id, item.value).then(
       () => true,
       () => false,
@@ -23,12 +30,14 @@ export function saveQueue<T>(write: (id: string, value: T) => Promise<void>, tel
     if (!ok) {
       if (!latest) return
       item.failed = true
-      return tell(true)
+      return tell(true, again)
     }
     if (latest) waiting.delete(id)
-    const lost = [...waiting].filter(([, i]) => i.failed)
-    tell(lost.length > 0)
-    for (const [other, i] of lost) if (!i.sending) void send(other, i)
+    tell(
+      [...waiting.values()].some((i) => i.failed),
+      again,
+    )
+    again()
   }
   return (id, value) => {
     const item = { value, failed: false, sending: false }

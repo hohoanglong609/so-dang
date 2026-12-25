@@ -6,6 +6,7 @@ import { failWhat, type FailReason } from '../../ai/analyze'
 import { pingAi } from '../../ai/ping'
 import { usageToday } from '../../ai/quota'
 import { iosVersion, isIphoneSafari } from '../../core/device'
+import { askToKeep } from '../../data/keep'
 import { loadSettings } from '../../data/settings'
 import { BackButton } from '../../ui/BackButton'
 import { copyText } from '../../ui/copy-text'
@@ -103,6 +104,8 @@ export function DiagnosticsScreen() {
     [checks, setChecks] = useState<readonly Check[] | null>(null),
     [offline, setOffline] = useState<Offline | null>(null),
     [used, setUsed] = useState<number | null>(null),
+    /** undefined: đang hỏi máy */
+    [kept, setKept] = useState<boolean | null>(),
     [figure, setFigure] = useState<number | null>(null),
     [camera, setCamera] = useState<CameraResult | 'live' | null>(null),
     /** true: đã chép. Chữ: máy không cho chép, hiện báo cáo ra */
@@ -111,7 +114,7 @@ export function DiagnosticsScreen() {
   // Màn thấp thì phải kéo Cài đặt xuống mới bấm được vào đây, mà nút chính của màn này nằm trên cùng
   useLayoutEffect(() => void scrollTo(0, 0), [])
   // Kết quả đổi thì bản đã chép là bản cũ
-  useEffect(() => setCopied(null), [checks, offline, used, figure, camera])
+  useEffect(() => setCopied(null), [checks, offline, used, kept, figure, camera])
   useEffect(() => {
     const { signal } = (jobs.current = new AbortController()),
       keep =
@@ -120,6 +123,7 @@ export function DiagnosticsScreen() {
           signal.aborted || set(v)
     void opensOffline().then(keep(setOffline))
     void usedBytes().then(keep(setUsed))
+    void askToKeep().then(keep(setKept))
     // Dựng một dáng làm màn đứng 0,1 đến 0,4 giây: để màn hiện ra trước đã
     const t = setTimeout(() => setFigure(timeOneFigure()), 300)
     return () => {
@@ -151,6 +155,7 @@ export function DiagnosticsScreen() {
       ['Đang mở từ', isInstalled() ? 'Màn hình chính' : isIphoneSafari(agent) ? 'Safari' : 'Trình duyệt khác'],
       ['Mở khi mất mạng', offline ? OFFLINE[offline].short : 'Đang xem'],
       ['Dung lượng đã dùng', used === null ? 'Không đo được' : `${number(used / 1e6, 0)} MB`],
+      ['Giữ dữ liệu lâu dài', kept === undefined ? 'Đang xem' : kept === null ? 'Máy không cho biết' : kept ? 'Có' : 'Chưa, cài app lên màn hình chính rồi mở lại'],
       ['Dựng một dáng', figure === null ? 'Chưa đo được' : `${number(figure / 1000, 2)} giây`],
     ]
   const copy = async () => {
