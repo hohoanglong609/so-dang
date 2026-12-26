@@ -161,9 +161,10 @@ describe('danh sách cảnh', () => {
       all.unshift((await createScene(input({ cover: cover(i) }))).id)
     }
     await deleteScene(all[1]!)
-    let list: string[] = []
-    expect(await readsDuring(async () => (list = (await recentScenes()).map((s) => s.id)))).toEqual([])
-    expect(list).toEqual([all[0], all[2], all[3]])
+    let list: (string | undefined)[][] = []
+    expect(await readsDuring(async () => (list = (await recentScenes()).map((s) => [s.id, s.createdAt])))).toEqual([])
+    // Giờ tạo để đặt tên cho cảnh AI chưa đặt tên
+    expect(list).toEqual([3, 1, 0].map((minute, i) => [[all[0], all[2], all[3]][i], `2026-12-22T12:0${minute}:00.000Z`]))
   })
   it('cảnh có từ trước khi có danh sách: đọc một lần, ảnh thu nhỏ lấy từ tấm đầu, lần sau thôi đọc', async () => {
     fakeCanvas()

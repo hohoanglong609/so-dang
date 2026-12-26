@@ -1,6 +1,7 @@
 // Trang Cảnh: lối vào chụp cảnh mới và mười cảnh gần đây (mẫu 02).
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { sceneName } from '../../core/names'
 import { SAMPLE_ID, recentScenes } from '../../data/db'
 import type { SceneCard } from '../../data/types'
 import { TabBar } from '../../ui/TabBar'
@@ -76,7 +77,7 @@ export function HomeScreen({ takeNew }: { takeNew: (() => void) | null }) {
     </main>
   )
 }
-function Row({ scene: { id, title, photos, total, done, thumb }, asking }: { scene: SceneCard; asking: boolean }) {
+function Row({ scene: { id, title, photos, total, done, createdAt, thumb }, asking }: { scene: SceneCard; asking: boolean }) {
   const url = useBlobUrl(thumb)
   return (
     <li>
@@ -84,7 +85,7 @@ function Row({ scene: { id, title, photos, total, done, thumb }, asking }: { sce
       <Link to={total ? `/canh/${id}?cho=1&hinh=canh` : `/canh/${id}/dang-xem`}>
         <img src={url} alt="" />
         <span>
-          <b>{title}</b>
+          <b>{sceneName(title, createdAt)}</b>
           <span className="small">{total ? `Đã chụp ${done} trong ${total} chỗ` : asking ? `AI đang xem ${photos} tấm` : `${photos} tấm, chưa có gợi ý`}</span>
         </span>
         <span className="done" aria-hidden="true">

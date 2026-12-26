@@ -977,6 +977,22 @@ test('trang Cảnh có sẵn ảnh thu nhỏ của tấm đầu, không phải m
   await expect(page.locator('body')).not.toHaveAttribute('data-decoded')
 })
 
+test('cảnh AI chưa đặt tên thì gọi bằng ngày giờ tạo, để phân biệt được các cảnh trên trang Cảnh', async ({ page }) => {
+  await page.goto('/#/cai-dat')
+  await page.evaluate(async () => {
+    const file = '/src/data/db.ts',
+      { createScene, db, setShots } = await import(/* @vite-ignore */ file),
+      blob = await (await fetch('/canh-mau/pho-1.jpg')).blob()
+    for (const [hour, title] of [[9, undefined], [10, undefined], [11, 'Phố tường vàng']] as const) {
+      const { id } = await createScene({ people: 1, photos: [{ blob, width: 1650, height: 2200, focal35: 24 }] })
+      if (title) await setShots(id, { title })
+      await db.scenes.update(id, { createdAt: new Date(2026, 11, 25, hour, 5).toISOString() })
+    }
+  })
+  await page.goto('/#/')
+  await expect(page.locator('.list b')).toHaveText(['Phố tường vàng', 'Cảnh 25/12, 10:05', 'Cảnh 25/12, 09:05'])
+})
+
 test('ô ảnh: giữ thứ tự, đổi, xóa, quá năm tấm, ảnh hỏng, ảnh 0,5x', async ({ page }) => {
   await page.goto('/#/canh/moi')
   const [a, b, c] = PHOTOS as [(typeof PHOTOS)[0], (typeof PHOTOS)[0], (typeof PHOTOS)[0]],

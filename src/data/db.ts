@@ -23,7 +23,7 @@ interface Packed {
 type RawPhoto = Omit<ScenePhoto, 'blob'> & { blob: Packed }
 type RawScene = Omit<Scene, 'photos'> & { photos: RawPhoto[] }
 type RawImage = Omit<StoredImage, 'blob' | 'thumb'> & { blob: Packed; thumb: Packed }
-type RawCard = Omit<SceneCard, 'thumb'> & { thumb?: Packed; deleted: boolean }
+type RawCard = Omit<SceneCard, 'thumb' | 'createdAt'> & { thumb?: Packed; deleted: boolean }
 
 /** Đọc byte của Blob làm phiên ghi IndexedDB tự đóng, nên phải gọi xong trước khi mở transaction */
 const pack = async (blob: Blob): Promise<Packed> => ({ bytes: await toBytes(blob), type: blob.type })
@@ -137,13 +137,14 @@ const cardOf = (s: RawScene): RawCard => ({ id: s.id, title: s.title, photos: s.
 export const recentScenes = (limit = 10): Promise<SceneCard[]> =>
   withRevive(async () => {
     const found: SceneCard[] = [],
-      // Mở phiên như getScene: các lần đọc sau đứng sau lần này nên cũng thấy lần vừa ghi
-      ids = await db.transaction('r', db.scenes, () => db.scenes.orderBy('createdAt').reverse().primaryKeys())
-    for (const id of ids) {
+      made = new Map<string, string>()
+    // Mở phiên như getScene: các lần đọc sau đứng sau lần này nên cũng thấy lần vừa ghi. Giờ tạo nằm ngay trong chỉ mục, không phải đọc cảnh
+    await db.transaction('r', db.scenes, () => db.scenes.orderBy('createdAt').reverse().eachPrimaryKey((id, at) => void made.set(id, at.key as string)))
+    for (const [id, createdAt] of made) {
       if (found.length === limit) break
       if (isSample(id)) continue
       const { deleted, thumb, ...line } = (await db.cards.get(id)) ?? (await addCard(id))
-      if (!deleted) found.push({ ...line, thumb: thumb ? unpack(thumb) : await addThumb(id) })
+      if (!deleted) found.push({ ...line, createdAt, thumb: thumb ? unpack(thumb) : await addThumb(id) })
     }
     return found
   })

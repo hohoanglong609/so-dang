@@ -62,6 +62,7 @@ export interface SceneCard {
   photos: number
   total: number
   done: number
+  createdAt: string
   /** null: không thu nhỏ được */
   thumb: Blob | null
 }
