@@ -23,6 +23,7 @@ export function runStage(canvas: HTMLCanvasElement, stage: EditStage, onChange: 
     last = 0,
     dirty = true,
     moved = false,
+    path: { x: number; y: number }[] = [], // sân đọc cả nét: những chỗ ngón tay đã qua mà chưa tới khung hình nào để đưa cho sân
     fineAt = 0,
     lastTold = 0,
     untold = false, // sân chỉnh vừa đổi mà chữ trên màn chưa theo kịp
@@ -47,9 +48,9 @@ export function runStage(canvas: HTMLCanvasElement, stage: EditStage, onChange: 
         stage.pinch(m.d / pinch.d, m.x - pinch.x, m.y - pinch.y)
         dirty = untold = true
       } else if (!locked && fingers.size === 1) {
-        const [p] = fingers.values()
-        if (p && stage.drag(p.x, p.y)) dirty = untold = true
+        for (const p of stage.traces ? path : fingers.values()) if (stage.drag(p.x, p.y)) dirty = untold = true
       }
+      path = []
     }
     if (stage.tick(ms)) dirty = untold = true
     if (dirty) {
@@ -76,12 +77,18 @@ export function runStage(canvas: HTMLCanvasElement, stage: EditStage, onChange: 
     const r = canvas.getBoundingClientRect()
     return { x: e.clientX - r.left, y: e.clientY - r.top }
   }
+  /** Máy bận thì trình duyệt gom nhiều lần nhích tay vào một lần báo */
+  const each = (e: PointerEvent) => {
+    const all = e.getCoalescedEvents?.() ?? []
+    return (all.length ? all : [e]).map(at)
+  }
   const down = (e: PointerEvent) => {
     if (e.button > 0 || fingers.size > 1) return
     e.preventDefault()
     hold(canvas, e.pointerId)
     const p = at(e)
     fingers.set(e.pointerId, p)
+    path = []
     if (fingers.size === 1) {
       locked = false
       stage.grab(p.x, p.y)
@@ -97,6 +104,7 @@ export function runStage(canvas: HTMLCanvasElement, stage: EditStage, onChange: 
   const move = (e: PointerEvent) => {
     if (!fingers.has(e.pointerId)) return
     fingers.set(e.pointerId, at(e))
+    if (stage.traces) path.push(...each(e))
     moved = true
     ask()
   }
@@ -104,10 +112,10 @@ export function runStage(canvas: HTMLCanvasElement, stage: EditStage, onChange: 
     if (!fingers.has(e.pointerId)) return
     if (e.type === 'pointerup' && moved && !pinch && !locked) {
       // nhả tay giữa hai khung hình: đi nốt tới chỗ cuối
-      const p = at(e)
-      stage.drag(p.x, p.y)
+      for (const p of [...path, at(e)]) stage.drag(p.x, p.y)
     }
     moved = false
+    path = []
     fingers.delete(e.pointerId)
     if (pinch) {
       pinch = null

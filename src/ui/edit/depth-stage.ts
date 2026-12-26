@@ -252,6 +252,7 @@ export function editDepth(photo: OverviewPhoto, from: Spot): DepthEditor {
       }
       ctx.restore()
     },
+    traces: true,
     grab(x, y) {
       if (view === 'scene') stroke = [{ x, y }]
     },

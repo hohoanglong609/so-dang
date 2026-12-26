@@ -215,6 +215,8 @@ export interface EditStage {
   grab(x: number, y: number): void
   /** Ngón đó đi tới. Trả về true khi phải vẽ lại */
   drag(x: number, y: number): boolean
+  /** Sân này đọc cả đường ngón tay đi, như nét khoanh. Không có thì mỗi khung hình drag chỉ nhận chỗ cuối cùng */
+  readonly traces?: boolean
   /** Nhả tay. 'tap': chỉ chạm. 'drag': có kéo */
   release(): 'tap' | 'drag' | null
   /** Bỏ phép kéo đang làm, trả hình về trước đó */
