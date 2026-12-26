@@ -1,5 +1,5 @@
 // Gợi ý không cần AI: chọn ba dáng hợp chỗ, rồi đặt vào ảnh cho đủ ba chỗ đứng. Luật chấm điểm ở SPEC mục 7.
-import { defaultSpots, poseById, type Depth, type Framing, type OverviewPhoto, type People, type Place, type Pose, type Prop, type Spot } from '../ve'
+import { defaultSpots, keepInside, poseById, type Depth, type Framing, type OverviewPhoto, type People, type Place, type Pose, type Prop, type Spot } from '../ve'
 import type { CustomPose, PoseState } from '../data/types'
 import { standsFree } from './scene-text'
 
@@ -48,8 +48,11 @@ export function pickPoses(poses: readonly Pose[], q: PickQuery, states: PoseStat
 const depthFor = (pose: Pose): { depth?: Depth } =>
   (pose.photo.framing === 'nua_nguoi' || pose.photo.framing === 'can_mat') && standsFree(pose) ? { depth: { kind: 'tach_nen', label: 'nền phía sau', box: null } } : {}
 
-/** Giữ nguyên các chỗ đã có, bù cho đủ count, tấm nào ít chỗ nhất thì bù trước. Chỗ bù lấy hướng sáng AI đã thấy trên chính tấm đó */
-export function fillShots(valid: PlacedSpot[], picks: Pose[], photos: OverviewPhoto[], people: People, count = ENOUGH): PlacedSpot[] {
+/**
+ * Giữ nguyên các chỗ đã có, bù cho đủ count, tấm nào ít chỗ nhất thì bù trước. Chỗ bù lấy hướng sáng AI đã thấy trên chính tấm đó.
+ * ratio: tỉ lệ rộng / cao của khung hình lớn. Không nói thì tính như thấy trọn tấm ảnh
+ */
+export function fillShots(valid: PlacedSpot[], picks: Pose[], photos: OverviewPhoto[], people: People, count = ENOUGH, ratio?: number): PlacedSpot[] {
   const out = [...valid],
     used = valid.map((v) => v.spot.poseId),
     // Dáng được chọn trước, thiếu thì lấy ba dáng hợp mọi nơi của bộ máy: cộng lại luôn đủ để bù
@@ -61,7 +64,9 @@ export function fillShots(valid: PlacedSpot[], picks: Pose[], photos: OverviewPh
     const photo = photos.reduce((best, _, i) => (on(i).length < on(best).length ? i : best), 0),
       // Bộ máy có ba vị trí cố định: giữa, trái, phải. Lấy vị trí cách xa người đã đứng sẵn nhất, bằng nhau thì theo thứ tự đó
       room = (s: Spot) => Math.round(100 * Math.min(1, ...on(photo).map((v) => Math.abs(v.spot.x - s.x)))),
-      spot = defaultSpots(people, photos[photo]!, [id, id, id]).reduce((best, s) => (room(s) > room(best) ? s : best)),
+      at = defaultSpots(people, photos[photo]!, [id, id, id]).reduce((best, s) => (room(s) > room(best) ? s : best)),
+      // Vị trí cố định không biết dáng nào duỗi chân, nhóm nào đứng rộng
+      spot = keepInside(photos[photo]!, at, at, ratio),
       seen = valid.find((v) => v.photo === photo)?.spot
     out.push({ spot: { ...spot, ...depthFor(poseById(id)!), light: seen?.light ?? spot.light, ...(seen?.sun ? { sun: seen.sun } : {}) }, photo, doubtful: false })
   }

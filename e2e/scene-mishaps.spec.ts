@@ -1,6 +1,6 @@
 // Màn cảnh lúc lỡ tay hoặc gặp sự cố: chạm đúp, nhấc từng ngón, máy không cho lưu, mất mạng, iOS tải lại app.
 import { expect, type Page } from '@playwright/test'
-import { atStep, button, cards, dialog, doubleTap, hide, holdsSwipe, lesson, middle, open, places, ready, stage, steps, still, stored, test } from './scene-page'
+import { atStep, button, cards, CROPPED, dialog, doubleTap, drag, hide, holdsSwipe, lesson, middle, open, places, reach, ready, stage, steps, still, stored, test } from './scene-page'
 
 type Finger = [kind: 'pointerdown' | 'pointermove' | 'pointerup', id: number, x: number, y: number]
 /** Ngón tay giả trên hình: chuột của Playwright chỉ có một ngón */
@@ -67,6 +67,35 @@ test('chụm hai ngón rồi nhấc từng ngón: giữ đúng cỡ vừa chụm
   ])
   await expect.poll(async () => (await stored(page)).scale / before.scale).toBeCloseTo(1.2, 2)
   expect(await stored(page)).toMatchObject({ x: before.x, y: before.y })
+})
+
+test('người ở sát mép dưới mà chụm to ra: người lùi lên cho chân còn trong hình, to hết chỗ thì thôi', async ({ page }) => {
+  await page.setViewportSize(CROPPED)
+  await open(page)
+  const at = (await stage(page).boundingBox())!
+  await drag(page, (await places(page)).person, [at.x + at.width / 2, at.y + at.height + 160])
+  await expect.poll(async () => (await reach(page)).low).toBeGreaterThan(0.95)
+  const before = await stored(page),
+    grow = async (by: number) => {
+      await ready(page)
+      const [x, y] = (await places(page)).person
+      await fingers(page, [
+        ['pointerdown', 1, x - 30, y],
+        ['pointerdown', 2, x + 30, y],
+        ['pointermove', 1, x - 30 * by, y],
+        ['pointermove', 2, x + 30 * by, y],
+        ['pointerup', 2, x + 30 * by, y],
+        ['pointerup', 1, x - 30 * by, y],
+      ])
+    }
+  await grow(1.3)
+  await expect.poll(async () => (await stored(page)).scale / before.scale).toBeCloseTo(1.3, 2)
+  expect((await reach(page)).low).toBeLessThan(1.005)
+  await grow(4)
+  await expect.poll(async () => (await stored(page)).scale / before.scale).toBeGreaterThan(1.4)
+  const { low, high } = await reach(page)
+  expect(low).toBeLessThan(1.005)
+  expect(high).toBeGreaterThan(-0.005)
 })
 
 test('chạm hai ngón mà không nhúc nhích thì không mở gì', async ({ page }) => {

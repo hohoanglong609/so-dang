@@ -12,6 +12,7 @@ import { DANG } from './may/dang.js'
 import { moChinh } from './may/ve-chinh.js'
 import { moChinhChup } from './may/chinh-chup.js'
 import { THU_VIEN } from './may/du-lieu.js'
+import { footingOf } from './footing'
 import { createWarmer, type Frame } from './warm'
 import type { AnhMay, ChoMay, MayRieng } from './may/kieu.js'
 import type {
@@ -258,77 +259,111 @@ export function touchesRing(photo: OverviewPhoto, spot: Spot, ratio: number, x: 
 }
 
 /* ---------- Đặt người vào ảnh ---------- */
-/** Từng người trong dáng chiếm chỗ nào trên sàn. Mét, tính từ điểm đứng: bề ngang phần chạm đất, đế giày, mép gần máy nhất, giữa thân */
-interface Footing {
-  left: number
-  right: number
-  low: number
-  front: number
-  middle: number
-}
-const footings = new WeakMap<object, Footing[]>()
-function footingOf(spot: ChoMay): Footing[] {
-  const D = layDang(spot.id, spot.lat) as { nguoi: { L: { P: ArrayLike<number> }[] }[] }
-  let all = footings.get(D)
-  if (!all) {
-    all = D.nguoi.map(({ L }) => {
-      const over = (axis: number, ceiling = Infinity) => {
-        let [min, max] = [Infinity, -Infinity]
-        for (const { P } of L)
-          for (let i = 0; i < P.length; i += 3)
-            if (P[i + 1]! <= ceiling) {
-              min = Math.min(min, P[i + axis]!)
-              max = Math.max(max, P[i + axis]!)
-            }
-        return [min, max] as const
-      }
-      const [low] = over(1),
-        [left, right] = over(0, low + 0.05),
-        [bodyLeft, bodyRight] = over(0)
-      return { left, right, low, front: over(2, low + 0.05)[1], middle: (bodyLeft + bodyRight) / 2 }
-    })
-    footings.set(D, all)
-  }
-  return all
-}
-/**
- * Dời chỗ đứng trên mặt sàn: đi xa thì nhỏ lại, tới gần thì to ra. dx, dy là phần chiều rộng, chiều cao ảnh.
- * Chân ai cũng ở lại trong phần ảnh đang thấy (ratio: tỉ lệ rộng / cao của hình) và không ai khuất quá nửa thân, kéo quá thì dừng ở mép
- */
-export function moveSpot(photo: OverviewPhoto, from: Spot, dx: number, dy: number, ratio = photo.width / photo.height): Spot {
+/** Luật mép chung của kéo, chụm, đổi dáng: chân ai cũng ở lại trong phần ảnh đang thấy, không ai khuất quá nửa thân */
+function edgesOf(photo: OverviewPhoto, spot: Spot, ratio: number) {
   const h = photo.horizon,
     anh = toPhoto(photo),
-    [, , , seenTo] = vungCaCanh(anh, ratio),
-    bottom = Math.min(photo.height, seenTo),
-    people = footingOf(toSpot(from)),
-    at = (y: number): Spot => ({ ...from, y, scale: clamp((from.scale * (y - h)) / Math.max(0.02, from.y - h), MIN_SCALE, MAX_SCALE) }),
-    fits = (y: number) => {
-      const { may } = mayCuaAnh(anh, toSpot(at(y)))
+    [, seenFrom, , seenTo] = vungCaCanh(anh, ratio),
+    bottom = Math.min(photo.height, seenTo) + photo.height * 1e-6, // số lẻ lệch chừng này thì mắt không thấy
+    top = Math.max(0, seenFrom),
+    c = toSpot(spot),
+    people = footingOf(c.id, c.lat),
+    fits = (s: Spot) => {
+      const { may } = mayCuaAnh(anh, toSpot(s))
       return people.every((p) => may(0, p.low, p.front)[1] <= bottom)
-    }
-  let y = Math.max(from.y + dy, h + 0.08)
-  if (!fits(y))
-    // Càng gần máy chân càng xuống thấp: dò tới chỗ gần nhất mà chân người đứng trước nhất còn trong ảnh
-    for (let near = y, far = h, i = 0; i < 20; i++) {
-      y = (near + far) / 2
-      if (fits(y)) far = y
-      else near = y
-    }
-  const close = at(y),
-    { may, f, k0 } = mayCuaAnh(anh, toSpot(close)),
-    /** Dời điểm đứng tới đâu thì điểm này của dáng vừa chạm mép */
-    reach = (X: number, Z: number, edge: number) => {
-      const [px, , d] = may(X, 0, Z)
-      return from.x + ((edge - px) * d * k0) / (f * photo.width)
     },
-    // Nhóm rộng hơn cả tấm ảnh thì hai mép đổi chỗ cho nhau, vẫn kéo qua lại được
-    [least, most] = [
-      Math.max(0.02, ...people.flatMap((p) => [reach(p.left, p.front, 0), reach(p.middle, 0, 0)])),
-      Math.min(0.98, ...people.flatMap((p) => [reach(p.right, p.front, photo.width), reach(p.middle, 0, photo.width)])),
-    ].sort((a, b) => a - b) as [number, number],
-    to = { ...close, x: clamp(from.x + dx, least, most) }
-  // Lời AI viết riêng cho chỗ cũ, đi xa hơn một bước thì không còn đúng
-  return from.stand !== null && metersApart(photo, from, to) > 0.7 ? { ...to, stand: null, camera: null, why: null } : to
+    /** Dời ngang được từ đâu tới đâu. Nhóm rộng hơn cả tấm ảnh thì số đầu lớn hơn số sau */
+    span = (s: Spot, margin: number): [number, number] => {
+      const { may, f, k0 } = mayCuaAnh(anh, toSpot(s)),
+        /** Điểm đứng ở đâu thì điểm này của dáng vừa chạm mép */
+        reach = (X: number, Z: number, edge: number) => {
+          const [px, , d] = may(X, 0, Z)
+          return s.x + ((edge - px) * d * k0) / (f * photo.width)
+        }
+      return [
+        Math.max(margin, ...people.flatMap((p) => [reach(p.left, p.front, 0), reach(p.middle, 0, 0)])),
+        Math.min(1 - margin, ...people.flatMap((p) => [reach(p.right, p.front, photo.width), reach(p.middle, 0, photo.width)])),
+      ]
+    }
+  return {
+    /** Lùi khỏi mép dưới tới khi chân người đứng trước nhất còn trong ảnh. at: ở độ cao y thì người ra sao. Vừa sẵn thì giữ nguyên */
+    lift(at: (y: number) => Spot, y: number): Spot {
+      if (fits(at(y))) return at(y)
+      // Càng gần máy chân càng xuống thấp: dò tới chỗ gần nhất còn vừa
+      let far = h
+      for (let near = y, i = 0; i < 20; i++) {
+        const mid = (near + far) / 2
+        if (fits(at(mid))) far = mid
+        else near = mid
+      }
+      return at(far)
+    },
+    /** Rộng hơn cả tấm ảnh thì hai mép đổi chỗ cho nhau, vẫn kéo qua lại được */
+    across: (s: Spot, margin: number) => span(s, margin).sort((a, b) => a - b) as [number, number],
+    /** Lọt trọn trong hình: chân vừa bề ngang, thấy đỉnh đầu mọi người */
+    holds(s: Spot): boolean {
+      const [least, most] = span(s, -Infinity),
+        { may } = mayCuaAnh(anh, toSpot(s))
+      return least <= most && people.every((p) => may(0, p.high, 0)[1] >= top)
+    },
+  }
+}
+/** Đi xa thì nhỏ lại, tới gần thì to ra */
+const onFloor =
+  (from: Spot, h: number) =>
+  (y: number): Spot =>
+    y === from.y ? from : { ...from, y, scale: clamp((from.scale * (y - h)) / Math.max(0.02, from.y - h), MIN_SCALE, MAX_SCALE) }
+/** Dời chỗ đứng trên mặt sàn. dx, dy là phần chiều rộng, chiều cao ảnh. ratio: tỉ lệ rộng / cao của hình đang xem. Kéo quá mép thì dừng ở mép */
+export function moveSpot(photo: OverviewPhoto, from: Spot, dx: number, dy: number, ratio = photo.width / photo.height): Spot {
+  const h = photo.horizon,
+    edges = edgesOf(photo, from, ratio),
+    close = edges.lift(onFloor(from, h), Math.max(from.y + dy, h + 0.08))
+  return withWords(photo, from, { ...close, x: clamp(from.x + dx, ...edges.across(close, 0.02)) })
+}
+/** Đẩy vào vừa đủ. Đang nằm gọn thì không nhích chút nào */
+function inside(edges: ReturnType<typeof edgesOf>, spot: Spot, at: (y: number) => Spot): Spot {
+  const close = edges.lift(at, spot.y),
+    x = clamp(close.x, ...edges.across(close, -Infinity))
+  return Math.abs(x - close.x) < 1e-6 ? close : { ...close, x }
+}
+/** Vừa đổi dáng, lật người hoặc chỉnh tay chân: dáng mới chiếm chỗ khác dáng cũ, thò ra ngoài hình thì đẩy vào. from: chỗ đứng trước khi đổi */
+export const keepInside = (photo: OverviewPhoto, from: Spot, to: Spot, ratio = photo.width / photo.height): Spot =>
+  withWords(photo, from, inside(edgesOf(photo, to, ratio), to, onFloor(to, photo.horizon)))
+/** Chụm hai ngón: to ra mà chân chạm mép dưới thì người lùi lên, hết chỗ trong hình thì thôi to */
+export function pinchSpot(photo: OverviewPhoto, from: Spot, factor: number, ratio: number): Spot {
+  const edges = edgesOf(photo, from, ratio),
+    // Chụm là sửa cỡ, không phải bước đi: lùi lên mà cỡ giữ nguyên
+    sized = (k: number) => {
+      const s = scaleSpot(from, k)
+      return inside(edges, s, (y) => ({ ...s, y }))
+    }
+  let k = factor
+  if (factor > 1 && !edges.holds(sized(factor)))
+    for (let small = 1, big = factor, i = 0; i < 16; i++) {
+      const mid = (small + big) / 2
+      if (edges.holds(sized(mid))) small = mid
+      else big = mid
+      k = small
+    }
+  // Người vốn đã ở ngoài mép thì vào dần theo tay: vừa nhúc nhích mà nhảy cả quãng vào là giật
+  const to = sized(k),
+    start = sized(1),
+    rest = Math.max(0, 1 - Math.abs(Math.log(factor)) / 0.1),
+    home = from.origin ?? from
+  return withWords(
+    photo,
+    { ...from, origin: { x: home.x, y: home.y, scale: (home.scale * to.scale) / from.scale } },
+    { ...to, x: to.x - (start.x - from.x) * rest, y: to.y - (start.y - from.y) * rest },
+  )
+}
+/**
+ * AI viết lời riêng cho chỗ nó đặt người: đi xa chỗ đó hơn một bước thì lời không còn đúng. So với chỗ gốc chứ không so với lần kéo ngay trước,
+ * nếu không thì nhích nhiều lần ngắn là đi hết tấm ảnh mà lời vẫn còn. Cảnh cũ chưa ghi chỗ gốc thì lấy chỗ đang đứng
+ */
+function withWords(photo: OverviewPhoto, from: Spot, to: Spot): Spot {
+  if (to.stand === null) return to
+  const { x, y, scale } = from.origin ?? from
+  return metersApart(photo, { ...from, x, y, scale }, to) > 0.7 ? { ...to, stand: null, camera: null, why: null, origin: undefined } : { ...to, origin: { x, y, scale } }
 }
 function metersApart(photo: OverviewPhoto, a: Spot, b: Spot): number {
   const p = toPhoto(photo),
@@ -354,7 +389,7 @@ export function changePose(s: Spot, poseId: string): Spot {
   const props = poseById(poseId)?.props ?? [],
     // Ghế, tường không dời ra trước nền được: dáng phải có chúng thì thôi tách khỏi nền
     fixed = props.length > 0 && !props.includes('khong') && !props.includes('loi_di')
-  return { ...s, poseId, mirrored: false, side: null, stand: null, camera: null, why: null, edit: null, shot: null, ...(fixed && s.depth?.kind === 'tach_nen' ? { depth: null } : {}) }
+  return { ...s, poseId, mirrored: false, side: null, stand: null, camera: null, why: null, origin: undefined, edit: null, shot: null, ...(fixed && s.depth?.kind === 'tach_nen' ? { depth: null } : {}) }
 }
 /** Đổi khung bao AI trả về thành chỗ đứng: dò tới khi người mẫu 3D vừa khít khung */
 export function fitToBox(photo: OverviewPhoto, spot: Spot, box: Box): Spot {

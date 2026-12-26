@@ -1,6 +1,6 @@
 // Màn cảnh trên cảnh mẫu: chọn chỗ, hai bài chạy từng bước, chỉnh rồi tải lại vẫn còn.
 import { expect, type Page } from '@playwright/test'
-import { atStep, button, cards, CROPPED, dialog, drag, lesson, lowest, onStage, open, places, ready, say, stage, steps, still, stored, test } from './scene-page'
+import { atStep, button, cards, CROPPED, dialog, drag, lesson, lowest, onStage, open, places, reach, ready, say, stage, steps, still, stored, test } from './scene-page'
 
 test('trang đầu mở cảnh mẫu: đủ 5 thẻ, chọn thẻ thì đổi ảnh', async ({ page }) => {
   await page.goto('/')
@@ -71,6 +71,100 @@ test('kéo người ra ngoài mép thì người dừng ở mép: chân còn tr�
   await ready(page)
   await drag(page, (await places(page)).person, [at.x + at.width / 2, at.y + at.height * 0.6])
   await expect.poll(async () => (await stored(page)).x).toBeGreaterThan(0.35)
+})
+
+test('đang đứng ở góc hình mà đổi dáng, lật người: người vào vừa đủ, chân không ra ngoài. Đang nằm gọn thì đứng yên', async ({ page }) => {
+  await page.setViewportSize(CROPPED)
+  await open(page)
+  const strip = page.getByRole('group', { name: 'Đổi dáng' }),
+    change = async (name: string, poseId: string) => {
+      await strip.getByRole('button', { name }).click()
+      await expect.poll(async () => (await stored(page)).poseId).toBe(poseId)
+    },
+    fits = async (what: string) => {
+      const { left, right, low } = await reach(page)
+      expect(left, what).toBeGreaterThan(-0.005)
+      expect(right, what).toBeLessThan(1.005)
+      expect(low, what).toBeLessThan(1.005)
+    }
+  await button(page, 'Đổi dáng').click()
+  // Còn xa mép: chỉ đổi dáng, không nhích
+  const first = await stored(page)
+  await change('Nhìn qua vai', 'nhin-qua-vai')
+  expect(await stored(page)).toMatchObject({ x: first.x, y: first.y, scale: first.scale })
+
+  await page.evaluate(() => scrollTo(0, 0))
+  await ready(page)
+  const at = (await stage(page).boundingBox())!
+  await drag(page, (await places(page)).person, [1, at.y + at.height + 160])
+  await expect.poll(async () => (await stored(page)).x).toBeLessThan(first.x - 0.1)
+  const edge = await stored(page)
+  // Hai chân duỗi ra trước và sang một bên, chiếm chỗ hơn hẳn người đứng
+  await change('Ngồi bậc thềm, duỗi một chân', 'ngoi-bac-thang-duoi-chan')
+  await fits('đổi dáng')
+  const seated = await stored(page)
+  expect(seated.y).toBeLessThan(edge.y)
+  await button(page, 'Lật người').click()
+  await expect.poll(async () => (await stored(page)).mirrored).toBe(true)
+  await fits('lật người')
+  expect((await stored(page)).x).toBeGreaterThan(seated.x + 0.01)
+})
+
+test('chỉnh cho chân thò ra ngoài hình thì bấm Xong là người vào vừa đủ. Cảnh cũ có người ở ngoài mép: xem qua, mở màn chỉnh rồi thôi thì người đứng yên', async ({ page }) => {
+  await page.setViewportSize(CROPPED)
+  await open(page)
+  const at = (await stage(page).boundingBox())!
+  await drag(page, (await places(page)).person, [at.x + at.width / 2, at.y + at.height + 160])
+  await expect.poll(async () => (await reach(page)).low).toBeGreaterThan(0.95)
+  const edge = await stored(page)
+  await button(page, 'Chỉnh dáng').click()
+  await button(page, 'Chân').click()
+  await dialog(page).getByRole('button', { name: 'Bước tới' }).click()
+  await button(page, 'Xong').click()
+  await expect.poll(async () => (await stored(page)).edited).toBe(true)
+  expect((await reach(page)).low).toBeLessThan(1.005)
+  expect((await stored(page)).y).toBeLessThan(edge.y - 0.005)
+
+  const old = { x: 0.03, y: 1.08, scale: 0.38 }
+  await page.evaluate(async (old) => {
+    const path = '/src/data/db.ts',
+      { getScene, updateShot } = await import(/* @vite-ignore */ path)
+    await updateShot('mau', (await getScene('mau')).shots[0].id, { ...old, edit: null })
+  }, old)
+  await page.reload()
+  await ready(page)
+  for (const view of ['Tạo dáng', 'Cách chụp', 'Chọn chỗ']) await button(page, view).click()
+  await ready(page)
+  for (const how of ['Xong', 'Hủy']) {
+    await button(page, 'Chỉnh dáng').click()
+    await button(page, how).click()
+    await expect(dialog(page)).toHaveCount(0)
+  }
+  expect(await stored(page)).toMatchObject(old)
+})
+
+test('dời người bằng nhiều lần kéo ngắn: xa chỗ AI đặt rồi thì lời AI viết cho chỗ cũ cũng hết', async ({ page }) => {
+  await open(page)
+  const why = page.getByText('Tường vàng trống làm nền, nắng xiên một bên.'),
+    nudge = async (times: number, dx: number) => {
+      for (let i = 0; i < times; i++) {
+        const { x } = await stored(page),
+          { person } = await places(page)
+        await drag(page, person, [person[0] + dx, person[1]])
+        await expect.poll(async () => Math.abs((await stored(page)).x - x)).toBeGreaterThan(0.02)
+        await ready(page)
+      }
+    }
+  await expect(why).toBeVisible()
+  // Nhích đi rồi nhích về: vẫn quanh chỗ cũ
+  await nudge(1, 22)
+  await nudge(1, -22)
+  await expect(why).toBeVisible()
+  await nudge(7, 22)
+  await expect(why).toHaveCount(0)
+  await page.reload()
+  await ready(page)
+  await expect(why).toHaveCount(0)
 })
 
 test('câu nhắc kéo người không che chân: chân ở phần dưới hình thì câu lên đầu hình, cạnh nút lùi', async ({ page }) => {

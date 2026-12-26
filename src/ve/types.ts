@@ -116,6 +116,8 @@ export interface Spot {
   stand: string | null
   camera: string | null
   why: string | null
+  /** Chỗ AI đã đặt người, chỗ mà ba câu trên viết cho. Chỉ có khi người dùng đã dời đi */
+  origin?: { x: number; y: number; scale: number }
   clean: CleanItem[]
   /** Nắng gắt hay mềm. Bỏ trống: chưa biết, app không nói gì thêm về nắng */
   sun?: Sun | null

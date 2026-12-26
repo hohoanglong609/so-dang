@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { changePose, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type OverviewPhoto, type Prop, type Side, type Spot } from '../../ve'
+import { changePose, keepInside, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type OverviewPhoto, type Prop, type Side, type Spot } from '../../ve'
 import { isPlain, spotInUse } from '../../core/depth-off'
 import { isChanged } from '../../core/kept'
 import { BASE, saveQueue } from '../../core/save-queue'
@@ -26,9 +26,10 @@ import { PoseStrip } from '../../ui/PoseStrip'
 import { ResultStrip } from '../../ui/ResultStrip'
 import { ShootDetails } from '../../ui/ShootDetails'
 import { Stage } from '../../ui/Stage'
+import { stageRatio } from '../../ui/stage-ratio'
 import { useBuilt } from '../../ui/use-built'
 import type { LessonStart } from '../../ui/use-lesson'
-import { addSpot, fromLibrary, isAnswered, stopAsking, takeOffer } from '../analyze-scene'
+import { addSpot, fromLibrary, isAnswered, measures, stopAsking, takeOffer } from '../analyze-scene'
 import { recordThrown } from '../errors'
 import { useAsking } from '../use-asking'
 import { useLessonPlace } from '../use-lesson-place'
@@ -253,6 +254,8 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
     learned()
     save(spot)
   }
+  /** Dáng vừa khác đi mà chân, thân ra ngoài hình thì đẩy người vào vừa đủ. Chỉ cần cỡ ảnh, nên ảnh chưa mở xong hay ảnh hỏng cũng tính được */
+  const settle = (before: SceneShot, after: Spot): Spot => keepInside(measures(latest.current.scene.photos)[before.photo]!, before, after, stageRatio())
 
   /* ---------- Cảnh không có AI ---------- */
   /** Các lần đổi cả cảnh chưa vào được máy. Lần sau mang theo phần của lần trước: trong hàng đợi nó thế chỗ lần trước */
@@ -322,11 +325,11 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
           }}
           onMirror={() => {
             const s = picked()
-            save(mirrorSpot(s), {}, s)
+            save(settle(s, mirrorSpot(s)), {}, s)
           }}
           onPose={(id) => {
             const s = picked(),
-              next = changePose(s, id)
+              next = settle(s, changePose(s, id))
             // Dáng mới không dùng được cách cũ thì bỏ luôn dấu chụp thường, vì không còn gì để tắt
             save(next, next.depth ? {} : { depth: null, depthOff: undefined }, s)
           }}
@@ -381,7 +384,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
           )}
         </LessonView>
       )}
-      {onStage && editing === 'dang' && <EditPose key={shot.id} photo={onStage} spot={spot} onSave={saveEdit} onClose={close} />}
+      {onStage && editing === 'dang' && <EditPose key={shot.id} photo={onStage} spot={spot} onSave={(s, changed) => saveEdit(changed ? settle(shot, s) : s)} onClose={close} />}
       {/* Đang để 1x ở chỗ kéo nền: màn này vẫn phải biết vật ở xa nằm đâu, vì chọn lại 3x là khung chừa chỗ cho nó */}
       {onStage && editing === 'chup' && <EditShot key={shot.id} photo={onStage} spot={shot.depthOff ? spot : shot} onSave={saveEdit} onClose={close} />}
     </main>

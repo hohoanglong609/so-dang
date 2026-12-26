@@ -2,7 +2,7 @@
 // chạm người đang chọn để chỉnh dáng, chạm vào khung vàng để chỉnh cách chụp.
 // Cảnh chưa có AI đặt người thì chạm vào sàn là người đang chọn tới đứng ở đó.
 import { useCallback, useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react'
-import { buildFigure, drawSpots, isBuilt, moveSpot, poseById, scaleSpot, shootLesson, spotArea, touchesFigure, touchesRing, visibleArea, type OverviewPhoto, type Spot } from '../../ve'
+import { buildFigure, drawSpots, isBuilt, moveSpot, pinchSpot, poseById, shootLesson, spotArea, touchesFigure, touchesRing, visibleArea, type OverviewPhoto, type Spot } from '../../ve'
 import { onLateFonts } from '../late-fonts'
 import { letStore } from '../quiet'
 import { hold } from './stage-loop'
@@ -156,7 +156,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     if (d.gap && d.points.size < 2) return
     if (d.gap) {
       const k = gap(d.points) / d.gap
-      d.turn = (s) => scaleSpot(s, k)
+      d.turn = (s) => pinchSpot(photo, s, k, r.width / r.height)
     } else {
       d.far = Math.max(d.far, Math.hypot(p.x - d.at.x, p.y - d.at.y))
       if (d.on !== 'person' || d.far < SLOP) return
