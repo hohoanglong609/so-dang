@@ -1,5 +1,4 @@
 // Chữ và quy tắc nhỏ của màn cảnh, tách khỏi phần vẽ để test được. Câu chữ lấy nguyên văn SPEC mục 5.
-import { isPlain } from './depth-off'
 import { poseById, type Framing, type LessonStep, type Light, type Pose, type Prop, type Spot } from '../ve'
 
 export const FRAMING_TEXT: Record<Framing, string> = { canh_rong: 'Cảnh rộng', toan_than: 'Toàn thân', nua_nguoi: 'Nửa người', can_mat: 'Cận mặt' }
@@ -46,12 +45,12 @@ export const leansOnRailing = (pose: Pose, chosen?: Prop): boolean => mustHave(p
 export const isLandscape = (spot: Spot): boolean => (spot.shot?.orientation ?? poseById(spot.poseId)?.photo.orientation) === 'ngang'
 
 const upper = (t: string) => t.replace(/^./u, (c) => c.toUpperCase())
-/** Bảng dưới bài Cách chụp: [tên dòng, câu]. lightKnown: có AI xem ảnh nên biết nguồn sáng */
-export function shootFacts(spot: Spot & { depthOff?: boolean }, steps: readonly LessonStep[], lightKnown = true): [string, string][] {
+/** Bảng dưới bài Cách chụp: [tên dòng, câu]. lightKnown: có AI xem ảnh nên biết nguồn sáng. plain: đang chụp như thường */
+export function shootFacts(spot: Spot, steps: readonly LessonStep[], lightKnown = true, plain = false): [string, string][] {
   const clean = poseById(spot.poseId)?.photo.clean,
     rows: [string, string | false | null | undefined][] = [
       // Đang chụp thường thì câu này sai: AI viết nó cho cách có chiều sâu, ví dụ "Đứng ngay sau khóm lá"
-      ['Đứng', !isPlain(spot) && spot.camera && upper(spot.camera.replace(/^Đứng /, ''))],
+      ['Đứng', !plain && spot.camera && upper(spot.camera.replace(/^Đứng /, ''))],
       ['Sáng', lightKnown ? lightText(spot) : LIGHT_UNKNOWN],
       // Bài đã có bước dọn đồ của chính cảnh này thì không nhắc câu chung
       ['Dọn', steps.some((s) => s.kind === 'don') ? null : clean && upper(clean.replace(/^Dọn /, ''))],

@@ -33,6 +33,7 @@ import type {
   ShotEditor,
   Side,
   Spot,
+  Zoom,
 } from './types'
 
 export type * from './types'
@@ -629,20 +630,42 @@ export function editPose(photo: OverviewPhoto, spot: Spot): PoseEditor {
 export const applyPoseEdit = (spot: Spot, editor: PoseEditor): Spot =>
   editor.changed ? { ...spot, mirrored: false, edit: editor.result() } : { ...spot, mirrored: editor.baseMirrored, edit: null }
 
+/** Bấm zoom mấy ở chỗ này: số người dùng chọn, không chọn thì số bộ máy tự lấy */
+export const zoomOf = (photo: OverviewPhoto, spot: Spot): Zoom => doChup(toPhoto(photo), toSpot(spot)).d.photo.zoom
 /** Mở sân chỉnh cách chụp cho một chỗ */
 export function editShot(photo: OverviewPhoto, spot: Spot): ShotEditor {
   const E = moChinhChup({ anh: toPhoto(photo), cho: toSpot(spot) }),
-    S = E.S
+    // Khuôn của bộ máy không khai hai ô này: phần người dùng đã chỉnh, cột người đứng
+    S = E.S as typeof E.S & { may: MayRieng; ben: Side | null },
+    far = spot.depth?.kind === 'nen_xa',
+    now = () => JSON.stringify([S.may, S.ben]),
+    /** Vật ở xa cao quá thì bộ máy tự để 1x cho thấy trọn nó. Người dùng cũng chọn 1x thì là không đổi gì, không phải bỏ bài đó */
+    setZoom = (z: Zoom) => {
+      E.datZoom(z)
+      if (!far || z !== '1x' || S.may.khung) return
+      const { zoom: _, ...rest } = S.may,
+        chosen = S.may
+      S.may = rest
+      if (E.dangChon().zoom !== z) S.may = chosen
+      if (S.lui.at(-1) === now()) S.lui.pop()
+    },
+    /** Kéo nền lại gần là lùi xa rồi bấm 2x, 3x. Khung tự kéo mà chưa ai chọn zoom thì bộ máy lấy zoom khác, nhích khung một chút là mất cả bài */
+    keepZoom = <T,>(move: () => T): T => {
+      const { zoom } = E.dangChon(),
+        r = move()
+      if (far && S.may.khung && !S.may.zoom && zoom !== '1x') S.may.zoom = zoom
+      return r
+    }
   return {
     resize: E.doCo,
     tick: E.nhip,
     draw: (ctx, w, h, o = {}) => E.ve(ctx, w, h, { nhap: o.draft, kieuAo: o.figure }),
     grab: (x, y) => void E.bat(x, y),
-    drag: E.toi,
+    drag: (x, y) => keepZoom(() => E.toi(x, y)),
     release: () => lifted(E.tha()),
     cancel: E.bo,
     pinchStart: E.batChum,
-    pinch: E.chum,
+    pinch: (k, dx, dy) => keepZoom(() => E.chum(k, dx, dy)),
     pinchEnd: E.thaChum,
     undo: E.lui,
     redo: E.tien,
@@ -651,7 +674,7 @@ export function editShot(photo: OverviewPhoto, spot: Spot): ShotEditor {
     setFraming: E.datCo,
     setSide: E.datBen,
     setOrientation: E.datHuong,
-    setZoom: E.datZoom,
+    setZoom,
     setCameraHeight: E.datCao,
     walk: E.buoc,
     result() {
