@@ -732,6 +732,8 @@ Một agent khác, không viết phần này, đọc lại mã và tự bấm th
 
 Sửa lỗi 2 thì lộ ra thêm một chỗ: kéo khung ở "Kéo nền lại gần" làm zoom rơi từ 3x về 1x, bài thành vừa dặn lùi xa vừa dặn bấm 1x. Nay kéo khung thì giữ nguyên zoom đang dùng.
 
+Chạy lặp bài thử thì lộ ra một lỗi nữa, có từ phiếu 2-3: vừa mở app đã bấm "Chọn nhanh một dáng" thì danh sách cảnh hiện ra đẩy nút xuống dưới, ngón tay bấm trượt vào chỗ khác. Bài thử gặp 2 trong 60 lần. Nay nút đợi danh sách ra rồi mới hiện, quá một giây mà kho chưa trả lời thì vẫn hiện.
+
 Năm bài thử yếu đã thêm đủ: đổi dáng ngay sau khi chạm thẻ khác, rời trang Cảnh thì thôi thử lại, 0,5x, Chọn nhanh mượn dáng đang hiện sau cùng, mở lại app không chui vào màn vừa hỏng.
 
 Để lại ba lỗi nhẹ: nhãn "Cầm máy ngang" (ở mục "Khung chat cần xem"), hai cảnh cùng một phút trùng tên và ô khóa nhảy lên sau khi dán (ở mục "Lỗi đã biết, chưa sửa").
@@ -754,7 +756,7 @@ Cố ý làm hỏng từng chỗ vừa sửa rồi xem có bài nào đỏ khôn
 - Phần trên trình duyệt, 31 chỗ: 24 chỗ đỏ ngay. Một chỗ là chọn nhầm bài để chạy, chạy đúng bài thì đỏ. Sáu chỗ phải thêm vào bài thử: sổ lỗi đếm mỗi lần thử lại, Enter lúc đang bỏ dấu, chiều sâu của thẻ cũ dính sang thẻ mới, kéo và chạm sàn ra ngoài phần ảnh đang thấy khi hình bị cắt mép dưới, câu báo thả tim hỏng khi máy báo trễ.
 - Bốn chỗ phiếu 2-6 ghi lại: `owed` xóa quá sớm và đọc năm ảnh cùng lúc nay có bài. Dọn cảnh cũ làm đổi ngày sửa: bỏ nhánh thừa. Kho đóng mà bị cấm tự mở lại: không tìm được cách nào thấy khác nhau, để nguyên.
 
-- Các chỗ sửa sau khi soát chéo: @HONG@
+- Các chỗ sửa sau khi soát chéo: 30 chỗ ở phần tính toán, 29 chỗ trên trình duyệt. 57 chỗ đỏ ngay. Hai chỗ chưa bài nào thấy thì đã thêm vào bài: con trỏ sau khi dán có xuống dòng, và Chọn nhanh mượn dáng nào trước khi dáng đang hiện cao điểm hơn. Lượt sau cả hai cùng đỏ.
 
 ### Bài thử cũ phải đổi
 
@@ -805,7 +807,8 @@ Con số dưới đây là của lượt chạy sau lần sửa cuối.
 - `npm run check`: kiểu, @UNIT@ bài thử trong @FILES@ file, build, đều xanh.
 - `npm run e2e -- --trace off --workers 3` trên Chrome: @CHROME@
 - Trọn bộ trên WebKit của máy cloud, 3 luồng: @WEBKIT@
-- Bài mới của phần soát chéo trên WebKit: @LAP@
+- 24 bài mới hoặc vừa đổi sau khi soát chéo, lặp 6 lượt trên WebKit: 144 trên 144 xanh. Lượt lặp trước đó đỏ 2 trên 138: một là lỗi nút "Chọn nhanh" ở mục "Soát chéo", một là bài "rời trang Cảnh là thôi thử lại" đọc sớm hơn lúc màn cũ dọn xong, đã sửa bài.
+- Các bài đó với mỗi thao tác chậm thêm 1,1 giây trên Chrome: 24 bài xanh. Bài "dời người bằng nhiều lần kéo ngắn" cần 1,7 phút ở mức này nên phải nới giờ, chạy thường thì 7 giây.
 - Lượt đầu của phiếu, trước khi soát chéo: mỗi thao tác chậm thêm 1,1 giây trên WebKit thì `new-scene`, `whole-trip`, `settings` 101 bài xanh, 48 bài mới lúc đó xanh. Máy chậm trên Chrome: 47 trong 48 bài xanh, bài "dải thẻ không ghi cỡ hình" đỏ vì 15 giây chưa đủ vẽ bảy thẻ, nay cho đợi tới 60 giây.
 - Chưa chạy: trọn bộ ở mức chậm tay, và WebKit trên GitHub. GitHub chạy khi mở yêu cầu gộp.
 

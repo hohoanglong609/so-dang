@@ -244,7 +244,13 @@ for (const [when, late] of [['máy báo hỏng liền', false], ['về tới nơ
     await expect(cells(page)).toHaveCount(21)
     await page.clock.install()
     await page.evaluate((late) => {
-      const { put } = IDBObjectStore.prototype
+      const { put, getAll } = IDBObjectStore.prototype,
+        w = window as unknown as { reads: number }
+      w.reads = 0
+      IDBObjectStore.prototype.getAll = function (...asked) {
+        w.reads++
+        return getAll.apply(this, asked)
+      }
       IDBObjectStore.prototype.put = function (value, key) {
         if (!late) throw new DOMException('đầy', 'QuotaExceededError')
         // Giữ lượt ghi mở tới khi thư viện đã đóng hẳn rồi mới bỏ
@@ -259,20 +265,31 @@ for (const [when, late] of [['máy báo hỏng liền', false], ['về tới nơ
       document.querySelector<HTMLElement>('.poses .heart')!.click()
       location.hash = '#/'
     }, late)
-    await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
-    const sorry = page.getByText('Chưa lưu được dáng yêu thích.')
+    // React tính giờ câu báo sau khi đã vẽ xong màn, chậm hơn chừng một khung hình. Vặn đồng hồ đúng khúc đó là câu báo già đi oan,
+    // nên về Cảnh thì đợi có danh sách, vào Dáng thì đợi nó bắt đầu đọc tim
+    const home = () => expect(page.getByRole('link', { name: 'Xem thử với cảnh mẫu' })).toBeVisible(),
+      reads = () => page.evaluate(() => (window as unknown as { reads: number }).reads),
+      library = async () => {
+        const before = await reads()
+        await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+        await expect.poll(reads).toBeGreaterThan(before)
+      },
+      sorry = page.getByText('Chưa lưu được dáng yêu thích.')
+    await home()
     await page.clock.fastForward('01:00')
-    await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+    await library()
     await expect(cells(page)).toHaveCount(21)
     await expect(sorry).toBeVisible()
     // Lướt qua chưa kịp đọc thì lần sau vẫn còn
     await page.getByRole('link', { name: 'Cảnh', exact: true }).click()
-    await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+    await home()
+    await library()
     await expect(sorry).toBeVisible()
     // Đọc rồi thì thôi
     await page.clock.fastForward('00:03')
     await page.getByRole('link', { name: 'Cảnh', exact: true }).click()
-    await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+    await home()
+    await library()
     await expect(cells(page)).toHaveCount(21)
     await expect(sorry).toHaveCount(0)
   })

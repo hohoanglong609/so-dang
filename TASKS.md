@@ -246,6 +246,7 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Ở chỗ có chiều sâu, bấm 1x mà app vốn đã để 1x thì coi như không đổi gì. Kéo khung ở "Kéo nền lại gần" thì giữ zoom đang dùng.
 - Ghi chú: dán một từ dài quá chỗ còn lại thì không nhận từ đó, không cắt ngang.
 - Khóa AI sai thì cạnh "Hỏi AI lại" có thêm "Mở Cài đặt". Ảnh quá một giây chưa mở xong thì khung ảnh ghi "Đang mở ảnh". SPEC chưa có hai chữ này.
+- Nút "Không có mạng? Chọn nhanh một dáng" ở trang Cảnh đợi danh sách cảnh ra rồi mới hiện, để khỏi trượt đi dưới ngón tay. Quá một giây thì hiện luôn.
 
 ## Ý để sau
 
