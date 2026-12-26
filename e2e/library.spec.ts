@@ -525,6 +525,20 @@ test('chọn nhanh: chạm đúp thì chỉ qua một câu, lùi cũng chỉ m�
   })
   await ask('Có gì để dựa vào?')
 })
+test('chạm đúp nút lùi ở màn một dáng: chỉ về ba dáng vừa ra, không lùi thêm một câu', async ({ page }) => {
+  test.slow()
+  for (const gap of [80, 250]) {
+    await doubleTap(page, gap, async () => {
+      // Đi từng câu như người dùng thì phía sau mới còn câu trước để lùi nhầm vào
+      await fresh(page, '/chon-nhanh')
+      for (const name of ['Biển', 'Bỏ qua', '1 người']) await button(page, name).click()
+      await page.locator('.picked a').first().click()
+      await expect(stage(page)).toHaveAttribute('data-angle', /./)
+      return middle(button(page, 'Về 3 dáng vừa ra'))
+    })
+    await expect(page.getByRole('heading', { level: 1 }), `hai cú cách ${gap}`).toHaveText('Thử 3 dáng này')
+  }
+})
 test.describe('Tôi chụp xong rồi, dáng không thuộc cảnh nào', () => {
   const PICKED = '/chon-nhanh?noi=bien&dua=khong&nguoi=1',
     picked = (page: Page) => page.locator('.picked li'),

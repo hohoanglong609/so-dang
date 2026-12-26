@@ -24,7 +24,7 @@ export function QuickPickScreen() {
   // screenChanged: chạm đúp thì cú thứ hai rơi trúng nút của màn vừa hiện ra, người bấm chưa kịp đọc
   return (
     <main className={question ? 'screen ask' : 'screen'}>
-      <BackButton onClick={() => (screenChanged(), onLeave())}>{leaveName}</BackButton>
+      <BackButton onClick={onLeave}>{leaveName}</BackButton>
       {question ? (
         <Ask
           key={question.key}

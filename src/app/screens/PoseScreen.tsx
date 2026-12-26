@@ -4,7 +4,6 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 import { alone, illustrate } from '../../core/illustration'
 import { FRAMING_TEXT, leansOnRailing, propOf } from '../../core/scene-text'
 import { poseById, poseLesson, type Pose, type Spot } from '../../ve'
-import { screenChanged } from '../../ui/edit/second-tap'
 import { Heart } from '../../ui/Heart'
 import { LessonPlayer } from '../../ui/LessonPlayer'
 import { Pick } from '../../ui/Pick'
@@ -70,8 +69,6 @@ function PoseView({ pose }: { pose: Pose }) {
             style={{ marginTop: 16 }}
             onClick={() => {
               shot(pose.id)
-              // Dưới ngón tay sắp là một nút khác của màn trước
-              screenChanged()
               leave.onLeave()
             }}
           >
