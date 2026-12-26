@@ -481,6 +481,10 @@ test('ảnh hỏng: nói ra và chọn lại được. Đang có ảnh mà chọ
   await expect(page.getByText(SORRY)).toBeVisible()
   await expect(taken(page)).toBeVisible()
   expect((await fit(page)).slice(1)).toEqual([1200, 1600])
+  // Mỗi lúc chỉ một câu báo, câu của việc vừa bấm
+  await fill(page, 'images')
+  await button(page, 'Đạt rồi').click()
+  await expect(page.locator('.warn')).toHaveText([FULL])
 })
 
 test('ảnh mở chậm: quá một giây thì nói Đang mở ảnh, cả lúc vừa chọn lẫn lúc mở ảnh đã cất', async ({ page }) => {

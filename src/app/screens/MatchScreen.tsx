@@ -158,8 +158,7 @@ export function MatchScreen() {
       )}
       <div className="grow" />
       <div className={failed || taken?.problem ? 'dock solid' : 'dock'}>
-        {failed && <p className="warn">Chưa cất được ảnh. Máy có thể đã hết chỗ trống.</p>}
-        {taken?.problem && <p className="warn">{taken.problem}</p>}
+        {(failed || taken?.problem) && <p className="warn">{failed ? 'Chưa cất được ảnh. Máy có thể đã hết chỗ trống.' : taken?.problem}</p>}
         {(taken?.reading || (!shown && stored === undefined)) && <Reading />}
         {shown ? (
           <>
