@@ -100,8 +100,10 @@ describe('ra 3 dáng, đổi 3 dáng khác', () => {
       for (let left = size - 3; left > 0; left -= 3) {
         const before = shownNow(seen),
           others = seen.filter((id) => !before.includes(id)).length,
-          short = Math.max(0, 3 - left)
-        seen = next(1, seen, [], list)
+          short = Math.max(0, 3 - left),
+          // Các dáng cũ vừa chụp xong nên điểm thấp hơn ba dáng đang hiện: vẫn phải mượn dáng cũ trước
+          states = seen.map((poseId): PoseState => ({ poseId, favorite: before.includes(poseId), updatedAt: '', ...(before.includes(poseId) ? {} : { shotAt: new Date(NOW).toISOString() }) }))
+        seen = next(1, seen, states, list)
         expect(shownNow(seen).filter((id) => before.includes(id)), `${size} dáng, còn ${left} dáng mới`).toHaveLength(Math.max(0, short - others))
         borrowed += Math.min(short, others)
       }

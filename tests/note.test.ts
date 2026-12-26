@@ -61,6 +61,7 @@ describe('ghi chú: gõ, dán vào giữa câu', () => {
   it('dán có xuống dòng: nối thành một dòng, con trỏ ở ngay sau đoạn vừa dán', () => {
     expect(put('một| hai', '\nhai dòng\n')).toBe('một hai dòng |hai')
     expect(put('một|', '\nhai\r\n\r\nba')).toBe('một hai ba|')
+    expect(put('một| bốn', '\n\nhai\r\nba')).toBe('một hai ba| bốn')
   })
   it('ô đã đầy: gõ thêm ở đâu cũng không nhận, con trỏ đứng yên. Xóa bớt thì gõ được lại', () => {
     const full = `${'aa '.repeat(66)}aa`
