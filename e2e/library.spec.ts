@@ -238,31 +238,44 @@ test('thả tim: không mở dáng, còn nguyên sau khi tải lại, lọc Yêu
   await expect(cells(page)).toHaveCount(1)
 })
 
-test('máy hết chỗ, thả tim rồi về trang Cảnh ngay: mở lại Dáng lúc nào cũng thấy câu báo một lần', async ({ page }) => {
-  await page.goto('/#/dang')
-  await expect(cells(page)).toHaveCount(21)
-  await page.clock.install()
-  // Máy báo hỏng lúc người ta đã ở trang Cảnh
-  await page.evaluate(() => {
-    IDBObjectStore.prototype.put = () => {
-      throw new DOMException('đầy', 'QuotaExceededError')
-    }
-    document.querySelector<HTMLElement>('.poses .heart')!.click()
-    location.hash = '#/'
+for (const [when, late] of [['máy báo hỏng liền', false], ['về tới nơi máy mới báo hỏng', true]] as const)
+  test(`máy hết chỗ, thả tim rồi về trang Cảnh ngay, ${when}: mở lại Dáng lúc nào cũng thấy câu báo, đọc rồi thì thôi`, async ({ page }) => {
+    await page.goto('/#/dang')
+    await expect(cells(page)).toHaveCount(21)
+    await page.clock.install()
+    await page.evaluate((late) => {
+      const { put } = IDBObjectStore.prototype
+      IDBObjectStore.prototype.put = function (value, key) {
+        if (!late) throw new DOMException('đầy', 'QuotaExceededError')
+        // Giữ lượt ghi mở tới khi thư viện đã đóng hẳn rồi mới bỏ
+        let left = 20
+        const wait = () => {
+          if (!document.querySelector('.poses') && !left--) this.transaction.abort()
+          else this.count().onsuccess = wait
+        }
+        wait()
+        return put.call(this, value, key)
+      }
+      document.querySelector<HTMLElement>('.poses .heart')!.click()
+      location.hash = '#/'
+    }, late)
+    await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+    const sorry = page.getByText('Chưa lưu được dáng yêu thích.')
+    await page.clock.fastForward('01:00')
+    await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+    await expect(cells(page)).toHaveCount(21)
+    await expect(sorry).toBeVisible()
+    // Lướt qua chưa kịp đọc thì lần sau vẫn còn
+    await page.getByRole('link', { name: 'Cảnh', exact: true }).click()
+    await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+    await expect(sorry).toBeVisible()
+    // Đọc rồi thì thôi
+    await page.clock.fastForward('00:03')
+    await page.getByRole('link', { name: 'Cảnh', exact: true }).click()
+    await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+    await expect(cells(page)).toHaveCount(21)
+    await expect(sorry).toHaveCount(0)
   })
-  await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
-  const sorry = page.getByText('Chưa lưu được dáng yêu thích.')
-  await page.clock.fastForward('01:00')
-  await page.getByRole('link', { name: 'Dáng', exact: true }).click()
-  await expect(cells(page)).toHaveCount(21)
-  await expect(sorry).toBeVisible()
-  // Đọc rồi thì thôi
-  await page.clock.fastForward('00:03')
-  await page.getByRole('link', { name: 'Cảnh', exact: true }).click()
-  await page.getByRole('link', { name: 'Dáng', exact: true }).click()
-  await expect(cells(page)).toHaveCount(21)
-  await expect(sorry).toHaveCount(0)
-})
 
 test('máy hết chỗ, thả tim ở giữa trang: câu báo hiện ngay trước mắt', async ({ page }) => {
   await page.goto('/#/dang')

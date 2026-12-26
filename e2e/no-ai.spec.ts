@@ -1,15 +1,15 @@
 // Cảnh không có AI (hết lượt, mất mạng, chưa có khóa): người dùng tự chỉ chỗ đứng.
 import { expect, type Page } from '@playwright/test'
-import { button, onStage, open, ready, stage, stored, test } from './scene-page'
+import { button, CROPPED, lowest, onStage, open, ready, stage, stored, test } from './scene-page'
 
 const HINT = 'Chạm vào sàn để dời người tới đó'
 /** Biến cảnh mẫu thành cảnh do app tự gợi ý */
-const withoutAi = async (page: Page) => {
-  await page.evaluate(async () => {
+const withoutAi = async (page: Page, poseId?: string) => {
+  await page.evaluate(async (poseId) => {
     const path = '/src/data/db.ts',
       { db } = await import(/* @vite-ignore */ path)
-    await db.scenes.update('mau', { source: 'quy_tac' })
-  })
+    await db.scenes.update('mau', { source: 'quy_tac', ...(poseId && { 'shots.0.poseId': poseId }) })
+  }, poseId)
   await page.reload()
   await ready(page)
 }
@@ -44,6 +44,19 @@ test('chạm vào sàn thì người tới đứng ở đó, to nhỏ theo xa g�
   await page.reload()
   await ready(page)
   expect(await stored(page)).toEqual(after)
+})
+
+test('chạm sàn ở sát mép dưới hình: bàn chân duỗi ra trước vẫn nằm trong hình', async ({ page }) => {
+  await page.setViewportSize(CROPPED)
+  await open(page)
+  // Ngồi bệt thì chân duỗi ra trước chỗ đứng một quãng dài
+  await withoutAi(page, 'ngoi-bet-om-goi')
+  const before = await stored(page),
+    at = (await stage(page).boundingBox())!
+  await page.mouse.click(at.x + at.width * 0.85, at.y + at.height - 2)
+  await expect.poll(async () => (await stored(page)).x).toBeGreaterThan(before.x + 0.1)
+  expect(await lowest(page)).toBeGreaterThan(0.95)
+  expect(await lowest(page)).toBeLessThan(1.005)
 })
 
 test('chạm lên tường thì người đứng yên', async ({ page }) => {

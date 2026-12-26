@@ -493,4 +493,19 @@ test('chọn thẻ khác rồi bấm nút ngay, màn chưa kịp vẽ lại: nú
 
   await both(1, 'Cách chụp')
   await expect(page).toHaveURL(/cho=2&hinh=chup$/)
+
+  // Hai chỗ có hai cách tạo chiều sâu khác nhau: lật người ở chỗ 2 không được mang cách của chỗ 1 sang
+  const deep = () =>
+    page.evaluate(async () => {
+      const file = '/src/data/db.ts',
+        { getScene } = await import(/* @vite-ignore */ file)
+      return JSON.parse(JSON.stringify((await getScene('mau-sau')).shots.slice(0, 2)))
+    })
+  await page.goto('/#/canh/mau-sau?cho=1&hinh=canh')
+  await ready(page)
+  const [a, b] = await deep()
+  expect(b.depth).not.toEqual(a.depth)
+  await both(1, 'Lật người')
+  await expect.poll(async () => (await deep())[1].mirrored).toBe(!b.mirrored)
+  expect((await deep())[1].depth).toEqual(b.depth)
 })

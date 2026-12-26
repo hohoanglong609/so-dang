@@ -1,6 +1,6 @@
 // Màn cảnh trên cảnh mẫu: chọn chỗ, hai bài chạy từng bước, chỉnh rồi tải lại vẫn còn.
 import { expect, type Page } from '@playwright/test'
-import { atStep, button, cards, dialog, drag, lesson, onStage, open, places, ready, say, stage, steps, still, stored, test } from './scene-page'
+import { atStep, button, cards, CROPPED, dialog, drag, lesson, lowest, onStage, open, places, ready, say, stage, steps, still, stored, test } from './scene-page'
 
 test('trang đầu mở cảnh mẫu: đủ 5 thẻ, chọn thẻ thì đổi ảnh', async ({ page }) => {
   await page.goto('/')
@@ -56,23 +56,8 @@ test('kéo người thì số bước tiến lùi đổi theo, tải lại vẫn
 })
 
 test('kéo người ra ngoài mép thì người dừng ở mép: chân còn trên hình, thân còn thấy', async ({ page }) => {
+  await page.setViewportSize(CROPPED)
   await open(page)
-  /** Chân nằm ở đâu theo chiều cao của hình, 0..1 */
-  const feet = async () => {
-    const at = (await stage(page).boundingBox())!,
-      { y } = await stored(page)
-    return page.evaluate(
-      async ({ y, ratio }) => {
-        const [engine, db] = ['/src/ve/index.ts', '/src/data/db.ts'],
-          { visibleArea } = await import(/* @vite-ignore */ engine!),
-          scene = await (await import(/* @vite-ignore */ db!)).getScene('mau'),
-          { width, height } = scene.photos[scene.shots[0].photo],
-          [, y0, , y1] = visibleArea({ id: 'e2e', image: null, width, height, focal35: 26, horizon: 0.5, number: 1 }, ratio)
-        return (y * height - y0) / (y1 - y0)
-      },
-      { y, ratio: at.width / at.height },
-    )
-  }
   const at = (await stage(page).boundingBox())!,
     before = await stored(page)
   await drag(page, (await places(page)).person, [1, at.y + at.height + 160])
@@ -80,8 +65,8 @@ test('kéo người ra ngoài mép thì người dừng ở mép: chân còn tr�
   const { x } = await stored(page)
   expect(x).toBeGreaterThan(0.05)
   expect(x).toBeLessThan(0.2)
-  expect(await feet()).toBeGreaterThan(0.93)
-  expect(await feet()).toBeLessThan(1)
+  expect(await lowest(page)).toBeGreaterThan(0.95)
+  expect(await lowest(page)).toBeLessThan(1.005)
   // Đã ở mép thì kéo ngược lại là đi được ngay
   await ready(page)
   await drag(page, (await places(page)).person, [at.x + at.width / 2, at.y + at.height * 0.6])

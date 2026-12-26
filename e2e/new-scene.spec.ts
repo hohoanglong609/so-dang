@@ -742,6 +742,7 @@ test('không đọc được danh sách cảnh: kho sống lại là danh sách 
     const p = IDBIndex.prototype,
       { openKeyCursor } = p
     p.openKeyCursor = () => {
+      document.documentElement.dataset.tries = String(Number(document.documentElement.dataset.tries ?? 0) + 1)
       throw new DOMException('hỏng', 'UnknownError')
     }
     addEventListener('kho-lanh', () => (p.openKeyCursor = openKeyCursor), { once: true })
@@ -750,8 +751,15 @@ test('không đọc được danh sách cảnh: kho sống lại là danh sách 
   await button(page, 'Về trang Cảnh').click()
   const sorry = page.getByText('Không mở được danh sách cảnh. Đóng app rồi mở lại.')
   await expect(sorry).toBeVisible()
+  // Thử lại bao nhiêu lần cũng là một lỗi: sổ lỗi không đếm thêm
+  const tries = () => page.evaluate(() => Number(document.documentElement.dataset.tries)),
+    book = () => page.evaluate(() => localStorage['so-dang.loi'])
+  const [first, noted] = [await tries(), await book()]
+  expect(noted).toContain('Mở danh sách cảnh')
+  await expect.poll(tries).toBeGreaterThan(first)
   await page.evaluate(() => dispatchEvent(new Event('kho-lanh')))
   await expect(page.locator('.list li')).toHaveCount(1)
+  expect(await book()).toBe(noted)
   await expect(sorry).toHaveCount(0)
 })
 
@@ -1144,6 +1152,9 @@ test('ghi chú: ô cao theo chữ tới ba dòng, có số đếm, dán dài th�
   expect(Math.abs((await tall()) - (two + (two - one)))).toBeLessThanOrEqual(1)
   await box.fill('Áo trắng')
   expect(await tall()).toBe(one)
+  // Enter để nhận chữ đang bỏ dấu thì chưa phải là gõ xong
+  await box.dispatchEvent('keydown', { key: 'Enter', isComposing: true })
+  await expect(box).toBeFocused()
   await box.press('Enter')
   await expect(box).toHaveValue('Áo trắng')
   await expect(box).not.toBeFocused()

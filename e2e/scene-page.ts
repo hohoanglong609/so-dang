@@ -75,6 +75,30 @@ export const stored = (page: Page, index = 0, id = 'mau') =>
       { x, y, scale, mirrored, side, poseId, edit, shot, doneAt } = (await getScene(id)).shots[i]
     return { x, y, scale, mirrored, side, poseId, edited: !!edit, framed: !!shot, done: !!doneAt }
   }, { i: index, id })
+/** Cỡ màn mà hình cắt bớt mép dưới tấm ảnh nhiều nhất: chân còn trong ảnh chưa chắc còn trên hình */
+export const CROPPED = { width: 390, height: 760 }
+/** Điểm thấp nhất của người nằm ở đâu theo chiều cao của hình: 1 là mép dưới */
+export const lowest = async (page: Page, index = 0) => {
+  const box = (await stage(page).boundingBox())!
+  return page.evaluate(
+    async ({ i, ratio }) => {
+      const [engine, db, inner] = ['/src/ve/index.ts', '/src/data/db.ts', '/src/ve/may/hinh.js'],
+        { visibleArea } = await import(/* @vite-ignore */ engine!),
+        { mayCuaAnh, layDang } = await import(/* @vite-ignore */ inner!),
+        { getScene } = await import(/* @vite-ignore */ db!),
+        scene = await getScene('mau'),
+        { x, y, scale: s, mirrored: lat, poseId: id, photo } = scene.shots[i],
+        { width, height } = scene.photos[photo],
+        [, y0, , y1] = visibleArea({ id: 'e2e', image: null, width, height, focal35: 26, horizon: 0.5, number: 1 }, ratio),
+        { may } = mayCuaAnh({ w: width, h: height, focal35: 26 }, { id, x, y, s, lat }),
+        all = layDang(id, lat).nguoi.flatMap(({ L }: { L: { P: number[] }[] }) =>
+          L.flatMap(({ P }) => Array.from({ length: P.length / 3 }, (_, k) => may(P[k * 3], P[k * 3 + 1], P[k * 3 + 2])[1] as number)),
+        )
+      return (Math.max(...all) - y0) / (y1 - y0)
+    },
+    { i: index, ratio: box.width / box.height },
+  )
+}
 /** Giữa người, giữa mặt, và một điểm trống trong khung vàng, theo điểm ảnh màn hình */
 export const places = async (page: Page, index = 0, id = 'mau') => {
   const box = (await stage(page).boundingBox())!,
