@@ -31,7 +31,7 @@ Chạm đúp "Tôi chụp xong rồi" (40 và 200 mili giây), bấm hai lần t
 
 ### Làm hỏng thử
 
-Làm hỏng 42 chỗ trong một bản chép riêng, mỗi lần một chỗ, rồi xem bài thử có đỏ không: 39 chỗ đỏ ngay. Hai chỗ chưa bài nào thấy thì đã thêm vào bài (ảnh vuông với mẫu cầm ngang, ghi bù trỏ lại ảnh cũ), lượt sau cả hai đều đỏ. Một chỗ là mã thừa, đã bỏ.
+Làm hỏng 43 chỗ trong một bản chép riêng, mỗi lần một chỗ, rồi xem bài thử có đỏ không: 40 chỗ đỏ ngay. Hai chỗ chưa bài nào thấy thì đã thêm vào bài (ảnh vuông với mẫu cầm ngang, ghi bù trỏ lại ảnh cũ), lượt sau cả hai đều đỏ. Một chỗ là mã thừa, đã bỏ.
 
 ### Bài thử cũ phải đổi
 
@@ -61,7 +61,13 @@ Ba ảnh nên xem trước: `man/3-1-so-voi-mau.jpg`, `man/3-1-mo-buoc-lech.jpg`
 
 Con số dưới đây là của lượt chạy sau lần sửa cuối.
 
-@@LENH@@
+- `npm run check`: kiểu, 1042 bài thử trong 45 file, build, đều xanh.
+- `npm run e2e -- --trace off --workers 3` trên Chrome: 367 bài xanh, không bài nào phải chạy lại, 9,6 phút.
+- Trọn bộ trên WebKit của máy cloud, 3 luồng: 367 bài xanh, không bài nào phải chạy lại, 13,6 phút.
+- Bài mới lặp 6 lượt trên WebKit: `e2e/match.spec.ts` 138 trên 138, ba bài kho đứt trong `background` 30 trên 30.
+- Chrome chạy mã chậm hẳn: 23 trên 23. Kiểu vẽ chữ của GitHub, hai bài đo khung: 2 trên 2.
+- Mỗi thao tác chậm thêm 1,1 giây trên Chrome: 22 trên 23, bài đỏ sửa xong thì xanh.
+- Hai bài mới từng đỏ, đều do bài thử chứ app không sai. "Chạm đúp Tôi chụp xong rồi" đỏ ở lượt trọn bộ WebKit trước đó: WebKit mải tải mã của màn So nên giao cú chạm sau trễ 0,75 giây, không còn là chạm đúp. Chạy 6 luồng cho nặng máy thì bài cũ đỏ 6 trên 6, mở sẵn màn So rồi mới chạm thì xanh 6 trên 6. "Ảnh mở chậm" đỏ ở lượt chậm tay vì nhìn từ ngoài thì lỡ mốc 1 giây, nay ghi diễn biến ngay trong trang.
 
 ### Chưa thử được
 
