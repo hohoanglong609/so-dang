@@ -160,7 +160,7 @@ test('dời người bằng nhiều lần kéo ngắn: xa chỗ AI đặt rồi 
   await nudge(1, 22)
   await nudge(1, -22)
   await expect(why).toBeVisible()
-  await nudge(7, 22)
+  await nudge(4, 34)
   await expect(why).toHaveCount(0)
   await page.reload()
   await ready(page)
