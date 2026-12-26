@@ -67,6 +67,9 @@ const firstOpen = async (page: Page) => {
 const tryPage = async (page: Page, name: string) => {
   await page.getByRole('link', { name: 'Cài đặt' }).click()
   await button(page, 'Kiểm tra máy').click()
+  await expect(page.locator('h1')).toHaveText('Kiểm tra máy')
+  // Trang cuộn xuống rồi thì có nút nằm đúng chỗ vừa chạm. Chạm lại trong 0,4 giây thì app coi là chạm đúp và bỏ qua
+  await page.waitForTimeout(400)
   await page.getByRole('link', { name }).click()
 }
 
