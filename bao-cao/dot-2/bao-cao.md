@@ -516,6 +516,9 @@ Nâng từ bản trước lên bản này ở cùng địa chỉ, kho có hai c�
 - Rời màn thì app trả ngay bộ nhớ của ảnh, đúng lúc Safari có khi còn đang mở dở tấm đó, bảng điều khiển báo không tải được. Có từ trước phiếu này: mã cũ đỏ 12 trên 48 lượt. Nay trả sau 10 giây, 48 trên 48 lượt xanh.
 - Ba bài thử có từ trước lúc xanh lúc đỏ trên WebKit vì không đợi đủ. Hai bài chạm khi màn chỉnh chưa đóng, khi khung ảnh đang thay: cho app chậm lại 0,3 tới 0,4 giây thì bài cũ đỏ 4 trên 4, bài mới xanh 4 trên 4. Bài "Tải bản mới" nạp lại trang đúng lúc trình duyệt đang hỏi bản mới: hỏng 3 trên 20, đợi hỏi xong thì 0 trên 20. Chỗ này là tật của WebKit, xem mục "Lỗi đã biết".
 - Một bài thử của phiếu này cũng vậy: đọc danh sách dáng sớm quá, 6 lượt WebKit thì đỏ 2. Nay đợi danh sách đổi xong rồi mới đọc, 24 trên 24.
+- Khung chat tìm ra lúc làm phiếu 2-8 trên mã của phiếu này: máy vừa ghi được trở lại mà bấm hai cái liền vào cùng một chỗ thì bản cũ có thể ghi sau bản mới. Trên màn vẫn đúng, tải lại mới thấy sai. Đã sửa trong `src/core/save-queue.ts`, có bài thử. Bấm loạn 60.000 lượt trên máy tính: mã cũ sai 1.061 lượt, mã mới 0.
+- Bài thử chạm đúp ở màn chỉnh có lần đỏ trên WebKit của GitHub: Playwright chụp lại trang trước mỗi cú chạm, máy yếu thì hai cú chạm cách nhau hơn 1 giây nên không còn là chạm đúp. Nay tắt phần chụp đó cho WebKit. Ép còn một lõi yếu: trước 1,1 tới 1,6 giây giữa hai cú, nay 0,3 tới 0,5 giây, sáu bài chạm đúp xanh cả.
+- Bài thử "máy đầy lúc thêm" cũng có lần đỏ trên GitHub vì lý do ngược lại: trên màn thấp, nút "Lật người" cuộn tới sát chỗ vừa chạm, hai cú cách nhau dưới 0,4 giây nên app coi là chạm đúp và bỏ cú sau, đúng như đã định. Nay bài thử đợi đủ 0,4 giây rồi mới chạm: trước đỏ 4 trên 6, nay xanh 30 trên 30.
 
 ### Dùng sai thử
 
