@@ -6,8 +6,8 @@ interface Item<T> {
 }
 /** Mã của món nền: các món khác nằm trên nó, nó chưa vào được máy thì chưa có chỗ để ghi chúng */
 export const BASE = 'cả bộ'
-/** tell(true): còn món chưa nằm trong máy, gọi again là ghi bù. Hàm trả về đợi được tới lúc món đó ghi xong, ghi hỏng cũng thôi đợi */
-export function saveQueue<T>(write: (id: string, value: T) => Promise<void>, tell: (lost: boolean, again: () => void) => void): (id: string, value: T) => Promise<void> {
+/** tell(true): còn món chưa nằm trong máy, gọi again là ghi bù */
+export function saveQueue<T>(write: (id: string, value: T) => Promise<void>, tell: (lost: boolean, again: () => void) => void): (id: string, value: T) => void {
   const waiting = new Map<string, Item<T>>(),
     again = () => {
       for (const [id, item] of [...waiting]) if (item.failed && !item.sending) void send(id, item)
@@ -42,6 +42,6 @@ export function saveQueue<T>(write: (id: string, value: T) => Promise<void>, tel
   return (id, value) => {
     const item = { value, failed: false, sending: false }
     waiting.set(id, item)
-    return send(id, item)
+    void send(id, item)
   }
 }

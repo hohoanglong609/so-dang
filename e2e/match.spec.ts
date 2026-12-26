@@ -413,6 +413,8 @@ test('bấm Đạt rồi xong lùi ngay: ảnh vẫn vào máy, không bị kéo
 })
 
 test('chạm đúp Đạt rồi, chạm đúp Về So với mẫu, chạm đúp Chọn ảnh vừa chụp: cú sau không làm gì ở màn mới', async ({ page }) => {
+  // Ở chiều cao này nút Chỉnh cách chụp của Chọn chỗ nằm đúng chỗ nút Đạt rồi vừa đứng
+  await page.setViewportSize({ width: 390, height: 720 })
   // Mở thẳng màn So: lượt chạm hụt phải mở lại từ đầu, mà lượt trước có khi đã cất ảnh rồi
   const opened = async () => {
     await page.goto('about:blank')
@@ -581,6 +583,7 @@ test('máy đầy lúc cất ảnh: nói ra, ảnh còn đó để thử lại, 
   expect((await stored(page, 2)).done).toBe(false)
   await button(page, SKIP).click()
   await expect(cards(page).nth(2)).toHaveClass('shot')
+  await expect(page.locator('.warn')).toHaveCount(0)
   await expect.poll(async () => (await stored(page, 2)).done).toBe(true)
   expect(await images(page)).toEqual([])
   // Có chỗ lại thì bấm lại là được
@@ -710,6 +713,22 @@ test('máy lưu chậm, bấm Đạt rồi, lùi ngay rồi nhận gợi ý củ
   const [photo, ...more] = await images(page)
   expect(more).toEqual([])
   expect((await marks(page))[0]!.image).toBe(photo!.id)
+  // Hỏi AI lại, gợi ý mới vừa vào kho: cất ảnh của chỗ khác chỉ ghi phần của nó, không ghi lại cả bộ lần trước
+  const offer = (put = false) =>
+    page.evaluate(async (put) => {
+      const file = '/src/data/db.ts',
+        { getScene, setShots } = await import(/* @vite-ignore */ file),
+        { shots, offer } = await getScene('mau')
+      if (put) await setShots('mau', { offer: { title: 'Gợi ý mới', horizons: [0.5, 0.5, 0.5], shots: [shots[1]] } })
+      return offer?.title as string | undefined
+    }, put)
+  await offer(true)
+  await button(page, 'Cách chụp').click()
+  await (await choosing(page)).setFiles(UPRIGHT)
+  await expect(taken(page)).toBeVisible()
+  await button(page, 'Đạt rồi').click()
+  await expect.poll(async () => (await marks(page)).filter((s) => s.image).length).toBe(2)
+  expect(await offer()).toBe('Gợi ý mới')
 })
 
 test('ảnh vào kho rồi mà màn chưa kịp biết, đúng lúc đó đổi cả bộ chỗ: kho vẫn trỏ đúng ảnh mới', async ({ page }) => {
@@ -744,20 +763,65 @@ test('ảnh vào kho rồi mà màn chưa kịp biết, đúng lúc đó đổi 
   expect((await marks(page)).filter((s) => s.done)).toEqual([{ id: 'mau-3', done: true, image: photo!.id }])
 })
 
-test('cất hỏng sau khi đã lùi ra: dấu trở lại như cũ ở cả màn lẫn kho, và có câu báo', async ({ page }) => {
-  await withoutAi(page)
-  await compare(page)
-  // Máy đầy mà ghi vào rồi mới biết, như máy thật
-  await page.evaluate(() => {
+/** Hết chỗ cho ảnh, mà ghi vào rồi mới biết, như máy thật */
+const fullLate = (page: Page) =>
+  page.evaluate(() => {
     const p = IDBObjectStore.prototype,
       { put } = p
-    addEventListener('xoa-bot', () => (p.put = put), { once: true })
     p.put = function (this: IDBObjectStore, ...a) {
       const asked = put.apply(this, a)
       if (this.name === 'images') asked.addEventListener('success', () => this.transaction.abort())
       return asked
     }
   })
+
+test('dáng vừa chụp cùng ảnh thì trong ngày không gợi ý lại, dù chỗ đó đã đổi sang dáng khác', async ({ page }) => {
+  await withoutAi(page)
+  await page.goto('/#/canh/mau?cho=1&hinh=canh')
+  await ready(page)
+  await button(page, 'Ghế').click()
+  const title = (await page.locator('h2').textContent())!,
+    poseIds = () => page.evaluate(async () => (await import(/* @vite-ignore */ '/src/data/db.ts' as string)).getScene('mau').then((s: { shots: { poseId: string }[] }) => s.shots.map((q) => q.poseId)))
+  await expect.poll(() => newOnes(page)).toBe(5)
+  const [pose] = (await poseIds()) as string[]
+  await button(page, 'Cách chụp').click()
+  await (await choosing(page)).setFiles(UPRIGHT)
+  await expect(taken(page)).toBeVisible()
+  await button(page, 'Đạt rồi').click()
+  await expect(done(page)).toHaveCount(1)
+  await button(page, 'Đổi dáng').click()
+  await page.getByRole('group', { name: 'Đổi dáng' }).getByRole('button', { pressed: false }).nth(1).click()
+  await expect(page.locator('h2')).not.toHaveText(title)
+  await button(page, 'Tường').click()
+  await button(page, 'Ghế').click()
+  await expect.poll(async () => (await marks(page)).filter((s) => s.done).length).toBe(1)
+  await page.waitForTimeout(500)
+  expect(await poseIds()).not.toContain(pose)
+})
+
+test('đang cất ảnh mà bấm Chụp lại rồi Không so: ảnh cất hỏng thì dấu vừa đánh vẫn còn', async ({ page }) => {
+  await compare(page)
+  await fullLate(page)
+  const release = await acceptAndLeave(page)
+  await button(page, 'Cách chụp').click()
+  await choosing(page)
+  await button(page, 'Chụp lại').click()
+  await choosing(page)
+  // Hai nút nằm sát nhau: bấm liền là app coi như chạm đúp
+  await page.waitForTimeout(400)
+  await button(page, SKIP).click()
+  await expect(done(page)).toHaveCount(1)
+  await release()
+  await expect(page.locator('.warn')).toHaveText([FULL])
+  await expect(done(page)).toHaveCount(1)
+  await expect.poll(async () => (await marks(page)).map((s) => s.done)).toEqual([false, false, true, false, false])
+  expect(await images(page)).toEqual([])
+})
+
+test('cất hỏng sau khi đã lùi ra: dấu trở lại như cũ ở cả màn lẫn kho, và có câu báo', async ({ page }) => {
+  await withoutAi(page)
+  await compare(page)
+  await fullLate(page)
   const release = await acceptAndLeave(page)
   await expect(done(page)).toHaveCount(1)
   // Đổi cả bộ lúc đang cất: lượt ghi này thì được, nó không được mang theo dấu của ảnh chưa vào máy
@@ -815,6 +879,12 @@ test('đổi cả bộ lúc máy đầy rồi máy có chỗ lại: Đạt rồi
   await button(page, 'Đạt rồi').click()
   await expect(page.getByText(FULL)).toBeVisible()
   await expect(taken(page)).toBeVisible()
+  // Có chỗ cho bộ chỗ mà chưa đủ cho ảnh: bộ chỗ vào máy, nhưng không mang theo dấu của ảnh chưa cất được
+  await fill(page, 'images')
+  await button(page, 'Đạt rồi').click()
+  await expect.poll(() => newOnes(page)).toBe(5)
+  await expect(page.getByText(FULL)).toBeVisible()
+  expect((await marks(page)).map((s) => s.done)).toEqual([false, false, false, false, false])
   // Hết đầy mà chọn không so nữa: bộ chỗ và dấu vào máy, ảnh thì không
   await fill(page, '')
   await button(page, SKIP).click()
@@ -858,6 +928,20 @@ test('lượt cất trước xong lúc đang so ảnh khác, đang mở ảnh kh
   await expect.poll(async () => (await images(page)).map((i) => i.said)).toEqual([[1200, 1600]])
   await page.waitForTimeout(300)
   expect(await fit(page)).toEqual(['contain', 1600, 1200])
+  // Chọn ảnh mới xong đã lùi về bài: lượt trước xong lúc không màn So nào mở cũng vậy
+  release = await again()
+  await button(page, 'Tôi chụp xong rồi').click()
+  await (await choosing(page, 'Chọn ảnh khác')).setFiles(UPRIGHT)
+  await expect.poll(async () => (await fit(page)).slice(1)).toEqual([1200, 1600])
+  await button(page, 'Chỗ 3').click()
+  await atStep(page, 'shoot-0')
+  await release()
+  await expect.poll(async () => (await images(page)).map((i) => i.said)).toEqual([[1600, 1200]])
+  await page.waitForTimeout(300)
+  await button(page, 'Tôi chụp xong rồi').click()
+  await expect.poll(async () => (await fit(page)).slice(1)).toEqual([1200, 1600])
+  await (await choosing(page, 'Chọn ảnh khác')).setFiles(SIDEWAYS)
+  await expect.poll(() => fit(page)).toEqual(['contain', 1600, 1200])
   // Cất ảnh mới, lại lùi ngay. Lần này ảnh thứ ba còn đang mở dở lúc lượt trước xong
   const [{ id: first }] = (await images(page)) as unknown as [{ id: string }]
   release = await again()

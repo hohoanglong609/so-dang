@@ -21,7 +21,7 @@ Danh sách ở mục "Soát chéo" của `bao-cao/dot-3/bao-cao.md` (viết sau 
 - [x] "Đạt rồi" hỏng mãi: ghi bù cả bộ bằng `writeAll` trước khi cất ảnh.
 - [x] Lượt cất trước xong thì không bỏ ảnh mới đang so.
 - [x] Ảnh đã cất đọc hỏng, chạm đúp "Chọn ảnh vừa chụp", dấu phẩy rớt dòng, "Đang cất ảnh", vuốt đi tới sau "Đạt rồi".
-- [ ] 20 chỗ làm hỏng mà không bài nào thấy.
+- [x] 20 chỗ làm hỏng mà không bài nào thấy.
 - [ ] Chạy cuối: `match.spec.ts` 6 lượt WebKit, chậm tay trọn file, bài đo dòng chữ, `npm run check`, trọn bộ Chrome, trọn bộ WebKit. Báo cáo, `TASKS.md`.
 
 ## Bước tiếp theo

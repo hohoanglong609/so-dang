@@ -303,8 +303,8 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
       // Hiện dấu ngay lúc bấm: đợi cất xong mới hiện thì trong lúc đó gợi ý mới còn thay được chỗ này, ảnh thành vô chủ
       ticked(() => ({ doneAt }))
       try {
-        // Cả bộ chỗ chưa vào được máy thì kho chưa biết chỗ này: ghi bù trước đã
-        if (owed.current) await store(BASE, writeAll)
+        // Cả bộ chỗ chưa vào được máy thì kho chưa biết chỗ này: ghi bù trước đã. Không phải đợi, kho làm đúng thứ tự gọi
+        if (owed.current) writeAll(owed.current)
         const resultImageId = await saveResult(scene.id, shot.id, photo)
         ticked(() => ({ resultImageId }))
       } catch (e) {
@@ -343,23 +343,21 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
   /* ---------- Cảnh không có AI ---------- */
   /** Các lần đổi cả cảnh chưa vào được máy. Lần sau mang theo phần của lần trước: trong hàng đợi nó thế chỗ lần trước */
   const owed = useRef<ScenePatch | null>(null),
-    writeAll = async () => {
-      const all = owed.current
-      if (!all) return
-      await setShots(scene.id, (kept) => {
-        if (kept.source === 'ai' && all.source !== 'ai') throw new Error('Cảnh này đã nhận gợi ý của AI ở một thẻ khác')
-        // Tới lúc ghi thì có chỗ đã được sửa tiếp, câu nhắc đã bấm "Đã hiểu": lấy đúng thứ đang thấy
-        const { shots, warning } = latest.current.scene
-        return { ...all, shots: withMarks(shots, kept.shots), warning: all.warning && warning }
+    writeAll = (all: ScenePatch) =>
+      store(BASE, async () => {
+        await setShots(scene.id, (kept) => {
+          if (kept.source === 'ai' && all.source !== 'ai') throw new Error('Cảnh này đã nhận gợi ý của AI ở một thẻ khác')
+          // Tới lúc ghi thì có chỗ đã được sửa tiếp, câu nhắc đã bấm "Đã hiểu": lấy đúng thứ đang thấy
+          const { shots, warning } = latest.current.scene
+          return { ...all, shots: withMarks(shots, kept.shots), warning: all.warning && warning }
+        })
+        if (owed.current === all) owed.current = null
       })
-      if (owed.current === all) owed.current = null
-    }
   /** Thay cả bộ chỗ đứng. Màn hình là bản đúng, kho chép theo: đổi trên màn trước rồi mới ghi, máy ghi chậm hay ghi hỏng cũng không kéo màn hình về bản cũ */
   const swap = (patch: ScenePatch) => {
     // Vẽ xong ngay trong lần chạm này: lần chạm liền sau đó phải gặp người mới, không phải người vừa bị thay
     flushSync(() => onChange((now) => now && withPatch(now, patch)))
-    owed.current = { ...owed.current, ...patch }
-    store(BASE, writeAll)
+    writeAll((owed.current = { ...owed.current, ...patch }))
   }
   /** Ghi lại một câu người dùng vừa trả lời, không đụng tới chỗ nào */
   const mark = (what: string, patch: ScenePatch) => {

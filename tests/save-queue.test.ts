@@ -29,19 +29,6 @@ describe('saveQueue', () => {
     expect(sent()).toEqual(['a1'])
   })
 
-  test('đợi được tới lúc món này ghi xong, ghi hỏng thì cũng thôi đợi', async () => {
-    const { save, end } = setup()
-    let over = 0
-    void save('a', 1).then(() => over++)
-    void save('b', 1).then(() => over++)
-    await new Promise((r) => setTimeout(r))
-    expect(over).toBe(0)
-    await end(0, 'ok')
-    expect(over).toBe(1)
-    await end(1, 'fail')
-    expect(over).toBe(2)
-  })
-
   test('chỗ này hỏng, chỗ khác ghi được: vẫn báo thiếu cho tới khi ghi bù xong', async () => {
     const { save, end, told, sent } = setup()
     save('a', 1)
