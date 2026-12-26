@@ -71,6 +71,9 @@ describe('chọn dáng', () => {
     expect(second.some((id) => first.includes(id))).toBe(false)
     expect(pick(q, [], [...first, ...second])).toEqual([])
   })
+  it('không có gì để dựa: còn dáng đứng tự do thì chưa tới dáng cần ghế, dù thiếu cỡ khung', () => {
+    expect(pick({ people: 2, prop: 'khong' }, [], ['hai-nguoi-khoac-vai']).toSorted()).toEqual(['hai-nguoi-cham-dau', 'hai-nguoi-di-canh-nhau', 'hai-nguoi-tua-lung'])
+  })
   it('thiếu cỡ khung nào thì bù bằng dáng cao điểm kế tiếp, không trùng', () => {
     // Bỏ hết cận mặt của 1 người
     const noFace = poses.filter((p) => p.photo.framing !== 'can_mat'),

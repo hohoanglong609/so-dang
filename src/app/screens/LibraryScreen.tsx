@@ -1,14 +1,14 @@
 // Thư viện dáng, chín bố cục, sáu cách tạo chiều sâu, góc máy và nắng, SPEC mục 10 và 15. Bộ lọc và bài đang mở nằm trên đường dẫn: xem một dáng rồi lùi về thì còn nguyên.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
 import { DEPTH_CARDS, type DepthCard } from '../../core/depth-cards'
-import { filterPoses, readFilter, writeFilter, type LibraryFilter } from '../../core/filter'
+import { byNeed, filterPoses, readFilter, writeFilter, type LibraryFilter } from '../../core/filter'
 import { compositionExample, depthExample } from '../../core/illustration'
 import { PEOPLE_NAME, PROP_NAME } from '../../core/names'
 import { FRAMING_TEXT, isLandscape } from '../../core/scene-text'
 import { openIllustration } from '../../data/illustration-photo'
-import { compositions, drawMistake, drawResult, poseById, poses, type Composition, type People, type Prop } from '../../ve'
+import { compositions, drawMistake, drawResult, poseById, poses, type Composition, type People, type Pose, type Prop } from '../../ve'
 import { Drawing, PosePicture } from '../../ui/Drawing'
 import { screenChanged } from '../../ui/edit/second-tap'
 import { Heart } from '../../ui/Heart'
@@ -45,6 +45,9 @@ export function LibraryScreen() {
     // Chữ đang gõ trong ô tìm. null: ô tìm đang đóng
     [typed, setTyped] = useState<string | null>(filter.text ?? null),
     input = useRef<HTMLInputElement>(null),
+    { states } = usePoseStates(),
+    showing = { ...filter, text: typed ?? undefined },
+    shown = filterPoses(poses, states ?? [], showing),
     { key } = useLocation(),
     how = useNavigationType()
   const change = (next: LibraryFilter) => setParams(writeFilter(params, next), { replace: true }),
@@ -83,7 +86,7 @@ export function LibraryScreen() {
     <main className="screen">
       {typed === null || tab !== 'dang' ? (
         <div className="head" style={{ minHeight: 44 }}>
-          <h1>Dáng</h1>
+          <h1>{tab !== 'dang' ? 'Dáng' : shown.length === poses.length ? TABS[0][1] : `${shown.length} trong ${TABS[0][1]}`}</h1>
           {tab === 'dang' && (
             <button className="link find" aria-label="Tìm dáng" onClick={openSearch}>
               <Icon name="search" />
@@ -120,7 +123,7 @@ export function LibraryScreen() {
       <div style={{ marginTop: 10 }}>
         <Pick label="Xem gì" options={TABS} value={tab} onPick={show} fit />
       </div>
-      {tab === 'dang' && <PoseGrid filter={{ ...filter, text: typed ?? undefined }} onChange={change} onLeave={() => (settle(), screenChanged())} onClear={() => (setTyped(null), change({}))} />}
+      {tab === 'dang' && <PoseGrid filter={showing} shown={shown} onChange={change} onLeave={() => (settle(), screenChanged())} onClear={() => (setTyped(null), change({}))} />}
       {tab === 'bo-cuc' && <CompositionGrid />}
       {(tab === 'chieu-sau' || tab === 'goc-may') && <CardGrid key={tab} tab={tab} />}
       <div className="grow" />
@@ -132,15 +135,15 @@ export function LibraryScreen() {
 /* ---------- 32 dáng ---------- */
 interface PoseGridProps {
   filter: LibraryFilter
+  shown: Pose[]
   onChange: (next: LibraryFilter) => void
   /** Vừa chạm để mở một dáng */
   onLeave: () => void
   onClear: () => void
 }
-function PoseGrid({ filter, onChange, onLeave, onClear }: PoseGridProps) {
+function PoseGrid({ filter, shown, onChange, onLeave, onClear }: PoseGridProps) {
   useScroll('dang')
   const { states, liked, toggle, trouble } = usePoseStates(),
-    shown = filterPoses(poses, states ?? [], filter),
     row = useRef<HTMLDivElement>(null),
     // Nút 1 người chọn sẵn từ đầu, đừng để nó giấu dáng nhóm đã thả tim. Tắt Yêu thích thì trả lại
     favorite = (): LibraryFilter => {
@@ -167,18 +170,23 @@ function PoseGrid({ filter, onChange, onLeave, onClear }: PoseGridProps) {
         {chip('Yêu thích', !!filter.favorite, favorite)}
       </div>
       {trouble && <p className="warn afloat">{trouble}</p>}
-      <ul className="poses" style={{ marginTop: 14 }}>
-        {shown.map((p) => (
-          <li key={p.id}>
-            <Link to={`/dang/${p.id}`} state={from('Về thư viện dáng')} onClick={onLeave}>
-              <PosePicture pose={p} />
-              <b>{p.title}</b>
-              <span className="small">{FRAMING_TEXT[p.photo.framing]}</span>
-            </Link>
-            <Heart pose={p} on={liked.has(p.id)} onToggle={() => toggle(p.id)} />
-          </li>
-        ))}
-      </ul>
+      {byNeed(shown, filter.prop).map(([line, list], i) => (
+        <Fragment key={line}>
+          {line && <h2 style={{ marginTop: i ? 26 : 14 }}>{line}</h2>}
+          <ul className="poses" style={{ marginTop: 14 }}>
+            {list.map((p) => (
+              <li key={p.id}>
+                <Link to={`/dang/${p.id}`} state={from('Về thư viện dáng')} onClick={onLeave}>
+                  <PosePicture pose={p} />
+                  <b>{p.title}</b>
+                  <span className="small">{FRAMING_TEXT[p.photo.framing]}</span>
+                </Link>
+                <Heart pose={p} on={liked.has(p.id)} onToggle={() => toggle(p.id)} />
+              </li>
+            ))}
+          </ul>
+        </Fragment>
+      ))}
       {states && !shown.length && (
         <>
           <p style={{ marginTop: 14 }}>{filter.favorite && !liked.size ? 'Chưa có dáng yêu thích nào. Chạm vào tim trên hình để giữ lại.' : 'Không có dáng nào khớp.'}</p>

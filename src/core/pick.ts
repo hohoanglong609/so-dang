@@ -20,7 +20,7 @@ export const ENOUGH = 3
 /** Đã chụp trong 24 giờ qua */
 export const shotLately = (s: PoseState | undefined, now: number): boolean => !!s?.shotAt && now - Date.parse(s.shotAt) < DAY
 
-/** Tối đa ba dáng: tốt nhất của từng cỡ khung, thiếu cỡ nào thì bù bằng dáng cao điểm kế tiếp */
+/** Tối đa ba dáng: tốt nhất của từng cỡ khung, thiếu cỡ nào thì bù bằng dáng cao điểm kế tiếp. "Không có gì" để dựa thì hết dáng đứng tự do mới tới dáng cần đồ */
 export function pickPoses(poses: readonly Pose[], q: PickQuery, states: PoseState[], now: number, skip: string[] = []): Pose[] {
   const known = new Map(states.map((s) => [s.poseId, s])),
     score = (p: Pose) => {
@@ -37,8 +37,11 @@ export function pickPoses(poses: readonly Pose[], q: PickQuery, states: PoseStat
       .map((pose) => ({ pose, points: score(pose) }))
       .sort((a, b) => b.points - a.points || (a.pose.id < b.pose.id ? -1 : 1))
       .map((r) => r.pose),
-    best = SIZES.flatMap((size) => ranked.find((p) => p.photo.framing === size) ?? [])
-  return [...best, ...ranked.filter((p) => !best.includes(p))].slice(0, ENOUGH)
+    bySize = (list: Pose[]) => {
+      const best = SIZES.flatMap((size) => list.find((p) => p.photo.framing === size) ?? [])
+      return [...best, ...list.filter((p) => !best.includes(p))]
+    }
+  return (q.prop === 'khong' ? [...bySize(ranked.filter(standsFree)), ...bySize(ranked.filter((p) => !standsFree(p)))] : bySize(ranked)).slice(0, ENOUGH)
 }
 
 /** Cách tạo chiều sâu duy nhất không cần biết trong ảnh có vật gì. Toàn thân thì thôi, để còn thấy cảnh. Ghế, tường thì không dời người ra trước được */

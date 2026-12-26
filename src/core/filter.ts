@@ -2,7 +2,7 @@
 import type { CustomPose, PoseState } from '../data/types'
 import type { Framing, People, Pose, Prop } from '../ve'
 import { PROP_NAME } from './names'
-import { standsFree } from './scene-text'
+import { mustHave, standsFree } from './scene-text'
 
 export interface LibraryFilter {
   text?: string
@@ -21,8 +21,15 @@ const words = (text: string): string[] =>
     .replaceAll('đ', 'd')
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean)
-/** Chữ để tìm ra một dáng: tên, thẻ người dùng tự ghi, và món đồ dáng đó phải có */
-const wordsOf = (p: Pose): string[] => words([p.title, ...((p as Partial<CustomPose>).tags ?? []), ...(standsFree(p) ? [] : p.props.map((q) => PROP_NAME[q]))].join(' '))
+/** Chữ để tìm ra một dáng: tên, thẻ người dùng tự ghi, và món đồ dáng đó phải có. "dựa" và "tựa" là một */
+const wordsOf = (p: Pose): string[] =>
+  words(
+    [p.title, ...((p as Partial<CustomPose>).tags ?? []), ...(standsFree(p) ? [] : p.props.map((q) => PROP_NAME[q]))]
+      .join(' ')
+      .normalize('NFC')
+      .toLowerCase()
+      .replace(/[dt]ựa/gu, 'tựa dựa'),
+  )
 
 const COUNTS: Record<string, People> = { 1: 1, mot: 1, 2: 2, hai: 2, 3: 3, ba: 3 }
 /** Chữ đã gõ. "hai người", "3 người" là số người mẫu, không phải chữ trong tên dáng */
@@ -50,6 +57,17 @@ export function filterPoses(poses: readonly Pose[], states: PoseState[], f: Libr
       (!f.favorite || liked.has(p.id)) &&
       named(p),
   )
+}
+
+/** Đang lọc theo món đồ: dáng phải có món đó trước, dáng cũng dùng được ở đó sau, mỗi nhóm một dòng chữ. Không lọc thì là một nhóm không có dòng nào */
+export function byNeed(shown: readonly Pose[], prop: Prop | undefined): [line: string | null, poses: Pose[]][] {
+  if (!prop) return [[null, [...shown]]]
+  const needs = (p: Pose) => mustHave(p) === prop,
+    groups: [string, Pose[]][] = [
+      [`Cần ${PROP_NAME[prop].toLowerCase()}`, shown.filter(needs)],
+      ['Cũng hợp', shown.filter((p) => !needs(p))],
+    ]
+  return groups.filter(([, list]) => list.length)
 }
 
 /* ---------- Bộ lọc trên đường dẫn ---------- */

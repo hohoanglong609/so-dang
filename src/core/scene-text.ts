@@ -26,7 +26,7 @@ const PROP_TEXT: Partial<Record<Prop, string>> = { ghe: 'ghế', tuong: 'bức t
 /** Dáng ghi "khong" hoặc "loi_di" thì đứng tự do được, đồ còn lại chỉ là gợi ý thêm (SPEC mục 7) */
 export const standsFree = (pose: Pose): boolean => pose.props.includes('khong') || pose.props.includes('loi_di')
 /** Món đồ dáng này phải có */
-const mustHave = (pose: Pose): Prop | undefined => (standsFree(pose) ? undefined : pose.props[0])
+export const mustHave = (pose: Pose): Prop | undefined => (standsFree(pose) ? undefined : pose.props[0])
 
 /** Tên món đồ dáng này phải có. null: đứng đâu cũng được */
 export function propOf(pose: Pose): string | null {

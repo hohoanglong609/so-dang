@@ -1,6 +1,6 @@
 // Lọc và tìm trong thư viện dáng, SPEC mục 10.
 import { describe, expect, it } from 'vitest'
-import { filterPoses, readFilter, writeFilter, type LibraryFilter } from '../src/core/filter'
+import { byNeed, filterPoses, readFilter, writeFilter, type LibraryFilter } from '../src/core/filter'
 import type { CustomPose, PoseState } from '../src/data/types'
 import { poseById, poses, type Pose } from '../src/ve'
 
@@ -27,6 +27,12 @@ describe('tìm theo chữ', () => {
     expect(got).toContain('tua-tuong-co-chan')
     expect(got).toContain('khoanh-tay-tua-tuong')
     expect(got).not.toContain('buoc-di-nhin-sang-ben')
+  })
+  it('"dựa" và "tựa" là một, "đưa" thì không', () => {
+    for (const text of ['dựa tường', 'dua tuong', 'Tựa tường']) expect(find({ text, people: 1 }), text).toEqual(['tua-tuong-co-chan', 'khoanh-tay-tua-tuong'])
+    expect(find({ text: 'tựa' })).not.toContain('dung-xoay-tay-dua-len')
+    const own = mine({ title: 'Dựa cột đèn' })
+    expect(ids(filterPoses([own], [], { text: 'tựa cột' }))).toEqual(['cua-toi'])
   })
   it('chữ đ gõ thành d vẫn ra, và ngược lại', () => {
     expect(find({ text: 'dut tui' })).toEqual(['dung-tay-dut-tui'])
@@ -86,6 +92,21 @@ describe('lọc theo nút', () => {
   it('theo đồ dựa: mọi dáng dùng được món đó', () => {
     expect(find({ prop: 'cua_so', people: 1 })).toEqual(['dung-canh-cua-so', 'tua-khung-cua-so', 'nghieng-mat-phia-sang'])
     expect(find({ prop: 'ghe', people: 2 })).toEqual(['hai-nguoi-ngoi-lech', 'hai-nguoi-nghieng-dau', 'hai-nguoi-cham-dau'])
+  })
+  it('theo đồ dựa: dáng bắt buộc có món đó đứng trước, dáng cũng dùng được ở đó đứng sau', () => {
+    const show = (f: LibraryFilter) => byNeed(filterPoses(poses, [], f), f.prop).map(([line, list]) => [line, ids(list)])
+    expect(show({ prop: 'lan_can', people: 1 })).toEqual([
+      ['Cần lan can', ['vin-lan-can-nhin-xa', 'gac-tay-lan-can']],
+      ['Cũng hợp', ['gio-thoi-toc', 'nhin-qua-vai']],
+    ])
+    // Không có dáng nào ở một nhóm thì không có dòng của nhóm đó
+    expect(show({ prop: 'ghe', people: 1 }).map(([line]) => line)).toEqual(['Cần ghế'])
+    expect(show({ prop: 'lan_can', people: 3 }).map(([line]) => line)).toEqual(['Cũng hợp'])
+    expect(show({ prop: 'lan_can', text: 'xe đạp' })).toEqual([])
+    // Không lọc theo đồ dựa thì là một danh sách, không có dòng nào
+    expect(show({ people: 3 })).toEqual([[null, find({ people: 3 })]])
+    for (const prop of ['ghe', 'tuong', 'cua_so', 'cau_thang', 'lan_can'] as const)
+      expect(show({ prop }).flatMap(([, list]) => list).toSorted()).toEqual(find({ prop }).toSorted())
   })
   it('theo cỡ khung', () => {
     expect(find({ framing: 'canh_rong' })).toEqual(['dung-ngua-mat-don-nang'])

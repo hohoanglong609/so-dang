@@ -30,16 +30,29 @@ test.describe.configure({ mode: 'parallel' })
 test('mở ra là dáng 1 người, bấm nút lọc nào thì ra đúng dáng đó', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Dáng', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Dáng', exact: true })).toBeVisible()
+  // Đang lọc sẵn 1 người thì tựa phải nói là chưa phải cả bộ
+  const title = page.getByRole('heading', { level: 1 }),
+    lines = page.getByRole('heading', { level: 2 })
+  await expect(title).toHaveText('21 trong 32 dáng')
   await expect(cells(page)).toHaveCount(21)
   await expect(chips(page)).toHaveText(['1 người', 'Ghế', 'Tường', 'Cửa sổ', 'Bậc thềm', 'Lan can', 'Yêu thích'])
   await expect(button(page, '1 người')).toHaveAttribute('aria-pressed', 'true')
   // Bỏ chọn 1 người thì hiện cả bộ, và hiện thêm nút cho nhóm 2, 3 người
   await button(page, '1 người').click()
   await expect(cells(page)).toHaveCount(32)
+  await expect(title).toHaveText('32 dáng')
+  await expect(lines).toHaveCount(0)
+  // Dáng phải có lan can đứng trước, dáng cũng dùng được ở đó đứng sau, mỗi nhóm một dòng chữ
+  await button(page, 'Lan can').click()
+  await expect(title).toHaveText('10 trong 32 dáng')
+  await expect(lines).toHaveText(['Cần lan can', 'Cũng hợp'])
+  await expect(page.locator('.poses').first().locator('a > b')).toHaveText(['Vịn lan can, nhìn ra xa', 'Gác tay lan can, quay mặt lại'])
+  await expect(page.locator('.poses').last().locator('li')).toHaveCount(8)
+  await button(page, 'Lan can').click()
   await button(page, '3 người').click()
   await expect(cells(page)).toHaveCount(5)
   await button(page, 'Lan can').click()
+  await expect(lines).toHaveText(['Cũng hợp'])
   await expect(names(page)).toHaveText(['Đứng tựa, mỗi người một hướng', 'Đứng so le, vai chồng vai', 'Ba người chụm đầu'])
   // Hai món cùng lúc thì không có chỗ nào như vậy: chọn món khác là đổi món
   await button(page, 'Ghế').click()
@@ -60,6 +73,8 @@ test('tìm theo tên trong cả bộ: không cần dấu, hoa hay thường, kh�
   await expect(cells(page).filter({ hasText: WALL })).toBeVisible()
   // Nút 1 người chọn sẵn không được giấu dáng của nhóm
   await expect(cells(page).filter({ hasText: 'Tựa lưng vào nhau' })).toBeVisible()
+  await field(page).fill('dựa tường')
+  await expect(names(page)).toContainText([WALL, 'Khoanh tay tựa tường'])
   await field(page).fill('xe đạp')
   await expect(page.getByText('Không có dáng nào khớp.')).toBeVisible()
   await button(page, 'Bỏ lọc').click()
@@ -417,6 +432,31 @@ test('chọn nhanh: ba câu, lùi từng câu, đổi ba dáng khác, xem một 
   }
   await button(page, 'Cảnh').click()
   await ask('Cảnh')
+})
+
+test('chọn nhanh, không có gì để dựa: không ra dáng cần ghế, hết dáng mới thì xem lại từ đầu', async ({ page }) => {
+  await page.goto('/#/chon-nhanh')
+  await button(page, 'Biển').click()
+  await expect(button(page, 'Lan can')).toBeVisible()
+  await expect(button(page, 'Lối đi')).toHaveCount(0)
+  await button(page, 'Không có gì').click()
+  await button(page, '2 người').click()
+  const picked = page.locator('.picked li'),
+    shown = () => picked.locator('b').allInnerTexts()
+  await expect(picked).toHaveCount(3)
+  const first = await shown()
+  // Bốn dáng hai người không cần đồ dựa: lần đổi đầu ra dáng thứ tư, sau đó là hết
+  await button(page, 'Đổi 3 dáng khác').click()
+  await expect.poll(async () => (await shown()).filter((t) => !first.includes(t))).toHaveLength(1)
+  await expect(page.locator('.picked')).not.toContainText('cần')
+  await expect(button(page, 'Đổi 3 dáng khác')).toHaveCount(0)
+  await button(page, 'Xem lại từ đầu').click()
+  await expect(picked.locator('b')).toHaveText(first)
+  await expect(button(page, 'Đổi 3 dáng khác')).toBeVisible()
+  // Ba người thì chỉ có đúng ba dáng: không có gì để đổi, không có nút bấm vào không ra gì
+  await fresh(page, '/chon-nhanh?noi=bien&dua=khong&nguoi=3')
+  await expect(picked).toHaveCount(3)
+  await expect(page.locator('.dock')).toHaveCount(0)
 })
 
 test('chọn nhanh: chạm đúp thì chỉ qua một câu, lùi cũng chỉ một câu', async ({ page }) => {

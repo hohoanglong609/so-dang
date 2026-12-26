@@ -1,7 +1,8 @@
 // Chọn nhanh: ba câu hỏi, 3 dáng, "Đổi 3 dáng khác". SPEC mục 7.
 import { describe, expect, it } from 'vitest'
 import { pickPoses } from '../src/core/pick'
-import { answer, askAgain, QUESTIONS, readPick, showNext, shownNow } from '../src/core/quick-pick'
+import { answer, anyNew, askAgain, QUESTIONS, readPick, showNext, shownNow } from '../src/core/quick-pick'
+import { standsFree } from '../src/core/scene-text'
 import type { PoseState } from '../src/data/types'
 import { poseById, poses, type People } from '../src/ve'
 
@@ -13,7 +14,7 @@ describe('ba câu hỏi', () => {
   it('câu chữ và lựa chọn đúng SPEC, đúng thứ tự', () => {
     expect(QUESTIONS.map((q) => [q.ask, q.options.map(([, name]) => name)])).toEqual([
       ['Đang ở đâu?', ['Quán cà phê', 'Đường phố', 'Thiên nhiên', 'Biển', 'Công trình đẹp', 'Trong nhà']],
-      ['Có gì để dựa vào?', ['Ghế', 'Tường', 'Bậc thềm', 'Cửa sổ', 'Lan can', 'Lối đi', 'Không có gì']],
+      ['Có gì để dựa vào?', ['Ghế', 'Tường', 'Bậc thềm', 'Cửa sổ', 'Lan can', 'Không có gì']],
       ['Mấy người?', ['1 người', '2 người', '3 người']],
     ])
   })
@@ -42,6 +43,8 @@ describe('ba câu hỏi', () => {
     expect(readPick(url('noi=sao_hoa&dua=ghe&nguoi=1')).question?.ask).toBe('Đang ở đâu?')
     expect(readPick(url('noi=toString')).question?.ask).toBe('Đang ở đâu?')
     expect(readPick(url('noi=bien&dua=ghe&nguoi=4')).question?.ask).toBe('Mấy người?')
+    // Đường dẫn cũ còn nhớ "Lối đi", nay không còn là đồ để dựa
+    expect(readPick(url('noi=bien&dua=loi_di&nguoi=1')).question?.ask).toBe('Có gì để dựa vào?')
   })
   it('trả lời lại một câu thì bỏ các dáng đã ra trước đó', () => {
     const at = answer(url('noi=bien&dua=ghe&dang=gio-thoi-toc'), QUESTIONS[2]!, '1')
@@ -86,6 +89,36 @@ describe('ra 3 dáng, đổi 3 dáng khác', () => {
         expect(new Set(now).size, `${people} người, lần ${i}`).toBe(3)
         expect(now.filter((id) => !before.includes(id)).length, `${people} người, lần ${i}`).toBeGreaterThanOrEqual(2)
       }
+    }
+  })
+  it('"Không có gì" thì chỉ ra dáng đứng tự do được, dù đổi bao nhiêu lần', () => {
+    for (const people of [1, 2, 3] as const) {
+      let seen: string[] = []
+      for (let i = 0; i < 12; i++) {
+        seen = showNext(poses, { people, place: 'bien', prop: 'khong' }, [], NOW, seen)
+        expect(shownNow(seen)).toHaveLength(3)
+        for (const id of shownNow(seen)) expect(standsFree(poseById(id)!), `${people} người, lần ${i}: ${id}`).toBe(true)
+      }
+    }
+  })
+  it('còn dáng chưa thấy hay không: hết thì báo hết, xem lại từ đầu là đúng ba dáng đầu', () => {
+    for (const [q, turns] of [
+      [{ people: 1 }, 7],
+      [{ people: 3 }, 2],
+      [{ people: 2, prop: 'khong' }, 2],
+      [{ people: 1, prop: 'khong' }, 3],
+    ] as const) {
+      const first = showNext(poses, q, [], NOW, []),
+        met = new Set(shownNow(first))
+      let seen = first
+      for (let i = 1; i < turns; i++) {
+        expect(anyNew(poses, q, seen), `${JSON.stringify(q)}, lần ${i}`).toBe(true)
+        seen = showNext(poses, q, [], NOW, seen)
+        shownNow(seen).forEach((id) => met.add(id))
+      }
+      expect(anyNew(poses, q, seen)).toBe(false)
+      expect(met.size).toBe(poses.filter((p) => p.people === q.people && (!('prop' in q) || standsFree(p))).length)
+      expect(shownNow(showNext(poses, q, [], NOW, seen))).toEqual(shownNow(first))
     }
   })
   it('danh sách đã xem không dài mãi', () => {
