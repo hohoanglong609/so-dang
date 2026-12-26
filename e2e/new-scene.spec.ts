@@ -716,15 +716,26 @@ test('không đồng ý gửi ảnh: không gửi gì, vẫn có gợi ý, hỏi
   await expect(news(page)).toContainText(OFFER)
 })
 
-test('chưa có khóa: không hỏi, không qua màn chờ. Hỏi AI lại thì đưa tới chỗ dán khóa', async ({ page }) => {
+test('chưa có khóa: không hỏi, không qua màn chờ. Hỏi AI thì đưa tới chỗ dán khóa, nói vì sao cần và lấy ở đâu', async ({ page }) => {
   await page.goto('/#/canh/moi')
   await choose(page)
   await expect(page.getByText('Chưa có khóa AI nên ảnh không gửi đi đâu.')).toBeVisible()
   await button(page, 'Gợi ý cho tôi').click()
   await expect(news(page)).toContainText('Chưa có khóa AI. Đang gợi ý từ thư viện.')
   await drawn(page, 3)
-  await button(page, 'Hỏi AI lại').click()
-  await expect(page.getByLabel('Khóa AI', { exact: true })).toBeVisible()
+  // Đã hỏi lần nào đâu mà "lại"
+  await expect(button(page, 'Hỏi AI lại')).toHaveCount(0)
+  await button(page, 'Hỏi AI').click()
+  const key = page.getByLabel('Khóa AI', { exact: true })
+  await expect(key).toBeVisible()
+  await expect(page.locator('p:has(+ p + #khoa-ai)')).toHaveText('Cần khóa AI để app xem ảnh. Lấy khóa ở đâu?')
+  await expect(page.locator('p:has(+ #khoa-ai)')).toHaveText('Vào aistudio.google.com bằng tài khoản Google, mở API Keys, bấm Create API key, chép khóa rồi dán vào ô dưới đây.')
+  await key.fill('khoa-gia-de-thu')
+  await expect(page.getByText('Lấy khóa ở đâu?')).toHaveCount(0)
+  // Dán khóa xong quay lại: câu "Chưa có khóa AI" không còn đúng, và AI vẫn chưa xem lần nào
+  await settle(page)
+  await page.goBack()
+  await expect(news(page)).toHaveText(/^Đang gợi ý từ thư viện\.\s*Hỏi AI$/)
 })
 
 test('chọn món đồ để dựa: đổi dáng, chỗ đã dời thì giữ', async ({ page }) => {
@@ -744,7 +755,7 @@ test('chọn món đồ để dựa: đổi dáng, chỗ đã dời thì giữ',
   expect(seated[1]).not.toBe(first[1])
   await drawn(page, 3)
   await cards(page).nth(1).click()
-  await expect(page.getByText('Dáng này cần ghế. Kéo người tới đúng chỗ có ghế.')).toBeVisible()
+  await expect(page.getByText('Dáng này cần ghế. Chỗ này có ghế thì kéo người tới, không thì đổi dáng.')).toBeVisible()
   await page.reload()
   await expect(button(page, 'Ghế')).toHaveAttribute('aria-pressed', 'true')
   expect(await poses()).toEqual(seated)

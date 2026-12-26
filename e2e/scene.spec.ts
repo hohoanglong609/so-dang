@@ -73,7 +73,7 @@ test('đổi dáng, dáng cần đồ thì nhắc, lật người', async ({ pag
   const strip = page.getByRole('group', { name: 'Đổi dáng' })
   await expect(strip.getByRole('button')).toHaveCount(21)
   await strip.getByRole('button', { name: 'Ngồi ghế, bắt chéo chân' }).or(strip.getByRole('button').first()).first().click()
-  await expect(page.getByText('Dáng này cần ghế. Kéo người tới đúng chỗ có ghế.')).toBeVisible()
+  await expect(page.getByText('Dáng này cần ghế. Chỗ này có ghế thì kéo người tới, không thì đổi dáng.')).toBeVisible()
   await expect.poll(async () => (await stored(page)).poseId).toBe('ngoi-ghe-bat-cheo')
   const title = await page.locator('h2').innerText()
   await button(page, 'Lật người').click()

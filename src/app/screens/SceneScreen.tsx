@@ -451,7 +451,7 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
         ) : (
           lost && <p className="lost">{PHOTO_LOST}</p>
         )}
-        {photo && hint && <div className="hint">{noAi ? 'Chạm vào sàn, chỗ muốn người mẫu đứng' : 'Kéo người để đổi chỗ, chạm người để chỉnh dáng'}</div>}
+        {photo && hint && <div className="hint">{noAi ? 'Chạm vào sàn để dời người tới đó' : 'Kéo người để đổi chỗ, chạm người để chỉnh dáng'}</div>}
       </Stage>
       {tabs}
       <ResultStrip shots={shots} selected={index} photos={scene.photos} load={load} onSelect={onSelect} onAdd={onAdd} />
@@ -472,7 +472,7 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
       {shot.why && !shot.depthOff && <p>{shot.why}</p>}
       {need && (
         <p>
-          Dáng này cần {need}. Kéo người tới đúng chỗ có {need}.
+          Dáng này cần {need}. Chỗ này có {need} thì kéo người tới, không thì đổi dáng.
         </p>
       )}
       {shot.doubtful && <p className="warn">Cỡ người chỗ này có thể chưa đúng, chụm hai ngón để chỉnh</p>}

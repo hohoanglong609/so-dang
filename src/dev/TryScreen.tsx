@@ -163,7 +163,7 @@ function TryScene({ photos, shots, children }: { photos: OverviewPhoto[]; shots:
         {pose.title}
         {spot.edit ? ', đã chỉnh' : ''}
       </h2>
-      {need && <p className="small">Dáng này cần {need}. Kéo người tới đúng chỗ có {need}.</p>}
+      {need && <p className="small">Dáng này cần {need}. Chỗ này có {need} thì kéo người tới, không thì đổi dáng.</p>}
       <div className="row" style={{ marginTop: 10 }}>
         <button className="btn main" onClick={() => open('dang')}>
           Chỉnh dáng

@@ -1,7 +1,7 @@
 // Cài đặt (SPEC mục 10). Đổi là lưu ngay. Sao lưu thêm ở đợt 3.
 import { useEffect, useReducer, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AUTO, MODELS } from '../../ai/models'
+import { AUTO, MODEL_WORDS, MODELS } from '../../ai/models'
 import { usageToday } from '../../ai/quota'
 import { loadSettings, saveSettings, type Settings } from '../../data/settings'
 import { Pick } from '../../ui/Pick'
@@ -47,6 +47,14 @@ export function SettingsScreen() {
           </button>
         )}
       </div>
+      {!settings.aiKey && (
+        <>
+          <p>Cần khóa AI để app xem ảnh. Lấy khóa ở đâu?</p>
+          <p className="small" style={{ marginBottom: 8 }}>
+            Vào aistudio.google.com bằng tài khoản Google, mở API Keys, bấm Create API key, chép khóa rồi dán vào ô dưới đây.
+          </p>
+        </>
+      )}
       <input
         id="khoa-ai"
         className="field"
@@ -92,10 +100,15 @@ export function SettingsScreen() {
         <select className="field" style={{ marginTop: 6, fontFamily: 'inherit' }} value={settings.aiModel} onChange={(e) => save({ aiModel: e.target.value })}>
           <option value={AUTO}>Tự chọn</option>
           {MODELS.map((m) => (
-            <option key={m}>{m}</option>
+            <option key={m} value={m}>
+              {MODEL_WORDS[m]}
+            </option>
           ))}
         </select>
       </label>
+      <p className="small" style={{ marginTop: 6 }}>
+        {settings.aiModel === AUTO ? 'Model nào bận hay hết lượt thì app hỏi model khác.' : settings.aiModel}
+      </p>
 
       <h3 style={{ margin: '20px 0 6px' }}>Tự chạy bài</h3>
       <Pick label="Tự chạy bài" options={PLAY} value={settings.autoPlay ? 'co' : 'khong'} onPick={(v) => save({ autoPlay: v === 'co' })} />

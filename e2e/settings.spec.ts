@@ -117,7 +117,10 @@ test('chọn model và chọn không tự chạy bài: nhớ, và bài đứng y
   await expect(model.locator('option').first()).toHaveText('Tự chọn')
   await expect(model).toHaveValue('tu-chon')
   await expect(button(page, 'Có')).toHaveAttribute('aria-pressed', 'true')
-  await model.selectOption('gemini-3.8-flash')
+  await expect(page.locator('label + p')).toHaveText('Model nào bận hay hết lượt thì app hỏi model khác.')
+  // Chọn theo câu nói thường, tên thật để nhỏ bên dưới
+  await model.selectOption('Nhanh, dùng hằng ngày')
+  await expect(page.locator('label + p')).toHaveText('gemini-3.8-flash')
   await button(page, 'Không').click()
   await page.reload()
   await expect(model).toHaveValue('gemini-3.8-flash')

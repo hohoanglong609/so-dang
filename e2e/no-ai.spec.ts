@@ -2,7 +2,7 @@
 import { expect, type Page } from '@playwright/test'
 import { button, onStage, open, ready, stage, stored, test } from './scene-page'
 
-const HINT = 'Chạm vào sàn, chỗ muốn người mẫu đứng'
+const HINT = 'Chạm vào sàn để dời người tới đó'
 /** Biến cảnh mẫu thành cảnh do app tự gợi ý */
 const withoutAi = async (page: Page) => {
   await page.evaluate(async () => {

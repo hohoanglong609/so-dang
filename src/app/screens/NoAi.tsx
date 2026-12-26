@@ -64,8 +64,10 @@ export function AiNews({ scene: { id, photos, reason, offer, offerHidden }, onOf
         />
       </div>
     )
+  const { aiKey, aiConsentAt } = loadSettings(),
+    // Ảnh này AI chưa xem lần nào: chưa có khóa, hoặc vừa dán khóa xong quay lại
+    never = reason === 'no_key'
   const again = () => {
-    const { aiKey, aiConsentAt } = loadSettings()
     // Câu trả lời lần trước máy đầy chưa cất được thì chỉ việc cất lại, không gửi gì đi
     if (isAnswered(id) || (aiKey && aiConsentAt)) askAi(id)
     // Chưa có khóa thì hỏi cũng như không: đưa tới chỗ dán khóa
@@ -74,9 +76,9 @@ export function AiNews({ scene: { id, photos, reason, offer, offerHidden }, onOf
   }
   return (
     <div className="news">
-      <p role="status">{offer ? 'Đang gợi ý từ thư viện.' : failText(reason ?? 'cancelled')}</p>
+      <p role="status">{offer || (never && aiKey) ? 'Đang gợi ý từ thư viện.' : failText(reason ?? 'cancelled')}</p>
       <button className="link" onClick={offer ? () => answer(true) : again}>
-        {offer ? 'Xem gợi ý AI' : 'Hỏi AI lại'}
+        {offer ? 'Xem gợi ý AI' : never || !(aiKey || isAnswered(id)) ? 'Hỏi AI' : 'Hỏi AI lại'}
       </button>
     </div>
   )
