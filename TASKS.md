@@ -31,7 +31,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | [2-5](viec/2-5.md) | Chiều sâu trên màn hình: thư viện, so hai cách, tắt được | xong |
 | [2-7](viec/2-7.md) | Chạm vật ngay trong cảnh thật. Sau 2-4, khi Long đã duyệt hình | chưa |
 | [2-8](viec/2-8.md) | Biết máy nghiêng bao nhiêu lúc chụp. Khung chat làm, song song với 2-4 | đang làm, khung chat |
-| [2-4](viec/2-4.md) | Nối và soát, làm sau cùng | chưa |
+| [2-4](viec/2-4.md) | Nối và soát, làm sau cùng | xong |
 | [2-6](viec/2-6.md) | Không mất gì khi ra ngoài, không AI vẫn có chiều sâu. Làm trước 2-4 | xong |
 | [3-1](viec/3-1.md) | So ảnh vừa chụp với mẫu | chưa |
 | [3-2](viec/3-2.md) | Gửi bài chụp cho người khác | chưa |
@@ -74,7 +74,7 @@ Trạng thái: `chưa`, `đang làm`, `chờ kiểm thử`, `chờ soát`, `cầ
 | --- | --- | --- | --- |
 | 0 | Khung dự án, bộ máy vẽ, chỉnh dáng và chỉnh cách chụp trên hình, câu lệnh AI, màn mẫu, test nền | Trang thử chỉnh và trang mẫu trên iPhone | chờ Long thử |
 | [1](viec/dot-1.md) | Dữ liệu, AI và trang chấm, màn cảnh với ba hình | Cảnh mẫu trên iPhone, chấm 10 cảnh thật | chờ Long thử |
-| [2](viec/dot-2.md) | Trọn quy trình, thư viện, cài lên iPhone | Ra ngoài chụp thử | đang làm |
+| [2](viec/dot-2.md) | Trọn quy trình, thư viện, cài lên iPhone | Ra ngoài chụp thử | chờ Long thử |
 | [3](viec/dot-3.md) | So với mẫu, dáng của nhóm, sao lưu | Gửi bài cho bạn, nhập dáng mới | chưa |
 | [4](viec/dot-4.md) | Soát toàn bộ | Chụp thử 10 chỗ | chưa |
 
@@ -219,17 +219,38 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Dấu tích ở Chọn nhanh tính cả dáng chụp trong cảnh. Thư viện không có dấu này vì phiếu chỉ nói Chọn nhanh.
 - Nút mới nào mà bấm xong có thứ khác nằm đúng chỗ ngón tay thì chạm đúp chỉ tính cú đầu.
 
+**Đợt 2, phiếu 2-4**
+
+- Kéo người: tính theo phần ảnh đang thấy trên hình, không theo cả tấm ảnh. Chân ai cũng nằm trong hình, thân khuất tối đa một nửa. Người đang ở ngoài mép vì cảnh cũ thì chạm kéo là vào lại. Nhóm rộng hơn cả ảnh thì vẫn kéo qua lại được, lúc đó có người khuất quá nửa.
+- Hết đường kéo gần thì bài ghi "Đứng yên" hoặc "Lùi 1 bước" tùy dáng, không còn dặn lùi ba bốn bước, vì chân không ra khỏi hình được nữa.
+- Câu nhắc "Chạm vào sàn…" lên đầu hình khi chân người ở quá ba phần tư chiều cao ảnh, nằm cạnh nút lùi.
+- Chọn nhanh, "Không có gì": ba dáng "Ngồi xổm, chống cằm", "Đứng xoay người, một tay đưa lên", "Đứng ngửa mặt giữa cảnh rộng" không ra, vì bộ dáng không ghi gì ở `props`. Khung chat xem có nên ghi `khong` không.
+- Chỉ có đúng ba dáng thì không có nút đổi. Gặp khi chọn 3 người và "Không có gì".
+- Cảnh không có AI thì dáng đứng tự do ra trước, hết mới tới dáng cần đồ.
+- Cách lấy khóa trong Cài đặt: "Vào aistudio.google.com bằng tài khoản Google, mở API Keys, bấm Create API key, chép khóa rồi dán vào ô dưới đây." Cài đặt trước nay chưa có nên lấy ở mục "Khóa AI" của file này. Dán khóa xong quay lại cảnh thì câu đổi thành "Đang gợi ý từ thư viện."
+- Thư viện, lọc theo món: dáng `mustHave` nằm dưới "Cần lan can", dáng dùng được ở đó nằm dưới "Cũng hợp".
+- "21 trong 32 dáng" nằm ở tựa. Nút "32 dáng" giữ như mẫu.
+- Cảnh chưa có tên thì trong máy vẫn ghi "Cảnh mới", lúc hiện mới đổi thành ngày giờ, nên cảnh cũ cũng có tên.
+- Ô ghi chú đầy 200 chữ thì gõ thêm không vào. Enter là xong. Dán nhiều dòng thì nối thành một dòng.
+- Hai tấm thì dưới nút vẫn là "Thêm góc khác thì gợi ý sẽ đa dạng hơn" như SPEC mục 3, một tấm mới đổi câu.
+- Ô chọn model: mỗi lựa chọn là một câu nói thường, tên model là dòng nhỏ bên dưới. Ô chọn của iPhone không cho hai dòng trong một lựa chọn.
+- Tự chọn 1x ở chỗ "Kéo nền lại gần" thì coi như chụp thường, hai nút "Có chiều sâu" và "Chụp thường" ẩn. Chọn lại 2x hoặc 3x thì cách cũ trở lại.
+- Chữ trên ba thẻ Góc máy đổi cho khỏi trùng nhau: ngang gối, ngang hông, ngược sáng (`src/core/depth-cards.ts`).
+- Lưu cảnh mới mà máy báo hỏng thì bấm lại là ghi đè đúng cảnh đó. Rời màn Cảnh mới rồi làm lại thì là cảnh khác.
+- Chạm đúp ở nút sang màn khác thì cú thứ hai bỏ qua: trong 0,4 giây, cách chỗ chạm đầu dưới 40 điểm. Trước đây chỉ vài nút có luật này.
+- Màn "Không mở được màn này" có thêm nút "Về trang Cảnh". SPEC chưa có nút này, thêm vì app cài ở màn hình chính không có thanh địa chỉ.
+
 ## Ý để sau
 
 - Chạm vật thì cắt theo đúng đường viền của nó, bằng một model nhỏ chạy ngay trên máy (MediaPipe). Thêm một thư viện và một file chừng 15 MB, nên cần Long đồng ý và phải đo trên iPhone. Hiện app khoanh theo hình chữ nhật.
 - Thư viện, tab Góc máy: thêm thẻ "Lấy trọn phía sau" cho nhà thờ, tòa tháp đứng gần. Khung chat đã dựng sẵn tấm ảnh mẫu thứ năm của Phố đèn lồng, chụp gần tòa tháp.
 - Máy cloud chạy được WebKit đúng bản GitHub dùng: lấy phần `ms-playwright/webkit-*` và thư viện hệ thống từ ảnh máy của Playwright ở `mcr.microsoft.com`, không cài gì vào kho. Bắt được lỗi WebKit trước khi đẩy, đỡ mỗi lượt đợi GitHub 16 phút. Muốn dùng lâu dài thì cần một script trong kho.
 - "So hai cách" ở chỗ dạy "Tách khỏi nền": hai hình cùng ghi "Cách 3 bước, bấm 2x", vì khác nhau ở chỗ đưa người ra trước ba bước và chuyển qua Chân dung. Chỗ đã tự chỉnh zoom hay kéo khung cũng có lúc như vậy. Có thể ghi thêm chỗ khác đó dưới hình.
-- Cảnh nhiều tấm có một tấm hỏng: từ tấm hỏng quay lại tấm xem trước đó thì có lúc app vẽ một tấm ảnh đã đóng, bảng điều khiển báo lỗi rồi hình tự vẽ lại đúng. Có từ trước phiếu 2-0. Cách gặp lại và nguyên nhân ở `bao-cao/dot-2/bao-cao.md`.
 - Chỗ thêm bằng thẻ "Thêm chỗ" chưa bỏ đi riêng được, muốn bỏ thì phải xóa cả cảnh. Nên có nút bỏ một chỗ do chính tay mình thêm.
 
 ## Nhật ký
 
+- 26/12/2026, 18:59: Claude Code làm phiếu 2-4 trên cloud, phiếu cuối của đợt 2. Sửa lỗi "ảnh đã đóng", các lỗi Duet thử trên bản web và ở phiếu 2-5 thuộc phần app, và lỗi nhỏ còn lại từ 2-1, 2-2, 2-6. Kéo người thì chân luôn nằm trong hình (`src/ve/index.ts`, `src/ui/edit/SpotBoard.tsx`), nút nào cũng áp lên thẻ đang chọn lúc bấm (`src/app/screens/SceneScreen.tsx`), màn hỏng có lối về trang Cảnh (`src/app/LoadGuard.tsx`). Đi hết mọi màn, tắt mạng ở từng bước, có một bài thử đi trọn một buổi chụp (`e2e/whole-trip.spec.ts`). `npm run check` xanh (1002 bài), `npm run e2e` 324 bài xanh trên Chrome và 324 bài xanh trên WebKit của máy cloud. Chưa thử: iPhone thật, khóa AI thật. Báo cáo ở `bao-cao/dot-2/bao-cao.md`, đầu file nói cho cả đợt, cuối file là phiếu 2-4.
 - 26/12/2026, 0 giờ 14: Claude Code làm phiếu 2-6 trên cloud. App nằm nền mà Safari cắt kho dữ liệu thì tự mở lại rồi làm nốt việc dở (`src/data/revive.ts`), không mất cú kéo, cảnh đang tạo, dấu đã chụp, tim. Xin iPhone giữ dữ liệu (`src/data/keep.ts`). Xóa cảnh trả lại chỗ trống, kể cả cảnh xóa từ trước. Rời Cảnh mới thì ảnh đã chọn còn nguyên (`src/app/draft.ts`). "Không" chỉ cất gợi ý AI đi, xem lại được. Cảnh không AI có chiều sâu, tấm trống có thẻ "Thêm chỗ", lời AI nhắc về ảnh hiện ở Chọn chỗ, chụp theo một dáng cũng có nút "Tôi chụp xong rồi". Tắt thật tiến trình giữ kho của WebKit: bản cũ hỏng 6 trên 12 ca, bản mới đúng cả 23 ca. Agent khác soát chéo tìm ra ba lỗi, đã sửa. Khoanh vật lúc máy đang bận hay bị mất nét, đã sửa. `npm run check` xanh 973 test, trọn bộ trên trình duyệt xanh 297 trên 297 trên Chrome và trên WebKit của máy cloud. Chưa thử: iPhone thật, khóa AI thật. Báo cáo ở `bao-cao/dot-2/bao-cao.md`, mục "Phiếu 2-6".
 - 25/12/2026, 19 giờ: khung chat tìm ra vì sao chụp ngửa máy thì người mẫu thành khổng lồ, đứng lơ lửng: app luôn coi như máy cầm thẳng. iPhone ghi sẵn độ nghiêng trong ảnh, `src/core/tilt.ts` đọc được, đang chạy ở trang thử. Phiếu 2-8 nối vào cảnh thật. Màn chọn vật: nhãn tên nằm hẳn trên nóc tháp, mặt tiền nhà thờ không còn bị gọi là cửa. Đã soát 16 cặp hình đợt 2 đặt cạnh mẫu: đúng thứ tự, chữ, màu, khoảng cách.
 - 25/12/2026, 18 giờ 30: khung chat làm việc 4 Duet chuyển sang, gộp ở #14: `npm run check` 889 bài, bấm thử 245 trên 245 ở Chrome và ở WebKit. Màn "Chọn vật tạo chiều sâu" (`src/ui/edit/EditDepth.tsx`): chạm một cái hoặc khoanh quanh vật, app đoán đó là gì ngay trên máy, dời người, soạn lại bài. 40 lần chạm trên 17 tấm thì 33 lần ra đúng vật hoặc đúng loại (ảnh dựng 21 trên 22, ảnh chụp thật 12 trên 18), Chrome và WebKit ra như nhau. WebKit trên GitHub bắt được một lỗi thật: Safari thu nhỏ ảnh khác Chrome nên nhận nhầm cửa thành cổng, đã sửa bằng cách app tự thu nhỏ. Bộ máy vẽ có thêm bài "Lấy trọn phía sau" cho vật cao, trước đây zoom vào là mất đỉnh. Trang thử có thêm cảnh Phố đèn lồng và nút "Ảnh của tôi". Viết phiếu 2-7 để nối vào cảnh thật. Chưa thử trên iPhone.

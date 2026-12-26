@@ -7,10 +7,6 @@ Nhánh `phieu/2-4`, tách từ nhánh chính ngày 26/12/2026 (`7a868a5`).
 - Mọi ô của phiếu và cả hai bảng lỗi. Kết quả từng mục nằm ở cuối `bao-cao/dot-2/bao-cao.md`, chỗ tự quyết nằm trong `TASKS.md`.
 - Ảnh ở `man/` và `ghep/`, chụp lại cả những ảnh cũ còn chữ cũ.
 
-## Đang dở
-
-- Chạy trọn bộ lần cuối trên hai trình duyệt.
-
 ## Bước tiếp theo
 
 - Một agent khác đọc lại mã và bấm thử theo mục "Đạt khi". Người viết phiếu này chưa được tính là người soát.
@@ -18,4 +14,6 @@ Nhánh `phieu/2-4`, tách từ nhánh chính ngày 26/12/2026 (`7a868a5`).
 
 ## Kết quả lệnh gần nhất
 
-Đang chạy.
+- `npm run check`: xanh, 1002 bài trong 43 file.
+- `npm run e2e -- --trace off --workers 3`, Chrome: 324 bài xanh.
+- Trọn bộ trên WebKit của máy cloud: 324 bài xanh.
