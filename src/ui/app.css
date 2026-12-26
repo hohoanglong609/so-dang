@@ -1711,10 +1711,14 @@ a.btn {
   font-size: 15px;
 }
 
-/* ---------- Máy 360: hai câu ở trang Cảnh chỉ dài hơn chỗ trống vài điểm, bớt khe là vừa một dòng ---------- */
+/* ---------- Máy 360: hai câu ở trang Cảnh chỉ dài hơn chỗ trống vài điểm, bớt khe là vừa một dòng.
+   Có máy vẽ chữ tròn điểm ảnh, cùng câu đó dài thêm 5 điểm: chừa dư cho cả kiểu vẽ này ---------- */
 @media (max-width: 379px) {
   .list > li > a {
     gap: 10px;
+  }
+  .list .done {
+    gap: 3px;
   }
   .screen > a.link {
     letter-spacing: -0.01em;

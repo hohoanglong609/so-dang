@@ -810,7 +810,8 @@ Con số dưới đây là của lượt chạy sau lần sửa cuối.
 - 24 bài mới hoặc vừa đổi sau khi soát chéo, lặp 6 lượt trên WebKit: 144 trên 144 xanh. Lượt lặp trước đó đỏ 2 trên 138: một là lỗi nút "Chọn nhanh" ở mục "Soát chéo", một là bài "rời trang Cảnh là thôi thử lại" đọc sớm hơn lúc màn cũ dọn xong, đã sửa bài.
 - Các bài đó với mỗi thao tác chậm thêm 1,1 giây trên Chrome: 24 bài xanh. Bài "dời người bằng nhiều lần kéo ngắn" cần 1,7 phút ở mức này nên phải nới giờ, chạy thường thì 7 giây.
 - Lượt đầu của phiếu, trước khi soát chéo: mỗi thao tác chậm thêm 1,1 giây trên WebKit thì `new-scene`, `whole-trip`, `settings` 101 bài xanh, 48 bài mới lúc đó xanh. Máy chậm trên Chrome: 47 trong 48 bài xanh, bài "dải thẻ không ghi cỡ hình" đỏ vì 15 giây chưa đủ vẽ bảy thẻ, nay cho đợi tới 60 giây.
-- Chưa chạy: trọn bộ ở mức chậm tay, và WebKit trên GitHub. GitHub chạy khi mở yêu cầu gộp.
+- GitHub lượt đầu: WebKit 341 trên 341, Chrome 340 trên 341, đỏ cả ba lần ở bài "bề rộng 360". Chrome của GitHub vẽ chữ tròn điểm ảnh nên câu "Đã chụp 0 trong 5 chỗ" dài 162 điểm, chỗ trống chỉ có 160, hàng cảnh thành ba dòng. Mở Chrome trên máy cloud với `--font-render-hinting=full` thì ra đúng con số đó (hàng cao 89,94). Đã thu khe giữa các chấm ở máy 360 để dư 6 điểm, bài thử giữ nguyên và xanh ở cả hai kiểu vẽ chữ.
+- Chưa chạy: trọn bộ ở mức chậm tay.
 
 ### Chưa thử được
 
