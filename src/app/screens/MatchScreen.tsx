@@ -1,12 +1,13 @@
 // So ảnh vừa chụp với mẫu (mẫu 10). Nằm trong màn cảnh, nên mẫu vẽ đúng bản đang thấy, kể cả chỗ vừa chỉnh mà máy đầy chưa lưu được.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
-import { useNavigate, useOutletContext } from 'react-router-dom'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import { offSteps } from '../../core/off-steps'
 import { isLandscape } from '../../core/scene-text'
 import { getImage } from '../../data/db'
 import type { ResultPhoto } from '../../data/result-photo'
 import type { SceneShot, StoredImage } from '../../data/types'
 import { BackButton } from '../../ui/BackButton'
+import { screenChanged } from '../../ui/edit/second-tap'
 import { hold } from '../../ui/edit/stage-loop'
 import { SLOP } from '../../ui/LessonPlayer'
 import { EDGE, StageCanvas } from '../../ui/Stage'
@@ -42,6 +43,7 @@ export function MatchScreen() {
   const { sceneId, number, shot, spot, photo, lost, onDone, onKeep, onSpots } = useOutletContext<Matching>(),
     lessonAt = `/canh/${sceneId}?cho=${number}&hinh=chup`,
     navigate = useNavigate(),
+    { key } = useLocation(),
     { onLeave } = useLeave(lessonAt, ''),
     taken = useTaken(shot.id),
     // Lấy một lần lúc mở: vừa cất ảnh mới là mã này đổi, màn đang đóng mà nạp lại ảnh thì chớp một nhịp
@@ -89,13 +91,19 @@ export function MatchScreen() {
       // Đã mở lại màn So thì để yên: ảnh đang hiện ở đó, bỏ đi là hình trống
       else if (!isComparing()) dropTaken(taken)
     },
-    pick = () => pickTaken(shot.id),
+    pick = () => {
+      // Chạm đúp thì bộ chọn chỉ mở một lần
+      screenChanged()
+      pickTaken(shot.id)
+    },
     skip = (
       <button className="link" style={{ justifySelf: 'center' }} disabled={saving} onClick={finish(onDone)}>
         Không so, đánh dấu đã chụp
       </button>
     ),
-    off = lesson ? offSteps(lesson.steps) : []
+    off = lesson ? offSteps(lesson.steps) : [],
+    // Mỗi lúc một câu, câu của việc vừa làm. Đang cất lại thì chưa biết được hay hỏng
+    problem = saving ? null : failed ? PHOTO_UNKEPT : taken ? taken.problem : old && stored === null ? 'Không mở được ảnh đã chụp.' : null
   return (
     <main className="screen">
       <BackButton onClick={onLeave}>{`Chỗ ${number}`}</BackButton>
@@ -142,20 +150,22 @@ export function MatchScreen() {
         <p className="off" style={{ marginTop: 12 }}>
           Lệch chỗ nào thì mở lại bước đó:{' '}
           {off.map(({ step, text }, i) => (
-            <span key={step}>
-              {i > 0 && ', '}
-              <button className="link" onClick={() => navigate(lessonAt, { state: { step } })}>
-                {text}
-              </button>
-            </span>
+            <Fragment key={step}>
+              <span>
+                <button className="link" onClick={() => navigate(lessonAt, { state: { step, so: key } })}>
+                  {text}
+                </button>
+                {i < off.length - 1 ? ',' : '.'}
+              </span>{' '}
+            </Fragment>
           ))}
-          .
         </p>
       )}
       <div className="grow" />
-      <div className={failed || taken?.problem ? 'dock solid' : 'dock'}>
-        {(failed || taken?.problem) && <p className="warn">{failed ? PHOTO_UNKEPT : taken?.problem}</p>}
-        {(taken?.reading || (!shown && stored === undefined)) && <Reading />}
+      <div className={problem ? 'dock solid' : 'dock'}>
+        {problem && <p className="warn">{problem}</p>}
+        {(taken?.reading || (!shown && stored === undefined)) && <Slow>Đang mở ảnh</Slow>}
+        {saving && <Slow>Đang cất ảnh</Slow>}
         {shown ? (
           <>
             <div className="row">
@@ -180,11 +190,11 @@ export function MatchScreen() {
     </main>
   )
 }
-function Reading() {
+function Slow({ children }: { children: string }) {
   return (
     useLate() && (
       <p className="small" role="status">
-        Đang mở ảnh
+        {children}
       </p>
     )
   )

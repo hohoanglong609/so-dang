@@ -229,8 +229,12 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
       scrollTo({ top: 0 })
     }
   }
-  // Mở từ "Lệch chỗ nào" của màn So với mẫu: xem bước đó xong thì lùi về so tiếp
-  const seeing = (useLocation().state as { step?: number } | null)?.step !== undefined,
+  // Mở từ "Lệch chỗ nào" của màn So với mẫu: xem bước đó xong thì lùi về so tiếp. so: lần mở màn So nào.
+  // Lần đó so xong rồi mà vuốt đi tới thì gặp lại bài này, nhưng sau lưng nó không còn màn So nữa
+  const { key, state } = useLocation(),
+    ended = useRef(new Set<string>()),
+    { step, so = '' } = (state ?? {}) as { step?: number; so?: string },
+    seeing = step !== undefined && !ended.current.has(so),
     leave = () => {
       if (!seeing) return navigate('/')
       screenChanged()
@@ -278,6 +282,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
     },
     toSpots = () => {
       screenChanged()
+      ended.current.add(key)
       navigate(`${here}?cho=${index + 1}&hinh=canh`, { replace: true })
     },
     /** Chỉ đổi trên màn. Vào kho là việc của markDone và saveResult */
