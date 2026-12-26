@@ -1,0 +1,78 @@
+# Báo cáo đợt 3: so với mẫu, dáng của nhóm, sao lưu
+
+Mỗi phiếu một mục. Ảnh màn ở `man/`, 390 × 844, chỉ dùng cảnh mẫu. Ảnh đặt cạnh mẫu ở `ghep/`.
+
+## Phiếu 3-1: so ảnh vừa chụp với mẫu
+
+Phiếu: `viec/3-1.md`. Làm ngày 27/12/2026, trên cloud.
+
+### Đã làm
+
+- **Vào màn.** "Tôi chụp xong rồi" mở màn "So với mẫu" (`/canh/:id/so?cho=3`), cùng cú chạm đó mở luôn bộ chọn ảnh. Không chọn gì thì đứng ở màn này với hình mẫu, "Chọn ảnh vừa chụp" và "Không so, đánh dấu đã chụp". Chỗ đã có ảnh cất thì mở thẳng ảnh đó, có "Chọn ảnh khác".
+- **So.** Mẫu có lưới bên trái, ảnh vừa chụp bên phải, chồng khít. Kéo ở đâu trên hình cũng dời vạch, phím mũi tên dời 5%, máy đọc màn hình thấy một thanh trượt tên "Vạch giữa". Ảnh cầm khác chiều với mẫu thì thấy trọn ảnh kèm câu "Mẫu cầm máy dọc, ảnh này cầm ngang." hoặc ngược lại.
+- **Lệch chỗ nào.** Tối đa ba liên kết lấy từ chính bài Cách chụp của chỗ đó. Chạm thì mở đúng bước, bài đứng yên. Lùi lại thì vẫn đang so đúng ảnh cũ.
+- **Đạt rồi** cất ảnh, đánh dấu và xóa ảnh cũ trong một lượt ghi: máy đầy hay kho đứt giữa chừng thì ảnh cũ, dấu cũ còn nguyên. **Chụp lại** về bước đầu, không cất gì.
+- **Riêng tư.** Ảnh được vẽ lại thành JPEG cạnh dài 1600, bỏ hết thông tin kèm theo (giờ, vị trí). Trước khi bấm "Đạt rồi" ảnh chỉ nằm trong bộ nhớ. Bài thử nghe mọi yêu cầu mạng của cả trình duyệt, có sẵn khóa AI giả trong máy: không yêu cầu nào ra ngoài app. Xóa cảnh thì ảnh cũng mất.
+- **Máy đầy.** Báo "Chưa cất được ảnh. Máy có thể đã hết chỗ trống.", ảnh còn đó để bấm lại, và có nút "Không so, đánh dấu đã chụp".
+
+Màn So nằm trong màn cảnh, không phải màn riêng: chỗ vừa chỉnh mà máy đầy chưa lưu được thì mẫu vẫn vẽ đúng bản đó, so xong bản chỉnh không mất.
+
+### Lỗi tự tìm ra, đã sửa
+
+- "Chụp lại" lùi về bài thì trình duyệt tự cuộn xuống cuối trang, không thấy hình ở bước đầu.
+- Sửa một chỗ mà ghi hỏng, sau đó cất ảnh mới, tới lúc ghi bù thì chỗ đó trỏ lại ảnh cũ đã xóa.
+- Mở ảnh ngay sau lúc cất có khi đọc trúng bản cũ: nay đọc trong một phiên, như cảnh.
+- Hai câu báo đỏ hiện cùng lúc khi vừa chọn nhầm ảnh hỏng vừa gặp máy đầy: nay chỉ còn câu của việc vừa bấm.
+- Đang đọc ảnh mới mà bấm "Đạt rồi" thì app nhận ảnh cũ: nay nút mờ đi tới khi ảnh mở xong.
+
+### Dùng sai thử
+
+Chạm đúp "Tôi chụp xong rồi" (40 và 200 mili giây), bấm hai lần trong cùng một nhịp, bấm "Đạt rồi" hai lần, bấm "Đạt rồi" rồi lùi ngay, kéo vạch ra ngoài hai mép, vuốt dọc trên hình, ảnh vuông, ảnh dài hẹp 400 × 2400, ảnh nhỏ xíu, file không phải ảnh, file HEIC hỏng, đang có ảnh mà chọn nhầm file hỏng, chọn ảnh xong trước khi mã của màn tải xong, app bị tắt lúc đang so, máy đầy, kho đứt trước và giữa lúc cất, cửa sổ thấp 390 × 664 và 390 × 500, chữ to 130%.
+
+### Làm hỏng thử
+
+Làm hỏng 41 chỗ trong một bản chép riêng, mỗi lần một chỗ, rồi xem bài thử có đỏ không: 38 chỗ đỏ ngay. Hai chỗ chưa bài nào thấy thì đã thêm vào bài (ảnh vuông với mẫu cầm ngang, ghi bù trỏ lại ảnh cũ), lượt sau cả hai đều đỏ. Một chỗ là mã thừa, đã bỏ.
+
+### Bài thử cũ phải đổi
+
+"Tôi chụp xong rồi" trong cảnh nay sang màn So chứ không đánh dấu ngay, nên 11 chỗ ở 7 file (`background`, `new-scene`, `new-version`, `scene`, `scene-mishaps`, `scene-review`, `whole-trip`) bấm thêm "Không so, đánh dấu đã chụp". Điều đòi hỏi giữ nguyên, không bỏ bài nào.
+
+### Chỗ tự quyết
+
+Ghi đủ ở mục "Đợt 3, phiếu 3-1" trong `TASKS.md`. Bốn chỗ Long nên biết:
+
+- Vừa chọn nhầm tấm lần đầu thì chưa có nút đổi ảnh ngay trên màn, phải lùi về bài rồi bấm lại "Tôi chụp xong rồi". Phiếu và mẫu chỉ cho "Chọn ảnh khác" ở chỗ đã cất ảnh. Đã ghi vào "Ý để sau".
+- Tắt app lúc đang so thì mất ảnh đang so, mở lại vẫn về màn này để chọn lại.
+- "Đạt rồi" xong mà vuốt lùi thì về Cách chụp, lùi thêm lần nữa mới ra trang Cảnh.
+- Máy đầy thì ở lại màn So, không tự đánh dấu.
+
+### So với mẫu
+
+Đã mở ảnh ra nhìn ở 390 × 844, 360 × 780, 430 × 932, 390 × 664, có thanh trạng thái, cả Chrome và WebKit.
+
+- `ghep/3-1-so-voi-mau.jpg` cạnh mẫu `10`: khớp thứ tự, màu, cỡ, khoảng cách. Khác hai chỗ: vạch mở ở 50% thay vì 52%, và câu "Lệch chỗ nào" dài ba dòng thay vì hai, vì phiếu lấy nguyên câu của bước ("đưa vạch trên ngang chân mày") còn mẫu viết tắt ("canh vạch trên").
+- `ghep/3-1-mo-lai-anh-da-cat.jpg`: thêm "Chọn ảnh khác" cạnh tựa.
+- `ghep/3-1-anh-cam-ngang.jpg`: thêm dòng nói chiều cầm máy.
+- Ở 360 × 780 dòng liên kết thứ hai chạm mép trên hai nút, cuộn một chút là thấy đủ. Chữ to 130% thì cả câu nằm dưới hai nút, cuộn mới thấy, trang không tràn ngang.
+
+Ba ảnh nên xem trước: `man/3-1-so-voi-mau.jpg`, `man/3-1-mo-buoc-lech.jpg`, `man/3-1-mau-cam-ngang.jpg`.
+
+### Lệnh đã chạy
+
+Con số dưới đây là của lượt chạy sau lần sửa cuối.
+
+@@LENH@@
+
+### Chưa thử được
+
+- iPhone thật: bộ chọn ảnh mở cùng lúc đổi màn, bảng chọn của iPhone hiện ở đâu, ảnh HEIC vừa chụp, kéo vạch bằng ngón tay sát mép màn hình, VoiceOver đọc thanh trượt.
+- Ảnh chụp thật có người. Ảnh thử là ảnh cảnh mẫu và hình do bộ máy vẽ của app dựng.
+
+### Lỗi đã biết, chưa sửa
+
+@@LOI@@
+
+### Long thử trên iPhone
+
+1. Chụp một chỗ theo app, quay lại bấm "Tôi chụp xong rồi", chọn tấm vừa chụp.
+2. Kéo vạch giữa. Thấy lệch ở đâu không? Bấm vào liên kết lệch có đúng bước cần xem lại không, lùi lại có còn đúng ảnh không?

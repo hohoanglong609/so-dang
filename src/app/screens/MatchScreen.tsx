@@ -75,7 +75,7 @@ export function MatchScreen() {
     },
     accept = async () => {
       // Đang xem lại ảnh đã cất thì không có gì mới để ghi
-      if (!taken?.photo) return onSpots()
+      if (!taken?.photo) return finish(onSpots)()
       // Bấm hai lần liền cũng chỉ còn một ảnh: lần ghi sau xóa ảnh của lần trước
       setSaving(true)
       try {
@@ -162,7 +162,7 @@ export function MatchScreen() {
               <button className="btn" disabled={saving} onClick={finish(onLeave)}>
                 Chụp lại
               </button>
-              <button className="btn main" disabled={saving} onClick={() => void accept()}>
+              <button className="btn main" disabled={saving || taken?.reading} onClick={() => void accept()}>
                 Đạt rồi
               </button>
             </div>

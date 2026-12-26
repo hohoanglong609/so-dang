@@ -497,21 +497,26 @@ test('ảnh hỏng: nói ra và chọn lại được. Đang có ảnh mà chọ
   await expect(page.locator('.warn')).toHaveText([FULL])
 })
 
+/** Ảnh chọn từ đây mở mãi không xong, tới khi gọi letGo */
+const slowPhotos = (page: Page) =>
+  page.evaluate(() => {
+    const real = window.createImageBitmap,
+      gate = new Promise<void>((letGo) => Object.assign(window, { letGo }))
+    window.createImageBitmap = (async (...asked: [Blob]) => (await gate, (window.createImageBitmap = real), real(...asked))) as typeof createImageBitmap
+  })
+const letGo = (page: Page) => page.evaluate(() => (window as unknown as { letGo: () => void }).letGo())
+
 test('ảnh mở chậm: quá một giây thì nói Đang mở ảnh, cả lúc vừa chọn lẫn lúc mở ảnh đã cất', async ({ page }) => {
   const words = page.getByText('Đang mở ảnh', { exact: true })
   await lessonAt(page)
   const chooser = await choosing(page)
   await expect(model(page)).toBeVisible()
-  await page.evaluate(() => {
-    const real = window.createImageBitmap.bind(window) as (blob: Blob, how?: ImageBitmapOptions) => Promise<ImageBitmap>,
-      gate = new Promise<void>((letGo) => Object.assign(window, { letGo }))
-    window.createImageBitmap = ((blob: Blob, how?: ImageBitmapOptions) => gate.then(() => real(blob, how))) as typeof createImageBitmap
-  })
+  await slowPhotos(page)
   await chooser.setFiles(UPRIGHT)
   await expect(button(page, PICK)).toBeDisabled()
   await expect(words).toHaveCount(0)
   await expect(words).toBeVisible()
-  await page.evaluate(() => (window as unknown as { letGo: () => void }).letGo())
+  await letGo(page)
   await expect(taken(page)).toBeVisible()
   await expect(words).toHaveCount(0)
   await button(page, 'Đạt rồi').click()
@@ -542,6 +547,23 @@ test('ảnh mở chậm: quá một giây thì nói Đang mở ảnh, cả lúc 
   await expect(words).toBeVisible()
   await expect(taken(page)).toBeVisible()
   await expect(words).toHaveCount(0)
+})
+
+test('đang mở ảnh khác thì chưa bấm Đạt rồi được: bấm lúc đó là nhận nhầm ảnh cũ', async ({ page }) => {
+  await compare(page)
+  await button(page, 'Đạt rồi').click()
+  await ready(page)
+  await button(page, 'Cách chụp').click()
+  await button(page, 'Tôi chụp xong rồi').click()
+  await expect(button(page, 'Đạt rồi')).toBeEnabled()
+  const chooser = await choosing(page, 'Chọn ảnh khác')
+  await slowPhotos(page)
+  await chooser.setFiles(SIDEWAYS)
+  await expect(button(page, 'Đạt rồi')).toBeDisabled()
+  await letGo(page)
+  await expect.poll(() => fit(page)).toEqual(['contain', 1600, 1200])
+  await button(page, 'Đạt rồi').click()
+  await expect.poll(async () => (await images(page)).map((i) => i.said)).toEqual([[1600, 1200]])
 })
 
 test('ảnh có mặt người không đi đâu cả: từ lúc chọn tới lúc cất, không yêu cầu nào ra ngoài app, không dấu vết ở sổ lỗi', async ({ page, context, baseURL }) => {
