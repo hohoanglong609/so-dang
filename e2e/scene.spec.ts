@@ -487,3 +487,41 @@ test('bước sau được dựng sẵn lúc hình đứng yên, nên qua bướ
     }
   }
 })
+
+test('câu nhắc về cỡ người và về đứng quá gần: hiện đúng lúc, làm theo là hết', async ({ page }) => {
+  await open(page, 5)
+  await page.evaluate(async () => {
+    const path = '/src/data/db.ts',
+      { getScene, updateShot } = await import(/* @vite-ignore */ path)
+    await updateShot('mau', (await getScene('mau')).shots[4].id, { doubtful: true })
+  })
+  await page.reload()
+  await ready(page, 1)
+  const unsure = page.getByText('Cỡ người chỗ này có thể chưa đúng, chụm hai ngón để chỉnh'),
+    near = page.getByText('Đứng quá gần, mặt dễ méo, tăng zoom lên.')
+  await expect(unsure).toBeVisible()
+  // Đổi dáng, lật người không đổi cỡ nên câu còn nguyên. Tự tay kéo thì hết
+  await button(page, 'Lật người').click()
+  await expect(unsure).toBeVisible()
+  // Màn thấp thì cú bấm trên đã cuộn trang xuống
+  await page.evaluate(() => scrollTo(0, 0))
+  const { person } = await places(page, 4)
+  await drag(page, person, [person[0] + 20, person[1]])
+  await expect(unsure).toHaveCount(0)
+
+  await button(page, 'Chỉnh cách chụp').click()
+  await button(page, 'Cận mặt').click()
+  await button(page, '1x').click()
+  await button(page, 'Xong').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await button(page, 'Cách chụp').click()
+  await expect(near).toBeVisible()
+  await button(page, 'Chọn chỗ').click()
+  await button(page, 'Chỉnh cách chụp').click()
+  await button(page, '3x').click()
+  await button(page, 'Xong').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await button(page, 'Cách chụp').click()
+  await expect(page.locator('dl')).toBeVisible()
+  await expect(near).toHaveCount(0)
+})

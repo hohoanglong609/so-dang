@@ -755,6 +755,26 @@ test('không đọc được danh sách cảnh: kho sống lại là danh sách 
   await expect(sorry).toHaveCount(0)
 })
 
+test('không đọc được cảnh: nói ra, bấm là về trang Cảnh, kho lành thì mở được', async ({ page }) => {
+  await newScene(page)
+  await drawn(page, 3)
+  await page.addInitScript(() => {
+    const p = IDBObjectStore.prototype,
+      { get } = p
+    p.get = function (key) {
+      if (this.name === 'scenes') throw new DOMException('hỏng', 'UnknownError')
+      return get.call(this, key)
+    }
+    addEventListener('kho-lanh', () => (p.get = get), { once: true })
+  })
+  await page.reload()
+  await expect(page.locator('h1')).toHaveText('Không mở được cảnh này. Đóng app rồi mở lại.')
+  await button(page, 'Về trang Cảnh').click()
+  await page.evaluate(() => dispatchEvent(new Event('kho-lanh')))
+  await page.locator('.list li').getByRole('link').click()
+  await drawn(page, 3)
+})
+
 test('chưa có khóa: không hỏi, không qua màn chờ. Hỏi AI thì đưa tới chỗ dán khóa, nói vì sao cần và lấy ở đâu', async ({ page }) => {
   await page.goto('/#/canh/moi')
   await choose(page)

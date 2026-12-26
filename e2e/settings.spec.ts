@@ -552,6 +552,18 @@ test('trang đang xem không còn trong bản mới: về trang Cảnh, không t
 
 test.describe('màn hỏng', () => {
   test.use({ allowed: [/SceneScreen|dynamically imported module|Failed to load resource|Importing a module|error occurred in/i] })
+  test('tải lại vẫn hỏng thì còn lối về trang Cảnh, và màn khác vẫn mở được', async ({ page }) => {
+    await page.route(/SceneScreen/, (r) => r.abort())
+    await page.goto('/#/canh/mau?cho=1&hinh=canh')
+    const back = button(page, 'Về trang Cảnh')
+    await expect(back).toBeVisible()
+    await button(page, 'Tải lại').click()
+    await back.click()
+    await expect(home(page)).toBeVisible()
+    await expect(back).toHaveCount(0)
+    await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+    await expect(page.locator('.poses li')).toHaveCount(21)
+  })
   test('ghi vào sổ lỗi, và lần mở sau không chui lại vào màn đó', async ({ page }) => {
     await page.goto('/')
     await page.route(/SceneScreen/, (r) => r.abort())
