@@ -266,6 +266,32 @@ button {
 .field::placeholder {
   color: #8b7d85;
 }
+/* Ô nhiều dòng cao theo chữ, tối đa ba dòng: khuôn ẩn mang cùng chữ nằm chồng lên ô, khuôn cao tới đâu ô cao tới đó */
+.grows {
+  display: grid;
+}
+.grows::after,
+.grows > .field {
+  grid-area: 1 / 1;
+  max-height: 99px;
+  resize: none;
+  font: inherit;
+  font-size: 16px;
+}
+.grows::after {
+  content: attr(data-text) ' ';
+  visibility: hidden;
+  overflow: hidden;
+  /* Rộng hơn lề của ô 4 px: iPhone chừa thêm vài px trong ô nhiều dòng nên xuống dòng sớm hơn */
+  padding: 12px 18px;
+  border: 1.5px solid;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.count {
+  margin-top: 2px;
+  text-align: right;
+}
 .chips {
   display: flex;
   gap: 8px;

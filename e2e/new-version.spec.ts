@@ -243,7 +243,7 @@ test.describe('mất mạng', () => {
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 3000 }).catch(() => undefined)
     site = 'mat-mang'
     await button(page, 'Chụp cảnh mới').click()
-    await expect(page.locator('h1')).toHaveText('Thêm 3 đến 5 tấm')
+    await expect(page.locator('h1')).toHaveText('Chụp 3 đến 5 tấm rộng, mỗi tấm một hướng')
     await page.getByLabel('Ảnh của chỗ đó').setInputFiles(PHOTOS)
     await button(page, 'Gợi ý cho tôi').click()
     await expect(page.locator('.results canvas[data-ready="1"]')).toHaveCount(3)

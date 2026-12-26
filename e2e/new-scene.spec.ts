@@ -998,8 +998,19 @@ test('ô ảnh: giữ thứ tự, đổi, xóa, quá năm tấm, ảnh hỏng, �
   const [a, b, c] = PHOTOS as [(typeof PHOTOS)[0], (typeof PHOTOS)[0], (typeof PHOTOS)[0]],
     broken = { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypheic\0\0\0\0mif1heic'), Buffer.alloc(5000, 7)]) },
     look = (i: number) => cells(page).nth(i).evaluate((e) => getComputedStyle(e).backgroundImage)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chụp 3 đến 5 tấm rộng, mỗi tấm một hướng')
+  const [more, angles] = [page.getByText('Thêm tấm nữa thì gợi ý nhiều chỗ hơn'), page.getByText('Thêm góc khác thì gợi ý sẽ đa dạng hơn')]
+  await expect(more).toHaveCount(0)
+  // Mới một tấm: bấm được rồi, nhưng nói ngay dưới nút là thêm tấm nữa thì hơn
   await choose(page, [a])
-  await expect(page.getByText('Thêm góc khác thì gợi ý sẽ đa dạng hơn')).toBeVisible()
+  await expect(button(page, 'Gợi ý cho tôi')).toBeEnabled()
+  await expect(more).toBeVisible()
+  await expect(angles).toHaveCount(0)
+  await choose(page, [b])
+  await expect(angles).toBeVisible()
+  await expect(more).toHaveCount(0)
+  await cells(page).nth(1).click()
+  await button(page, 'Xóa tấm 2').click()
   await choose(page, [broken, { ...b, buffer: withFocal(b.buffer, 13) }, c, a, b])
   await expect(page.getByText('Tối đa 5 tấm, app lấy 5 tấm đầu.')).toBeVisible()
   await expect(page.getByText('Tấm này chụp 0,5x, chụp lại ở 1x sẽ chuẩn hơn')).toHaveCount(1)
@@ -1038,6 +1049,35 @@ const note = (page: Page) => page.getByLabel(/^Muốn chụp kiểu gì/),
         }),
       ),
     )
+
+test('ghi chú: ô cao theo chữ tới ba dòng, có số đếm, dán dài thì cắt ở hết từ, Enter thì xong chứ không xuống dòng', async ({ page }) => {
+  await page.goto('/#/canh/moi')
+  const box = note(page),
+    tall = () => box.evaluate((e) => Math.round(e.getBoundingClientRect().height)),
+    count = page.locator('.count')
+  await expect(count).toHaveCount(0)
+  const one = await tall()
+  expect(one).toBeLessThanOrEqual(52)
+  await box.fill('Áo trắng, muốn thấy cả giàn hoa')
+  await expect(count).toHaveText('31/200')
+  expect(await tall()).toBe(one)
+  await box.fill('Áo trắng, muốn thấy cả giàn hoa, đứng dưới bóng cây cho mát')
+  const two = await tall()
+  expect(two).toBeGreaterThan(one + 15)
+  const words = 'ưu tiên dáng đứng có thấy cả bậc thềm '.repeat(20)
+  await box.fill(words)
+  const kept = await box.inputValue()
+  expect(kept.length).toBeLessThanOrEqual(200)
+  expect(words.startsWith(kept) && words[kept.length] === ' ').toBe(true)
+  await expect(count).toHaveText(`${kept.length}/200`)
+  // Ba dòng là thôi cao thêm, phần còn lại cuộn trong ô. Viền 1,5 điểm nên cho lệch một
+  expect(Math.abs((await tall()) - (two + (two - one)))).toBeLessThanOrEqual(1)
+  await box.fill('Áo trắng')
+  expect(await tall()).toBe(one)
+  await box.press('Enter')
+  await expect(box).toHaveValue('Áo trắng')
+  await expect(box).not.toBeFocused()
+})
 
 test('rời Cảnh mới, ghé màn khác rồi quay lại: ảnh, thứ tự, số người, ghi chú còn nguyên. Tạo xong cảnh thì lần sau trống', async ({ page }) => {
   await page.goto('/')
@@ -1365,7 +1405,7 @@ for (const width of [360, 390, 430])
     const { give } = await holding(page),
       check = async (where: string) => {
         expect(await page.evaluate(() => document.documentElement.scrollWidth), where).toBeLessThanOrEqual(width)
-        const small = await page.locator('main button:visible, main a:visible, main input:visible').evaluateAll((all) =>
+        const small = await page.locator('main button:visible, main a:visible, main input:visible, main textarea:visible').evaluateAll((all) =>
           all
             .filter((b) => !b.closest('.bars'))
             .map((b) => [b.textContent || b.getAttribute('aria-label'), Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)] as const)

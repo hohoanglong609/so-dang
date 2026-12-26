@@ -421,7 +421,7 @@ test.describe('mở bằng Safari trên iPhone, chưa cài', () => {
   // Nút nằm trong một cột nên từng bị kéo ra hết bề ngang: chạm chỗ trống ở góc phải trên cũng thành lùi
   test('màn nào có nút lùi thì nút chỉ rộng bằng chữ, vẫn cao đủ ngón tay, chữ vẫn sát lề trái', async ({ page }) => {
     for (const [path, title] of [
-      ['canh/moi', 'Thêm 3 đến 5 tấm'],
+      ['canh/moi', 'Chụp 3 đến 5 tấm rộng, mỗi tấm một hướng'],
       ['cai-dat/may', 'Kiểm tra máy'],
       ['cai-app', 'Cách cài app'],
       ['thu/ai', 'Chấm thử AI'],

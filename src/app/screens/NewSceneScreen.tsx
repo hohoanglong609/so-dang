@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { newId } from '../../core/id'
+import { fitNote, NOTE_MAX } from '../../core/note'
 import { createScene } from '../../data/db'
 import { readPhoto, shrink } from '../../data/images'
 import { askToKeep } from '../../data/keep'
@@ -124,7 +125,7 @@ export function NewSceneScreen() {
   return (
     <main className="screen">
       <BackButton onClick={() => navigate('/')}>Cảnh</BackButton>
-      <h1>Thêm 3 đến 5 tấm</h1>
+      <h1>Chụp 3 đến 5 tấm rộng, mỗi tấm một hướng</h1>
       <p style={{ marginTop: 8 }}>Để 1x, cầm máy thẳng ngang mắt, thấy cả mặt sàn.</p>
       <ul className="shots" style={{ marginTop: 14 }}>
         {PLACES.map((place, i) => (
@@ -158,7 +159,7 @@ export function NewSceneScreen() {
           Tối đa 5 tấm, app lấy 5 tấm đầu.
         </p>
       )}
-      {!reading && good.length > 0 && good.length < 3 && (
+      {!reading && good.length === 2 && (
         <p className="small" style={{ marginTop: 8 }}>
           Thêm góc khác thì gợi ý sẽ đa dạng hơn
         </p>
@@ -174,8 +175,27 @@ export function NewSceneScreen() {
             Không ghi cũng được
           </span>
         </h3>
-        <input className="field" style={{ marginTop: 6 }} value={note} maxLength={200} enterKeyHint="done" onChange={(e) => editDraft({ note: e.target.value })} />
+        {/* data-text: khuôn ẩn cùng chữ, ô cao theo nó */}
+        <span className="grows" data-text={note} style={{ marginTop: 6 }}>
+          <textarea
+            className="field"
+            rows={1}
+            value={note}
+            enterKeyHint="done"
+            onChange={(e) => editDraft({ note: fitNote(e.target.value, note) })}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
+              e.preventDefault()
+              e.currentTarget.blur()
+            }}
+          />
+        </span>
       </label>
+      {note && (
+        <p className="small count">
+          {note.length}/{NOTE_MAX}
+        </p>
+      )}
       <div className="grow" />
       <div className={consenting || sent === 'failed' ? 'dock solid' : 'dock'}>
         {sent === 'failed' && <p className="warn">Không lưu được cảnh này. Máy có thể đã hết chỗ trống, xóa bớt rồi bấm lại.</p>}
@@ -186,6 +206,7 @@ export function NewSceneScreen() {
             <button className="btn main big" disabled={!sendable || isSending()} onClick={() => (aiKey && !aiConsentAt ? setAsking(true) : void go(true))}>
               Gợi ý cho tôi
             </button>
+            {!reading && good.length === 1 && <p className="small">Thêm tấm nữa thì gợi ý nhiều chỗ hơn</p>}
             <p className="small">{aiKey ? 'Ảnh được gửi cho Google để phân tích. Chỉ gửi ảnh không có mặt người.' : 'Chưa có khóa AI nên ảnh không gửi đi đâu.'}</p>
           </>
         )}
