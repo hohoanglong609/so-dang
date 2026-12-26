@@ -510,19 +510,35 @@ const slowPhotos = (page: Page) =>
   })
 const letGo = (page: Page) => page.evaluate(() => (window as unknown as { letGo: () => void }).letGo())
 
+/** Ghi lại trên màn lần lượt có gì, từ đây. Ghi ngay trong trang: nhìn từ ngoài thì tay chậm hơn một giây là lỡ mất khúc giữa */
+const record = (page: Page) =>
+  page.evaluate((pick) => {
+    const seen: { what: string; at: number }[] = [],
+      look = () => {
+        const button = [...document.querySelectorAll('button')].find((b) => b.textContent === pick),
+          what = [document.querySelector('.compare img') && 'ảnh', document.querySelector('.dock')?.textContent?.includes('Đang mở ảnh') && 'Đang mở ảnh', button && (button.disabled ? 'nút chọn mờ' : 'nút chọn')].filter(Boolean).join(', ')
+        if (what && seen.at(-1)?.what !== what) seen.push({ what, at: performance.now() })
+      }
+    look()
+    new MutationObserver(look).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true })
+    Object.assign(window, { seen })
+  }, PICK)
+const recorded = (page: Page) => page.evaluate(() => (window as unknown as { seen: { what: string; at: number }[] }).seen)
+
 test('ảnh mở chậm: quá một giây thì nói Đang mở ảnh, cả lúc vừa chọn lẫn lúc mở ảnh đã cất', async ({ page }) => {
   const words = page.getByText('Đang mở ảnh', { exact: true })
   await lessonAt(page)
   const chooser = await choosing(page)
   await expect(model(page)).toBeVisible()
   await slowPhotos(page)
+  await record(page)
   await chooser.setFiles(UPRIGHT)
-  await expect(button(page, PICK)).toBeDisabled()
-  await expect(words).toHaveCount(0)
   await expect(words).toBeVisible()
   await letGo(page)
   await expect(taken(page)).toBeVisible()
-  await expect(words).toHaveCount(0)
+  const first = await recorded(page)
+  expect(first.map((s) => s.what)).toEqual(['nút chọn', 'nút chọn mờ', 'Đang mở ảnh, nút chọn mờ', 'ảnh'])
+  expect(first[2]!.at - first[1]!.at).toBeGreaterThan(900)
   await button(page, 'Đạt rồi').click()
   await ready(page)
   await button(page, 'Cách chụp').click()
@@ -544,13 +560,11 @@ test('ảnh mở chậm: quá một giây thì nói Đang mở ảnh, cả lúc 
       return late
     } as typeof p.get
   })
+  await record(page)
   await button(page, 'Tôi chụp xong rồi').click()
-  await expect(page.locator('h1')).toHaveText('So với mẫu')
-  // Đang đọc ảnh cũ thì chưa mời chọn ảnh mới: nút hiện ra rồi biến mất là chớp mắt
-  await expect(button(page, PICK)).toHaveCount(0)
-  await expect(words).toBeVisible()
   await expect(taken(page)).toBeVisible()
-  await expect(words).toHaveCount(0)
+  // Đang đọc ảnh cũ thì chưa mời chọn ảnh mới: nút hiện ra rồi biến mất là chớp mắt
+  expect((await recorded(page)).map((s) => s.what)).toEqual(['Đang mở ảnh', 'ảnh'])
 })
 
 test('đang mở ảnh khác thì chưa bấm Đạt rồi được: bấm lúc đó là nhận nhầm ảnh cũ', async ({ page }) => {
