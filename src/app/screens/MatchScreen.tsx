@@ -62,7 +62,6 @@ export function MatchScreen() {
     over = useRef(false)
   useLayoutEffect(() => {
     here.current = true
-    scrollTo(0, 0)
     return () => {
       here.current = false
       if (over.current) dropTaken()

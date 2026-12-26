@@ -267,6 +267,8 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
       if (location.hash.split('?')[0] !== `#${here}`) return
       // iPhone chỉ mở bộ chọn ảnh ngay trong cú chạm: gọi trước khi đổi màn. Chỗ đã có ảnh thì mở thẳng ảnh đó
       if (!shot.resultImageId) pickTaken(shot.id)
+      // Trình duyệt nhớ chỗ cuộn lúc rời đi: để nguyên thì "Chụp lại" về tới cuối bài, không thấy hình
+      scrollTo(0, 0)
       if (seeing) leave()
       else navigate(`${here}/so?cho=${index + 1}`, { state: from('cách chụp') })
     },

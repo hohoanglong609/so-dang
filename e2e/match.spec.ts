@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, type FileChooser, type Page } from '@playwright/test'
 import { KEY } from './fake-google'
-import { atStep, button, cards, doubleTap, drag, holdsSwipe, middle, open, ready, steps, stored, test } from './scene-page'
+import { atStep, button, cards, doubleTap, drag, holdsSwipe, markShot, middle, open, ready, steps, stored, test } from './scene-page'
 
 const jpeg = (name: string) => ({ name: `${name}.jpg`, mimeType: 'image/jpeg', buffer: readFileSync(`public/canh-mau/${name}.jpg`) }),
   UPRIGHT = jpeg('pho-2'), // 1200 x 1600
@@ -245,6 +245,17 @@ test('lệch chỗ nào: chạm thì mở đúng bước đó, đứng yên, lù
   await expect(button(page, 'Về trang Cảnh')).toBeVisible()
 })
 
+test('màn So đang cuộn dở mà mở một bước lệch: bài hiện ra từ đầu trang', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 })
+  await compare(page)
+  await links(page).last().scrollIntoViewIfNeeded()
+  await page.evaluate(() => scrollTo(0, 9999))
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(50)
+  await links(page).last().click()
+  await atStep(page, 'shoot-4')
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+})
+
 test('chỉnh lại ở bước đó rồi quay về: mẫu và các liên kết theo bản mới, bài chạy lại từ đầu', async ({ page }) => {
   await compare(page)
   const before = await model(page).evaluate((c: HTMLCanvasElement) => c.toDataURL())
@@ -331,8 +342,7 @@ test('Chụp lại: về Cách chụp từ bước đầu, trang ở đầu, kh�
 
 test('Không so: đánh dấu đã chụp mà không có ảnh, về Chọn chỗ', async ({ page }) => {
   await lessonAt(page)
-  await choosing(page)
-  await button(page, SKIP).click()
+  await markShot(page)
   await expect(page).toHaveURL(/#\/canh\/mau\?cho=3&hinh=canh$/)
   await expect(cards(page).nth(2)).toHaveClass('shot')
   await expect.poll(async () => (await stored(page, 2)).done).toBe(true)
@@ -370,6 +380,9 @@ test('sang chỗ khác hay ra khỏi cảnh thì ảnh so dở bị bỏ, không
   }
   await compare(page)
   await button(page, 'Chỗ 3').click()
+  await expect(button(page, 'Về trang Cảnh')).toBeVisible()
+  // Hai nút lùi cùng một góc: bấm liền là app coi như chạm đúp
+  await page.waitForTimeout(400)
   await button(page, 'Về trang Cảnh').click()
   await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
   await lessonAt(page)
