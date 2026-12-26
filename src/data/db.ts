@@ -9,8 +9,8 @@ import { withRevive } from './revive'
 import { isSample, sampleScenes, type SampleScene } from './sample-scene'
 import type { AiOffer, CustomPose, PoseState, Scene, SceneCard, SceneShot, ScenePhoto, StoredImage } from './types'
 
-/** cover: ảnh thu nhỏ của tấm đầu cho danh sách cảnh, nếu người gọi đã có sẵn */
-export type NewScene = { title?: string; people: People; note?: string; photos: NewPhoto[]; cover?: Blob }
+/** id: ghi lại đúng cảnh lần trước báo hỏng. cover: ảnh thu nhỏ của tấm đầu cho danh sách cảnh, nếu người gọi đã có sẵn */
+export type NewScene = { id?: string; title?: string; people: People; note?: string; photos: NewPhoto[]; cover?: Blob }
 export const SAMPLE_ID = 'mau'
 
 /* ---------- Dạng nằm trong kho ---------- */
@@ -50,7 +50,7 @@ const now = () => new Date().toISOString()
 export async function createScene(input: NewScene): Promise<Scene> {
   const at = now(),
     scene: Scene = {
-      id: newId(),
+      id: input.id ?? newId(),
       title: input.title?.trim() || 'Cảnh mới',
       people: input.people,
       ...(input.note ? { note: input.note } : {}),

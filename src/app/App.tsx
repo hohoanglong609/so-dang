@@ -47,7 +47,8 @@ export function App() {
       (m) => {
         if (on) off = m.watchLostOnes()
       },
-      (e) => recordThrown(e, 'Tải phần hỏi AI'),
+      // Mất mạng thoáng qua, hoặc chuyển trang đúng lúc này. Màn nào cần tới phần đó thì tự tải lại, hỏng thật thì màn đó nói
+      () => undefined,
     )
     return () => {
       on = false

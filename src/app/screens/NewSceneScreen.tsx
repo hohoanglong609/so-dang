@@ -39,6 +39,9 @@ export function NewSceneScreen() {
     [asking, setAsking] = useState(false),
     picker = useRef<HTMLInputElement>(null),
     changer = useRef<HTMLInputElement>(null),
+    // Có khi cảnh đã vào máy mà máy vẫn báo hỏng: bấm lại thì ghi đè lên đúng cảnh đó, không thành hai cảnh.
+    // Rời màn là mã mới, vì cảnh kia có thể đã được mở ra sửa
+    [sceneId] = useState(newId),
     navigate = useNavigate()
   useEffect(() => {
     here = true
@@ -108,14 +111,14 @@ export function NewSceneScreen() {
     setAsking(false)
     editDraft({ sent: 'saving' })
     try {
-      const { id } = await createScene({ people, note: note.trim(), photos: good.map((c) => c.photo!), cover: good[0]!.thumb })
-      // Màn sau chưa mở ra thì ảnh vẫn phải nằm đây, rời màn mới bỏ
-      editDraft(here ? { sent: 'made' } : null)
+      const { id } = await createScene({ id: sceneId, people, note: note.trim(), photos: good.map((c) => c.photo!), cover: good[0]!.thumb })
       void askToKeep()
       if (mayAsk) askAi(id)
       // Không gửi, không có khóa, không có mạng thì có gợi ý ngay, khỏi qua màn Chờ. Máy không cho ghi thì màn sau nói
       const quick = !mayAsk || !aiKey || !navigator.onLine
       if (quick) await finishAsking(id).catch((e) => recordThrown(e, 'Gợi ý cho cảnh'))
+      // Màn sau chưa mở ra thì ảnh vẫn phải nằm đây, rời màn mới bỏ. Đã lùi về trang Cảnh từ trước thì bỏ ở đây, trang Cảnh thấy vậy là đọc lại danh sách
+      editDraft(here ? { sent: 'made' } : null)
       if (here) navigate(quick ? `/canh/${id}?cho=1&hinh=canh` : `/canh/${id}/dang-xem`, { replace: true })
     } catch (e) {
       recordThrown(e, 'Tạo cảnh')

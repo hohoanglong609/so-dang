@@ -5,21 +5,23 @@ Nhánh `phieu/2-4`, tách từ nhánh chính ngày 26/12/2026 (`7a868a5`).
 ## Đã xong
 
 - Lỗi "The image source is detached": `SceneScreen.tsx`, bài thử ở `e2e/scene-review.spec.ts` ("cảnh năm tấm").
-- Bảng Duet: 1, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 19, 20.
+- Bảng Duet: 1, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 19, 20. Mục 2, 3, 4, 5, 13, 18 (khung chat sửa trong bộ máy) đã mở xem lại, đều đúng.
+- Danh sách 2-5: 1, 5, 8 và nhãn thẻ đã sửa. 9, 11 không dựng lại được. 7 cố ý. 2, 3, 4, 6, 10 thuộc bộ máy và ảnh khóa.
+- Lỗi nhỏ đã biết: nút áp lên thẻ đang chọn lúc bấm; chọn món đồ ghi vào máy trước khi vẽ (0,55 giây còn 0,2 giây, máy chậm 4 lần thì 2,4 còn 0,95); "Không gửi" rồi lùi ngay; mở lại app lúc đang chỉnh, đang so thì nút lùi đóng tấm phủ; danh sách cảnh tự đọc lại; câu báo tim để dành cho màn sau; bấm lại không thành hai cảnh; "Tải phần hỏi AI" thôi ghi vào sổ lỗi.
+- `e2e/edit.spec.ts` "chạm người, chạm khung vàng…" từng đỏ một lần trên WebKit: bài thử bấm Escape rồi Enter ngay, lúc màn chỉnh chưa kịp đóng. Làm chậm bước lùi 15 tới 80 mili giây thì bài cũ đỏ 5 trên 36, đúng dòng cuối. Bài mới đợi màn chỉnh đóng.
 
 ## Đang dở
 
-- Danh sách 2-5.
+- Bốn chỗ làm hỏng mà chưa bài nào đỏ (`owed`, đọc từng ảnh một, `disableAutoOpen`, `updatedAt`), `depth-screens` yếu trên WebKit.
 
 ## Bước tiếp theo
 
-Theo thứ tự: danh sách 2-5, xem lại mục 2, 3, 4, 5, 13, 18 trong app, lỗi nhỏ 2-1, 2-2, 2-6, đi hết bảng màn, tắt mạng từng bước, câu báo lỗi, trọn quy trình, so mẫu, làm hỏng thử, chụp ảnh, báo cáo.
+Đi hết bảng màn, tắt mạng từng bước, câu báo lỗi, tìm chuỗi cấm, trọn quy trình, so mẫu, làm hỏng thử, trọn bộ hai trình duyệt, chụp ảnh, báo cáo.
 
 ## Kết quả lệnh gần nhất
 
-- `npx vitest run`: 993 bài xanh.
-- Chrome: `scene`, `scene-mishaps`, `scene-review`, `no-ai`, `edit`, `depth-screens` 98 xanh; `new-scene` 59, `settings` xanh.
-- WebKit: `scene`, `scene-mishaps`, `scene-review`, `no-ai`, `edit` 68 xanh; `new-scene` 59, `library` 43 xanh.
+- `npx vitest run`: 1001 bài xanh.
+- Chrome và WebKit: `scene`, `scene-review`, `scene-mishaps`, `no-ai`, `edit`, `depth-screens` 101 xanh mỗi bên. `new-scene`, `library`, `settings`: bài mới xanh cả hai.
 
 ## Ghi lại cho báo cáo
 

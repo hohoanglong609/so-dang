@@ -716,6 +716,45 @@ test('không đồng ý gửi ảnh: không gửi gì, vẫn có gợi ý, hỏi
   await expect(news(page)).toContainText(OFFER)
 })
 
+test('bấm "Không gửi" rồi lùi ngay: trang Cảnh có cảnh đó, đủ số chỗ, không kéo ai vào cảnh', async ({ page }) => {
+  await settle(page, { aiConsentAt: undefined })
+  // Máy chậm: tới lúc trang Cảnh đọc danh sách thì cảnh đó chưa có chỗ nào
+  await slowReads(page)
+  await newScene(page)
+  await expect(button(page, 'Không gửi')).toBeVisible()
+  // Hai cú trong cùng một nhịp
+  await page.evaluate(() => {
+    const press = (name: string) => [...document.querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!.click()
+    press('Không gửi')
+    press('Cảnh')
+  })
+  await expect(page.locator('.list li')).toContainText('Đã chụp 0 trong 3 chỗ')
+  await expect(page).toHaveURL(/#\/$/)
+  // Ảnh đã nằm trong cảnh rồi thì Cảnh mới trống lại
+  await button(page, 'Chụp cảnh mới').click()
+  await expect(page.locator('.cell.empty')).toHaveCount(5)
+})
+
+test('không đọc được danh sách cảnh: kho sống lại là danh sách tự hiện, khỏi đóng app', async ({ page }) => {
+  await newScene(page)
+  await drawn(page, 3)
+  await page.addInitScript(() => {
+    const p = IDBIndex.prototype,
+      { openKeyCursor } = p
+    p.openKeyCursor = () => {
+      throw new DOMException('hỏng', 'UnknownError')
+    }
+    addEventListener('kho-lanh', () => (p.openKeyCursor = openKeyCursor), { once: true })
+  })
+  await page.reload()
+  await button(page, 'Về trang Cảnh').click()
+  const sorry = page.getByText('Không mở được danh sách cảnh. Đóng app rồi mở lại.')
+  await expect(sorry).toBeVisible()
+  await page.evaluate(() => dispatchEvent(new Event('kho-lanh')))
+  await expect(page.locator('.list li')).toHaveCount(1)
+  await expect(sorry).toHaveCount(0)
+})
+
 test('chưa có khóa: không hỏi, không qua màn chờ. Hỏi AI thì đưa tới chỗ dán khóa, nói vì sao cần và lấy ở đâu', async ({ page }) => {
   await page.goto('/#/canh/moi')
   await choose(page)
@@ -1255,6 +1294,35 @@ test('năm ảnh 12 triệu điểm ảnh, thêm một ảnh HEIC máy không m�
 
 test.describe('lỡ tay và sự cố', () => {
   test.use({ allowed: [/Failed to load resource/] })
+  test('cảnh đã vào máy mà máy lại báo hỏng: bấm lại không thành hai cảnh', async ({ page }) => {
+    // Dexie lấy hàm này lúc mở kho, nên phải thay từ đầu rồi tới lúc bấm mới bật
+    await page.addInitScript(() => {
+      const { transaction } = IDBDatabase.prototype
+      let lie = false
+      addEventListener('noi-doi', () => (lie = true))
+      IDBDatabase.prototype.transaction = function (...asked) {
+        const work = transaction.apply(this, asked)
+        if (!lie || asked[1] !== 'readwrite') return work
+        lie = false
+        // Nghe trước Dexie: ghi xong thật, nhưng Dexie chỉ nghe thấy là bị bỏ
+        work.addEventListener('complete', (e) => {
+          e.stopImmediatePropagation()
+          work.onabort!(new Event('abort'))
+        })
+        return work
+      }
+    })
+    await page.goto('/#/canh/moi')
+    await choose(page)
+    await page.evaluate(() => dispatchEvent(new Event('noi-doi')))
+    await button(page, 'Gợi ý cho tôi').click()
+    await expect(page.getByText('Không lưu được cảnh này.')).toBeVisible()
+    await button(page, 'Gợi ý cho tôi').click()
+    await drawn(page, 3)
+    await home(page)
+    await expect(page.locator('.list li')).toHaveCount(1)
+    await expect(page.locator('.list li')).toContainText('Đã chụp 0 trong 3 chỗ')
+  })
   test('chạm đúp nút Gợi ý: chỉ một cảnh, một lượt hỏi', async ({ page }) => {
     await settle(page)
     const { calls, give } = await holding(page)

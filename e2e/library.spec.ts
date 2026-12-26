@@ -238,6 +238,32 @@ test('thả tim: không mở dáng, còn nguyên sau khi tải lại, lọc Yêu
   await expect(cells(page)).toHaveCount(1)
 })
 
+test('máy hết chỗ, thả tim rồi về trang Cảnh ngay: mở lại Dáng lúc nào cũng thấy câu báo một lần', async ({ page }) => {
+  await page.goto('/#/dang')
+  await expect(cells(page)).toHaveCount(21)
+  await page.clock.install()
+  // Máy báo hỏng lúc người ta đã ở trang Cảnh
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException('đầy', 'QuotaExceededError')
+    }
+    document.querySelector<HTMLElement>('.poses .heart')!.click()
+    location.hash = '#/'
+  })
+  await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+  const sorry = page.getByText('Chưa lưu được dáng yêu thích.')
+  await page.clock.fastForward('01:00')
+  await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+  await expect(cells(page)).toHaveCount(21)
+  await expect(sorry).toBeVisible()
+  // Đọc rồi thì thôi
+  await page.clock.fastForward('00:03')
+  await page.getByRole('link', { name: 'Cảnh', exact: true }).click()
+  await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+  await expect(cells(page)).toHaveCount(21)
+  await expect(sorry).toHaveCount(0)
+})
+
 test('máy hết chỗ, thả tim ở giữa trang: câu báo hiện ngay trước mắt', async ({ page }) => {
   await page.goto('/#/dang')
   await expect(cells(page)).toHaveCount(21)
