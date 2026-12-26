@@ -417,12 +417,11 @@ test('bấm Đạt rồi xong lùi ngay: ảnh vẫn vào máy, không bị kéo
 })
 
 test('chạm đúp Đạt rồi, chạm đúp Về So với mẫu, chạm đúp Chọn ảnh vừa chụp: cú sau không làm gì ở màn mới', async ({ page }) => {
-  // Ở chiều cao này nút Chỉnh cách chụp của Chọn chỗ nằm đúng chỗ nút Đạt rồi vừa đứng
-  await page.setViewportSize({ width: 390, height: 720 })
   // Hình vẽ thưa điểm lại: WebKit của bài thử vẽ bằng CPU, vẽ đủ nét thì bận cả nửa giây, cú sau tới trễ, không còn là chạm đúp
   await page.addInitScript(() => Object.defineProperty(window, 'devicePixelRatio', { get: () => 0.5 }))
   // Mở thẳng màn So: lượt chạm hụt phải mở lại từ đầu, mà lượt trước có khi đã cất ảnh rồi
-  const opened = async () => {
+  const opened = async (height: number) => {
+    await page.setViewportSize({ width: 390, height })
     await page.goto('about:blank')
     // Dựng sẵn người mẫu của cả năm thẻ rồi mới chạm, cũng vì vậy
     await page.goto('/#/canh/mau?cho=3&hinh=canh')
@@ -436,12 +435,14 @@ test('chạm đúp Đạt rồi, chạm đúp Về So với mẫu, chạm đúp 
   }
   for (const wait of [40, 200]) {
     await doubleTap(page, wait, async () => {
-      await opened()
+      // Ở chiều cao này nút Chỉnh cách chụp của Chọn chỗ nằm đúng chỗ nút Đạt rồi vừa đứng
+      await opened(720)
       return middle(button(page, 'Đạt rồi'))
     })
     await expect(page, `Đạt rồi, cách ${wait} ms`).toHaveURL(/#\/canh\/mau\?cho=3&hinh=canh$/)
     await doubleTap(page, wait, async () => {
-      await opened()
+      // Đủ cao để liên kết không nằm dưới hai nút: phải cuộn mới chạm được thì lúc lùi về màn So cũng đang cuộn dở, cú sau rơi vào chỗ khác
+      await opened(844)
       await links(page).first().click()
       await expect(button(page, 'Về So với mẫu')).toBeVisible()
       await page.waitForTimeout(400)
