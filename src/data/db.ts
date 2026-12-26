@@ -104,7 +104,7 @@ const empty = (id: string, at?: string): Promise<void> =>
     const s = await db.scenes.get(id),
       deletedAt = s?.deletedAt ?? at
     if (!s || !deletedAt) return
-    const gone = { photos: [], shots: [], offer: undefined, deletedAt, updatedAt: s.deletedAt ? s.updatedAt : deletedAt }
+    const gone = { photos: [], shots: [], offer: undefined, deletedAt, updatedAt: deletedAt }
     // Ghi một lần, một dòng nhỏ: máy đầy thì vẫn xóa được
     await db.scenes.update(id, gone)
     await db.cards.put(cardOf({ ...s, ...gone }))
