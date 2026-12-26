@@ -253,17 +253,21 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
   }
 
   /* ---------- Cảnh không có AI ---------- */
+  /** Các lần đổi cả cảnh chưa vào được máy. Lần sau mang theo phần của lần trước: trong hàng đợi nó thế chỗ lần trước */
+  const owed = useRef<ScenePatch>({})
   /** Thay cả bộ chỗ đứng. Màn hình là bản đúng, kho chép theo: đổi trên màn trước rồi mới ghi, máy ghi chậm hay ghi hỏng cũng không kéo màn hình về bản cũ */
   const swap = (patch: ScenePatch) => {
     // Vẽ xong ngay trong lần chạm này: lần chạm liền sau đó phải gặp người mới, không phải người vừa bị thay
     flushSync(() => onChange((now) => now && withPatch(now, patch)))
-    store(BASE, () =>
-      setShots(scene.id, (kept) => {
-        if (kept.source === 'ai' && patch.source !== 'ai') throw new Error('Cảnh này đã nhận gợi ý của AI ở một thẻ khác')
+    const all = (owed.current = { ...owed.current, ...patch })
+    store(BASE, async () => {
+      await setShots(scene.id, (kept) => {
+        if (kept.source === 'ai' && all.source !== 'ai') throw new Error('Cảnh này đã nhận gợi ý của AI ở một thẻ khác')
         // Tới lúc ghi bù thì có chỗ đã được sửa tiếp: lấy đúng các chỗ đang thấy
-        return { ...patch, shots: latest.current.scene.shots }
-      }),
-    )
+        return { ...all, shots: latest.current.scene.shots }
+      })
+      if (owed.current === all) owed.current = {}
+    })
   }
   /** Ghi lại một câu người dùng vừa trả lời, không đụng tới chỗ nào */
   const mark = (what: string, patch: ScenePatch) => {

@@ -47,6 +47,12 @@ const inStore = (page: Page) =>
       { photos, ...scene } = await getScene(location.hash.split(/[/?]/)[2])
     return scene
   })
+const horizons = (page: Page): Promise<number[]> =>
+  page.evaluate(async () => {
+    const path = '/src/data/db.ts',
+      { getScene } = await import(/* @vite-ignore */ path)
+    return (await getScene(location.hash.split(/[/?]/)[2])).photos.map((p: { horizon: number }) => p.horizon)
+  })
 /** Máy đầy: từ giờ mọi lần ghi đều hỏng, cho tới khi xóa bớt */
 const fillUp = (page: Page) =>
   page.evaluate(() => {
@@ -300,6 +306,51 @@ test.describe('tấm chưa có ai', () => {
     await expect(page.getByText(UNSAVED)).toHaveCount(0)
     await expect.poll(() => places(page)).toEqual([1, 2, 3, 4])
     await expect.poll(async () => (await inStore(page)).shots[3]).toMatchObject({ mine: true, mirrored: true })
+  })
+
+  test('máy đầy lúc bấm Xem gợi ý AI rồi thêm chỗ: hết đầy là máy có cả phần của AI lẫn chỗ mới', async ({ page }) => {
+    const answer = JSON.parse(ANSWER)
+    answer.scene = { ...answer.scene, warning: 'Trời sắp mưa, chụp nhanh.' }
+    answer.photos = [1, 2, 3, 4, 5].map((photo) => ({ photo, horizon: 400 }))
+    await settle(page)
+    const { give } = await holding(page, (r) => says(r, JSON.stringify(answer)))
+    await newScene(page, FIVE)
+    await button(page, 'Không chờ, gợi ý không cần AI').click()
+    await drawn(page, 5)
+    give()
+    await expect(news(page)).toContainText(OFFER)
+    const { title, summary, warning } = (await inStore(page)).offer
+    expect(warning).toBe('Trời sắp mưa, chụp nhanh.')
+    await fillUp(page)
+    await button(page, 'Xem').click()
+    await expect(page.getByText(UNSAVED)).toBeVisible()
+    await adders(page).first().click()
+    const seen = await cards(page).count()
+    await freeUp(page)
+    await button(page, 'Lật người').click()
+    await expect(page.getByText(UNSAVED)).toHaveCount(0)
+    const { offer, shots, ...now } = await inStore(page)
+    expect(now).toMatchObject({ source: 'ai', title, summary, warning })
+    expect(offer).toBeUndefined()
+    expect(shots).toHaveLength(seen)
+    // Người trong hình cao thấp theo đường chân trời AI đo
+    await expect.poll(() => horizons(page)).toEqual([0.4, 0.4, 0.4, 0.4, 0.4])
+  })
+
+  test('máy đầy lúc chọn món đồ rồi thêm chỗ: hết đầy là máy vẫn nhớ món đồ', async ({ page }) => {
+    await newScene(page, FIVE)
+    await drawn(page, 5)
+    await fillUp(page)
+    await button(page, 'Ghế').click()
+    await expect(page.getByText(UNSAVED)).toBeVisible()
+    await adders(page).first().click()
+    await expect(cards(page)).toHaveCount(4)
+    await freeUp(page)
+    await button(page, 'Lật người').click()
+    await expect(page.getByText(UNSAVED)).toHaveCount(0)
+    const { prop, shots } = await inStore(page)
+    expect(prop).toBe('ghe')
+    expect(shots).toHaveLength(4)
   })
 })
 
