@@ -369,6 +369,41 @@ test.describe('mất mạng lúc mở màn', () => {
   })
 })
 
+test.describe('màn hỏng vì lỗi trong mã, tải lại vẫn hỏng', () => {
+  test.use({ allowed: [/vỡ khi vẽ|error occurred in/] })
+  /** Thay hẳn một màn bằng màn cứ vẽ là hỏng */
+  const breakScreen = (page: Page, name: string) =>
+    page.route(new RegExp(`/${name}\\.tsx`), (r) => r.fulfill({ contentType: 'text/javascript', body: `export function ${name}() { throw new Error('vỡ khi vẽ') }` }))
+  const BROKEN = 'Không mở được màn này. Kiểm tra mạng rồi tải lại.'
+  test('mở lại app thì về trang Cảnh, không chui vào đúng màn vừa hỏng. Trang Cảnh cũng có đường tới đó để thử lại', async ({ page }) => {
+    await breakScreen(page, 'SettingsScreen')
+    await page.goto('/#/chon-nhanh')
+    await expect(page.locator('h1')).toBeVisible()
+    await page.goto('/#/cai-dat')
+    await expect(page.locator('h1')).toHaveText(BROKEN)
+    // App đã cài mở lại từ trang đầu
+    await page.goto('about:blank')
+    await page.goto('/')
+    await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+    await expect(page).toHaveURL(/#?\/$/)
+    // Đang ở màn hỏng thì cũng có nút đi ra
+    await page.goto('/#/cai-dat')
+    await expect(button(page, 'Mở Cài đặt')).toHaveCount(0)
+    await button(page, 'Về trang Cảnh').click()
+    await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+  })
+  test('trang Cảnh tự hỏng: vẫn mở được Cài đặt để chép báo cáo', async ({ page }) => {
+    await breakScreen(page, 'HomeScreen')
+    await page.goto('/')
+    await expect(page.locator('h1')).toHaveText(BROKEN)
+    await expect(button(page, 'Về trang Cảnh')).toHaveCount(0)
+    await expect(button(page, 'Tải lại')).toBeVisible()
+    await button(page, 'Mở Cài đặt').click()
+    await page.getByText('Kiểm tra máy', { exact: true }).click()
+    await expect(button(page, 'Chép báo cáo')).toBeEnabled()
+  })
+})
+
 test('kéo người sát mép không thành vuốt lùi trang, chỗ khác vẫn cuộn được', async ({ page }) => {
   await open(page)
   expect(await holdsSwipe(stage(page), 5)).toBe(true)

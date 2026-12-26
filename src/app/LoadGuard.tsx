@@ -34,11 +34,10 @@ function Broken({ home }: { home: boolean }) {
         Tải lại
       </button>
       {/* Màn hỏng vì chuyện khác mạng thì tải lại vẫn hỏng, mà app đã cài không có thanh địa chỉ để tự đi ra */}
-      {!home && (
-        <button className="btn big" style={{ marginTop: 8 }} onClick={() => (location.hash = '#/')}>
-          Về trang Cảnh
-        </button>
-      )}
+      <button className="btn big" style={{ marginTop: 8 }} onClick={() => (location.hash = home ? '#/cai-dat' : '#/')}>
+        {/* Trang Cảnh cũng hỏng thì còn Cài đặt: ở đó có nút chép báo cáo để gửi đi hỏi */}
+        {home ? 'Mở Cài đặt' : 'Về trang Cảnh'}
+      </button>
     </main>
   )
 }
