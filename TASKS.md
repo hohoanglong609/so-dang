@@ -33,7 +33,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | [2-8](viec/2-8.md) | Biết máy nghiêng bao nhiêu lúc chụp. Khung chat làm, song song với 2-4 | đang làm, khung chat |
 | [2-4](viec/2-4.md) | Nối và soát, làm sau cùng | xong |
 | [2-6](viec/2-6.md) | Không mất gì khi ra ngoài, không AI vẫn có chiều sâu. Làm trước 2-4 | xong |
-| [3-1](viec/3-1.md) | So ảnh vừa chụp với mẫu | chưa |
+| [3-1](viec/3-1.md) | So ảnh vừa chụp với mẫu | đang làm |
 | [3-2](viec/3-2.md) | Gửi bài chụp cho người khác | chưa |
 | [3-3](viec/3-3.md) | Sao lưu | chưa |
 | [3-4](viec/3-4.md) | Lưu dáng của mình, nhập dáng bằng chữ | chưa |
@@ -75,7 +75,7 @@ Trạng thái: `chưa`, `đang làm`, `chờ kiểm thử`, `chờ soát`, `cầ
 | 0 | Khung dự án, bộ máy vẽ, chỉnh dáng và chỉnh cách chụp trên hình, câu lệnh AI, màn mẫu, test nền | Trang thử chỉnh và trang mẫu trên iPhone | chờ Long thử |
 | [1](viec/dot-1.md) | Dữ liệu, AI và trang chấm, màn cảnh với ba hình | Cảnh mẫu trên iPhone, chấm 10 cảnh thật | chờ Long thử |
 | [2](viec/dot-2.md) | Trọn quy trình, thư viện, cài lên iPhone | Ra ngoài chụp thử | chờ Long thử |
-| [3](viec/dot-3.md) | So với mẫu, dáng của nhóm, sao lưu | Gửi bài cho bạn, nhập dáng mới | chưa |
+| [3](viec/dot-3.md) | So với mẫu, dáng của nhóm, sao lưu | Gửi bài cho bạn, nhập dáng mới | đang làm |
 | [4](viec/dot-4.md) | Soát toàn bộ | Chụp thử 10 chỗ | chưa |
 
 ## Việc của Long
@@ -248,8 +248,23 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Khóa AI sai thì cạnh "Hỏi AI lại" có thêm "Mở Cài đặt". Ảnh quá một giây chưa mở xong thì khung ảnh ghi "Đang mở ảnh". SPEC chưa có hai chữ này.
 - Nút "Không có mạng? Chọn nhanh một dáng" ở trang Cảnh đợi danh sách cảnh ra rồi mới hiện, để khỏi trượt đi dưới ngón tay. Quá một giây thì hiện luôn.
 
+**Đợt 3, phiếu 3-1**
+
+- Bấm "Tôi chụp xong rồi" ở chỗ đã có ảnh cất thì mở thẳng ảnh đó, bộ chọn không bật lên. Muốn thay thì bấm "Chọn ảnh khác". Nút này chỉ có ở chỗ đã cất ảnh, như phiếu và mẫu.
+- Đang so một ảnh chưa cất, lùi về bài rồi bấm "Tôi chụp xong rồi" lần nữa thì bộ chọn vẫn bật. Bấm Hủy thì ảnh đang so còn nguyên.
+- Mở một bước từ "Lệch chỗ nào" thì nút lùi trên hình đưa về màn So, không về trang Cảnh.
+- Sang chỗ khác hoặc ra khỏi cảnh thì ảnh đang so dở bị bỏ. Tắt app cũng vậy: ảnh có mặt người nên chỉ vào máy khi bấm "Đạt rồi".
+- Máy đầy lúc cất thì đứng lại ở màn So, ảnh còn đó để bấm lại, và hiện thêm nút "Không so, đánh dấu đã chụp".
+- Xem lại ảnh đã cất rồi bấm "Đạt rồi" thì chỉ về Chọn chỗ, không ghi thêm gì.
+- Vạch giữa mở ở chính giữa, mẫu vẽ ở 52%. Liên kết trong câu "Lệch chỗ nào" cao đúng một dòng chữ như mẫu, thấp hơn mức 44 điểm của nút.
+- Ảnh vuông thì phủ kín khung, không coi là cầm khác chiều.
+- Bấm "Chụp lại" hoặc lùi thì bài Cách chụp hiện ra từ đầu trang, không về chỗ đang cuộn.
+- Đang so ảnh mà iPhone ngắt kho dữ liệu, mở lại không được thì app không tự tải lại trang như ở màn khác, vì tải lại là mất ảnh.
+- Từ đây "Tôi chụp xong rồi" trong một cảnh không đánh dấu ngay nữa. Ở Dáng và Chọn nhanh, nơi không có cảnh, nút này vẫn như cũ.
+
 ## Ý để sau
 
+- Màn So với mẫu: cho "Chọn ảnh khác" hiện cả khi vừa chọn xong lần đầu. Hiện chọn nhầm tấm thì phải lùi về bài rồi bấm lại "Tôi chụp xong rồi".
 - Chạm vật thì cắt theo đúng đường viền của nó, bằng một model nhỏ chạy ngay trên máy (MediaPipe). Thêm một thư viện và một file chừng 15 MB, nên cần Long đồng ý và phải đo trên iPhone. Hiện app khoanh theo hình chữ nhật.
 - Thư viện, tab Góc máy: thêm thẻ "Lấy trọn phía sau" cho nhà thờ, tòa tháp đứng gần. Khung chat đã dựng sẵn tấm ảnh mẫu thứ năm của Phố đèn lồng, chụp gần tòa tháp.
 - Máy cloud chạy được WebKit đúng bản GitHub dùng: lấy phần `ms-playwright/webkit-*` và thư viện hệ thống từ ảnh máy của Playwright ở `mcr.microsoft.com`, không cài gì vào kho. Bắt được lỗi WebKit trước khi đẩy, đỡ mỗi lượt đợi GitHub 16 phút. Muốn dùng lâu dài thì cần một script trong kho.

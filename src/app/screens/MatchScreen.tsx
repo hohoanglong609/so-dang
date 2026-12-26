@@ -55,8 +55,6 @@ export function MatchScreen() {
     crossed = !!shown && shown.width !== shown.height && shown.width > shown.height !== wide,
     [saving, setSaving] = useState(false),
     [failed, setFailed] = useState(false),
-    // Bấm hai lần liền: lần thứ hai tới trước khi nút kịp tắt
-    busy = useRef(false),
     here = useRef(false),
     // So xong với ảnh này rồi. Màn đổi xong mới bỏ ảnh, bỏ trước thì hình trống một nhịp
     over = useRef(false)
@@ -78,14 +76,12 @@ export function MatchScreen() {
     accept = async () => {
       // Đang xem lại ảnh đã cất thì không có gì mới để ghi
       if (!taken?.photo) return onSpots()
-      if (busy.current) return
-      busy.current = true
+      // Bấm hai lần liền cũng chỉ còn một ảnh: lần ghi sau xóa ảnh của lần trước
       setSaving(true)
       try {
         onKept(await saveResult(sceneId, shot.id, taken.photo))
       } catch (e) {
         recordThrown(e, 'Cất ảnh vừa chụp')
-        busy.current = false
         setSaving(false)
         return setFailed(true)
       }

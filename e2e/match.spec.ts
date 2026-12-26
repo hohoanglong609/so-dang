@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, type FileChooser, type Page } from '@playwright/test'
 import { KEY } from './fake-google'
-import { atStep, button, cards, doubleTap, drag, holdsSwipe, markShot, middle, open, ready, steps, stored, test } from './scene-page'
+import { atStep, button, cards, doubleTap, drag, holdsSwipe, markShot, middle, ready, steps, stored, test } from './scene-page'
 
 const jpeg = (name: string) => ({ name: `${name}.jpg`, mimeType: 'image/jpeg', buffer: readFileSync(`public/canh-mau/${name}.jpg`) }),
   UPRIGHT = jpeg('pho-2'), // 1200 x 1600
@@ -209,6 +209,11 @@ test('mẫu cầm máy ngang: khung nằm ngang, ảnh dọc thì nói ngược 
   await (await choosing(page)).setFiles(UPRIGHT)
   await expect(page.getByText('Mẫu cầm máy ngang, ảnh này cầm dọc.')).toBeVisible()
   expect((await fit(page))[0]).toBe('contain')
+  // Ảnh vuông không cầm dọc cũng không cầm ngang
+  await button(page, 'Chỗ 1').click()
+  await (await choosing(page)).setFiles(await plain(page, 900, 900))
+  await expect.poll(() => fit(page)).toEqual(['cover', 900, 900])
+  await expect(page.getByText('Mẫu cầm máy')).toHaveCount(0)
 })
 
 test('lệch chỗ nào: chạm thì mở đúng bước đó, đứng yên, lùi lại so tiếp với đúng ảnh cũ', async ({ page }) => {
@@ -447,25 +452,30 @@ test('máy đầy lúc cất ảnh: nói ra, ảnh còn đó để thử lại, 
   expect(await images(page)).toHaveLength(1)
 })
 
-test('chỗ vừa chỉnh mà máy đầy chưa lưu được: vẫn so với đúng bản đó, so xong bản chỉnh không mất', async ({ page }) => {
-  await open(page, 3)
-  const before = await stored(page, 2)
+test('chỗ vừa chỉnh mà máy đầy chưa lưu được: vẫn so với đúng bản đó, ghi bù thì không trỏ lại ảnh cũ đã xóa', async ({ page }) => {
+  await compare(page)
+  await button(page, 'Đạt rồi').click()
+  await ready(page)
+  const before = await stored(page, 2),
+    [old] = await images(page)
   await fill(page, 'scenes')
   await button(page, 'Lật người').click()
   await expect(page.getByText('Chưa lưu được thay đổi vừa rồi')).toBeVisible()
   await button(page, 'Cách chụp').click()
-  await (await choosing(page)).setFiles(UPRIGHT)
-  await expect(taken(page)).toBeVisible()
+  await button(page, 'Tôi chụp xong rồi').click()
+  await (await choosing(page, 'Chọn ảnh khác')).setFiles(SIDEWAYS)
+  await expect(page.getByText('Mẫu cầm máy dọc')).toBeVisible()
   await fill(page, '')
   await button(page, 'Đạt rồi').click()
-  await expect(cards(page).nth(2)).toHaveClass('shot')
-  const [first] = await images(page)
-  // Sửa thêm một lần là ghi bù lần trước: người đã lật vẫn lật, ảnh vẫn là ảnh vừa cất
-  await button(page, 'Lật người').click()
+  await expect.poll(async () => (await images(page)).map((i) => i.said)).toEqual([[1600, 1200]])
+  const [kept] = await images(page)
+  expect(kept!.id).not.toBe(old!.id)
+  // Sửa chỗ khác là chỗ này được ghi bù
+  await cards(page).nth(3).click()
   await button(page, 'Lật người').click()
   await expect(page.getByText('Chưa lưu được thay đổi vừa rồi')).toHaveCount(0)
   await expect.poll(async () => (await stored(page, 2)).mirrored).toBe(!before.mirrored)
-  expect(await resultOf(page, 2)).toBe(first!.id)
+  expect(await resultOf(page, 2)).toBe(kept!.id)
 })
 
 test('ảnh hỏng: nói ra và chọn lại được. Đang có ảnh mà chọn nhầm ảnh hỏng thì ảnh cũ còn đó', async ({ page }) => {
