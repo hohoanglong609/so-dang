@@ -504,6 +504,33 @@ test('đang chỉnh dáng thì app bị tắt: mở lại đúng cảnh, đóng 
   await expect(page).toHaveURL(/#\/canh\/mau\?cho=2&hinh=canh$/)
 })
 
+for (const [what, hinh, name] of [
+  ['đang chỉnh dáng', 'canh', 'Chỉnh dáng'],
+  ['đang chỉnh cách chụp', 'chup', 'Chỉnh cách chụp'],
+  ['đang so hai cách', 'chup', 'So hai cách'],
+] as const)
+  test(`${what} thì app bị tắt: mở lại, vuốt lùi là đóng tấm đó và ở lại cảnh, lùi nữa mới về trang Cảnh`, async ({ page }) => {
+    const url = new RegExp(`#/canh/mau-sau\\?cho=1&hinh=${hinh}$`),
+      sheet = page.getByRole('dialog')
+    await page.goto(`/#/canh/mau-sau?cho=1&hinh=${hinh}`)
+    await button(page, name).click()
+    await expect(sheet).toBeVisible()
+    await openIcon(page)
+    await expect(sheet).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(url)
+    await expect(sheet).toHaveCount(0)
+    await expect(stage(page)).toBeVisible()
+    // Nút đóng trên màn cũng lùi đúng một bước, không để lại cảnh hai lần phía sau
+    await page.goForward()
+    await expect(sheet).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(sheet).toHaveCount(0)
+    await expect(page).toHaveURL(url)
+    await page.goBack()
+    await expect(home(page)).toBeVisible()
+  })
+
 test('quá 2 giờ thì mở từ trang Cảnh', async ({ page }) => {
   await open(page)
   // Đóng app là lúc tính giờ lần cuối, nên phải lùi giờ sau khi đóng, ngay trước lần mở sau

@@ -56,5 +56,12 @@ export function openLastPlace(at: string, now = Date.now()): string | null {
   opened = url === null ? null : split(url)
   return opened && isHome(at) ? opened.place : null
 }
+/** Các bước lùi phải có để về chỗ đó. Đang mở màn chỉnh, đang so hai cách thì phía sau là chính cảnh đó: nút lùi của máy đóng tấm phủ, không ra khỏi cảnh */
+export function entriesTo(place: string): string[] {
+  const [path, query] = place.split('?'),
+    rest = (query ?? '').split('&').filter((q) => !/^(chinh|so)=/.test(q)),
+    under = [path, ...(rest.join('') ? [rest.join('&')] : [])].join('?')
+  return under === place ? [place] : [under, place]
+}
 /** Bài ở chỗ này mở vào bước mấy. 0: từ đầu */
 export const stepAtOpen = (place: string): number => (opened?.place === place ? opened.step : 0)
