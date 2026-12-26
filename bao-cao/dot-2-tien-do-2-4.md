@@ -14,6 +14,6 @@ Nhánh `phieu/2-4`, tách từ nhánh chính ngày 26/12/2026 (`7a868a5`).
 
 ## Kết quả lệnh gần nhất
 
-- `npm run check`: xanh, @UNIT@ bài trong @FILES@ file.
-- `npm run e2e -- --trace off --workers 3`, Chrome: @E2E@ bài xanh.
-- Trọn bộ trên WebKit của máy cloud: @E2E@ bài xanh.
+- `npm run check`: xanh, 1029 bài trong 44 file.
+- `npm run e2e -- --trace off --workers 3`, Chrome: 341 bài xanh.
+- Trọn bộ trên WebKit của máy cloud: 341 bài xanh.

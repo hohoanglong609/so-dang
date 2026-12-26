@@ -804,9 +804,9 @@ Ba ảnh nên xem trước: `man/2-4-keo-toi-mep.jpg`, `man/2-4-chua-co-khoa-hoi
 
 Con số dưới đây là của lượt chạy sau lần sửa cuối.
 
-- `npm run check`: kiểu, @UNIT@ bài thử trong @FILES@ file, build, đều xanh.
-- `npm run e2e -- --trace off --workers 3` trên Chrome: @CHROME@
-- Trọn bộ trên WebKit của máy cloud, 3 luồng: @WEBKIT@
+- `npm run check`: kiểu, 1029 bài thử trong 44 file, build, đều xanh.
+- `npm run e2e -- --trace off --workers 3` trên Chrome: 341 bài xanh, không bài nào phải chạy lại, 9,5 phút.
+- Trọn bộ trên WebKit của máy cloud, 3 luồng: 341 bài xanh, không bài nào phải chạy lại, 12,5 phút. Hai lượt trước đó mỗi lượt đỏ một bài, đều do bài thử đọc sớm hơn trình duyệt. Nguyên nhân và cách sửa ở mục "Bài thử cũ phải đổi".
 - 24 bài mới hoặc vừa đổi sau khi soát chéo, lặp 6 lượt trên WebKit: 144 trên 144 xanh. Lượt lặp trước đó đỏ 2 trên 138: một là lỗi nút "Chọn nhanh" ở mục "Soát chéo", một là bài "rời trang Cảnh là thôi thử lại" đọc sớm hơn lúc màn cũ dọn xong, đã sửa bài.
 - Các bài đó với mỗi thao tác chậm thêm 1,1 giây trên Chrome: 24 bài xanh. Bài "dời người bằng nhiều lần kéo ngắn" cần 1,7 phút ở mức này nên phải nới giờ, chạy thường thì 7 giây.
 - Lượt đầu của phiếu, trước khi soát chéo: mỗi thao tác chậm thêm 1,1 giây trên WebKit thì `new-scene`, `whole-trip`, `settings` 101 bài xanh, 48 bài mới lúc đó xanh. Máy chậm trên Chrome: 47 trong 48 bài xanh, bài "dải thẻ không ghi cỡ hình" đỏ vì 15 giây chưa đủ vẽ bảy thẻ, nay cho đợi tới 60 giây.
