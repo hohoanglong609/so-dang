@@ -12,12 +12,18 @@ import { recentErrors } from '../src/app/errors'
 import { pickPoses } from '../src/core/pick'
 import { createScene, db, deleteScene, getScene, markDone, setShots, updateShot } from '../src/data/db'
 import { shrink } from '../src/data/images'
+import { hold } from '../src/data/revive'
 import { saveSettings } from '../src/data/settings'
 import type { PoseState, SceneShot } from '../src/data/types'
 import { poseById, poses, type People, type Prop } from '../src/ve'
 
 vi.mock('../src/ai/analyze', async (real) => ({ ...(await real<typeof import('../src/ai/analyze')>()), analyzeScene: vi.fn() }))
 vi.mock('../src/data/images', async (real) => ({ ...(await real<typeof import('../src/data/images')>()), shrink: vi.fn() }))
+
+vi.mock('../src/data/revive', async (real) => {
+  const all = await real<typeof import('../src/data/revive')>()
+  return { ...all, hold: vi.fn(all.hold) }
+})
 
 const ask = vi.mocked(analyzeScene),
   small = vi.mocked(shrink),
@@ -32,6 +38,8 @@ const ask = vi.mocked(analyzeScene),
   posesOf = (shots: SceneShot[]) => shots.map((s) => s.poseId),
   photosOf = (shots: SceneShot[]) => shots.map((s) => s.photo),
   propsOf = (s: SceneShot) => poseById(s.poseId)!.props,
+  /** Cảnh này còn thứ chỉ nằm trong bộ nhớ: kho chết thì app chưa dám tải lại trang */
+  isHeld = (id: string) => !!vi.mocked(hold).mock.calls.findLast(([what]) => what === `AI ${id}`)?.[1],
   /** Một lượt hỏi dừng lại chờ tới khi bài thử cho trả lời */
   held = () => {
     let give!: (r: Outcome) => void
@@ -433,9 +441,11 @@ describe('một lượt hỏi sống ngoài màn hình', () => {
     await vi.waitFor(() => expect(ask).toHaveBeenCalledTimes(1))
     ask.mock.calls[0]![1]!.onSkip!({ model: 'a', reason: 'quota', detail: '', next: 'b' })
     expect(askingNow().get(id)).toMatchObject({ step: 'AI này đang bận, đang hỏi AI khác', since: first.since })
+    expect(isHeld(id)).toBe(true)
     give(answer())
     await first.done
     expect(askingNow().has(id)).toBe(false)
+    expect(isHeld(id)).toBe(false)
     expect(changes).toHaveBeenCalledTimes(3)
     expect(ask).toHaveBeenCalledTimes(1)
     expect((await read(id)).source).toBe('ai')
@@ -557,8 +567,10 @@ describe('máy đầy đúng lúc cất câu trả lời của AI', () => {
     const [a, b] = [await newScene(), await newScene()],
       full = fill()
     await askAi(a.id).done
+    expect(isHeld(a.id)).toBe(true)
     await deleteScene(a.id)
     stopAsking(a.id)
+    expect(isHeld(a.id)).toBe(false)
     full.mockRestore()
     const give = held(),
       job = askAi(b.id)

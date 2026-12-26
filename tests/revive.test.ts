@@ -402,6 +402,13 @@ describe('app hiện lại', () => {
       await back()
       expect(reload).toHaveBeenCalledTimes(2)
     })
+    it('đồng hồ của máy vừa bị vặn lùi một ngày thì vẫn còn được tải lại', async () => {
+      kept.set('so-dang.tai-lai', String(Date.now() + 86_400_000))
+      cut()
+      next = 'lost'
+      await back()
+      expect(reload).toHaveBeenCalledTimes(1)
+    })
     it('kho im mãi, mở lại cũng im: cũng tải lại', async () => {
       cut('silent')
       next = 'silent'

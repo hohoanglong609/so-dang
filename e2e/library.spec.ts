@@ -577,6 +577,13 @@ test.describe('Tôi chụp xong rồi, dáng không thuộc cảnh nào', () => 
     await shoot()
     await expect(sorry).toBeInViewport({ ratio: 1 })
     await expect(ticked(page)).toHaveCount(0)
+    // Máy báo hỏng trước khi màn trước kịp hiện ra thì câu báo vẫn phải theo sang màn đó
+    await page.evaluate(() => {
+      const go = history.go.bind(history)
+      history.go = (n) => void setTimeout(() => go(n), 400)
+    })
+    await shoot()
+    await expect(sorry).toBeInViewport({ ratio: 1 })
     await page.evaluate(() => (window as unknown as { freeUp: () => void }).freeUp())
     await shoot()
     await expect(ticked(page)).toHaveCount(1)

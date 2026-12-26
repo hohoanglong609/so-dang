@@ -1105,31 +1105,40 @@ test('rời Cảnh mới lúc ảnh còn đang đọc: quay lại thì các tấ
 test('bấm Gợi ý, lùi ra lúc máy còn đang ghi rồi quay lại: vẫn chỉ một cảnh, và vào đúng cảnh đó', async ({ page }) => {
   await page.goto('/#/canh/moi')
   await choose(page)
-  // Một phiên ghi khác đang chiếm kho
-  await page.evaluate(
-    () =>
-      new Promise<void>((ok) => {
-        const opening = indexedDB.open('so-dang')
-        opening.onsuccess = () => {
-          const scenes = opening.result.transaction(['scenes', 'cards'], 'readwrite').objectStore('scenes')
-          let busy = true
-          const spin = () => void (busy && (scenes.count().onsuccess = spin))
-          spin()
-          addEventListener('nha-kho', () => ((busy = false), opening.result.close()), { once: true })
-          ok()
-        }
-      }),
-  )
+  const release = await holdStore(page)
   await button(page, 'Gợi ý cho tôi').click()
   await expect(button(page, 'Gợi ý cho tôi')).toBeDisabled()
   await button(page, 'Cảnh').click()
   await button(page, 'Chụp cảnh mới').click()
   await expect(cells(page)).toHaveCount(3)
   await expect(button(page, 'Gợi ý cho tôi')).toBeDisabled()
-  await page.evaluate(() => dispatchEvent(new Event('nha-kho')))
+  await release()
   await expect(cards(page)).toHaveCount(3)
   await home(page)
   await expect(page.locator('.list li')).toHaveCount(1)
+})
+
+test('bấm Gợi ý rồi lùi ra xem dáng: cảnh ghi xong thì vẫn ở yên màn đang xem, không bị kéo đi', async ({ page }) => {
+  await page.goto('/#/canh/moi')
+  await choose(page)
+  const release = await holdStore(page)
+  await button(page, 'Gợi ý cho tôi').click()
+  await button(page, 'Cảnh').click()
+  await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+  await expect(page).toHaveURL(/#\/dang$/)
+  await release()
+  // Cảnh đã có đủ ba chỗ đứng trong máy
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const path = '/src/data/db.ts',
+          { recentScenes } = await import(/* @vite-ignore */ path)
+        return (await recentScenes()).map((c: { total: number }) => c.total)
+      }),
+    )
+    .toEqual([3])
+  await page.waitForTimeout(300)
+  await expect(page).toHaveURL(/#\/dang$/)
 })
 
 /** Chèn khối EXIF có tiêu cự quy đổi vào đầu một file JPEG */
