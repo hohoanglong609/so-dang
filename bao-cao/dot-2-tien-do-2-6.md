@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 11 giờ 40 ngày 26/12/2026, giờ Việt Nam.
+Cập nhật: 11 giờ 24 ngày 26/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
