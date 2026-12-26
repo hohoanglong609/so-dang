@@ -123,6 +123,8 @@ test('dải thẻ không ghi cỡ hình đoán rồi mới sửa: chữ hiện r
   await open(page, 1, 'canh')
   // Máy chậm vẽ bảy người lâu hơn 15 giây, mà bài này không đo tốc độ
   await expect(page.locator('.results canvas[data-ready="1"]')).toHaveCount(7, { timeout: 60_000 })
+  // Hình của thẻ xong trước, chữ hiện ở nhịp vẽ kế tiếp
+  await expect(page.locator('.results button b').filter({ hasText: /\S/ })).toHaveCount(7)
   expect(await page.evaluate(() => Object.values((window as unknown as { seen: Record<number, string[]> }).seen).map((a) => a.join(', ')))).toEqual([
     'Toàn thân',
     'Cảnh rộng',

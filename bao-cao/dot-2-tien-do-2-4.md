@@ -18,4 +18,4 @@ Nhánh `phieu/2-4`, tách từ nhánh chính ngày 26/12/2026 (`7a868a5`).
 
 ## Kết quả lệnh gần nhất
 
-KET_QUA
+Đang chạy.
