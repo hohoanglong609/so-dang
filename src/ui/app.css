@@ -1239,6 +1239,13 @@ button {
   white-space: normal;
   text-wrap: balance;
 }
+/* Cạnh nút lùi */
+.hint.up {
+  left: 64px;
+  top: 10px;
+  bottom: auto;
+  max-width: calc(100% - 74px);
+}
 /* Vạch tiến độ nhìn mảnh nhưng vùng bấm cao 44 px: nới lên tới nút ba hình, xuống phần trống trên câu chữ */
 .bars button {
   position: relative;

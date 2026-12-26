@@ -162,13 +162,17 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
       const [x0, y0, x1, y1] = visibleArea(photo, r.width / r.height),
         dx = ((p.x - d.at.x) / r.width) * ((x1 - x0) / photo.width),
         dy = ((p.y - d.at.y) / r.height) * ((y1 - y0) / photo.height)
-      d.turn = (s) => moveSpot(photo, s, dx, dy)
+      d.turn = (s) => moveSpot(photo, s, dx, dy, r.width / r.height)
     }
     live.current = d.turn(d.from)
     frame.current ||= requestAnimationFrame(() => {
       frame.current = 0
       paint(true)
     })
+  }
+  const ratio = () => {
+    const r = canvas.current!.getBoundingClientRect()
+    return r.width / r.height
   }
   /** Điểm chạm tính theo điểm ảnh của tấm ảnh. px: một điểm màn hình bằng mấy điểm ảnh */
   const inPhoto = (p: { x: number; y: number }) => {
@@ -194,7 +198,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
       if (!p) return
       const { x, y } = inPhoto(p),
         s = spots[selected]!
-      onMove(moveSpot(photo, s, x / photo.width - s.x, y / photo.height - s.y))
+      onMove(moveSpot(photo, s, x / photo.width - s.x, y / photo.height - s.y, ratio()))
     },
     latest = useRef(toFloor)
   latest.current = toFloor
@@ -223,7 +227,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     if (e.key === 'Enter') return onOpenPose()
     if (!d) return
     e.preventDefault()
-    onMove(moveSpot(photo, spots[selected]!, d[0], d[1]))
+    onMove(moveSpot(photo, spots[selected]!, d[0], d[1], ratio()))
   }
   return (
     <canvas

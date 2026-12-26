@@ -451,7 +451,8 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
         ) : (
           lost && <p className="lost">{PHOTO_LOST}</p>
         )}
-        {photo && hint && <div className="hint">{noAi ? 'Chạm vào sàn để dời người tới đó' : 'Kéo người để đổi chỗ, chạm người để chỉnh dáng'}</div>}
+        {/* Chân ở phần dưới hình thì câu này lên đầu hình, khỏi che đúng chỗ đang phải nhìn */}
+        {photo && hint && <div className={shot.y > 0.75 ? 'hint up' : 'hint'}>{noAi ? 'Chạm vào sàn để dời người tới đó' : 'Kéo người để đổi chỗ, chạm người để chỉnh dáng'}</div>}
       </Stage>
       {tabs}
       <ResultStrip shots={shots} selected={index} photos={scene.photos} load={load} onSelect={onSelect} onAdd={onAdd} />

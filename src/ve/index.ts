@@ -258,11 +258,75 @@ export function touchesRing(photo: OverviewPhoto, spot: Spot, ratio: number, x: 
 }
 
 /* ---------- Đặt người vào ảnh ---------- */
-/** Dời chỗ đứng trên mặt sàn: đi xa thì nhỏ lại, tới gần thì to ra. dx, dy là phần chiều rộng, chiều cao ảnh */
-export function moveSpot(photo: OverviewPhoto, from: Spot, dx: number, dy: number): Spot {
+/** Từng người trong dáng chiếm chỗ nào trên sàn. Mét, tính từ điểm đứng: bề ngang phần chạm đất, đế giày, mép gần máy nhất, giữa thân */
+interface Footing {
+  left: number
+  right: number
+  low: number
+  front: number
+  middle: number
+}
+const footings = new WeakMap<object, Footing[]>()
+function footingOf(spot: ChoMay): Footing[] {
+  const D = layDang(spot.id, spot.lat) as { nguoi: { L: { P: ArrayLike<number> }[] }[] }
+  let all = footings.get(D)
+  if (!all) {
+    all = D.nguoi.map(({ L }) => {
+      const over = (axis: number, ceiling = Infinity) => {
+        let [min, max] = [Infinity, -Infinity]
+        for (const { P } of L)
+          for (let i = 0; i < P.length; i += 3)
+            if (P[i + 1]! <= ceiling) {
+              min = Math.min(min, P[i + axis]!)
+              max = Math.max(max, P[i + axis]!)
+            }
+        return [min, max] as const
+      }
+      const [low] = over(1),
+        [left, right] = over(0, low + 0.05),
+        [bodyLeft, bodyRight] = over(0)
+      return { left, right, low, front: over(2, low + 0.05)[1], middle: (bodyLeft + bodyRight) / 2 }
+    })
+    footings.set(D, all)
+  }
+  return all
+}
+/**
+ * Dời chỗ đứng trên mặt sàn: đi xa thì nhỏ lại, tới gần thì to ra. dx, dy là phần chiều rộng, chiều cao ảnh.
+ * Chân ai cũng ở lại trong phần ảnh đang thấy (ratio: tỉ lệ rộng / cao của hình) và không ai khuất quá nửa thân, kéo quá thì dừng ở mép
+ */
+export function moveSpot(photo: OverviewPhoto, from: Spot, dx: number, dy: number, ratio = photo.width / photo.height): Spot {
   const h = photo.horizon,
-    y = clamp(from.y + dy, h + 0.08, 1.12),
-    to = { ...from, x: clamp(from.x + dx, 0.02, 0.98), y, scale: clamp((from.scale * (y - h)) / Math.max(0.02, from.y - h), MIN_SCALE, MAX_SCALE) }
+    anh = toPhoto(photo),
+    [, , , seenTo] = vungCaCanh(anh, ratio),
+    bottom = Math.min(photo.height, seenTo),
+    people = footingOf(toSpot(from)),
+    at = (y: number): Spot => ({ ...from, y, scale: clamp((from.scale * (y - h)) / Math.max(0.02, from.y - h), MIN_SCALE, MAX_SCALE) }),
+    fits = (y: number) => {
+      const { may } = mayCuaAnh(anh, toSpot(at(y)))
+      return people.every((p) => may(0, p.low, p.front)[1] <= bottom)
+    }
+  let y = Math.max(from.y + dy, h + 0.08)
+  if (!fits(y))
+    // Càng gần máy chân càng xuống thấp: dò tới chỗ gần nhất mà chân người đứng trước nhất còn trong ảnh
+    for (let near = y, far = h, i = 0; i < 20; i++) {
+      y = (near + far) / 2
+      if (fits(y)) far = y
+      else near = y
+    }
+  const close = at(y),
+    { may, f, k0 } = mayCuaAnh(anh, toSpot(close)),
+    /** Dời điểm đứng tới đâu thì điểm này của dáng vừa chạm mép */
+    reach = (X: number, Z: number, edge: number) => {
+      const [px, , d] = may(X, 0, Z)
+      return from.x + ((edge - px) * d * k0) / (f * photo.width)
+    },
+    // Nhóm rộng hơn cả tấm ảnh thì hai mép đổi chỗ cho nhau, vẫn kéo qua lại được
+    [least, most] = [
+      Math.max(0.02, ...people.flatMap((p) => [reach(p.left, p.front, 0), reach(p.middle, 0, 0)])),
+      Math.min(0.98, ...people.flatMap((p) => [reach(p.right, p.front, photo.width), reach(p.middle, 0, photo.width)])),
+    ].sort((a, b) => a - b) as [number, number],
+    to = { ...close, x: clamp(from.x + dx, least, most) }
   // Lời AI viết riêng cho chỗ cũ, đi xa hơn một bước thì không còn đúng
   return from.stand !== null && metersApart(photo, from, to) > 0.7 ? { ...to, stand: null, camera: null, why: null } : to
 }

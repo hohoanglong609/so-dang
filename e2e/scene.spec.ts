@@ -55,14 +55,72 @@ test('kéo người thì số bước tiến lùi đổi theo, tải lại vẫn
   await expect(hint).toHaveCount(0)
 })
 
+test('kéo người ra ngoài mép thì người dừng ở mép: chân còn trên hình, thân còn thấy', async ({ page }) => {
+  await open(page)
+  /** Chân nằm ở đâu theo chiều cao của hình, 0..1 */
+  const feet = async () => {
+    const at = (await stage(page).boundingBox())!,
+      { y } = await stored(page)
+    return page.evaluate(
+      async ({ y, ratio }) => {
+        const [engine, db] = ['/src/ve/index.ts', '/src/data/db.ts'],
+          { visibleArea } = await import(/* @vite-ignore */ engine!),
+          scene = await (await import(/* @vite-ignore */ db!)).getScene('mau'),
+          { width, height } = scene.photos[scene.shots[0].photo],
+          [, y0, , y1] = visibleArea({ id: 'e2e', image: null, width, height, focal35: 26, horizon: 0.5, number: 1 }, ratio)
+        return (y * height - y0) / (y1 - y0)
+      },
+      { y, ratio: at.width / at.height },
+    )
+  }
+  const at = (await stage(page).boundingBox())!,
+    before = await stored(page)
+  await drag(page, (await places(page)).person, [1, at.y + at.height + 160])
+  await expect.poll(async () => (await stored(page)).x).toBeLessThan(before.x - 0.1)
+  const { x } = await stored(page)
+  expect(x).toBeGreaterThan(0.05)
+  expect(x).toBeLessThan(0.2)
+  expect(await feet()).toBeGreaterThan(0.93)
+  expect(await feet()).toBeLessThan(1)
+  // Đã ở mép thì kéo ngược lại là đi được ngay
+  await ready(page)
+  await drag(page, (await places(page)).person, [at.x + at.width / 2, at.y + at.height * 0.6])
+  await expect.poll(async () => (await stored(page)).x).toBeGreaterThan(0.35)
+})
+
+test('câu nhắc kéo người không che chân: chân ở phần dưới hình thì câu lên đầu hình, cạnh nút lùi', async ({ page }) => {
+  await open(page)
+  const hint = page.locator('.hint'),
+    middle = async () => {
+      const at = (await stage(page).boundingBox())!
+      return at.y + at.height / 2
+    },
+    box = (await hint.boundingBox())!,
+    back = (await page.locator('.stage .leave').boundingBox())!
+  expect(box.y + box.height).toBeLessThan(await middle())
+  expect(box.x).toBeGreaterThanOrEqual(back.x + back.width)
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width - 8)
+  // Người đứng xa, chân ở giữa hình: câu nằm dưới như cũ
+  await page.goto('/#/canh/mau-sau?cho=2&hinh=canh')
+  await ready(page)
+  expect((await hint.boundingBox())!.y).toBeGreaterThan(await middle())
+})
+
 test('kéo người lại sát máy thì bài đổi từ tiến sang lùi', async ({ page }) => {
-  await open(page, 5)
+  await open(page)
+  // Dáng lấy khung rộng: người đứng sát mép dưới tấm ảnh là máy đã quá gần
+  await button(page, 'Đổi dáng').click()
+  await page.getByRole('group', { name: 'Đổi dáng' }).getByRole('button', { name: 'Bước đi, nhìn sang bên' }).click()
+  await page.evaluate(() => scrollTo(0, 0))
+  await ready(page)
+  let { person } = await places(page)
+  await drag(page, person, [person[0], person[1] - 90])
   await button(page, 'Cách chụp').click()
   await expect(steps(page).nth(1)).toContainText(/Tiến \d+ bước/)
   await button(page, 'Chọn chỗ').click()
-  await ready(page, 1)
-  const { person } = await places(page, 4)
-  await drag(page, person, [person[0], person[1] + 190])
+  await ready(page)
+  person = (await places(page)).person
+  await drag(page, person, [person[0], person[1] + 250])
   await button(page, 'Cách chụp').click()
   await expect(steps(page).nth(1)).toContainText(/Lùi \d+ bước/)
 })

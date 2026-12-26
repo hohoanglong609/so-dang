@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { defaultSpots, fitToBox, floorMatch, mirrorSpot, moveSpot, poses, scaleSpot, shootLesson, snapToFloor, spotArea, type Box, type OverviewPhoto, type Spot } from '../src/ve'
+import { layDang, mayCuaAnh } from '../src/ve/may/hinh.js'
+import { defaultSpots, fitToBox, floorMatch, mirrorSpot, moveSpot, poses, scaleSpot, shootLesson, snapToFloor, spotArea, visibleArea, type Box, type OverviewPhoto, type Spot } from '../src/ve'
 
 const photo: OverviewPhoto = { id: 'doc', image: null as never, width: 1650, height: 2200, focal35: 26, horizon: 0.5, number: 1 }
 const wide: OverviewPhoto = { ...photo, id: 'ngang', width: 2200, height: 1650 }
@@ -77,6 +78,59 @@ describe('đặt người vào ảnh', () => {
     const zero = shootLesson({ ...photo, id: 'khong', number: 0 }, spot()).steps[1]!
     expect(zero.lines[0]).toBe('Đứng cách 3 bước, hạ máy ngang hông')
     expect(zero.note).toMatch(/^Quỳ một gối là vừa tầm, máy chỉ hơi ngửa\. Khoảng 1,8\sm\.$/)
+  })
+})
+
+describe('kéo người quá mép ảnh', () => {
+  /** Từng người trong dáng, chiếu lên ảnh: điểm chạm đất nào lọt ra ngoài vùng đang thấy, và còn thấy mấy phần thân */
+  const look = (p: OverviewPhoto, s: Spot, ratio: number) => {
+    const [x0, y0, x1, y1] = visibleArea(p, ratio),
+      { may } = mayCuaAnh({ id: p.id, hinh: null as never, w: p.width, h: p.height, focal35: p.focal35, chanTroi: p.horizon }, { id: s.poseId, x: s.x, y: s.y, s: s.scale, lat: s.mirrored, ben: null }),
+      spare = 0.004 * p.height,
+      inside = ([x, y]: number[], more = 0) => x! >= Math.max(0, x0) - more && x! <= Math.min(p.width, x1) + more && y! >= Math.max(0, y0) - more && y! <= Math.min(p.height, y1) + more
+    return (layDang(s.poseId, s.mirrored) as { nguoi: { L: { P: ArrayLike<number> }[] }[] }).nguoi.map((n) => {
+      const points = n.L.flatMap(({ P }) => Array.from({ length: P.length / 3 }, (_, i) => [P[i * 3]!, P[i * 3 + 1]!, P[i * 3 + 2]!] as const)),
+        ground = Math.min(...points.map((q) => q[1])) + 0.05
+      return {
+        feetOut: points.filter((q) => q[1] < ground && !inside(may(...q), spare)).length,
+        seen: points.filter((q) => inside(may(...q))).length / points.length,
+      }
+    })
+  }
+  const tilted = { ...photo, id: 'ngua', horizon: 0.85 },
+    STAGE = 390 / 456
+  it.each(['dung-tay-dut-tui', 'ngoi-bet-om-goi', 'hai-nguoi-khoac-vai', 'ba-nguoi-ngoi-so-le'])('chân ở lại trong phần ảnh đang thấy, còn thấy từ nửa thân trở lên: %s', (poseId) => {
+    for (const p of [photo, wide, tilted, { ...photo, id: 'chui', horizon: 0.15 }])
+      for (const ratio of [p.width / p.height, STAGE])
+        for (const [dx, dy] of [[-9, 0], [9, 0], [0, 9], [-9, 9], [9, 9], [-9, -9], [9, -9]] as const)
+          for (const mirrored of [false, true]) {
+            const from = { ...defaultSpots(1, p)[0]!, poseId, mirrored },
+              to = moveSpot(p, from, dx, dy, ratio)
+            for (const one of look(p, to, ratio)) {
+              expect(one.feetOut, `${p.id} ${ratio} ${dx} ${dy}`).toBe(0)
+              expect(one.seen, `${p.id} ${ratio} ${dx} ${dy}`).toBeGreaterThanOrEqual(0.5)
+            }
+          }
+  })
+  it('dừng sát mép chứ không dừng sớm: người đứng một mình tới gần hết bề rộng', () => {
+    const at = (dx: number) => moveSpot(photo, spot({ y: 0.7, scale: 0.13 }), dx, 0).x
+    expect(at(-9)).toBeLessThan(0.08)
+    expect(at(9)).toBeGreaterThan(0.92)
+  })
+  it('ảnh ngửa máy, chân trời thấp: nhóm ba người vẫn kéo được cả bốn phía', () => {
+    const from = { ...defaultSpots(3, tilted)[0]! },
+      moved = (dx: number, dy: number) => moveSpot(tilted, from, dx, dy)
+    expect(moved(0.1, 0).x).toBeCloseTo(from.x + 0.1, 6)
+    expect(moved(-0.1, 0).x).toBeCloseTo(from.x - 0.1, 6)
+    expect(moved(0, -0.02).y).toBeCloseTo(from.y - 0.02, 6)
+    expect(moved(0, 0.01).y).toBeCloseTo(from.y + 0.01, 6)
+  })
+  it('nhóm to hơn cả tấm ảnh thì vẫn kéo qua lại được, và người đã ở ngoài mép thì kéo là vào', () => {
+    const huge = spot({ poseId: 'ba-nguoi-ngoi-so-le', y: 0.9, scale: 0.9 }),
+      left = moveSpot(photo, huge, -9, 0).x,
+      right = moveSpot(photo, huge, 9, 0).x
+    expect(right - left).toBeGreaterThan(0.05)
+    expect(look(photo, moveSpot(photo, spot({ x: 1.3, y: 1.1 }), 0, 0), 0.75)[0]!.feetOut).toBe(0)
   })
 })
 
