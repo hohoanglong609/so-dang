@@ -4,14 +4,15 @@ Nhánh `phieu/3-1`, tách từ nhánh chính (`25bff89`).
 
 ## Cách làm
 
-- `/canh/:id/so` là đường dẫn con của màn cảnh: màn cảnh vẫn nằm trong bộ nhớ nên chỗ vừa chỉnh mà chưa lưu được không mất, và mẫu vẽ đúng bản đang thấy.
+- `/canh/:id/so` là đường dẫn con của màn cảnh: màn cảnh vẫn nằm trong bộ nhớ nên chỗ vừa chỉnh mà chưa lưu được không mất, và mẫu vẽ đúng bản đang thấy. Màn cảnh đưa dữ liệu cho `MatchScreen` qua `useOutlet`.
 - Ô chọn ảnh nằm ngoài mọi màn, trong `src/app/taken-photo.ts`, mở ngay trong cú chạm. Ảnh đang so nằm trong bộ nhớ, bỏ khi sang chỗ khác hoặc ra khỏi cảnh.
 - `saveResult` trong `src/data/db.ts` cất ảnh, đánh dấu, bỏ ảnh cũ trong một lượt ghi.
+- Bài thử: `tests/off-steps.test.ts`, `e2e/match.spec.ts`, thêm bài trong `tests/data.test.ts`, `tests/revive.test.ts`, `tests/resume.test.ts`, `e2e/background.spec.ts`. Chụp xong một chỗ mà không so thì dùng `markShot` trong `e2e/scene-page.ts`.
 
 ## Đã xong
 
-- `src/core/off-steps.ts`, `src/data/result-photo.ts`, `saveResult`, `getImage` đọc trong một phiên, `entriesTo` cho màn So. Có bài thử.
+- Mọi ô trong `viec/3-1.md`, làm hỏng thử, ảnh ở `bao-cao/dot-3/`, báo cáo, `TASKS.md`.
 
 ## Bước tiếp theo
 
-- `taken-photo.ts`, `MatchScreen.tsx`, nối nút "Tôi chụp xong rồi", sửa các bài thử cũ bấm nút đó, viết `e2e/match.spec.ts`.
+- Phiên chính soát, mở yêu cầu gộp, đợi GitHub.

@@ -95,9 +95,13 @@ test('chạm đúp Tôi chụp xong rồi: bộ chọn mở một lần, không 
   page.on('filechooser', () => choosers++)
   for (const wait of [40, 200]) {
     await doubleTap(page, wait, async () => {
-      choosers = 0
       await page.goto('about:blank')
-      await lessonAt(page)
+      // Mở sẵn màn So một lần: phải tải mã của màn giữa hai cú chạm thì WebKit giao cú sau trễ quá 0,4 giây, không còn là chạm đúp
+      await page.goto('/#/canh/mau/so?cho=3')
+      await expect(model(page)).toBeVisible()
+      await button(page, 'Chỗ 3').click()
+      await atStep(page, 'shoot-0')
+      choosers = 0
       const done = button(page, 'Tôi chụp xong rồi')
       await done.scrollIntoViewIfNeeded()
       return middle(done)

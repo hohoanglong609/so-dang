@@ -31,11 +31,11 @@ Chạm đúp "Tôi chụp xong rồi" (40 và 200 mili giây), bấm hai lần t
 
 ### Làm hỏng thử
 
-Làm hỏng 41 chỗ trong một bản chép riêng, mỗi lần một chỗ, rồi xem bài thử có đỏ không: 38 chỗ đỏ ngay. Hai chỗ chưa bài nào thấy thì đã thêm vào bài (ảnh vuông với mẫu cầm ngang, ghi bù trỏ lại ảnh cũ), lượt sau cả hai đều đỏ. Một chỗ là mã thừa, đã bỏ.
+Làm hỏng 42 chỗ trong một bản chép riêng, mỗi lần một chỗ, rồi xem bài thử có đỏ không: 39 chỗ đỏ ngay. Hai chỗ chưa bài nào thấy thì đã thêm vào bài (ảnh vuông với mẫu cầm ngang, ghi bù trỏ lại ảnh cũ), lượt sau cả hai đều đỏ. Một chỗ là mã thừa, đã bỏ.
 
 ### Bài thử cũ phải đổi
 
-"Tôi chụp xong rồi" trong cảnh nay sang màn So chứ không đánh dấu ngay, nên 11 chỗ ở 7 file (`background`, `new-scene`, `new-version`, `scene`, `scene-mishaps`, `scene-review`, `whole-trip`) bấm thêm "Không so, đánh dấu đã chụp". Điều đòi hỏi giữ nguyên, không bỏ bài nào.
+"Tôi chụp xong rồi" trong cảnh nay sang màn So chứ không đánh dấu ngay, nên 12 chỗ ở 7 file (`background`, `new-scene`, `new-version`, `scene`, `scene-mishaps`, `scene-review`, `whole-trip`) bấm thêm "Không so, đánh dấu đã chụp". Điều đòi hỏi giữ nguyên, không bỏ bài nào.
 
 ### Chỗ tự quyết
 
@@ -70,7 +70,8 @@ Con số dưới đây là của lượt chạy sau lần sửa cuối.
 
 ### Lỗi đã biết, chưa sửa
 
-@@LOI@@
+- Ảnh đã cất chỉ xem lại được bằng nút "Tôi chụp xong rồi" ở cuối bài Cách chụp của chỗ đó. SPEC chưa nói tới lối nào khác.
+- Đang kéo vạch từ sát mép màn hình thì app chặn vuốt lùi của iPhone. Mới thử được là app có chặn, chưa thử trên máy thật.
 
 ### Long thử trên iPhone
 
