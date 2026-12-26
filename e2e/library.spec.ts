@@ -30,16 +30,29 @@ test.describe.configure({ mode: 'parallel' })
 test('mở ra là dáng 1 người, bấm nút lọc nào thì ra đúng dáng đó', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Dáng', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Dáng', exact: true })).toBeVisible()
+  // Đang lọc sẵn 1 người thì tựa phải nói là chưa phải cả bộ
+  const title = page.getByRole('heading', { level: 1 }),
+    lines = page.getByRole('heading', { level: 2 })
+  await expect(title).toHaveText('21 trong 32 dáng')
   await expect(cells(page)).toHaveCount(21)
   await expect(chips(page)).toHaveText(['1 người', 'Ghế', 'Tường', 'Cửa sổ', 'Bậc thềm', 'Lan can', 'Yêu thích'])
   await expect(button(page, '1 người')).toHaveAttribute('aria-pressed', 'true')
   // Bỏ chọn 1 người thì hiện cả bộ, và hiện thêm nút cho nhóm 2, 3 người
   await button(page, '1 người').click()
   await expect(cells(page)).toHaveCount(32)
+  await expect(title).toHaveText('32 dáng')
+  await expect(lines).toHaveCount(0)
+  // Dáng phải có lan can đứng trước, dáng cũng dùng được ở đó đứng sau, mỗi nhóm một dòng chữ
+  await button(page, 'Lan can').click()
+  await expect(title).toHaveText('10 trong 32 dáng')
+  await expect(lines).toHaveText(['Cần lan can', 'Cũng hợp'])
+  await expect(page.locator('.poses').first().locator('a > b')).toHaveText(['Vịn lan can, nhìn ra xa', 'Gác tay lan can, quay mặt lại'])
+  await expect(page.locator('.poses').last().locator('li')).toHaveCount(8)
+  await button(page, 'Lan can').click()
   await button(page, '3 người').click()
   await expect(cells(page)).toHaveCount(5)
   await button(page, 'Lan can').click()
+  await expect(lines).toHaveText(['Cũng hợp'])
   await expect(names(page)).toHaveText(['Đứng tựa, mỗi người một hướng', 'Đứng so le, vai chồng vai', 'Ba người chụm đầu'])
   // Hai món cùng lúc thì không có chỗ nào như vậy: chọn món khác là đổi món
   await button(page, 'Ghế').click()
@@ -60,6 +73,8 @@ test('tìm theo tên trong cả bộ: không cần dấu, hoa hay thường, kh�
   await expect(cells(page).filter({ hasText: WALL })).toBeVisible()
   // Nút 1 người chọn sẵn không được giấu dáng của nhóm
   await expect(cells(page).filter({ hasText: 'Tựa lưng vào nhau' })).toBeVisible()
+  await field(page).fill('dựa tường')
+  await expect(names(page)).toContainText([WALL, 'Khoanh tay tựa tường'])
   await field(page).fill('xe đạp')
   await expect(page.getByText('Không có dáng nào khớp.')).toBeVisible()
   await button(page, 'Bỏ lọc').click()
@@ -223,6 +238,62 @@ test('thả tim: không mở dáng, còn nguyên sau khi tải lại, lọc Yêu
   await expect(cells(page)).toHaveCount(1)
 })
 
+for (const [when, late] of [['máy báo hỏng liền', false], ['về tới nơi máy mới báo hỏng', true]] as const)
+  test(`máy hết chỗ, thả tim rồi về trang Cảnh ngay, ${when}: mở lại Dáng lúc nào cũng thấy câu báo, đọc rồi thì thôi`, async ({ page }) => {
+    await page.goto('/#/dang')
+    await expect(cells(page)).toHaveCount(21)
+    await page.clock.install()
+    await page.evaluate((late) => {
+      const { put, getAll } = IDBObjectStore.prototype,
+        w = window as unknown as { reads: number }
+      w.reads = 0
+      IDBObjectStore.prototype.getAll = function (...asked) {
+        w.reads++
+        return getAll.apply(this, asked)
+      }
+      IDBObjectStore.prototype.put = function (value, key) {
+        if (!late) throw new DOMException('đầy', 'QuotaExceededError')
+        // Giữ lượt ghi mở tới khi thư viện đã đóng hẳn rồi mới bỏ
+        let left = 20
+        const wait = () => {
+          if (!document.querySelector('.poses') && !left--) this.transaction.abort()
+          else this.count().onsuccess = wait
+        }
+        wait()
+        return put.call(this, value, key)
+      }
+      document.querySelector<HTMLElement>('.poses .heart')!.click()
+      location.hash = '#/'
+    }, late)
+    // React tính giờ câu báo sau khi đã vẽ xong màn, chậm hơn chừng một khung hình. Vặn đồng hồ đúng khúc đó là câu báo già đi oan,
+    // nên về Cảnh thì đợi có danh sách, vào Dáng thì đợi nó bắt đầu đọc tim
+    const home = () => expect(page.getByRole('link', { name: 'Xem thử với cảnh mẫu' })).toBeVisible(),
+      reads = () => page.evaluate(() => (window as unknown as { reads: number }).reads),
+      library = async () => {
+        const before = await reads()
+        await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+        await expect.poll(reads).toBeGreaterThan(before)
+      },
+      sorry = page.getByText('Chưa lưu được dáng yêu thích.')
+    await home()
+    await page.clock.fastForward('01:00')
+    await library()
+    await expect(cells(page)).toHaveCount(21)
+    await expect(sorry).toBeVisible()
+    // Lướt qua chưa kịp đọc thì lần sau vẫn còn
+    await page.getByRole('link', { name: 'Cảnh', exact: true }).click()
+    await home()
+    await library()
+    await expect(sorry).toBeVisible()
+    // Đọc rồi thì thôi
+    await page.clock.fastForward('00:03')
+    await page.getByRole('link', { name: 'Cảnh', exact: true }).click()
+    await home()
+    await library()
+    await expect(cells(page)).toHaveCount(21)
+    await expect(sorry).toHaveCount(0)
+  })
+
 test('máy hết chỗ, thả tim ở giữa trang: câu báo hiện ngay trước mắt', async ({ page }) => {
   await page.goto('/#/dang')
   await expect(cells(page)).toHaveCount(21)
@@ -383,6 +454,41 @@ test('đường dẫn của dáng không có thì nói rõ và có lối về', 
   await expect(page.getByRole('heading', { name: 'Cảnh', exact: true })).toBeVisible()
 })
 
+test('vừa mở app: nút Chọn nhanh đợi danh sách cảnh ra rồi mới hiện, khỏi trượt đi dưới ngón tay. Kho im quá lâu thì vẫn hiện', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { answer?: boolean; late: (() => void)[] },
+      { openKeyCursor } = IDBIndex.prototype,
+      { setTimeout: set } = window
+    // Kho chỉ trả lời khi được cho phép
+    IDBIndex.prototype.openKeyCursor = function (...asked) {
+      const held = {} as IDBRequest<IDBCursor | null>,
+        wait = () => {
+          if (w.answer) openKeyCursor.apply(this, asked).onsuccess = (e) => held.onsuccess!(e)
+          else this.count().onsuccess = wait
+        }
+      wait()
+      return held
+    }
+    w.late = []
+    window.setTimeout = ((f: () => void, ms?: number) => (ms === 1000 ? w.late.push(f) : set(f, ms))) as typeof setTimeout
+  })
+  const quick = page.getByRole('link', { name: 'Không có mạng? Chọn nhanh một dáng' }),
+    sample = page.getByRole('link', { name: 'Xem thử với cảnh mẫu' }),
+    waited = () => page.evaluate(() => (window as unknown as { late: unknown[] }).late.length)
+  await page.goto('/')
+  await expect.poll(waited).toBeGreaterThan(0)
+  await expect(quick).toHaveCount(0)
+  await page.evaluate(() => ((window as unknown as { answer: boolean }).answer = true))
+  await expect(sample).toBeVisible()
+  await expect(quick).toBeVisible()
+  await page.reload()
+  await expect.poll(waited).toBeGreaterThan(0)
+  await expect(quick).toHaveCount(0)
+  await page.evaluate(() => (window as unknown as { late: (() => void)[] }).late.forEach((f) => f()))
+  await quick.click()
+  await expect(page.getByRole('heading', { name: 'Đang ở đâu?' })).toBeVisible()
+})
+
 test('chọn nhanh: ba câu, lùi từng câu, đổi ba dáng khác, xem một dáng rồi quay lại vẫn ba dáng đó', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Không có mạng? Chọn nhanh một dáng' }).click()
@@ -407,16 +513,64 @@ test('chọn nhanh: ba câu, lùi từng câu, đổi ba dáng khác, xem một 
   await picked.nth(1).getByRole('link').click()
   await expect(page.getByRole('heading', { name: second[1]! })).toBeVisible()
   await button(page, 'Về 3 dáng vừa ra').click()
-  expect(await shown()).toEqual(second)
+  await expect.poll(shown).toEqual(second)
   // Đổi dáng không tạo thêm trang: lùi là về câu hỏi, rồi về tới trang Cảnh
   for (const question of ['Mấy người?', 'Có gì để dựa vào?', 'Đang ở đâu?']) {
+    // Mấy nút lùi nằm cùng một góc. Bấm liền một chỗ dưới 0,4 giây thì tính là chạm đúp
+    await page.waitForTimeout(450)
     await button(page, 'Câu trước').click()
     await ask(question)
-    // Bấm liền một chỗ dưới 0,4 giây thì tính là chạm đúp
-    await page.waitForTimeout(450)
   }
+  await page.waitForTimeout(450)
   await button(page, 'Cảnh').click()
   await ask('Cảnh')
+})
+
+test('chọn món để dựa ở Chọn nhanh hay ở thư viện: thẻ và màn một dáng đều nói đúng món đó', async ({ page }) => {
+  const three = 'Đứng tựa, mỗi người một hướng',
+    lines = page.getByText('Toàn thân, cần lan can')
+  await page.goto('/#/chon-nhanh?noi=bien&dua=lan_can&nguoi=3')
+  await expect(page.locator('.picked li').filter({ hasText: three })).toContainText('Toàn thân, cần lan can')
+  await page.getByRole('link', { name: three }).click()
+  await expect(lines).toBeVisible()
+  await expect(page.getByText('Không ngồi hay trèo lên lan can, không tì mạnh.')).toBeVisible()
+  // Đổi hình rồi về, tải lại trang: vẫn là món đó
+  await button(page, 'Cách chụp').click()
+  await expect(page.getByText('Không ngồi hay trèo lên lan can, không tì mạnh.')).toBeVisible()
+  await button(page, 'Xem dáng').click()
+  await page.reload()
+  await expect(lines).toBeVisible()
+
+  await fresh(page, '/dang?nguoi=3&do=lan_can')
+  await page.getByRole('link', { name: three }).click()
+  await expect(lines).toBeVisible()
+  // Mở thẳng, không ai chọn món nào thì nói món đầu của dáng
+  await fresh(page, '/dang/ba-nguoi-tua-so-le')
+  await expect(page.getByText('Toàn thân, cần bức tường')).toBeVisible()
+})
+test('chọn nhanh, không có gì để dựa: không ra dáng cần ghế, hết dáng mới thì xem lại từ đầu', async ({ page }) => {
+  await page.goto('/#/chon-nhanh')
+  await button(page, 'Biển').click()
+  await expect(button(page, 'Lan can')).toBeVisible()
+  await expect(button(page, 'Lối đi')).toHaveCount(0)
+  await button(page, 'Không có gì').click()
+  await button(page, '2 người').click()
+  const picked = page.locator('.picked li'),
+    shown = () => picked.locator('b').allInnerTexts()
+  await expect(picked).toHaveCount(3)
+  const first = await shown()
+  // Bốn dáng hai người không cần đồ dựa: lần đổi đầu ra dáng thứ tư, sau đó là hết
+  await button(page, 'Đổi 3 dáng khác').click()
+  await expect.poll(async () => (await shown()).filter((t) => !first.includes(t))).toHaveLength(1)
+  await expect(page.locator('.picked')).not.toContainText('cần')
+  await expect(button(page, 'Đổi 3 dáng khác')).toHaveCount(0)
+  await button(page, 'Xem lại từ đầu').click()
+  await expect(picked.locator('b')).toHaveText(first)
+  await expect(button(page, 'Đổi 3 dáng khác')).toBeVisible()
+  // Ba người thì chỉ có đúng ba dáng: không có gì để đổi, không có nút bấm vào không ra gì
+  await fresh(page, '/chon-nhanh?noi=bien&dua=khong&nguoi=3')
+  await expect(picked).toHaveCount(3)
+  await expect(page.locator('.dock')).toHaveCount(0)
 })
 
 test('chọn nhanh: chạm đúp thì chỉ qua một câu, lùi cũng chỉ một câu', async ({ page }) => {
@@ -445,6 +599,20 @@ test('chọn nhanh: chạm đúp thì chỉ qua một câu, lùi cũng chỉ m�
     return middle(button(page, 'Câu trước'))
   })
   await ask('Có gì để dựa vào?')
+})
+test('chạm đúp nút lùi ở màn một dáng: chỉ về ba dáng vừa ra, không lùi thêm một câu', async ({ page }) => {
+  test.slow()
+  for (const gap of [80, 250]) {
+    await doubleTap(page, gap, async () => {
+      // Đi từng câu như người dùng thì phía sau mới còn câu trước để lùi nhầm vào
+      await fresh(page, '/chon-nhanh')
+      for (const name of ['Biển', 'Bỏ qua', '1 người']) await button(page, name).click()
+      await page.locator('.picked a').first().click()
+      await expect(stage(page)).toHaveAttribute('data-angle', /./)
+      return middle(button(page, 'Về 3 dáng vừa ra'))
+    })
+    await expect(page.getByRole('heading', { level: 1 }), `hai cú cách ${gap}`).toHaveText('Thử 3 dáng này')
+  }
 })
 test.describe('Tôi chụp xong rồi, dáng không thuộc cảnh nào', () => {
   const PICKED = '/chon-nhanh?noi=bien&dua=khong&nguoi=1',

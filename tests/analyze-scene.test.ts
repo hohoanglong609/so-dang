@@ -18,6 +18,7 @@ import type { PoseState, SceneShot } from '../src/data/types'
 import { poseById, poses, type People, type Prop } from '../src/ve'
 
 vi.mock('../src/ai/analyze', async (real) => ({ ...(await real<typeof import('../src/ai/analyze')>()), analyzeScene: vi.fn() }))
+vi.mock('../src/ui/stage-ratio', () => ({ stageRatio: () => 390 / 456 }))
 vi.mock('../src/data/images', async (real) => ({ ...(await real<typeof import('../src/data/images')>()), shrink: vi.fn() }))
 
 vi.mock('../src/data/revive', async (real) => {

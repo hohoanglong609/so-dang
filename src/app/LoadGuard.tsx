@@ -21,10 +21,10 @@ export class LoadGuard extends Component<Props, { broken: boolean }> {
     if (was.broken && this.state.broken && before.at !== this.props.at) this.setState({ broken: false })
   }
   override render() {
-    return this.state.broken ? <Broken /> : this.props.children
+    return this.state.broken ? <Broken home={this.props.at === '/'} /> : this.props.children
   }
 }
-function Broken() {
+function Broken({ home }: { home: boolean }) {
   // Mở lại app mà chui đúng vào màn hỏng thì không còn đường ra. Dòng này chạy sau lúc App ghi đường dẫn vừa mở, nên đè lên được
   useEffect(() => rememberPlace('/'), [])
   return (
@@ -32,6 +32,11 @@ function Broken() {
       <h1>Không mở được màn này. Kiểm tra mạng rồi tải lại.</h1>
       <button className="btn main big" style={{ marginTop: 16 }} onClick={() => location.reload()}>
         Tải lại
+      </button>
+      {/* Màn hỏng vì chuyện khác mạng thì tải lại vẫn hỏng, mà app đã cài không có thanh địa chỉ để tự đi ra */}
+      <button className="btn big" style={{ marginTop: 8 }} onClick={() => (location.hash = home ? '#/cai-dat' : '#/')}>
+        {/* Trang Cảnh cũng hỏng thì còn Cài đặt: ở đó có nút chép báo cáo để gửi đi hỏi */}
+        {home ? 'Mở Cài đặt' : 'Về trang Cảnh'}
       </button>
     </main>
   )

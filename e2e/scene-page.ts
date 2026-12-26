@@ -68,23 +68,60 @@ export const onStage = async (page: Page, x: number, y: number): Promise<[number
 export const holdsSwipe = (canvas: Locator, x: number) =>
   canvas.evaluate((c, x) => !c.dispatchEvent(Object.assign(new Event('touchstart', { bubbles: true, cancelable: true }), { touches: [{ clientX: x }] })), x)
 /** Chỗ đứng đang lưu trong máy */
-export const stored = (page: Page, index = 0) =>
-  page.evaluate(async (i) => {
+export const stored = (page: Page, index = 0, id = 'mau') =>
+  page.evaluate(async ({ i, id }) => {
     const db = '/src/data/db.ts',
       { getScene } = await import(/* @vite-ignore */ db),
-      { x, y, scale, mirrored, side, poseId, edit, shot, doneAt } = (await getScene('mau')).shots[i]
+      { x, y, scale, mirrored, side, poseId, edit, shot, doneAt } = (await getScene(id)).shots[i]
     return { x, y, scale, mirrored, side, poseId, edited: !!edit, framed: !!shot, done: !!doneAt }
-  }, index)
+  }, { i: index, id })
+/** Cỡ màn mà hình cắt bớt mép dưới tấm ảnh nhiều nhất: chân còn trong ảnh chưa chắc còn trên hình */
+export const CROPPED = { width: 390, height: 760 }
+/** Người đang đứng tới đâu trên hình, 0..1: hai mép của phần chạm sàn, điểm thấp nhất, đỉnh đầu */
+export const reach = async (page: Page, index = 0, id = 'mau') => {
+  const box = (await stage(page).boundingBox())!
+  return page.evaluate(
+    async ({ i, ratio, sceneId }) => {
+      const [engine, db, inner] = ['/src/ve/index.ts', '/src/data/db.ts', '/src/ve/may/hinh.js'],
+        { visibleArea, registerPose, poseById } = await import(/* @vite-ignore */ engine!),
+        { mayCuaAnh, layDang } = await import(/* @vite-ignore */ inner!),
+        { getScene } = await import(/* @vite-ignore */ db!),
+        scene = await getScene(sceneId),
+        { x, y, scale: s, mirrored: lat, poseId, edit, photo } = scene.shots[i],
+        { width, height } = scene.photos[photo],
+        [x0, y0, x1, y1] = visibleArea({ id: 'e2e', image: null, width, height, focal35: 26, horizon: 0.5, number: 1 }, ratio),
+        // Dáng đã chỉnh tay thì chép ra một dáng riêng để đo
+        id = edit ? `e2e:${performance.now()}` : poseId
+      if (edit) registerPose({ ...poseById(poseId), id }, poseId, edit.figure)
+      const { may } = mayCuaAnh({ w: width, h: height, focal35: 26 }, { id, x, y, s, lat }),
+        people = layDang(id, lat).nguoi.map(({ L }: { L: { P: number[] }[] }) =>
+          L.flatMap(({ P }) => Array.from({ length: P.length / 3 }, (_, k) => [P[k * 3 + 1]!, ...(may(P[k * 3], P[k * 3 + 1], P[k * 3 + 2]) as number[])])),
+        ) as number[][][],
+        all = people.flat(),
+        // Ai cũng có phần chạm sàn riêng, kể cả người ngồi trên bậc
+        feet = people.flatMap((one) => {
+          const ground = Math.min(...one.map((q) => q[0]!)) + 0.05
+          return one.filter((q) => q[0]! < ground)
+        }),
+        across = feet.map((q) => (q[1]! - x0) / (x1 - x0)),
+        down = all.map((q) => (q[2]! - y0) / (y1 - y0))
+      return { left: Math.min(...across), right: Math.max(...across), low: Math.max(...down), high: Math.min(...down) }
+    },
+    { i: index, ratio: box.width / box.height, sceneId: id },
+  )
+}
+/** Điểm thấp nhất của người nằm ở đâu theo chiều cao của hình: 1 là mép dưới */
+export const lowest = async (page: Page, index = 0) => (await reach(page, index)).low
 /** Giữa người, giữa mặt, và một điểm trống trong khung vàng, theo điểm ảnh màn hình */
-export const places = async (page: Page, index = 0) => {
+export const places = async (page: Page, index = 0, id = 'mau') => {
   const box = (await stage(page).boundingBox())!,
     at = await page.evaluate(
-      async ({ i, ratio }) => {
+      async ({ i, ratio, id }) => {
         const [engine, db, inner] = ['/src/ve/index.ts', '/src/data/db.ts', '/src/ve/may/hinh.js'],
           ve = await import(/* @vite-ignore */ engine!),
           { mayCuaAnh, layDang } = await import(/* @vite-ignore */ inner!),
           { getScene } = await import(/* @vite-ignore */ db!),
-          scene = await getScene('mau'),
+          scene = await getScene(id),
           spot = scene.shots[i],
           { width, height } = scene.photos[spot.photo],
           photo = { id: 'e2e', image: null, width, height, focal35: 26, horizon: 0.5, number: spot.photo + 1 },
@@ -99,7 +136,7 @@ export const places = async (page: Page, index = 0) => {
           corner: [(f.x + f.width * 0.9 - x0) / (x1 - x0), (f.y + f.height * 0.12 - y0) / (y1 - y0)],
         }
       },
-      { i: index, ratio: box.width / box.height },
+      { i: index, ratio: box.width / box.height, id },
     ),
     px = ([x, y]: number[]): [number, number] => [box.x + x! * box.width, box.y + y! * box.height]
   return { person: px(at.person), face: px(at.face), corner: px(at.corner) }

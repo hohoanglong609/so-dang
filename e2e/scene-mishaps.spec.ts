@@ -1,6 +1,6 @@
 // Màn cảnh lúc lỡ tay hoặc gặp sự cố: chạm đúp, nhấc từng ngón, máy không cho lưu, mất mạng, iOS tải lại app.
 import { expect, type Page } from '@playwright/test'
-import { atStep, button, cards, dialog, hide, holdsSwipe, lesson, open, places, ready, stage, steps, still, stored, test } from './scene-page'
+import { atStep, button, cards, CROPPED, dialog, doubleTap, drag, hide, holdsSwipe, lesson, middle, open, places, reach, ready, stage, steps, still, stored, test } from './scene-page'
 
 type Finger = [kind: 'pointerdown' | 'pointermove' | 'pointerup', id: number, x: number, y: number]
 /** Ngón tay giả trên hình: chuột của Playwright chỉ có một ngón */
@@ -67,6 +67,35 @@ test('chụm hai ngón rồi nhấc từng ngón: giữ đúng cỡ vừa chụm
   ])
   await expect.poll(async () => (await stored(page)).scale / before.scale).toBeCloseTo(1.2, 2)
   expect(await stored(page)).toMatchObject({ x: before.x, y: before.y })
+})
+
+test('người ở sát mép dưới mà chụm to ra: người lùi lên cho chân còn trong hình, to hết chỗ thì thôi', async ({ page }) => {
+  await page.setViewportSize(CROPPED)
+  await open(page)
+  const at = (await stage(page).boundingBox())!
+  await drag(page, (await places(page)).person, [at.x + at.width / 2, at.y + at.height + 160])
+  await expect.poll(async () => (await reach(page)).low).toBeGreaterThan(0.95)
+  const before = await stored(page),
+    grow = async (by: number) => {
+      await ready(page)
+      const [x, y] = (await places(page)).person
+      await fingers(page, [
+        ['pointerdown', 1, x - 30, y],
+        ['pointerdown', 2, x + 30, y],
+        ['pointermove', 1, x - 30 * by, y],
+        ['pointermove', 2, x + 30 * by, y],
+        ['pointerup', 2, x + 30 * by, y],
+        ['pointerup', 1, x - 30 * by, y],
+      ])
+    }
+  await grow(1.3)
+  await expect.poll(async () => (await stored(page)).scale / before.scale).toBeCloseTo(1.3, 2)
+  expect((await reach(page)).low).toBeLessThan(1.005)
+  await grow(4)
+  await expect.poll(async () => (await stored(page)).scale / before.scale).toBeGreaterThan(1.4)
+  const { low, high } = await reach(page)
+  expect(low).toBeLessThan(1.005)
+  expect(high).toBeGreaterThan(-0.005)
 })
 
 test('chạm hai ngón mà không nhúc nhích thì không mở gì', async ({ page }) => {
@@ -340,6 +369,88 @@ test.describe('mất mạng lúc mở màn', () => {
   })
 })
 
+test('mở thẳng cảnh mẫu lúc mạng chậm: khung còn trống quá một giây thì nói đang mở ảnh, ảnh về là hết', async ({ page }) => {
+  let arrive = () => {}
+  const late = new Promise<void>((ok) => (arrive = ok)),
+    line = page.locator('.stage').getByText('Đang mở ảnh')
+  await page.route(/canh-mau.*\.jpg/, async (r) => (await late, r.continue()))
+  await page.goto('/#/canh/mau-sau', { waitUntil: 'commit' })
+  await expect(line).toBeVisible()
+  await expect(cards(page)).toHaveCount(0)
+  arrive()
+  await ready(page)
+  await expect(line).toHaveCount(0)
+})
+test('đã vào cảnh mà tấm ảnh mở lâu: hai màn có ảnh đều nói đang mở ảnh, nhưng chỉ sau một giây, để mở nhanh thì không chớp chữ', async ({ page }) => {
+  await open(page)
+  await page.addInitScript(() => {
+    const w = window as unknown as { letGo: () => void; empty?: number; told?: number },
+      held = new Promise<void>((ok) => (w.letGo = ok)),
+      make = window.createImageBitmap
+    window.createImageBitmap = (async (...a: Parameters<typeof make>) => (await held, make(...a))) as typeof make
+    new MutationObserver(() => {
+      const stage = document.querySelector('.stage')
+      if (stage) w.empty ??= performance.now()
+      if (stage?.textContent?.includes('Đang mở ảnh')) w.told ??= performance.now()
+    }).observe(document, { subtree: true, childList: true, characterData: true })
+  })
+  await page.reload()
+  const line = page.locator('.stage').getByText('Đang mở ảnh')
+  await expect(line).toBeVisible()
+  expect(
+    await page.evaluate(() => {
+      const { empty, told } = window as unknown as { empty: number; told: number }
+      return told - empty
+    }),
+  ).toBeGreaterThan(950)
+  await button(page, 'Cách chụp').click()
+  await expect(line).toBeVisible()
+  // Tạo dáng không cần ảnh nên không phải đợi
+  await button(page, 'Tạo dáng').click()
+  await atStep(page, 'pose-0')
+  await expect(line).toHaveCount(0)
+  await button(page, 'Chọn chỗ').click()
+  await expect(line).toBeVisible()
+  await page.evaluate(() => (window as unknown as { letGo: () => void }).letGo())
+  await ready(page)
+  await expect(line).toHaveCount(0)
+})
+
+test.describe('màn hỏng vì lỗi trong mã, tải lại vẫn hỏng', () => {
+  test.use({ allowed: [/vỡ khi vẽ|error occurred in/] })
+  /** Thay hẳn một màn bằng màn cứ vẽ là hỏng */
+  const breakScreen = (page: Page, name: string) =>
+    page.route(new RegExp(`/${name}\\.tsx`), (r) => r.fulfill({ contentType: 'text/javascript', body: `export function ${name}() { throw new Error('vỡ khi vẽ') }` }))
+  const BROKEN = 'Không mở được màn này. Kiểm tra mạng rồi tải lại.'
+  test('mở lại app thì về trang Cảnh, không chui vào đúng màn vừa hỏng. Trang Cảnh cũng có đường tới đó để thử lại', async ({ page }) => {
+    await breakScreen(page, 'SettingsScreen')
+    await page.goto('/#/chon-nhanh')
+    await expect(page.locator('h1')).toBeVisible()
+    await page.goto('/#/cai-dat')
+    await expect(page.locator('h1')).toHaveText(BROKEN)
+    // App đã cài mở lại từ trang đầu
+    await page.goto('about:blank')
+    await page.goto('/')
+    await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+    await expect(page).toHaveURL(/#?\/$/)
+    // Đang ở màn hỏng thì cũng có nút đi ra
+    await page.goto('/#/cai-dat')
+    await expect(button(page, 'Mở Cài đặt')).toHaveCount(0)
+    await button(page, 'Về trang Cảnh').click()
+    await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+  })
+  test('trang Cảnh tự hỏng: vẫn mở được Cài đặt để chép báo cáo', async ({ page }) => {
+    await breakScreen(page, 'HomeScreen')
+    await page.goto('/')
+    await expect(page.locator('h1')).toHaveText(BROKEN)
+    await expect(button(page, 'Về trang Cảnh')).toHaveCount(0)
+    await expect(button(page, 'Tải lại')).toBeVisible()
+    await button(page, 'Mở Cài đặt').click()
+    await page.getByText('Kiểm tra máy', { exact: true }).click()
+    await expect(button(page, 'Chép báo cáo')).toBeEnabled()
+  })
+})
+
 test('kéo người sát mép không thành vuốt lùi trang, chỗ khác vẫn cuộn được', async ({ page }) => {
   await open(page)
   expect(await holdsSwipe(stage(page), 5)).toBe(true)
@@ -363,4 +474,48 @@ test('phông chữ tới trễ, bảng kiểu bị dựng lại giữa chừng: 
   })
   release()
   await redrawn()
+})
+
+test.describe('chạm đúp nút sang màn khác', () => {
+  test('cú thứ hai không bấm trúng nút nào của màn vừa hiện ra', async ({ page }) => {
+    test.slow()
+    const home = (name: string) => async () => {
+      await page.goto('about:blank')
+      await page.goto('/#/')
+      // Mở lại app là về màn vừa xem, từ đó về trang Cảnh
+      await page.evaluate(() => (location.hash = '#/'))
+      const link = page.getByRole('link', { name, exact: true })
+      await link.scrollIntoViewIfNeeded()
+      await expect(page.getByRole('link', { name: 'Xem thử với cảnh mẫu' })).toBeVisible()
+      return middle(link)
+    }
+    // Màn mới đã tải sẵn: hiện ra ngay dưới ngón tay, trước cả cú thứ hai
+    await page.goto('/#/chon-nhanh')
+    await expect(button(page, 'Thiên nhiên')).toBeVisible()
+    await doubleTap(page, 150, home('Không có mạng? Chọn nhanh một dáng'))
+    await expect(page).toHaveURL(/#\/chon-nhanh$/)
+    await doubleTap(page, 150, home('Xem thử với cảnh mẫu'))
+    await expect(page).toHaveURL(/cho=1&hinh=canh$/)
+  })
+
+  test('máy chậm, màn mới chưa kịp hiện: vẫn chỉ sang một bước, lùi một lần là về', async ({ page }) => {
+    let arrive = () => {},
+      before = 0
+    const held = new Promise<void>((done) => (arrive = done))
+    await page.route(/NewSceneScreen/, async (route) => {
+      await held
+      await route.continue().catch(() => {}) // lượt chạm trước đã bỏ trang này
+    })
+    await doubleTap(page, 100, async () => {
+      await page.goto('about:blank')
+      await page.goto('/#/')
+      const go = button(page, 'Chụp cảnh mới')
+      await expect(go).toBeVisible()
+      before = await page.evaluate(() => history.length)
+      return middle(go)
+    })
+    arrive()
+    await expect(page.locator('.cell.empty')).toHaveCount(5)
+    expect(await page.evaluate(() => history.length)).toBe(before + 1)
+  })
 })

@@ -2,8 +2,9 @@
 // chạm người đang chọn để chỉnh dáng, chạm vào khung vàng để chỉnh cách chụp.
 // Cảnh chưa có AI đặt người thì chạm vào sàn là người đang chọn tới đứng ở đó.
 import { useCallback, useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react'
-import { buildFigure, drawSpots, isBuilt, moveSpot, poseById, scaleSpot, shootLesson, spotArea, touchesFigure, touchesRing, visibleArea, type OverviewPhoto, type Spot } from '../../ve'
+import { buildFigure, drawSpots, isBuilt, moveSpot, pinchSpot, poseById, shootLesson, spotArea, touchesFigure, touchesRing, visibleArea, type OverviewPhoto, type Spot } from '../../ve'
 import { onLateFonts } from '../late-fonts'
+import { letStore } from '../quiet'
 import { hold } from './stage-loop'
 
 const SLOP = 6, // đi quá chừng này điểm ảnh mới tính là kéo
@@ -81,7 +82,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     void (async () => {
       for (const s of [spots[selected]!, ...spots]) {
         if (isBuilt(s)) continue
-        await new Promise((r) => setTimeout(r, 20))
+        await letStore()
         if (!on) return
         buildFigure(s)
         paint(false)
@@ -155,20 +156,24 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     if (d.gap && d.points.size < 2) return
     if (d.gap) {
       const k = gap(d.points) / d.gap
-      d.turn = (s) => scaleSpot(s, k)
+      d.turn = (s) => pinchSpot(photo, s, k, r.width / r.height)
     } else {
       d.far = Math.max(d.far, Math.hypot(p.x - d.at.x, p.y - d.at.y))
       if (d.on !== 'person' || d.far < SLOP) return
       const [x0, y0, x1, y1] = visibleArea(photo, r.width / r.height),
         dx = ((p.x - d.at.x) / r.width) * ((x1 - x0) / photo.width),
         dy = ((p.y - d.at.y) / r.height) * ((y1 - y0) / photo.height)
-      d.turn = (s) => moveSpot(photo, s, dx, dy)
+      d.turn = (s) => moveSpot(photo, s, dx, dy, r.width / r.height)
     }
     live.current = d.turn(d.from)
     frame.current ||= requestAnimationFrame(() => {
       frame.current = 0
       paint(true)
     })
+  }
+  const ratio = () => {
+    const r = canvas.current!.getBoundingClientRect()
+    return r.width / r.height
   }
   /** Điểm chạm tính theo điểm ảnh của tấm ảnh. px: một điểm màn hình bằng mấy điểm ảnh */
   const inPhoto = (p: { x: number; y: number }) => {
@@ -194,7 +199,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
       if (!p) return
       const { x, y } = inPhoto(p),
         s = spots[selected]!
-      onMove(moveSpot(photo, s, x / photo.width - s.x, y / photo.height - s.y))
+      onMove(moveSpot(photo, s, x / photo.width - s.x, y / photo.height - s.y, ratio()))
     },
     latest = useRef(toFloor)
   latest.current = toFloor
@@ -223,7 +228,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     if (e.key === 'Enter') return onOpenPose()
     if (!d) return
     e.preventDefault()
-    onMove(moveSpot(photo, spots[selected]!, d[0], d[1]))
+    onMove(moveSpot(photo, spots[selected]!, d[0], d[1], ratio()))
   }
   return (
     <canvas

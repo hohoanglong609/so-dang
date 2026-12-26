@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { drawResult, poseById, shootLesson, type Framing, type OverviewPhoto } from '../ve'
 import type { SceneShot } from '../data/types'
-import { spotInUse } from '../core/depth-off'
 import { FRAMING_TEXT, isLandscape } from '../core/scene-text'
 import { Icon } from './Icon'
 import { quiet } from './quiet'
@@ -18,11 +17,13 @@ interface Props {
   photos: readonly { width: number; height: number }[]
   /** Mở một tấm ảnh tổng quát */
   load: (photo: number) => Promise<OverviewPhoto>
+  /** Chỗ đứng đúng như đang chụp */
+  inUse: (shot: SceneShot) => SceneShot
   onSelect: (index: number) => void
   /** Đặt người vào tấm chưa có ai */
   onAdd: (photo: number) => void
 }
-export function ResultStrip({ shots, selected, photos, load, onSelect, onAdd }: Props) {
+export function ResultStrip({ shots, selected, photos, load, inUse, onSelect, onAdd }: Props) {
   const box = useRef<HTMLDivElement>(null),
     drawn = useRef(new Map<string, SceneShot>()),
     chosen = useRef(selected),
@@ -42,7 +43,7 @@ export function ResultStrip({ shots, selected, photos, load, onSelect, onAdd }: 
         const c = box.current?.querySelector<HTMLCanvasElement>(`canvas[data-shot="${CSS.escape(s.id)}"]`),
           x = c?.getContext('2d')
         if (!photo || !c || !x) continue
-        const spot = spotInUse(s)
+        const spot = inUse(s)
         drawResult(x, c.width, c.height, photo, spot)
         c.dataset.ready = '1'
         drawn.current.set(s.id, s)
@@ -66,7 +67,7 @@ export function ResultStrip({ shots, selected, photos, load, onSelect, onAdd }: 
     return () => {
       on = false
     }
-  }, [shots, load])
+  }, [shots, load, inUse])
   // Thẻ đang chọn luôn nằm trong tầm mắt. Chỉ cuộn dải này, không cuộn cả trang.
   // Thêm một chỗ ở tấm đứng trước thì số thứ tự có khi vẫn vậy mà đã là thẻ khác
   useEffect(() => {
@@ -79,14 +80,16 @@ export function ResultStrip({ shots, selected, photos, load, onSelect, onAdd }: 
       {shots.map((s, i) => {
         const wide = isLandscape(s),
           width = widthOf(wide),
-          framing = FRAMING_TEXT[framings[s.id] ?? s.shot?.framing ?? poseById(s.poseId)!.photo.framing]
+          // Cách tạo chiều sâu có thể đổi cỡ hình của dáng, vẽ xong mới biết: để trống tới lúc đó, đừng ghi chữ rồi sửa lại
+          known = framings[s.id] ?? (inUse(s).depth ? null : (s.shot?.framing ?? poseById(s.poseId)!.photo.framing)),
+          framing = known && FRAMING_TEXT[known]
         return (
-          <button key={s.id} className={s.doneAt ? 'shot' : undefined} aria-pressed={i === selected} aria-label={`Chỗ ${i + 1}, ${framing}${photos.length > 1 ? `, tấm ${s.photo + 1}` : ''}${s.doneAt ? ', đã chụp' : ''}`} onClick={() => onSelect(i)}>
+          <button key={s.id} className={s.doneAt ? 'shot' : undefined} aria-pressed={i === selected} aria-label={`Chỗ ${i + 1}${framing ? `, ${framing}` : ''}${photos.length > 1 ? `, tấm ${s.photo + 1}` : ''}${s.doneAt ? ', đã chụp' : ''}`} onClick={() => onSelect(i)}>
             <canvas key={wide ? 'ngang' : 'doc'} data-shot={s.id} width={width * SHARP} height={HEIGHT * SHARP} style={{ width }} />
             <i className="num" style={{ fontStyle: 'normal' }}>
               {i + 1}
             </i>
-            <b>{framing}</b>
+            <b>{framing ?? '\u00a0'}</b>
             {photos.length > 1 && <span>Tấm {s.photo + 1}</span>}
           </button>
         )

@@ -31,6 +31,8 @@ interface Work {
 /** Đúng thứ tự gọi. Kho mở lại thì chạy lại cũng theo thứ tự đó, nên lần ghi cũ không đè lên lần ghi mới */
 const works = new Set<Work>()
 let reviving: Promise<void> | null = null
+/** Đang đọc hay ghi dở */
+export const isStoring = (): boolean => works.size > 0
 
 /** Kho đứt thì đóng, mở lại, chạy job thêm đúng một lần. Chỉ bọc hàm ngoài cùng: chạy lại bên trong một phiên ghi đã chết thì vô ích */
 export const withRevive = <T>(job: () => Promise<T>): Promise<T> =>

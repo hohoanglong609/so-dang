@@ -2,7 +2,7 @@
 import { useEffect, useMemo } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { shotLately } from '../../core/pick'
-import { answer, askAgain, readPick, showNext, shownNow, type Question } from '../../core/quick-pick'
+import { answer, anyNew, askAgain, readPick, showNext, shownNow, type Question } from '../../core/quick-pick'
 import { FRAMING_TEXT, propOf } from '../../core/scene-text'
 import { poseById, poses } from '../../ve'
 import { BackButton } from '../../ui/BackButton'
@@ -24,7 +24,7 @@ export function QuickPickScreen() {
   // screenChanged: chạm đúp thì cú thứ hai rơi trúng nút của màn vừa hiện ra, người bấm chưa kịp đọc
   return (
     <main className={question ? 'screen ask' : 'screen'}>
-      <BackButton onClick={() => (screenChanged(), onLeave())}>{leaveName}</BackButton>
+      <BackButton onClick={onLeave}>{leaveName}</BackButton>
       {question ? (
         <Ask
           key={question.key}
@@ -64,7 +64,9 @@ function Picked({ params, onShow }: { params: URLSearchParams; onShow: (seen: st
     more = () => showNext(poses, query, states ?? [], Date.now(), seen),
     // Lần đầu chưa có gì trên đường dẫn: chọn xong hiện luôn, ghi lên đường dẫn sau
     first = useMemo(() => (seen.length || !states ? null : more()), [seen.length, states]),
-    shown = shownNow(first ?? seen)
+    out = first ?? seen,
+    shown = shownNow(out),
+    fresh = anyNew(poses, query, out)
   useEffect(() => {
     if (first) onShow(first)
   }, [first])
@@ -75,10 +77,10 @@ function Picked({ params, onShow }: { params: URLSearchParams; onShow: (seen: st
       <ul className="picked" style={{ marginTop: 14 }}>
         {shown.map((id) => {
           const pose = poseById(id)!,
-            need = propOf(pose)
+            need = propOf(pose, query.prop)
           return (
             <li key={id}>
-              <Link to={`/dang/${id}`} state={from('Về 3 dáng vừa ra')} onClick={screenChanged}>
+              <Link to={`/dang/${id}`} state={from('Về 3 dáng vừa ra', query.prop)} onClick={screenChanged}>
                 <PosePicture pose={pose} />
                 <span>
                   <b>{pose.title}</b>
@@ -94,11 +96,14 @@ function Picked({ params, onShow }: { params: URLSearchParams; onShow: (seen: st
         })}
       </ul>
       <div className="grow" />
-      <div className="dock">
-        <button className="btn main big" onClick={() => onShow(more())}>
-          Đổi 3 dáng khác
-        </button>
-      </div>
+      {/* Cả bộ chỉ có đúng mấy dáng đang hiện thì không có gì để đổi */}
+      {(fresh || out.length > shown.length) && (
+        <div className="dock">
+          <button className="btn main big" onClick={() => onShow(more())}>
+            {fresh ? 'Đổi 3 dáng khác' : 'Xem lại từ đầu'}
+          </button>
+        </div>
+      )}
     </>
   )
 }

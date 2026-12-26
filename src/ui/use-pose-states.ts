@@ -1,11 +1,11 @@
 // Dáng yêu thích và lần chụp gần nhất, đọc từ máy. Chạm thì đổi ngay trên màn rồi mới ghi.
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { markPoseShot, poseStates, setFavorite } from '../data/db'
 import type { PoseState } from '../data/types'
 
 interface Known {
   states: PoseState[] | null
-  /** Lần ghi vừa rồi không vào máy thì đây là câu báo, và lúc báo */
+  /** Lần ghi vừa rồi không vào máy thì đây là câu báo, và lúc nó bắt đầu hiện */
   trouble: string
   told: number
 }
@@ -14,6 +14,7 @@ let known: Known = { states: null, trouble: '', told: 0 },
   touches = 0
 const ANSWER_WITHIN = 1000, // mili giây
   READ_IN = 2000, // mili giây. Câu báo hiện chừng này là đã đọc xong: màn mở sau đó thôi nhắc lại
+  UNREAD = Infinity,
   FULL = 'Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại.',
   screens = new Set<() => void>(),
   watch = (look: () => void) => {
@@ -42,7 +43,7 @@ function change(poseId: string, to: Partial<PoseState>, saved: Promise<void>, so
   saved.then(
     () => put({ trouble: '' }),
     () => {
-      put({ trouble: `${sorry} ${FULL}`, told: performance.now() })
+      put({ trouble: `${sorry} ${FULL}`, told: screens.size ? performance.now() : UNREAD })
       void read()
     },
   )
@@ -55,9 +56,13 @@ const toggle = (poseId: string): void => {
 const shot = (poseId: string): void => change(poseId, { shotAt: new Date().toISOString() }, markPoseShot(poseId), 'Chưa lưu được thay đổi vừa rồi.')
 
 export function usePoseStates() {
-  const { states, trouble, told } = useSyncExternalStore(watch, () => known),
-    [opened] = useState(() => performance.now()),
+  const { states, trouble } = useSyncExternalStore(watch, () => known),
     liked = useMemo(() => new Set(states?.filter((s) => s.favorite).map((s) => s.poseId)), [states])
-  useEffect(() => void read(), [])
-  return { states, liked, toggle, shot, trouble: told > opened - READ_IN ? trouble : '' }
+  useEffect(() => {
+    if (known.told === UNREAD) put({ told: performance.now() })
+    void read()
+    // Chưa kịp đọc mà đã rời màn thì để dành cho màn mở sau, dù lâu tới đâu
+    return () => void (known = { ...known, ...(performance.now() - known.told < READ_IN ? { told: UNREAD } : { trouble: '' }) })
+  }, [])
+  return { states, liked, toggle, shot, trouble }
 }

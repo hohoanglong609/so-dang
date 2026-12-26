@@ -11,6 +11,7 @@ import { hold } from '../data/revive'
 import { loadSettings } from '../data/settings'
 import type { AiOffer, PoseState, Scene, SceneShot } from '../data/types'
 import { quiet } from '../ui/quiet'
+import { stageRatio } from '../ui/stage-ratio'
 import { poses, type OverviewPhoto, type Prop } from '../ve'
 import { askingNow, crossOff, lostScenes, noteAsked, setAsking, type Asking } from './asking'
 import { recordError, recordThrown } from './errors'
@@ -22,7 +23,7 @@ interface Options {
 }
 
 /** Phép đặt người chỉ cần cỡ ảnh, tiêu cự và đường chân trời, không cần hình. Mã khác mã lúc vẽ để bộ máy khỏi nhớ lẫn */
-const measures = (photos: StoredScene['photos'], horizons: number[] = []): OverviewPhoto[] =>
+export const measures = (photos: StoredScene['photos'], horizons: number[] = []): OverviewPhoto[] =>
   photos.map(({ id, width, height, focal35, horizon }, i) => ({ id: `${id}@dat-cho`, image: null as never, width, height, focal35, horizon: horizons[i] ?? horizon, number: null }))
 const toShots = (spots: PlacedSpot[]): SceneShot[] => spots.map(({ spot, photo, doubtful }) => ({ ...spot, id: newId(), photo, doubtful }))
 
@@ -33,7 +34,7 @@ export function fromLibrary(now: StoredScene, states: PoseState[], prop = now.pr
     picks = pickPoses(poses, { people: now.people, place: now.place, prop }, states, Date.now(), kept.map((q) => q.poseId)),
     // Cảnh có chỗ thêm tay thì nhiều hơn ba: chỗ nào của app cũng phải có chỗ khác thay vào
     count = Math.max(ENOUGH, now.shots.length),
-    filled = fillShots(kept.map((q) => ({ spot: q, photo: q.photo, doubtful: q.doubtful })), picks, measures(now.photos), now.people, count),
+    filled = fillShots(kept.map((q) => ({ spot: q, photo: q.photo, doubtful: q.doubtful })), picks, measures(now.photos), now.people, count, stageRatio()),
     fresh = toShots(filled.slice(kept.length)),
     shots = now.shots.flatMap((q) => (isKept(q) ? q : (fresh.shift() ?? [])))
   return { source: 'quy_tac', prop, shots: [...shots, ...fresh] }
@@ -42,7 +43,7 @@ export function fromLibrary(now: StoredScene, states: PoseState[], prop = now.pr
 export function addSpot(now: StoredScene, states: PoseState[], photo: number): { shots: SceneShot[]; at: number } {
   const { people, place, prop } = now,
     picks = pickPoses(poses, { people, place, prop }, states, Date.now(), now.shots.map((q) => q.poseId)),
-    [spot] = toShots(fillShots([], picks, [measures(now.photos)[photo]!], people, 1)),
+    [spot] = toShots(fillShots([], picks, [measures(now.photos)[photo]!], people, 1, stageRatio())),
     // Theo thứ tự tấm. AI có khi đặt tấm đẹp nhất lên trước, các chỗ đó giữ nguyên thứ tự
     at = now.shots.findLastIndex((q) => q.photo < photo) + 1
   return { shots: now.shots.toSpliced(at, 0, { ...spot!, photo, mine: true }), at }
@@ -139,7 +140,7 @@ async function place(scene: Scene, { title, summary, warning, place, horizons, s
     // Kho hỏng đúng lúc này thì chỉ thiếu phần tim và dáng chụp hôm nay, không vì vậy mà bỏ cả câu trả lời của AI
     states = await poseStates().catch(() => []),
     picks = pickPoses(poses, { people: scene.people, place: at }, states, Date.now(), placed.map((v) => v.spot.poseId))
-  return { title, summary, warning, place: at, horizons, shots: toShots(fillShots(placed, picks, photos, scene.people)) }
+  return { title, summary, warning, place: at, horizons, shots: toShots(fillShots(placed, picks, photos, scene.people, ENOUGH, stageRatio())) }
 }
 
 /* ---------- Gợi ý của AI về sau ---------- */

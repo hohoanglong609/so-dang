@@ -16,6 +16,18 @@ export const MODELS = [
   'gemini-3.1-flash-lite',
   'gemma-4-31b-it',
 ] as const
+/** Câu nói thường cho từng model, hiện trong Cài đặt thay cho tên */
+export const MODEL_WORDS: Record<(typeof MODELS)[number], string> = {
+  'gemini-helium': 'Giỏi nhất, app hỏi trước tiên',
+  'gemini-robotics-er-2-preview': 'Quen nhìn vị trí, bản thử',
+  'gemini-4-hydrogen': 'Giỏi, hay bận',
+  'gemini-3.8-flash': 'Nhanh, dùng hằng ngày',
+  'gemini-3.6-flash': 'Nhanh, đời trước',
+  'gemini-3-flash-preview': 'Nhanh, đời đầu, bản thử',
+  'gemini-3.5-flash-lite': 'Nhẹ, hỏi được nhiều lần',
+  'gemini-3.1-flash-lite': 'Nhẹ, đời trước, hỏi được nhiều lần',
+  'gemma-4-31b-it': 'Hỏi được nhiều lần nhất',
+}
 /** Lựa chọn mặc định: app hỏi lần lượt theo thứ tự trên, model nào trả lời được thì dùng */
 export const AUTO = 'tu-chon'
 

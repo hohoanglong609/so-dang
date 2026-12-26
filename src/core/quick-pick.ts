@@ -4,6 +4,7 @@ import type { PoseState } from '../data/types'
 import { poseById, type People, type Place, type Pose, type Prop } from '../ve'
 import { PEOPLE_NAME, PLACE_NAME, PROP_NAME } from './names'
 import { pickPoses, type PickQuery } from './pick'
+import { standsFree } from './scene-text'
 
 export interface Question {
   key: 'noi' | 'dua' | 'nguoi'
@@ -12,7 +13,8 @@ export interface Question {
 }
 export const QUESTIONS: readonly Question[] = [
   { key: 'noi', ask: 'Đang ở đâu?', options: Object.entries(PLACE_NAME) },
-  { key: 'dua', ask: 'Có gì để dựa vào?', options: Object.entries(PROP_NAME) },
+  // Lối đi không phải đồ để dựa
+  { key: 'dua', ask: 'Có gì để dựa vào?', options: Object.entries(PROP_NAME).filter(([id]) => id !== 'loi_di') },
   { key: 'nguoi', ask: 'Mấy người?', options: Object.entries(PEOPLE_NAME) },
 ]
 const SKIPPED = 'bo-qua'
@@ -52,11 +54,17 @@ export function askAgain(params: URLSearchParams): URLSearchParams | null {
 /** Các dáng đang hiện là ba dáng cuối trong danh sách đã ra */
 export const shownNow = (seen: readonly string[]): string[] => seen.slice(-SHOWN)
 
-/** Danh sách đã ra sau khi thêm ba dáng chưa thấy. Hết dáng mới thì bắt đầu vòng khác, dáng đang hiện chỉ lấy lại khi không còn dáng nào */
+/** "Không có gì" để dựa thì không ra dáng cần đồ, kể cả khi hết dáng mới */
+const pickNew = (poses: readonly Pose[], q: PickQuery, states: PoseState[], now: number, skip: readonly string[]) =>
+  pickPoses(q.prop === 'khong' ? poses.filter(standsFree) : poses, q, states, now, [...skip]).map((p) => p.id)
+/** Còn dáng hợp ba câu trả lời mà chưa ra lần nào */
+export const anyNew = (poses: readonly Pose[], q: PickQuery, seen: readonly string[]): boolean => pickNew(poses, q, [], 0, seen).length > 0
+
+/** Danh sách đã ra sau khi thêm ba dáng chưa thấy. Còn một hai dáng mới thì mượn dáng cũ cho đủ ba, dáng đang hiện mượn sau cùng. Hết dáng mới thì xem lại từ đầu */
 export function showNext(poses: readonly Pose[], q: PickQuery, states: PoseState[], now: number, seen: readonly string[]): string[] {
-  const pick = (skip: readonly string[]) => pickPoses(poses, q, states, now, [...skip]).map((p) => p.id),
+  const pick = (skip: readonly string[]) => pickNew(poses, q, states, now, skip),
     fresh = pick(seen)
-  if (fresh.length === SHOWN) return [...seen, ...fresh]
+  if (!fresh.length) return pick([])
   for (const skip of [shownNow(seen), []]) fresh.push(...pick([...fresh, ...skip]).slice(0, SHOWN - fresh.length))
-  return fresh
+  return [...seen.filter((id) => !fresh.includes(id)), ...fresh]
 }

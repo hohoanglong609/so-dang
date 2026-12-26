@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { changePose, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type OverviewPhoto, type Prop, type Side, type Spot } from '../../ve'
-import { spotInUse } from '../../core/depth-off'
+import { changePose, keepInside, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type OverviewPhoto, type Prop, type Side, type Spot } from '../../ve'
+import { isPlain, spotInUse } from '../../core/depth-off'
 import { isChanged } from '../../core/kept'
 import { BASE, saveQueue } from '../../core/save-queue'
 import { leansOnRailing, neededProp, shootFacts } from '../../core/scene-text'
@@ -20,14 +20,17 @@ import { SpotBoard } from '../../ui/edit/SpotBoard'
 import { useEditing } from '../../ui/edit/use-editing'
 import { fontsSoon } from '../../ui/late-fonts'
 import { LessonPlayer } from '../../ui/LessonPlayer'
+import { paramsNow } from '../../ui/params-now'
 import { Pick } from '../../ui/Pick'
 import { PoseStrip } from '../../ui/PoseStrip'
 import { ResultStrip } from '../../ui/ResultStrip'
 import { ShootDetails } from '../../ui/ShootDetails'
 import { Stage } from '../../ui/Stage'
+import { stageRatio } from '../../ui/stage-ratio'
 import { useBuilt } from '../../ui/use-built'
+import { useLate } from '../../ui/use-late'
 import type { LessonStart } from '../../ui/use-lesson'
-import { addSpot, fromLibrary, isAnswered, stopAsking, takeOffer } from '../analyze-scene'
+import { addSpot, fromLibrary, isAnswered, measures, stopAsking, takeOffer } from '../analyze-scene'
 import { recordThrown } from '../errors'
 import { useAsking } from '../use-asking'
 import { useLessonPlace } from '../use-lesson-place'
@@ -58,6 +61,15 @@ const rememberDrag = () => {
 }
 /** Nằm ngay trong khung ảnh đang trống, vừa mở là thấy. Khung của Tạo dáng là người mẫu chứ không phải tấm ảnh, nên ở đó câu này nằm dưới bài */
 const PHOTO_LOST = 'Không mở được tấm ảnh này.\nChọn chỗ ở tấm khác.'
+/** Khung ảnh còn trống. Quá một giây mà không có chữ nào thì tưởng app hỏng */
+function Opening() {
+  const late = useLate()
+  return (
+    <p className="lost" role="status">
+      {late && 'Đang mở ảnh'}
+    </p>
+  )
+}
 /** Màn hình chỉ nói là chưa lưu được, còn vì sao thì nằm ở sổ lỗi */
 const noteUnsaved = (e: unknown): never => {
   recordThrown(e, 'Lưu cảnh')
@@ -114,7 +126,9 @@ export function SceneScreen() {
   if (!problem)
     return (
       <main className="screen full" aria-busy="true">
-        <Stage>{null}</Stage>
+        <Stage>
+          <Opening />
+        </Stage>
       </main>
     )
   return (
@@ -145,9 +159,13 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
     // Vừa đổi Trái, Giữa, Phải: chỗ này vào thẳng bước canh cột
     [sided, setSided] = useState<SceneShot | null>(null)
   const { shots } = scene,
-    index = Math.max(0, Math.min(shots.length - 1, (Number.parseInt(params.get('cho') ?? '1', 10) || 1) - 1)),
+    indexIn = (p: URLSearchParams) => Math.max(0, Math.min(shots.length - 1, (Number.parseInt(p.get('cho') ?? '1', 10) || 1) - 1)),
+    index = indexIn(params),
     shot = shots[index]!,
-    spot = useMemo(() => spotInUse(shot), [shot]),
+    // Chỉ cần cỡ ảnh, nên ảnh chưa mở xong cũng biết chỗ nào đang chụp thường
+    sizes = useMemo(() => measures(scene.photos), [scene.photos]),
+    inUse = useCallback((s: SceneShot) => spotInUse(sizes[s.photo]!, s), [sizes]),
+    spot = useMemo(() => inUse(shot), [inUse, shot]),
     // Nhận gợi ý của AI thì đường chân trời của ảnh đổi theo
     horizon = scene.photos[shot.photo]?.horizon,
     view = VIEWS.find(([v]) => v === params.get('hinh'))?.[0] ?? 'canh'
@@ -162,7 +180,10 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
       (p) => on && setPhoto({ index: shot.photo, photo: p }),
       (e) => {
         recordThrown(e, 'Mở ảnh cảnh')
-        if (on) setPhotoLost(true)
+        if (!on) return
+        setPhotoLost(true)
+        // Bỏ luôn tấm xem trước đó: trong lúc xem tấm hỏng, vẽ thẻ của các tấm khác là kho ảnh đóng nó mất
+        setPhoto(null)
       },
     )
     return () => {
@@ -190,16 +211,11 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
       if (focused.current && document.activeElement === document.body) group?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true })
     }, [])
   const goTo = (to: { cho?: number; hinh?: View }) => {
-    setParams(
-      (now) => {
-        const next = new URLSearchParams(now)
-        next.set('cho', String((to.cho ?? index) + 1))
-        next.set('hinh', to.hinh ?? view)
-        next.delete('so')
-        return next
-      },
-      { replace: true },
-    )
+    const next = paramsNow()
+    next.set('cho', String((to.cho ?? indexIn(next)) + 1))
+    next.set('hinh', to.hinh ?? view)
+    next.delete('so')
+    setParams(next, { replace: true })
     if (to.hinh && to.hinh !== view) {
       focused.current = document.activeElement !== document.body
       setSided(null)
@@ -220,9 +236,11 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
   )
   // Cảnh vừa đọc lại từ kho: món hỏng của lần mở trước không còn trên màn, để nó ghi bù là đè lên thứ sắp sửa
   useEffect(() => hold(scene.id, null), [])
-  const save = (spot: Spot, more: Partial<SceneShot> = {}): SceneShot => {
+  /** Thẻ đang chọn đúng ở lúc bấm. Vừa chạm thẻ khác mà màn chưa kịp vẽ lại thì shot còn là thẻ cũ */
+  const picked = () => latest.current.scene.shots[indexIn(paramsNow())] ?? shot
+  const save = (spot: Spot, more: Partial<SceneShot> = {}, of = shot): SceneShot => {
     // Đang chụp thường thì các màn chỉnh nhận chỗ đứng đã bỏ chiều sâu: cách AI tìm ra vẫn phải nằm nguyên để bật lại được
-    const next: SceneShot = { ...shot, ...spot, depth: shot.depth, ...more, mine: shot.mine || isChanged(shot, spot) },
+    const next: SceneShot = { ...of, ...spot, depth: of.depth, ...more, mine: of.mine || isChanged(of, spot) },
       { id, ...patch } = next
     onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === id ? next : s)) })
     store(id, async () => {
@@ -251,6 +269,8 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
     learned()
     save(spot)
   }
+  /** Dáng vừa khác đi mà chân, thân ra ngoài hình thì đẩy người vào vừa đủ. Chỉ cần cỡ ảnh, nên ảnh chưa mở xong hay ảnh hỏng cũng tính được */
+  const settle = (before: SceneShot, after: Spot): Spot => keepInside(measures(latest.current.scene.photos)[before.photo]!, before, after, stageRatio())
 
   /* ---------- Cảnh không có AI ---------- */
   /** Các lần đổi cả cảnh chưa vào được máy. Lần sau mang theo phần của lần trước: trong hàng đợi nó thế chỗ lần trước */
@@ -298,7 +318,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
         <SpotView
           // Nhận gợi ý của AI là thành cảnh khác hẳn: dựng lại từ đầu
           key={scene.source}
-          {...{ scene, index, photo: onStage, tabs, trouble, load }}
+          {...{ scene, index, photo: onStage, tabs, trouble, load, inUse }}
           lost={photoLost}
           hint={!knows}
           changingPose={changingPose}
@@ -318,7 +338,16 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
             learned()
             save(s, { doubtful: false })
           }}
-          onSave={save}
+          onMirror={() => {
+            const s = picked()
+            save(settle(s, mirrorSpot(s)), {}, s)
+          }}
+          onPose={(id) => {
+            const s = picked(),
+              next = settle(s, changePose(s, id))
+            // Dáng mới không dùng được cách cũ thì bỏ luôn dấu chụp thường, vì không còn gì để tắt
+            save(next, next.depth ? {} : { depth: null, depthOff: undefined }, s)
+          }}
           onProp={(prop) => swap(fromLibrary(scene, states.current, prop))}
           onOffer={answerOffer}
           onHeard={() => mark('đã hiểu', { warning: '' })}
@@ -346,6 +375,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
           start={sided === shot}
           covered={editing !== null && !photoLost}
           // Chỗ thêm ở tấm AI không nói gì tới thì không có mục sun: app cũng không biết nắng ở đâu
+          prop={scene.prop}
           lightKnown={scene.source !== 'quy_tac' && (shot.light !== 'deu' || shot.sun !== undefined)}
           tabs={tabs}
           trouble={trouble}
@@ -369,8 +399,9 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
           )}
         </LessonView>
       )}
-      {onStage && editing === 'dang' && <EditPose key={shot.id} photo={onStage} spot={spot} onSave={saveEdit} onClose={close} />}
-      {onStage && editing === 'chup' && <EditShot key={shot.id} photo={onStage} spot={spot} onSave={saveEdit} onClose={close} />}
+      {onStage && editing === 'dang' && <EditPose key={shot.id} photo={onStage} spot={spot} onSave={(s, changed) => saveEdit(changed ? settle(shot, s) : s)} onClose={close} />}
+      {/* Đang để 1x ở chỗ kéo nền: màn này vẫn phải biết vật ở xa nằm đâu, vì chọn lại 3x là khung chừa chỗ cho nó */}
+      {onStage && editing === 'chup' && <EditShot key={shot.id} photo={onStage} spot={shot.depthOff || spot.depth ? spot : shot} onSave={saveEdit} onClose={close} />}
     </main>
   )
 }
@@ -388,12 +419,15 @@ interface SpotViewProps {
   changingPose: boolean
   onChangingPose: (open: boolean) => void
   load: (photo: number) => Promise<OverviewPhoto>
+  /** Chỗ đứng đúng như đang chụp: có chiều sâu hay chụp thường */
+  inUse: (shot: SceneShot) => SceneShot
   onSelect: (index: number) => void
   onAdd: (photo: number) => void
   onLeave: () => void
   onOpen: (what: 'dang' | 'chup') => void
   onMove: (spot: Spot) => void
-  onSave: (spot: Spot, more?: Partial<SceneShot>) => void
+  onMirror: () => void
+  onPose: (id: string) => void
   /** Cảnh không có AI: vừa chọn món đồ để dựa */
   onProp: (prop: Prop) => void
   /** Cảnh không có AI: xem hay không xem gợi ý AI vừa trả về */
@@ -402,15 +436,15 @@ interface SpotViewProps {
   onHeard: () => void
   onDelete: () => void
 }
-function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose, onChangingPose, load, onSelect, onAdd, onLeave, onOpen, onMove, onSave, onProp, onOffer, onHeard, onDelete }: SpotViewProps) {
+function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose, onChangingPose, load, inUse, onSelect, onAdd, onLeave, onOpen, onMove, onMirror, onPose, onProp, onOffer, onHeard, onDelete }: SpotViewProps) {
   const { shots } = scene,
     noAi = scene.source === 'quy_tac',
     shot = shots[index]!,
     pose = poseById(shot.poseId)!,
-    need = neededProp(shot),
+    need = neededProp(shot, scene.prop),
     // Các chỗ cùng tấm nằm liền nhau (setShots xếp sẵn), nên số trên hình đếm tiếp từ chỗ đầu
     here = useMemo(() => shots.map((s, i) => ({ s, i })).filter(({ s }) => s.photo === shot.photo), [shots, shot.photo]),
-    spots = useMemo(() => here.map(({ s }) => spotInUse(s)), [here]),
+    spots = useMemo(() => here.map(({ s }) => inUse(s)), [here, inUse]),
     choices = useMemo(() => poses.filter((p) => p.people === scene.people), [scene.people]),
     [asking, setAsking] = useState(false),
     // Dải hình mở ra ở dưới mép màn hình: vừa bấm mở thì cuộn tới. Quay lại từ hình khác thì trang vẫn ở đầu
@@ -445,13 +479,16 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
             onMove={onMove}
             tapFloor={noAi}
           />
+        ) : lost ? (
+          <p className="lost">{PHOTO_LOST}</p>
         ) : (
-          lost && <p className="lost">{PHOTO_LOST}</p>
+          <Opening />
         )}
-        {photo && hint && <div className="hint">{noAi ? 'Chạm vào sàn, chỗ muốn người mẫu đứng' : 'Kéo người để đổi chỗ, chạm người để chỉnh dáng'}</div>}
+        {/* Chân ở phần dưới hình thì câu này lên đầu hình, khỏi che đúng chỗ đang phải nhìn */}
+        {photo && hint && <div className={shot.y > 0.75 ? 'hint up' : 'hint'}>{noAi ? 'Chạm vào sàn để dời người tới đó' : 'Kéo người để đổi chỗ, chạm người để chỉnh dáng'}</div>}
       </Stage>
       {tabs}
-      <ResultStrip shots={shots} selected={index} photos={scene.photos} load={load} onSelect={onSelect} onAdd={onAdd} />
+      <ResultStrip shots={shots} selected={index} photos={scene.photos} load={load} inUse={inUse} onSelect={onSelect} onAdd={onAdd} />
       {noAi && <PropPick value={scene.prop} onPick={onProp} />}
       <div className="row" style={{ marginTop: 4 }}>
         <button className="btn main" disabled={lost} onClick={() => onOpen('dang')}>
@@ -466,10 +503,10 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
         {shot.edit ? ', đã chỉnh' : ''}
       </h2>
       {/* Lý do của AI nói về cách có chiều sâu, như "Lá xanh mờ che một góc". Đang chụp thường thì không còn đúng */}
-      {shot.why && !shot.depthOff && <p>{shot.why}</p>}
+      {shot.why && !isPlain(shot, inUse(shot)) && <p>{shot.why}</p>}
       {need && (
         <p>
-          Dáng này cần {need}. Kéo người tới đúng chỗ có {need}.
+          Dáng này cần {need}. Chỗ này có {need} thì kéo người tới, không thì đổi dáng.
         </p>
       )}
       {shot.doubtful && <p className="warn">Cỡ người chỗ này có thể chưa đúng, chụm hai ngón để chỉnh</p>}
@@ -478,21 +515,13 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
         <button className="btn" aria-expanded={changingPose} onClick={() => onChangingPose(!changingPose)}>
           Đổi dáng
         </button>
-        <button className="btn" onClick={() => onSave(mirrorSpot(shot))}>
+        <button className="btn" onClick={onMirror}>
           Lật người
         </button>
       </div>
       {changingPose && (
         <div ref={strip} style={{ scrollMarginBottom: 'calc(var(--bottom) + 8px)' }}>
-          <PoseStrip
-            poses={choices}
-            selected={shot.poseId}
-            onPick={(id) => {
-              const next = changePose(shot, id)
-              // Dáng mới không dùng được cách cũ thì bỏ luôn dấu chụp thường, vì không còn gì để tắt
-              onSave(next, next.depth ? {} : { depth: null, depthOff: undefined })
-            }}
-          />
+          <PoseStrip poses={choices} selected={shot.poseId} onPick={onPose} />
         </div>
       )}
       {asking ? (
@@ -528,6 +557,8 @@ interface LessonViewProps {
   /** Vào thẳng bước canh cột vì vừa đổi chỗ đặt người trong khung */
   start: boolean
   covered: boolean
+  /** Cảnh không có AI: món đồ để dựa người dùng đã chọn */
+  prop?: Prop
   /** AI đã xem ảnh nên biết nguồn sáng ở đâu */
   lightKnown: boolean
   tabs: ReactNode
@@ -544,14 +575,15 @@ const WAYS = [
   [0, 'Có chiều sâu'],
   [1, 'Chụp thường'],
 ] as const satisfies readonly (readonly [0 | 1, string])[]
-function LessonView({ kind, shot, spot, photo, lost, start, covered, lightKnown, tabs, trouble, link, children, onSide, onDepth, onLeave }: LessonViewProps) {
+function LessonView({ kind, shot, spot, photo, lost, start, covered, prop, lightKnown, tabs, trouble, link, children, onSide, onDepth, onLeave }: LessonViewProps) {
   const ready = useBuilt(spot) && (kind === 'dang' || photo !== null),
     { onStep, resume } = useLessonPlace(),
     pose = poseById(shot.poseId)!,
     shoot = useMemo(() => (ready && kind === 'chup' && photo ? shootLesson(photo, spot) : null), [ready, kind, photo, spot]),
     lesson = useMemo(() => shoot ?? (ready && kind === 'dang' ? poseLesson(spot) : null), [shoot, ready, kind, spot]),
     // Bộ máy tự bỏ cách không hợp với dáng, với khung, với chỗ người đứng: lúc đó hai cách ra cùng một bài
-    deepens = useMemo(() => !!shoot && shootLesson(photo!, shot).facts.depth !== null, [shoot, photo, shot]),
+    deep = useMemo(() => (shoot ? spotInUse(photo!, { ...shot, depthOff: undefined }) : shot), [shoot, photo, shot]),
+    deepens = useMemo(() => !!shoot && shootLesson(photo!, deep).facts.depth !== null, [shoot, photo, deep]),
     { comparing, open: compare, close: endCompare } = useComparing(),
     column = lesson?.steps.findIndex((s) => s.kind === 'cot' || s.kind === 'lech') ?? -1,
     from: LessonStart | null = start && column >= 0 ? { step: column, autoPlay: false } : resume(lesson)
@@ -563,13 +595,13 @@ function LessonView({ kind, shot, spot, photo, lost, start, covered, lightKnown,
   if (!lesson)
     return (
       <>
-        <Stage onLeave={onLeave}>{lost && kind === 'chup' && <p className="lost">{PHOTO_LOST}</p>}</Stage>
+        <Stage onLeave={onLeave}>{kind === 'chup' && (lost ? <p className="lost">{PHOTO_LOST}</p> : !photo && <Opening />)}</Stage>
         {tabs}
         {trouble}
       </>
     )
   const warnings = [
-    leansOnRailing(pose) && pose.safety,
+    leansOnRailing(pose, prop) && pose.safety,
     shoot?.facts.tooClose && 'Đứng quá gần, mặt dễ méo, tăng zoom lên.',
     shoot?.facts.outside && 'Ảnh cảnh chưa đủ rộng, lùi lại chụp thêm một tấm sẽ canh chuẩn hơn.',
   ].filter((w): w is string => !!w)
@@ -601,11 +633,11 @@ function LessonView({ kind, shot, spot, photo, lost, start, covered, lightKnown,
       onLeave={onLeave}
     >
       {shoot && (
-        <ShootDetails facts={shootFacts(shot, shoot.steps, lightKnown)} side={pose.people === 1 && !shoot.facts.centered ? shoot.facts.side : null} onSide={onSide} />
+        <ShootDetails facts={shootFacts(shot, shoot.steps, lightKnown, isPlain(shot, spot))} side={pose.people === 1 && !shoot.facts.centered ? shoot.facts.side : null} onSide={onSide} />
       )}
       {trouble}
       {children}
-      {comparing && deepens && <Compare photo={photo!} plain={{ ...shot, depth: null }} deep={shot} off={!!shot.depthOff} onPick={onDepth} onClose={endCompare} />}
+      {comparing && deepens && <Compare photo={photo!} plain={{ ...shot, depth: null }} deep={deep} off={!!shot.depthOff} onPick={onDepth} onClose={endCompare} />}
     </LessonPlayer>
   )
 }

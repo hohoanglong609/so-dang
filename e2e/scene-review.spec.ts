@@ -429,3 +429,97 @@ test('tấm ảnh hỏng: hai nút chỉnh mờ đi, bài Tạo dáng vẫn ch�
   await still(page)
   await expect(steps(page)).toHaveCount(0)
 })
+
+test('cảnh năm tấm có một tấm hỏng: từ tấm hỏng bấm lại tấm vừa xem, mười lần, không lần nào vẽ một tấm ảnh đã đóng', async ({ page }) => {
+  test.slow()
+  await open(page)
+  await page.evaluate(async () => {
+    const file = '/src/data/db.ts',
+      { createScene, db, getScene, setShots } = await import(/* @vite-ignore */ file),
+      { photos, shots } = await getScene('mau'),
+      five = [0, 1, 2, 0, 1].map((i) => photos[i]),
+      { id } = await createScene({ people: 1, photos: five })
+    // Mỗi tấm một chỗ, cùng một dáng cho nhanh
+    await setShots(id, { shots: five.map((_, photo) => ({ ...shots[0], id: `cho-${photo}`, photo })) })
+    const raw = await db.scenes.get(id)
+    raw.photos[1].blob = { bytes: new ArrayBuffer(9), type: 'image/jpeg' }
+    await db.scenes.put(raw)
+    location.hash = `/canh/${id}?cho=1&hinh=canh`
+  })
+  const drawn = (i: number) => expect(cards(page).nth(i).locator('canvas')).toHaveAttribute('data-ready', '1')
+  // Một ngón tay đặt lên màn ngay lúc dải thẻ hiện ra: các thẻ đợi tay nghỉ mới vẽ, nên tấm 3, 4, 5 chỉ mở sau cú bấm thẻ 2, máy nhanh hay chậm cũng vậy
+  await page.addInitScript(() =>
+    new MutationObserver((_, watch) => {
+      if (!document.querySelector('.results')) return
+      watch.disconnect()
+      dispatchEvent(new PointerEvent('pointerdown', { pointerId: 77, isPrimary: true }))
+    }).observe(document, { subtree: true, childList: true }),
+  )
+  for (let round = 0; round < 10; round++) {
+    // Mở lại từ đầu thì các thẻ mới phải vẽ lại, và kho ảnh mới đóng bớt tấm cũ
+    await page.reload()
+    await ready(page, 1)
+    await cards(page).nth(1).click()
+    await expect(page.locator('.stage').getByText(LOST)).toBeVisible()
+    for (const i of [2, 3, 4]) await drawn(i)
+    await cards(page).first().click()
+    await ready(page, 1)
+    await expect(page.getByText(LOST)).toHaveCount(0)
+  }
+})
+
+test('chọn thẻ khác rồi bấm nút ngay, màn chưa kịp vẽ lại: nút nào cũng áp lên thẻ vừa chọn', async ({ page }) => {
+  await open(page)
+  /** Hai cú bấm liền trong một nhịp, như lúc máy đang bận dựng người */
+  const both = (card: number, name: string) =>
+    page.evaluate(
+      ([card, name]) => {
+        document.querySelectorAll<HTMLElement>('.results button:not(.add)')[card as number]!.click()
+        ;[...document.querySelectorAll<HTMLElement>('main button')].find((b) => b.textContent!.trim() === name)!.click()
+      },
+      [card, name] as const,
+    )
+  const [first, second] = [await stored(page, 0), await stored(page, 1)]
+  await both(1, 'Lật người')
+  await expect.poll(async () => (await stored(page, 1)).mirrored).toBe(!second.mirrored)
+  expect((await stored(page, 0)).mirrored).toBe(first.mirrored)
+  await expect(cards(page).nth(1)).toHaveAttribute('aria-pressed', 'true')
+
+  // Dải dáng đang mở, chạm thẻ khác rồi chạm luôn một dáng: người ở thẻ vừa chọn đổi, người ở thẻ cũ đứng yên
+  await button(page, 'Đổi dáng').click()
+  const pose = await page.evaluate(() => {
+    const next = [...document.querySelectorAll<HTMLElement>('.strip button[aria-pressed="false"]')].at(-1)!
+    document.querySelectorAll<HTMLElement>('.results button:not(.add)')[0]!.click()
+    next.click()
+    return next.getAttribute('aria-label')!
+  })
+  await expect(page.locator('h2')).toHaveText(pose)
+  await expect.poll(async () => (await stored(page, 0)).poseId).not.toBe(first.poseId)
+  expect((await stored(page, 1)).poseId).toBe(second.poseId)
+  await cards(page).nth(1).click()
+  await expect(cards(page).nth(1)).toHaveAttribute('aria-pressed', 'true')
+
+  await both(0, 'Chỉnh dáng')
+  await expect(page).toHaveURL(/cho=1&hinh=canh&chinh=dang$/)
+  await still(page)
+  await button(page, 'Hủy').click()
+  await expect(dialog(page)).toHaveCount(0)
+
+  await both(1, 'Cách chụp')
+  await expect(page).toHaveURL(/cho=2&hinh=chup$/)
+
+  // Hai chỗ có hai cách tạo chiều sâu khác nhau: lật người ở chỗ 2 không được mang cách của chỗ 1 sang
+  const deep = () =>
+    page.evaluate(async () => {
+      const file = '/src/data/db.ts',
+        { getScene } = await import(/* @vite-ignore */ file)
+      return JSON.parse(JSON.stringify((await getScene('mau-sau')).shots.slice(0, 2)))
+    })
+  await page.goto('/#/canh/mau-sau?cho=1&hinh=canh')
+  await ready(page)
+  const [a, b] = await deep()
+  expect(b.depth).not.toEqual(a.depth)
+  await both(1, 'Lật người')
+  await expect.poll(async () => (await deep())[1].mirrored).toBe(!b.mirrored)
+  expect((await deep())[1].depth).toEqual(b.depth)
+})

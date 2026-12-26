@@ -1,37 +1,49 @@
 // Trang Cảnh: lối vào chụp cảnh mới và mười cảnh gần đây (mẫu 02).
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { sceneName } from '../../core/names'
 import { SAMPLE_ID, recentScenes } from '../../data/db'
 import type { SceneCard } from '../../data/types'
 import { TabBar } from '../../ui/TabBar'
 import { useBlobUrl } from '../../ui/use-blob-url'
+import { useLate } from '../../ui/use-late'
 import { from } from '../../ui/use-leave'
 import { isWorthKeeping, useDraft } from '../draft'
 import { recordThrown } from '../errors'
 import { useAsking } from '../use-asking'
 
+const RETRY = 3_000 // mili giây
 const COVER = { backgroundImage: `url(${import.meta.env.BASE_URL}canh-mau/pho-3.jpg)`, backgroundPosition: '42% center' }
 
 export function HomeScreen({ takeNew }: { takeNew: (() => void) | null }) {
   const [scenes, setScenes] = useState<SceneCard[] | 'broken' | null>(null),
     asking = useAsking(),
-    drafting = isWorthKeeping(useDraft()),
+    draft = useDraft(),
+    drafting = isWorthKeeping(draft),
+    [tries, setTries] = useState(0),
+    late = useLate(),
     // AI xem xong cảnh nào thì tên và số chỗ của cảnh đó vừa đổi
     waiting = [...asking.keys()].join(),
     navigate = useNavigate()
   useEffect(() => {
-    let on = true
+    let on = true,
+      again: ReturnType<typeof setTimeout> | undefined
     recentScenes().then(
       (all) => on && setScenes(all),
       (e) => {
-        recordThrown(e, 'Mở danh sách cảnh')
-        if (on) setScenes('broken')
+        if (!tries) recordThrown(e, 'Mở danh sách cảnh')
+        if (!on) return
+        setScenes('broken')
+        // Kho có khi tự sống lại lúc app hiện lại: thử tiếp, khỏi bắt người ta đóng app
+        again = setTimeout(() => setTries(tries + 1), RETRY)
       },
     )
     return () => {
       on = false
+      clearTimeout(again)
     }
-  }, [waiting])
+    // Bấm "Không gửi" rồi lùi ngay thì cảnh mới đó còn đang ghi: ghi xong là đọc lại
+  }, [waiting, draft.sent, tries])
   return (
     <main className="screen">
       <h1>Cảnh</h1>
@@ -68,15 +80,18 @@ export function HomeScreen({ takeNew }: { takeNew: (() => void) | null }) {
           </Link>
         )
       )}
-      <Link className="link" to="/chon-nhanh" state={from('Cảnh')}>
-        Không có mạng? Chọn nhanh một dáng
-      </Link>
+      {/* Hiện sẵn thì danh sách vừa ra là đẩy nút này đi, ngón tay đang bấm rơi vào thứ khác. Kho mãi không trả lời thì vẫn phải có */}
+      {(scenes || late) && (
+        <Link className="link" to="/chon-nhanh" state={from('Cảnh')}>
+          Không có mạng? Chọn nhanh một dáng
+        </Link>
+      )}
       <div className="grow" />
       <TabBar current="/" />
     </main>
   )
 }
-function Row({ scene: { id, title, photos, total, done, thumb }, asking }: { scene: SceneCard; asking: boolean }) {
+function Row({ scene: { id, title, photos, total, done, createdAt, thumb }, asking }: { scene: SceneCard; asking: boolean }) {
   const url = useBlobUrl(thumb)
   return (
     <li>
@@ -84,7 +99,7 @@ function Row({ scene: { id, title, photos, total, done, thumb }, asking }: { sce
       <Link to={total ? `/canh/${id}?cho=1&hinh=canh` : `/canh/${id}/dang-xem`}>
         <img src={url} alt="" />
         <span>
-          <b>{title}</b>
+          <b>{sceneName(title, createdAt)}</b>
           <span className="small">{total ? `Đã chụp ${done} trong ${total} chỗ` : asking ? `AI đang xem ${photos} tấm` : `${photos} tấm, chưa có gợi ý`}</span>
         </span>
         <span className="done" aria-hidden="true">

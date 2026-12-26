@@ -55,4 +55,7 @@ export async function serveBuilt(): Promise<BuiltApp> {
 export async function firstOpen(page: Page, app: BuiltApp): Promise<void> {
   await page.goto(app.home)
   await page.evaluate(() => navigator.serviceWorker.ready.then((ready) => ready.update()).then(() => undefined))
+  // Cất xong rồi, chừng vài mili giây sau phần giữ file mới nắm trang này. Tắt mạng trúng khúc đó thì màn chưa mở phải hỏi ra mạng.
+  // Phần giữ file không nắm trang thì cứ đi tiếp: bài phải đỏ ở đúng chỗ người dùng gặp
+  await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 3000 }).catch(() => undefined)
 }

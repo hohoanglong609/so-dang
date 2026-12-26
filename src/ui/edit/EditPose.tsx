@@ -13,8 +13,8 @@ const PARTS: [BodyPart, string][] = [
 interface Props {
   photo: OverviewPhoto
   spot: Spot
-  /** Chỗ đứng với dáng vừa chỉnh. Được gọi trước onClose, hoặc lúc màn bị đóng bằng nút lùi */
-  onSave: (spot: Spot) => void
+  /** Chỗ đứng với dáng vừa chỉnh, và lần mở này có chỉnh gì không. Được gọi trước onClose, hoặc lúc màn bị đóng bằng nút lùi */
+  onSave: (spot: Spot, changed: boolean) => void
   onClose: () => void
 }
 export function EditPose({ photo, spot, onSave, onClose }: Props) {
@@ -41,8 +41,8 @@ export function EditPose({ photo, spot, onSave, onClose }: Props) {
       title="Chỉnh dáng"
       stage={editor}
       refresh={refresh}
-      onSave={() => onSave(applyPoseEdit(from, editor))}
-      onRestore={() => onSave({ ...from, edit: from.edit })}
+      onSave={() => onSave(applyPoseEdit(from, editor), editor.canUndo)}
+      onRestore={() => onSave({ ...from, edit: from.edit }, false)}
       onClose={onClose}
       views={[
         { id: 'photo', title: 'Trong ảnh' },

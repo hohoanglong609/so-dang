@@ -173,7 +173,10 @@ describe('cách không còn hợp thì quay về bài thường', () => {
     expect(plain(moveSpot(p, at('duong_dan'), 0.42, 0))).toBe(true)
     expect(facts(moveSpot(p, at('nen_xa'), 0.2, 0.05)).depth).toBe('nen_xa')
     expect(plain(moveSpot(p, at('khung_trong_khung'), 0, 0.15))).toBe(true)
-    expect(plain(moveSpot(p, at('phan_chieu'), 0, 0.25))).toBe(true)
+    // Kéo thì chân không ra khỏi ảnh nên không qua được vũng nước chạm mép dưới. Cảnh lưu từ bản cũ thì có thể đã qua
+    const wet = at('phan_chieu')
+    expect(facts(moveSpot(p, wet, 0, 0.25)).depth).toBe('phan_chieu')
+    expect(plain({ ...wet, y: wet.y + 0.25, scale: (wet.y + 0.25 - 0.5) / 1.5 })).toBe(true)
   })
 })
 

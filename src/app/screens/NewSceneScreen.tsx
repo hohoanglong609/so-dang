@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { newId } from '../../core/id'
+import { fitNote, NOTE_MAX } from '../../core/note'
 import { createScene } from '../../data/db'
 import { readPhoto, shrink } from '../../data/images'
 import { askToKeep } from '../../data/keep'
@@ -38,6 +39,11 @@ export function NewSceneScreen() {
     [asking, setAsking] = useState(false),
     picker = useRef<HTMLInputElement>(null),
     changer = useRef<HTMLInputElement>(null),
+    // Ghi chú lúc bộ gõ vừa bắt đầu ghép một từ
+    beforeWord = useRef<string | null>(null),
+    // Có khi cảnh đã vào máy mà máy vẫn báo hỏng: bấm lại thì ghi đè lên đúng cảnh đó, không thành hai cảnh.
+    // Rời màn là mã mới, vì cảnh kia có thể đã được mở ra sửa
+    [sceneId] = useState(newId),
     navigate = useNavigate()
   useEffect(() => {
     here = true
@@ -47,6 +53,16 @@ export function NewSceneScreen() {
     }
   }, [])
 
+  const takeNote = (box: HTMLTextAreaElement) => {
+    const { text, caret } = fitNote(box.value, beforeWord.current ?? note, box.selectionStart)
+    beforeWord.current = null
+    // Để React tự sửa chữ trong ô thì con trỏ nhảy xuống cuối, bấm xóa tiếp là xóa nhầm chữ khác
+    if (box.value !== text) {
+      box.value = text
+      box.setSelectionRange(caret, caret)
+    }
+    editDraft({ note: text })
+  }
   const good = cells.filter((c) => c.photo),
     reading = cells.some((c) => !c.photo && !c.problem),
     sendable = good.length > 0 && !reading,
@@ -107,14 +123,14 @@ export function NewSceneScreen() {
     setAsking(false)
     editDraft({ sent: 'saving' })
     try {
-      const { id } = await createScene({ people, note: note.trim(), photos: good.map((c) => c.photo!), cover: good[0]!.thumb })
-      // Màn sau chưa mở ra thì ảnh vẫn phải nằm đây, rời màn mới bỏ
-      editDraft(here ? { sent: 'made' } : null)
+      const { id } = await createScene({ id: sceneId, people, note: note.trim(), photos: good.map((c) => c.photo!), cover: good[0]!.thumb })
       void askToKeep()
       if (mayAsk) askAi(id)
       // Không gửi, không có khóa, không có mạng thì có gợi ý ngay, khỏi qua màn Chờ. Máy không cho ghi thì màn sau nói
       const quick = !mayAsk || !aiKey || !navigator.onLine
       if (quick) await finishAsking(id).catch((e) => recordThrown(e, 'Gợi ý cho cảnh'))
+      // Màn sau chưa mở ra thì ảnh vẫn phải nằm đây, rời màn mới bỏ. Đã lùi về trang Cảnh từ trước thì bỏ ở đây, trang Cảnh thấy vậy là đọc lại danh sách
+      editDraft(here ? { sent: 'made' } : null)
       if (here) navigate(quick ? `/canh/${id}?cho=1&hinh=canh` : `/canh/${id}/dang-xem`, { replace: true })
     } catch (e) {
       recordThrown(e, 'Tạo cảnh')
@@ -124,7 +140,7 @@ export function NewSceneScreen() {
   return (
     <main className="screen">
       <BackButton onClick={() => navigate('/')}>Cảnh</BackButton>
-      <h1>Thêm 3 đến 5 tấm</h1>
+      <h1>Chụp 3 đến 5 tấm rộng, mỗi tấm một hướng</h1>
       <p style={{ marginTop: 8 }}>Để 1x, cầm máy thẳng ngang mắt, thấy cả mặt sàn.</p>
       <ul className="shots" style={{ marginTop: 14 }}>
         {PLACES.map((place, i) => (
@@ -158,7 +174,7 @@ export function NewSceneScreen() {
           Tối đa 5 tấm, app lấy 5 tấm đầu.
         </p>
       )}
-      {!reading && good.length > 0 && good.length < 3 && (
+      {!reading && good.length === 2 && (
         <p className="small" style={{ marginTop: 8 }}>
           Thêm góc khác thì gợi ý sẽ đa dạng hơn
         </p>
@@ -174,8 +190,30 @@ export function NewSceneScreen() {
             Không ghi cũng được
           </span>
         </h3>
-        <input className="field" style={{ marginTop: 6 }} value={note} maxLength={200} enterKeyHint="done" onChange={(e) => editDraft({ note: e.target.value })} />
+        {/* data-text: khuôn ẩn cùng chữ, ô cao theo nó */}
+        <span className="grows" data-text={note} style={{ marginTop: 6 }}>
+          <textarea
+            className="field"
+            rows={1}
+            value={note}
+            enterKeyHint="done"
+            // Bộ gõ đang ghép dấu thì để yên cho nó ghép xong: sửa ô lúc đó là đứt từ đang gõ
+            onChange={(e) => ((e.nativeEvent as InputEvent).isComposing ? editDraft({ note: e.target.value }) : takeNote(e.target))}
+            onCompositionStart={() => (beforeWord.current = note)}
+            onCompositionEnd={(e) => takeNote(e.currentTarget)}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
+              e.preventDefault()
+              e.currentTarget.blur()
+            }}
+          />
+        </span>
       </label>
+      {note && (
+        <p className="small count">
+          {note.length}/{NOTE_MAX}
+        </p>
+      )}
       <div className="grow" />
       <div className={consenting || sent === 'failed' ? 'dock solid' : 'dock'}>
         {sent === 'failed' && <p className="warn">Không lưu được cảnh này. Máy có thể đã hết chỗ trống, xóa bớt rồi bấm lại.</p>}
@@ -186,6 +224,7 @@ export function NewSceneScreen() {
             <button className="btn main big" disabled={!sendable || isSending()} onClick={() => (aiKey && !aiConsentAt ? setAsking(true) : void go(true))}>
               Gợi ý cho tôi
             </button>
+            {!reading && good.length === 1 && <p className="small">Thêm tấm nữa thì gợi ý nhiều chỗ hơn</p>}
             <p className="small">{aiKey ? 'Ảnh được gửi cho Google để phân tích. Chỉ gửi ảnh không có mặt người.' : 'Chưa có khóa AI nên ảnh không gửi đi đâu.'}</p>
           </>
         )}

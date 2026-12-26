@@ -9,7 +9,7 @@ import { HashRouter } from 'react-router-dom'
 import { App } from './app/App'
 import { watchErrors } from './app/errors'
 import { installDue } from './app/install'
-import { openLastPlace } from './app/resume'
+import { entriesTo, openLastPlace } from './app/resume'
 import { loadFonts } from './ui/late-fonts'
 
 watchErrors()
@@ -17,7 +17,8 @@ watchErrors()
 addEventListener('load', () => void loadFonts().catch(() => undefined))
 // Đi trước lúc vẽ, để màn đầu tiên hiện ra đã là chỗ đang xem dở. Trang Cảnh nằm ngay phía sau: vuốt lùi là về đó, không thoát app
 const place = openLastPlace(location.hash.slice(1))
-if (place && !installDue()) history.pushState(null, '', `#${place}`)
+// usr là chỗ React Router đọc location.state: tấm phủ tưởng nó được mở từ cảnh ngay phía sau, đóng là lùi một bước
+if (place && !installDue()) entriesTo(place).forEach((url, i) => history.pushState(i ? { usr: { fromHere: true, from: 'cách chụp' } } : null, '', `#${url}`))
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

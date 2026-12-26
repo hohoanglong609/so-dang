@@ -1,5 +1,6 @@
 // Chỉnh cách chụp ngay trên khung ngắm: kéo hình để dời khung, chụm để vào gần ra xa, hoặc kéo người chụp trong sa bàn.
 import { useReducer, useState } from 'react'
+import { spotInUse } from '../../core/depth-off'
 import { applyShotEdit, editShot, type CameraHeight, type Framing, type OverviewPhoto, type Side, type Spot, type Zoom } from '../../ve'
 import { EditFrame } from './EditFrame'
 
@@ -36,7 +37,10 @@ export function EditShot({ photo, spot, onSave, onClose }: Props) {
     [, refresh] = useReducer((n: number) => n + 1, 0),
     place = editor.view === 'place',
     now = editor.now,
-    s = editor.summary,
+    next = applyShotEdit(from, editor),
+    used = spotInUse(photo, next),
+    // Để 1x ở chỗ kéo nền thì bấm Xong là ra bài thường. Hình vẫn nhớ vật ở xa để chọn lại 3x còn chừa chỗ, câu ở đây thì phải là câu của bài sắp ra
+    s = used.depth === next.depth ? editor.summary : editShot(photo, used).summary,
     act = (f: () => void) => () => {
       f()
       refresh()

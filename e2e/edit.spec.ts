@@ -153,6 +153,8 @@ test('chạm người, chạm khung vàng, kéo người, phím tắt', async ({
   await page.mouse.click(person[0] + 70, person[1] - 8)
   await expect(page.getByRole('dialog', { name: 'Chỉnh dáng' })).toBeVisible()
   await page.keyboard.press('Escape')
+  // Đóng là lùi một bước, trình duyệt làm sau đó một nhịp. Enter bấm trước lúc ấy thì màn chỉnh còn đang mở, không mở thêm được
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.locator('.stage canvas').focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog', { name: 'Chỉnh dáng' })).toBeVisible()

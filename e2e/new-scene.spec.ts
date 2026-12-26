@@ -446,6 +446,29 @@ test.describe('AI không trả lời được', () => {
     await expect(news(page)).toContainText('Khóa AI chưa dùng được. Khóa mới tạo cần khoảng một phút mới chạy.')
     await drawn(page, 3)
     expect(calls).toHaveLength(1)
+    // Hỏi lại với đúng khóa đó thì vẫn sai: phải có đường tới chỗ dán khóa khác. Hai nút nằm gọn, không đè nhau ở cỡ máy nào
+    for (const width of [360, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 })
+      const [again, open] = await Promise.all(['Hỏi AI lại', 'Mở Cài đặt'].map(async (name) => (await news(page).getByRole('button', { name }).boundingBox())!))
+      for (const box of [again!, open!]) {
+        expect(box.height).toBeGreaterThanOrEqual(44)
+        expect(box.x + box.width).toBeLessThanOrEqual(width - 15)
+      }
+      expect(open!.y >= again!.y + again!.height || open!.x >= again!.x + again!.width).toBe(true)
+    }
+    await button(page, 'Mở Cài đặt').click()
+    await expect(page.locator('#khoa-ai')).toBeVisible()
+    await page.goBack()
+    await expect(button(page, 'Hỏi AI lại')).toBeVisible()
+    await expect(cards(page)).toHaveCount(3)
+  })
+  test('lỗi khác thì không có nút Mở Cài đặt', async ({ page }) => {
+    await settle(page)
+    await google(page, quota)
+    await newScene(page)
+    await expect(news(page)).toContainText(BUSY)
+    await expect(button(page, 'Hỏi AI lại')).toBeVisible()
+    await expect(button(page, 'Mở Cài đặt')).toHaveCount(0)
   })
 
   test('trả lời sai khuôn', async ({ page }) => {
@@ -716,15 +739,120 @@ test('không đồng ý gửi ảnh: không gửi gì, vẫn có gợi ý, hỏi
   await expect(news(page)).toContainText(OFFER)
 })
 
-test('chưa có khóa: không hỏi, không qua màn chờ. Hỏi AI lại thì đưa tới chỗ dán khóa', async ({ page }) => {
+test('bấm "Không gửi" rồi lùi ngay: trang Cảnh có cảnh đó, đủ số chỗ, không kéo ai vào cảnh', async ({ page }) => {
+  await settle(page, { aiConsentAt: undefined })
+  // Máy chậm: tới lúc trang Cảnh đọc danh sách thì cảnh đó chưa có chỗ nào
+  await slowReads(page)
+  await newScene(page)
+  await expect(button(page, 'Không gửi')).toBeVisible()
+  // Hai cú trong cùng một nhịp
+  await page.evaluate(() => {
+    const press = (name: string) => [...document.querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!.click()
+    press('Không gửi')
+    press('Cảnh')
+  })
+  await expect(page.locator('.list li')).toContainText('Đã chụp 0 trong 3 chỗ')
+  await expect(page).toHaveURL(/#\/$/)
+  // Ảnh đã nằm trong cảnh rồi thì Cảnh mới trống lại
+  await button(page, 'Chụp cảnh mới').click()
+  await expect(page.locator('.cell.empty')).toHaveCount(5)
+})
+
+test('không đọc được danh sách cảnh: kho sống lại là danh sách tự hiện, khỏi đóng app', async ({ page }) => {
+  await newScene(page)
+  await drawn(page, 3)
+  await page.addInitScript(() => {
+    const p = IDBIndex.prototype,
+      { openKeyCursor } = p
+    p.openKeyCursor = () => {
+      document.documentElement.dataset.tries = String(Number(document.documentElement.dataset.tries ?? 0) + 1)
+      throw new DOMException('hỏng', 'UnknownError')
+    }
+    addEventListener('kho-lanh', () => (p.openKeyCursor = openKeyCursor), { once: true })
+  })
+  await page.reload()
+  await button(page, 'Về trang Cảnh').click()
+  const sorry = page.getByText('Không mở được danh sách cảnh. Đóng app rồi mở lại.')
+  await expect(sorry).toBeVisible()
+  // Thử lại bao nhiêu lần cũng là một lỗi: sổ lỗi không đếm thêm
+  const tries = () => page.evaluate(() => Number(document.documentElement.dataset.tries)),
+    book = () => page.evaluate(() => localStorage['so-dang.loi'])
+  const [first, noted] = [await tries(), await book()]
+  expect(noted).toContain('Mở danh sách cảnh')
+  await expect.poll(tries).toBeGreaterThan(first)
+  await page.evaluate(() => dispatchEvent(new Event('kho-lanh')))
+  await expect(page.locator('.list li')).toHaveCount(1)
+  expect(await book()).toBe(noted)
+  await expect(sorry).toHaveCount(0)
+})
+
+test('không đọc được danh sách cảnh: rời trang Cảnh là thôi thử lại', async ({ page }) => {
+  await page.addInitScript(() => {
+    IDBIndex.prototype.openKeyCursor = () => {
+      throw new DOMException('hỏng', 'UnknownError')
+    }
+    // Các lần hẹn giờ còn chờ. Không cho tới giờ: chỉ còn cách hủy mới hết
+    const w = window as unknown as { due: Set<unknown> },
+      { setTimeout: set, clearTimeout: clear } = window
+    w.due = new Set()
+    window.setTimeout = ((f: () => void, ms?: number) => {
+      if (ms !== 3000) return set(f, ms)
+      const id = set(() => {}, 1e9)
+      w.due.add(id)
+      return id
+    }) as typeof setTimeout
+    window.clearTimeout = ((id?: number) => (w.due.delete(id), clear(id))) as typeof clearTimeout
+  })
+  await page.goto('/')
+  await expect(page.getByText('Không mở được danh sách cảnh. Đóng app rồi mở lại.')).toBeVisible()
+  const due = () => page.evaluate(() => (window as unknown as { due: Set<unknown> }).due.size)
+  await expect.poll(due).toBe(1)
+  await button(page, 'Chụp cảnh mới').click()
+  await expect(note(page)).toBeVisible()
+  // React dọn màn cũ sau khi đã vẽ màn mới, chậm hơn chừng một khung hình
+  await expect.poll(due).toBe(0)
+})
+
+test('không đọc được cảnh: nói ra, bấm là về trang Cảnh, kho lành thì mở được', async ({ page }) => {
+  await newScene(page)
+  await drawn(page, 3)
+  await page.addInitScript(() => {
+    const p = IDBObjectStore.prototype,
+      { get } = p
+    p.get = function (key) {
+      if (this.name === 'scenes') throw new DOMException('hỏng', 'UnknownError')
+      return get.call(this, key)
+    }
+    addEventListener('kho-lanh', () => (p.get = get), { once: true })
+  })
+  await page.reload()
+  await expect(page.locator('h1')).toHaveText('Không mở được cảnh này. Đóng app rồi mở lại.')
+  await button(page, 'Về trang Cảnh').click()
+  await page.evaluate(() => dispatchEvent(new Event('kho-lanh')))
+  await page.locator('.list li').getByRole('link').click()
+  await drawn(page, 3)
+})
+
+test('chưa có khóa: không hỏi, không qua màn chờ. Hỏi AI thì đưa tới chỗ dán khóa, nói vì sao cần và lấy ở đâu', async ({ page }) => {
   await page.goto('/#/canh/moi')
   await choose(page)
   await expect(page.getByText('Chưa có khóa AI nên ảnh không gửi đi đâu.')).toBeVisible()
   await button(page, 'Gợi ý cho tôi').click()
   await expect(news(page)).toContainText('Chưa có khóa AI. Đang gợi ý từ thư viện.')
   await drawn(page, 3)
-  await button(page, 'Hỏi AI lại').click()
-  await expect(page.getByLabel('Khóa AI', { exact: true })).toBeVisible()
+  // Đã hỏi lần nào đâu mà "lại"
+  await expect(button(page, 'Hỏi AI lại')).toHaveCount(0)
+  await button(page, 'Hỏi AI').click()
+  const key = page.getByLabel('Khóa AI', { exact: true })
+  await expect(key).toBeVisible()
+  await expect(page.locator('p:has(+ p + #khoa-ai)')).toHaveText('Cần khóa AI để app xem ảnh. Lấy khóa ở đâu?')
+  await expect(page.locator('p:has(+ #khoa-ai)')).toHaveText('Vào aistudio.google.com bằng tài khoản Google, mở API Keys, bấm Create API key, chép khóa rồi dán vào ô dưới đây.')
+  await key.fill('khoa-gia-de-thu')
+  await expect(page.getByText('Lấy khóa ở đâu?')).toHaveCount(0)
+  // Dán khóa xong quay lại: câu "Chưa có khóa AI" không còn đúng, và AI vẫn chưa xem lần nào
+  await settle(page)
+  await page.goBack()
+  await expect(news(page)).toHaveText(/^Đang gợi ý từ thư viện\.\s*Hỏi AI$/)
 })
 
 test('chọn món đồ để dựa: đổi dáng, chỗ đã dời thì giữ', async ({ page }) => {
@@ -744,7 +872,7 @@ test('chọn món đồ để dựa: đổi dáng, chỗ đã dời thì giữ',
   expect(seated[1]).not.toBe(first[1])
   await drawn(page, 3)
   await cards(page).nth(1).click()
-  await expect(page.getByText('Dáng này cần ghế. Kéo người tới đúng chỗ có ghế.')).toBeVisible()
+  await expect(page.getByText('Dáng này cần ghế. Chỗ này có ghế thì kéo người tới, không thì đổi dáng.')).toBeVisible()
   await page.reload()
   await expect(button(page, 'Ghế')).toHaveAttribute('aria-pressed', 'true')
   expect(await poses()).toEqual(seated)
@@ -977,13 +1105,40 @@ test('trang Cảnh có sẵn ảnh thu nhỏ của tấm đầu, không phải m
   await expect(page.locator('body')).not.toHaveAttribute('data-decoded')
 })
 
+test('cảnh AI chưa đặt tên thì gọi bằng ngày giờ tạo, để phân biệt được các cảnh trên trang Cảnh', async ({ page }) => {
+  await page.goto('/#/cai-dat')
+  await page.evaluate(async () => {
+    const file = '/src/data/db.ts',
+      { createScene, db, setShots } = await import(/* @vite-ignore */ file),
+      blob = await (await fetch('/canh-mau/pho-1.jpg')).blob()
+    for (const [hour, title] of [[9, undefined], [10, undefined], [11, 'Phố tường vàng']] as const) {
+      const { id } = await createScene({ people: 1, photos: [{ blob, width: 1650, height: 2200, focal35: 24 }] })
+      if (title) await setShots(id, { title })
+      await db.scenes.update(id, { createdAt: new Date(2026, 11, 25, hour, 5).toISOString() })
+    }
+  })
+  await page.goto('/#/')
+  await expect(page.locator('.list b')).toHaveText(['Phố tường vàng', 'Cảnh 25/12, 10:05', 'Cảnh 25/12, 09:05'])
+})
+
 test('ô ảnh: giữ thứ tự, đổi, xóa, quá năm tấm, ảnh hỏng, ảnh 0,5x', async ({ page }) => {
   await page.goto('/#/canh/moi')
   const [a, b, c] = PHOTOS as [(typeof PHOTOS)[0], (typeof PHOTOS)[0], (typeof PHOTOS)[0]],
     broken = { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypheic\0\0\0\0mif1heic'), Buffer.alloc(5000, 7)]) },
     look = (i: number) => cells(page).nth(i).evaluate((e) => getComputedStyle(e).backgroundImage)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chụp 3 đến 5 tấm rộng, mỗi tấm một hướng')
+  const [more, angles] = [page.getByText('Thêm tấm nữa thì gợi ý nhiều chỗ hơn'), page.getByText('Thêm góc khác thì gợi ý sẽ đa dạng hơn')]
+  await expect(more).toHaveCount(0)
+  // Mới một tấm: bấm được rồi, nhưng nói ngay dưới nút là thêm tấm nữa thì hơn
   await choose(page, [a])
-  await expect(page.getByText('Thêm góc khác thì gợi ý sẽ đa dạng hơn')).toBeVisible()
+  await expect(button(page, 'Gợi ý cho tôi')).toBeEnabled()
+  await expect(more).toBeVisible()
+  await expect(angles).toHaveCount(0)
+  await choose(page, [b])
+  await expect(angles).toBeVisible()
+  await expect(more).toHaveCount(0)
+  await cells(page).nth(1).click()
+  await button(page, 'Xóa tấm 2').click()
   await choose(page, [broken, { ...b, buffer: withFocal(b.buffer, 13) }, c, a, b])
   await expect(page.getByText('Tối đa 5 tấm, app lấy 5 tấm đầu.')).toBeVisible()
   await expect(page.getByText('Tấm này chụp 0,5x, chụp lại ở 1x sẽ chuẩn hơn')).toHaveCount(1)
@@ -1022,6 +1177,118 @@ const note = (page: Page) => page.getByLabel(/^Muốn chụp kiểu gì/),
         }),
       ),
     )
+
+test('ghi chú: ô cao theo chữ tới ba dòng, có số đếm, dán dài thì cắt ở hết từ, Enter thì xong chứ không xuống dòng', async ({ page }) => {
+  await page.goto('/#/canh/moi')
+  const box = note(page),
+    tall = () => box.evaluate((e) => Math.round(e.getBoundingClientRect().height)),
+    count = page.locator('.count')
+  await expect(count).toHaveCount(0)
+  const one = await tall()
+  expect(one).toBeLessThanOrEqual(52)
+  await box.fill('Áo trắng, muốn thấy cả giàn hoa')
+  await expect(count).toHaveText('31/200')
+  expect(await tall()).toBe(one)
+  await box.fill('Áo trắng, muốn thấy cả giàn hoa, đứng dưới bóng cây cho mát')
+  const two = await tall()
+  expect(two).toBeGreaterThan(one + 15)
+  const words = 'ưu tiên dáng đứng có thấy cả bậc thềm '.repeat(20)
+  await box.fill(words)
+  const kept = await box.inputValue()
+  expect(kept.length).toBeLessThanOrEqual(200)
+  expect(words.startsWith(kept) && words[kept.length] === ' ').toBe(true)
+  await expect(count).toHaveText(`${kept.length}/200`)
+  // Ba dòng là thôi cao thêm, phần còn lại cuộn trong ô. Viền 1,5 điểm nên cho lệch một
+  expect(Math.abs((await tall()) - (two + (two - one)))).toBeLessThanOrEqual(1)
+  await box.fill('Áo trắng')
+  expect(await tall()).toBe(one)
+  // Enter để nhận chữ đang bỏ dấu thì chưa phải là gõ xong
+  await box.dispatchEvent('keydown', { key: 'Enter', isComposing: true })
+  await expect(box).toBeFocused()
+  await box.press('Enter')
+  await expect(box).toHaveValue('Áo trắng')
+  await expect(box).not.toBeFocused()
+})
+
+test('ghi chú: dán dài vào giữa câu thì chữ đã viết còn nguyên, con trỏ ở lại chỗ vừa gõ', async ({ page }) => {
+  await page.goto('/#/canh/moi')
+  const box = note(page),
+    /** Chọn từ chữ thứ mấy tới chữ thứ mấy rồi chèn, như người dùng dán */
+    put = (text: string, from: number, to = from) =>
+      box.evaluate(
+        (e: HTMLTextAreaElement, [text, from, to]) => {
+          e.focus()
+          e.setSelectionRange(from, to)
+          document.execCommand('insertText', false, text)
+        },
+        [text, from, to] as const,
+      ),
+    caret = () => box.evaluate((e: HTMLTextAreaElement) => [e.selectionStart, e.selectionEnd])
+  await box.fill('ĐẦU câu của tôi. CUỐI câu quan trọng')
+  await put(` ${'chỗ này có hồ sen và cầu gỗ '.repeat(9)}`, 16)
+  const got = await box.inputValue(),
+    [at] = await caret()
+  expect(got.length).toBeLessThanOrEqual(200)
+  expect(got).toMatch(/^ĐẦU câu của tôi\. chỗ này có hồ sen .*\S CUỐI câu quan trọng$/)
+  expect(got.slice(at)).toBe(' CUỐI câu quan trọng')
+  // Bấm xóa tiếp là xóa đúng chữ vừa dán
+  await box.press('Backspace')
+  await expect(box).toHaveValue(got.slice(0, at! - 1) + got.slice(at))
+
+  await box.fill('một hai')
+  await put('\nhai dòng\n', 3)
+  await expect(box).toHaveValue('một hai dòng hai')
+  expect(await caret()).toEqual([13, 13])
+
+  const full = `${'aa '.repeat(66)}aa`
+  await box.fill(full)
+  await put('b', 5)
+  await expect(box).toHaveValue(full)
+  expect(await caret()).toEqual([5, 5])
+  await expect(page.locator('.count')).toHaveText('200/200')
+})
+
+test('ghi chú: bộ gõ đang ghép dấu thì không ai sửa ô giữa chừng, ghép xong mới cắt phần quá 200', async ({ page, browserName }) => {
+  await page.goto('/#/canh/moi')
+  const box = note(page),
+    // Bộ gõ thật chỉ gọi được trên Chrome. WebKit thì tự phát đúng chuỗi sự kiện của Safari: ghép xong mới có một lần nhập cuối
+    ime = browserName === 'chromium' ? await page.context().newCDPSession(page) : null,
+    byHand = (steps: string[]) =>
+      box.evaluate((e: HTMLTextAreaElement, steps) => {
+        const put = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!,
+          [head, tail] = [e.value.slice(0, e.selectionStart), e.value.slice(e.selectionEnd)],
+          type = (text: string, isComposing: boolean) => {
+            put.call(e, head + text + tail)
+            e.setSelectionRange(head.length + text.length, head.length + text.length)
+            e.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing }))
+          }
+        e.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+        for (const text of steps) type(text, true)
+        const during = e.value
+        e.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: steps.at(-1)! }))
+        e.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: false }))
+        return during
+      }, steps),
+    word = async (steps: string[]) => {
+      if (!ime) return byHand(steps)
+      for (const text of steps) await ime.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length })
+      const during = await box.inputValue()
+      await ime.send('Input.insertText', { text: steps.at(-1)! })
+      return during
+    }
+  await box.fill('đứng cạnh  cho mát')
+  await box.evaluate((e: HTMLTextAreaElement) => e.setSelectionRange(10, 10))
+  await word(['t', 'tu', 'tuo', 'tươ', 'tươn', 'tương', 'tường'])
+  await expect(box).toHaveValue('đứng cạnh tường cho mát')
+  expect(await box.evaluate((e: HTMLTextAreaElement) => e.selectionStart)).toBe(15)
+
+  const almost = `${'aa '.repeat(66)}` // 198 chữ cái
+  await box.fill(almost)
+  expect(await word(['t', 'tu', 'tuo', 'tươ', 'tươn', 'tương', 'tường'])).toBe(`${almost}tường`)
+  await expect(box).toHaveValue(almost)
+  await word(['m', 'má'])
+  await expect(box).toHaveValue(`${almost}má`)
+})
 
 test('rời Cảnh mới, ghé màn khác rồi quay lại: ảnh, thứ tự, số người, ghi chú còn nguyên. Tạo xong cảnh thì lần sau trống', async ({ page }) => {
   await page.goto('/')
@@ -1188,6 +1455,35 @@ test('năm ảnh 12 triệu điểm ảnh, thêm một ảnh HEIC máy không m�
 
 test.describe('lỡ tay và sự cố', () => {
   test.use({ allowed: [/Failed to load resource/] })
+  test('cảnh đã vào máy mà máy lại báo hỏng: bấm lại không thành hai cảnh', async ({ page }) => {
+    // Dexie lấy hàm này lúc mở kho, nên phải thay từ đầu rồi tới lúc bấm mới bật
+    await page.addInitScript(() => {
+      const { transaction } = IDBDatabase.prototype
+      let lie = false
+      addEventListener('noi-doi', () => (lie = true))
+      IDBDatabase.prototype.transaction = function (...asked) {
+        const work = transaction.apply(this, asked)
+        if (!lie || asked[1] !== 'readwrite') return work
+        lie = false
+        // Nghe trước Dexie: ghi xong thật, nhưng Dexie chỉ nghe thấy là bị bỏ
+        work.addEventListener('complete', (e) => {
+          e.stopImmediatePropagation()
+          work.onabort!(new Event('abort'))
+        })
+        return work
+      }
+    })
+    await page.goto('/#/canh/moi')
+    await choose(page)
+    await page.evaluate(() => dispatchEvent(new Event('noi-doi')))
+    await button(page, 'Gợi ý cho tôi').click()
+    await expect(page.getByText('Không lưu được cảnh này.')).toBeVisible()
+    await button(page, 'Gợi ý cho tôi').click()
+    await drawn(page, 3)
+    await home(page)
+    await expect(page.locator('.list li')).toHaveCount(1)
+    await expect(page.locator('.list li')).toContainText('Đã chụp 0 trong 3 chỗ')
+  })
   test('chạm đúp nút Gợi ý: chỉ một cảnh, một lượt hỏi', async ({ page }) => {
     await settle(page)
     const { calls, give } = await holding(page)
@@ -1349,7 +1645,7 @@ for (const width of [360, 390, 430])
     const { give } = await holding(page),
       check = async (where: string) => {
         expect(await page.evaluate(() => document.documentElement.scrollWidth), where).toBeLessThanOrEqual(width)
-        const small = await page.locator('main button:visible, main a:visible, main input:visible').evaluateAll((all) =>
+        const small = await page.locator('main button:visible, main a:visible, main input:visible, main textarea:visible').evaluateAll((all) =>
           all
             .filter((b) => !b.closest('.bars'))
             .map((b) => [b.textContent || b.getAttribute('aria-label'), Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)] as const)
@@ -1379,4 +1675,13 @@ for (const width of [360, 390, 430])
     await expect(cards(page)).toHaveCount(5)
     await home(page)
     await check('trang Cảnh')
+    // Đủ năm chấm mà câu "Đã chụp" vẫn một dòng: hàng cao đúng bằng ảnh cộng lề, chữ không rớt lẻ
+    await expect(page.locator('.list li')).toContainText('Đã chụp 0 trong 5 chỗ')
+    expect((await page.locator('.list li').boundingBox())!.height).toBe(84)
+    const lines = await page.getByRole('link', { name: 'Không có mạng? Chọn nhanh một dáng' }).evaluate((a) => {
+      const r = document.createRange()
+      r.selectNodeContents(a)
+      return new Set([...r.getClientRects()].map((b) => b.top)).size
+    })
+    expect(lines).toBe(1)
   })

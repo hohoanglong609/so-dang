@@ -117,7 +117,10 @@ test('chọn model và chọn không tự chạy bài: nhớ, và bài đứng y
   await expect(model.locator('option').first()).toHaveText('Tự chọn')
   await expect(model).toHaveValue('tu-chon')
   await expect(button(page, 'Có')).toHaveAttribute('aria-pressed', 'true')
-  await model.selectOption('gemini-3.8-flash')
+  await expect(page.locator('label + p')).toHaveText('Model nào bận hay hết lượt thì app hỏi model khác.')
+  // Chọn theo câu nói thường, tên thật để nhỏ bên dưới
+  await model.selectOption('Nhanh, dùng hằng ngày')
+  await expect(page.locator('label + p')).toHaveText('gemini-3.8-flash')
   await button(page, 'Không').click()
   await page.reload()
   await expect(model).toHaveValue('gemini-3.8-flash')
@@ -421,7 +424,7 @@ test.describe('mở bằng Safari trên iPhone, chưa cài', () => {
   // Nút nằm trong một cột nên từng bị kéo ra hết bề ngang: chạm chỗ trống ở góc phải trên cũng thành lùi
   test('màn nào có nút lùi thì nút chỉ rộng bằng chữ, vẫn cao đủ ngón tay, chữ vẫn sát lề trái', async ({ page }) => {
     for (const [path, title] of [
-      ['canh/moi', 'Thêm 3 đến 5 tấm'],
+      ['canh/moi', 'Chụp 3 đến 5 tấm rộng, mỗi tấm một hướng'],
       ['cai-dat/may', 'Kiểm tra máy'],
       ['cai-app', 'Cách cài app'],
       ['thu/ai', 'Chấm thử AI'],
@@ -501,6 +504,33 @@ test('đang chỉnh dáng thì app bị tắt: mở lại đúng cảnh, đóng 
   await expect(page).toHaveURL(/#\/canh\/mau\?cho=2&hinh=canh$/)
 })
 
+for (const [what, hinh, name] of [
+  ['đang chỉnh dáng', 'canh', 'Chỉnh dáng'],
+  ['đang chỉnh cách chụp', 'chup', 'Chỉnh cách chụp'],
+  ['đang so hai cách', 'chup', 'So hai cách'],
+] as const)
+  test(`${what} thì app bị tắt: mở lại, vuốt lùi là đóng tấm đó và ở lại cảnh, lùi nữa mới về trang Cảnh`, async ({ page }) => {
+    const url = new RegExp(`#/canh/mau-sau\\?cho=1&hinh=${hinh}$`),
+      sheet = page.getByRole('dialog')
+    await page.goto(`/#/canh/mau-sau?cho=1&hinh=${hinh}`)
+    await button(page, name).click()
+    await expect(sheet).toBeVisible()
+    await openIcon(page)
+    await expect(sheet).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(url)
+    await expect(sheet).toHaveCount(0)
+    await expect(stage(page)).toBeVisible()
+    // Nút đóng trên màn cũng lùi đúng một bước, không để lại cảnh hai lần phía sau
+    await page.goForward()
+    await expect(sheet).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(sheet).toHaveCount(0)
+    await expect(page).toHaveURL(url)
+    await page.goBack()
+    await expect(home(page)).toBeVisible()
+  })
+
 test('quá 2 giờ thì mở từ trang Cảnh', async ({ page }) => {
   await open(page)
   // Đóng app là lúc tính giờ lần cuối, nên phải lùi giờ sau khi đóng, ngay trước lần mở sau
@@ -522,6 +552,18 @@ test('trang đang xem không còn trong bản mới: về trang Cảnh, không t
 
 test.describe('màn hỏng', () => {
   test.use({ allowed: [/SceneScreen|dynamically imported module|Failed to load resource|Importing a module|error occurred in/i] })
+  test('tải lại vẫn hỏng thì còn lối về trang Cảnh, và màn khác vẫn mở được', async ({ page }) => {
+    await page.route(/SceneScreen/, (r) => r.abort())
+    await page.goto('/#/canh/mau?cho=1&hinh=canh')
+    const back = button(page, 'Về trang Cảnh')
+    await expect(back).toBeVisible()
+    await button(page, 'Tải lại').click()
+    await back.click()
+    await expect(home(page)).toBeVisible()
+    await expect(back).toHaveCount(0)
+    await page.getByRole('link', { name: 'Dáng', exact: true }).click()
+    await expect(page.locator('.poses li')).toHaveCount(21)
+  })
   test('ghi vào sổ lỗi, và lần mở sau không chui lại vào màn đó', async ({ page }) => {
     await page.goto('/')
     await page.route(/SceneScreen/, (r) => r.abort())

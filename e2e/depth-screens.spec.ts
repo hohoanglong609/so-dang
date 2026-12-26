@@ -79,6 +79,103 @@ for (const [cho, name, plain] of WAYS)
     await expect.poll(async () => (await kept(page, cho)).depthOff ?? false).toBe(false)
   })
 
+test('kéo nền lại gần, chỉnh sang 1x: ra bài thường, không còn hai nút. Chỉnh lại 3x thì bài cũ trở lại', async ({ page }) => {
+  await open(page, 1)
+  const before = await whole(page),
+    { depth } = await kept(page, 1),
+    zoom = async (z: string) => {
+      await button(page, 'Chỉnh cách chụp').click()
+      await still(page)
+      await button(page, z).click()
+      await expect(button(page, z)).toHaveAttribute('aria-pressed', 'true')
+      const told = await dialog(page).locator('.tell').innerText()
+      await button(page, 'Xong').click()
+      await expect(dialog(page)).toHaveCount(0)
+      await atStep(page, 'shoot-0')
+      return told
+    }
+  // Câu dưới hình trong màn chỉnh là câu của bài sắp ra, không còn nói tới tòa tháp
+  const near = await zoom('1x')
+  expect(near).not.toContain('tòa tháp')
+  const lines = (await steps(page).allInnerTexts()).map((t) => t.split('\n').at(-1)!.trim())
+  for (const said of near.split(/\. |\.$/).slice(1).filter(Boolean)) expect(lines).toContain(said)
+  await expect(title(page)).toHaveText(called('Toàn thân cao hơn'))
+  await expect(steps(page).filter({ hasText: '1x' })).toHaveText([/Để 1x$/])
+  await expect(ways(page)).toHaveCount(0)
+  await expect(page.getByText('nên bật lên cũng chưa có chiều sâu')).toHaveCount(0)
+  await expect.poll(async () => (await kept(page, 1)).shot?.zoom).toBe('1x')
+  expect((await kept(page, 1)).depth).toEqual(depth)
+  // Màn chỉnh vẫn biết tòa tháp ở đâu: vừa chọn 3x là khung chừa chỗ cho nó, đúng như bài sắp ra
+  const told = await zoom('3x')
+  expect(told).toContain('tòa tháp')
+  await expect(title(page)).toHaveText(called('Kéo nền lại gần'))
+  await expect(button(page, DEEP)).toHaveAttribute('aria-pressed', 'true')
+  expect(await whole(page)).toEqual(before)
+})
+
+test('vật cao, bài lấy trọn phía sau vốn để 1x: bấm 1x, hay 2x rồi 1x, thì bài và ba nút còn nguyên. 1x lưu từ bản cũ cũng vậy', async ({ page }) => {
+  await open(page, 1)
+  const put = async (shot: { zoom: string } | null) => {
+    await page.evaluate(async (shot) => {
+      const db = '/src/data/db.ts',
+        { getScene, updateShot } = await import(/* @vite-ignore */ db),
+        { id, depth } = (await getScene('mau-sau')).shots[0]
+      await updateShot('mau-sau', id, { shot, depth: { ...depth, label: 'nhà thờ', box: [20, 300, 470, 700] } })
+    }, shot)
+    await page.reload()
+    await atStep(page, 'shoot-0')
+  }
+  await put(null)
+  await expect(title(page)).toHaveText(called('Lấy trọn phía sau'))
+  const before = await whole(page)
+  for (const zooms of [['1x'], ['2x', '1x']]) {
+    await button(page, 'Chỉnh cách chụp').click()
+    await still(page)
+    for (const z of zooms) await button(page, z).click()
+    await expect(dialog(page).locator('.tell')).toContainText('ngồi xuống, để máy ngang gối, bấm 1x')
+    await button(page, 'Xong').click()
+    await expect(dialog(page)).toHaveCount(0)
+    await atStep(page, 'shoot-0')
+    expect(await whole(page), zooms.join(' rồi ')).toEqual(before)
+    await expect(ways(page)).toBeVisible()
+  }
+  await put({ zoom: '1x' })
+  expect(await whole(page)).toEqual(before)
+  await button(page, 'So hai cách').click()
+  await expect(picks(page).locator('span')).toHaveText([/bấm 1x$/, /bấm 1x$/])
+  await button(page, 'Đóng').click()
+  // Mở màn chỉnh cũng thấy đúng bài đó
+  await button(page, 'Chỉnh cách chụp').click()
+  await expect(dialog(page).locator('.tell')).toContainText('ngồi xuống, để máy ngang gối, bấm 1x')
+})
+
+test('dải thẻ không ghi cỡ hình đoán rồi mới sửa: chữ hiện ra là đúng luôn', async ({ page }) => {
+  // Ghi lại mọi chữ từng hiện dưới từng thẻ
+  await page.addInitScript(() => {
+    const seen: Record<number, string[]> = ((window as unknown as { seen: Record<number, string[]> }).seen = {})
+    new MutationObserver(() =>
+      document.querySelectorAll('.results button b').forEach((b, i) => {
+        const text = b.textContent!.trim()
+        if (text && !(seen[i] ??= []).includes(text)) seen[i]!.push(text)
+      }),
+    ).observe(document, { subtree: true, childList: true, characterData: true })
+  })
+  await open(page, 1, 'canh')
+  // Máy chậm vẽ bảy người lâu hơn 15 giây, mà bài này không đo tốc độ
+  await expect(page.locator('.results canvas[data-ready="1"]')).toHaveCount(7, { timeout: 60_000 })
+  // Hình của thẻ xong trước, chữ hiện ở nhịp vẽ kế tiếp
+  await expect(page.locator('.results button b').filter({ hasText: /\S/ })).toHaveCount(7)
+  expect(await page.evaluate(() => Object.values((window as unknown as { seen: Record<number, string[]> }).seen).map((a) => a.join(', ')))).toEqual([
+    'Toàn thân',
+    'Cảnh rộng',
+    'Cảnh rộng',
+    'Cận mặt',
+    'Nửa người',
+    'Toàn thân',
+    'Cảnh rộng',
+  ])
+})
+
 test('góc máy thấp và cảnh không có chiều sâu thì không có hai nút', async ({ page }) => {
   await open(page, LOW)
   await expect(title(page)).toHaveText(called('Góc máy thấp'))
@@ -615,7 +712,7 @@ test('trình duyệt không mở được ảnh bằng thẻ <img> thì app tự
     return r.fulfill({ contentType: 'text/html', body: 'Đăng nhập wifi' })
   })
   await button(page, 'Góc máy').click()
-  await expect(tile(page, 'Máy ngang hông')).toContainText('Chụp toàn thân thì hạ máy ngang hông.')
+  await expect(tile(page, 'Máy ngang hông')).toContainText('Chụp toàn thân thì cứ hạ máy ngang hông, trên đầu có gì đẹp mới xuống ngang gối.')
   for (const img of await page.locator('.cards img').all()) await img.scrollIntoViewIfNeeded()
   await expect.poll(() => Object.keys(asked).length).toBe(8)
   await page.waitForTimeout(500)

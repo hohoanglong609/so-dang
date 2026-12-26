@@ -9,8 +9,8 @@ import { withRevive } from './revive'
 import { isSample, sampleScenes, type SampleScene } from './sample-scene'
 import type { AiOffer, CustomPose, PoseState, Scene, SceneCard, SceneShot, ScenePhoto, StoredImage } from './types'
 
-/** cover: ảnh thu nhỏ của tấm đầu cho danh sách cảnh, nếu người gọi đã có sẵn */
-export type NewScene = { title?: string; people: People; note?: string; photos: NewPhoto[]; cover?: Blob }
+/** id: ghi lại đúng cảnh lần trước báo hỏng. cover: ảnh thu nhỏ của tấm đầu cho danh sách cảnh, nếu người gọi đã có sẵn */
+export type NewScene = { id?: string; title?: string; people: People; note?: string; photos: NewPhoto[]; cover?: Blob }
 export const SAMPLE_ID = 'mau'
 
 /* ---------- Dạng nằm trong kho ---------- */
@@ -23,7 +23,7 @@ interface Packed {
 type RawPhoto = Omit<ScenePhoto, 'blob'> & { blob: Packed }
 type RawScene = Omit<Scene, 'photos'> & { photos: RawPhoto[] }
 type RawImage = Omit<StoredImage, 'blob' | 'thumb'> & { blob: Packed; thumb: Packed }
-type RawCard = Omit<SceneCard, 'thumb'> & { thumb?: Packed; deleted: boolean }
+type RawCard = Omit<SceneCard, 'thumb' | 'createdAt'> & { thumb?: Packed; deleted: boolean }
 
 /** Đọc byte của Blob làm phiên ghi IndexedDB tự đóng, nên phải gọi xong trước khi mở transaction */
 const pack = async (blob: Blob): Promise<Packed> => ({ bytes: await toBytes(blob), type: blob.type })
@@ -50,7 +50,7 @@ const now = () => new Date().toISOString()
 export async function createScene(input: NewScene): Promise<Scene> {
   const at = now(),
     scene: Scene = {
-      id: newId(),
+      id: input.id ?? newId(),
       title: input.title?.trim() || 'Cảnh mới',
       people: input.people,
       ...(input.note ? { note: input.note } : {}),
@@ -104,7 +104,7 @@ const empty = (id: string, at?: string): Promise<void> =>
     const s = await db.scenes.get(id),
       deletedAt = s?.deletedAt ?? at
     if (!s || !deletedAt) return
-    const gone = { photos: [], shots: [], offer: undefined, deletedAt, updatedAt: s.deletedAt ? s.updatedAt : deletedAt }
+    const gone = { photos: [], shots: [], offer: undefined, deletedAt, updatedAt: deletedAt }
     // Ghi một lần, một dòng nhỏ: máy đầy thì vẫn xóa được
     await db.scenes.update(id, gone)
     await db.cards.put(cardOf({ ...s, ...gone }))
@@ -137,13 +137,14 @@ const cardOf = (s: RawScene): RawCard => ({ id: s.id, title: s.title, photos: s.
 export const recentScenes = (limit = 10): Promise<SceneCard[]> =>
   withRevive(async () => {
     const found: SceneCard[] = [],
-      // Mở phiên như getScene: các lần đọc sau đứng sau lần này nên cũng thấy lần vừa ghi
-      ids = await db.transaction('r', db.scenes, () => db.scenes.orderBy('createdAt').reverse().primaryKeys())
-    for (const id of ids) {
+      made = new Map<string, string>()
+    // Mở phiên như getScene: các lần đọc sau đứng sau lần này nên cũng thấy lần vừa ghi. Giờ tạo nằm ngay trong chỉ mục, không phải đọc cảnh
+    await db.transaction('r', db.scenes, () => db.scenes.orderBy('createdAt').reverse().eachPrimaryKey((id, at) => void made.set(id, at.key as string)))
+    for (const [id, createdAt] of made) {
       if (found.length === limit) break
       if (isSample(id)) continue
       const { deleted, thumb, ...line } = (await db.cards.get(id)) ?? (await addCard(id))
-      if (!deleted) found.push({ ...line, thumb: thumb ? unpack(thumb) : await addThumb(id) })
+      if (!deleted) found.push({ ...line, createdAt, thumb: thumb ? unpack(thumb) : await addThumb(id) })
     }
     return found
   })

@@ -91,6 +91,13 @@ describe('mở app', () => {
     expect(app.stepAtOpen(DANG)).toBe(3)
   })
 
+  it('đang mở tấm phủ thì phía sau là cảnh đó, để nút lùi đóng tấm phủ chứ không ra khỏi cảnh', () => {
+    expect(app.entriesTo('/canh/a?cho=3&hinh=canh&chinh=dang')).toEqual(['/canh/a?cho=3&hinh=canh', '/canh/a?cho=3&hinh=canh&chinh=dang'])
+    expect(app.entriesTo('/canh/a?chinh=chup')).toEqual(['/canh/a', '/canh/a?chinh=chup'])
+    expect(app.entriesTo('/canh/a?cho=1&hinh=chup&so=1')).toEqual(['/canh/a?cho=1&hinh=chup', '/canh/a?cho=1&hinh=chup&so=1'])
+    for (const plain of ['/canh/a?cho=3&hinh=chup', '/dang?xem=bo-cuc&bai=nua_nguoi', '/cai-dat']) expect(app.entriesTo(plain)).toEqual([plain])
+  })
+
   it('iPhone nạp lại ngay trang đang mở: ở yên, vẫn về đúng bước', async () => {
     app.rememberPlace(`${DANG}&buoc=3`, NOW)
     await reopen()

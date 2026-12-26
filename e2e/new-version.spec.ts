@@ -67,6 +67,9 @@ const firstOpen = async (page: Page) => {
 const tryPage = async (page: Page, name: string) => {
   await page.getByRole('link', { name: 'Cài đặt' }).click()
   await button(page, 'Kiểm tra máy').click()
+  await expect(page.locator('h1')).toHaveText('Kiểm tra máy')
+  // Trang cuộn xuống rồi thì có nút nằm đúng chỗ vừa chạm. Chạm lại trong 0,4 giây thì app coi là chạm đúp và bỏ qua
+  await page.waitForTimeout(400)
   await page.getByRole('link', { name }).click()
 }
 
@@ -243,7 +246,7 @@ test.describe('mất mạng', () => {
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 3000 }).catch(() => undefined)
     site = 'mat-mang'
     await button(page, 'Chụp cảnh mới').click()
-    await expect(page.locator('h1')).toHaveText('Thêm 3 đến 5 tấm')
+    await expect(page.locator('h1')).toHaveText('Chụp 3 đến 5 tấm rộng, mỗi tấm một hướng')
     await page.getByLabel('Ảnh của chỗ đó').setInputFiles(PHOTOS)
     await button(page, 'Gợi ý cho tôi').click()
     await expect(page.locator('.results canvas[data-ready="1"]')).toHaveCount(3)

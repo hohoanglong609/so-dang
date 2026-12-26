@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { fillShots, pickPoses, shotLately, type PickQuery } from '../src/core/pick'
 import type { CustomPose, PoseState } from '../src/data/types'
-import { defaultSpots, floorMatch, poseById, poses, shootLesson, type OverviewPhoto, type People, type Pose, type Spot } from '../src/ve'
+import { defaultSpots, floorMatch, keepInside, poseById, poses, shootLesson, type OverviewPhoto, type People, type Pose, type Spot } from '../src/ve'
 
 const NOW = Date.parse('2026-12-22T12:00:00Z')
 const HOUR = 3_600_000
@@ -70,6 +70,9 @@ describe('chọn dáng', () => {
     expect(second).toHaveLength(2)
     expect(second.some((id) => first.includes(id))).toBe(false)
     expect(pick(q, [], [...first, ...second])).toEqual([])
+  })
+  it('không có gì để dựa: còn dáng đứng tự do thì chưa tới dáng cần ghế, dù thiếu cỡ khung', () => {
+    expect(pick({ people: 2, prop: 'khong' }, [], ['hai-nguoi-khoac-vai']).toSorted()).toEqual(['hai-nguoi-cham-dau', 'hai-nguoi-di-canh-nhau', 'hai-nguoi-tua-lung'])
   })
   it('thiếu cỡ khung nào thì bù bằng dáng cao điểm kế tiếp, không trùng', () => {
     // Bỏ hết cận mặt của 1 người
@@ -146,6 +149,22 @@ describe('bù cho đủ ba chỗ', () => {
     expect(got.map((g) => g.photo).sort()).toEqual([0, 0, 1])
     apart(got)
     expect(fillShots([placed(0)], picks, one, 1).map((g) => g.photo)).toEqual([0, 0, 0])
+  })
+  it('dáng duỗi chân, nhóm đứng rộng: chỗ bù lùi vào cho chân nằm trong hình đang xem, chỗ người dùng giữ thì không đụng', () => {
+    const wide: OverviewPhoto = { ...photo(0), width: 2200, height: 1650 },
+      pushed = (p: OverviewPhoto, id: string, ratio?: number) => {
+        const [got] = fillShots([], [poseById(id)!], [p], poseById(id)!.people, 1, ratio)
+        // Đẩy thêm lần nữa mà không nhích là đã nằm gọn
+        expect(keepInside(p, got!.spot, got!.spot, ratio)).toEqual(got!.spot)
+        return defaultSpots(1, p)[0]!.y - got!.spot.y
+      }
+    expect(pushed(wide, 'ngoi-bet-om-goi')).toBeGreaterThan(0.02)
+    expect(pushed(photo(0), 'ngoi-bet-om-goi')).toBe(0)
+    // Hình trên màn cắt bớt mép dưới của ảnh dọc
+    const tilted = { ...photo(0), horizon: 0.6 }
+    expect(pushed(tilted, 'ngoi-bet-om-goi', 390 / 410)).toBeGreaterThan(pushed(tilted, 'ngoi-bet-om-goi') + 0.01)
+    const out = placed(0, { y: 1.1, x: 0.01 })
+    expect(fillShots([out], picks, one, 1)[0]).toBe(out)
   })
   it('đủ ba chỗ thì không thêm, chỗ cũ không bị đổi', () => {
     const v = [placed(0), placed(1, { poseId: 'nhin-qua-vai' }), placed(2, { poseId: 'gio-thoi-toc' }), placed(2, { x: 0.8, poseId: 'di-roi-ngoai-lai' })],

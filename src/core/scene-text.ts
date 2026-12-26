@@ -25,31 +25,32 @@ const PROP_TEXT: Partial<Record<Prop, string>> = { ghe: 'ghế', tuong: 'bức t
 
 /** Dáng ghi "khong" hoặc "loi_di" thì đứng tự do được, đồ còn lại chỉ là gợi ý thêm (SPEC mục 7) */
 export const standsFree = (pose: Pose): boolean => pose.props.includes('khong') || pose.props.includes('loi_di')
-/** Món đồ dáng này phải có */
-const mustHave = (pose: Pose): Prop | undefined => (standsFree(pose) ? undefined : pose.props[0])
+/** Món đồ dáng này phải có. Dáng dùng được nhiều món thì lấy món người dùng đã chọn để dựa, chưa ai chọn thì lấy món đầu */
+export const mustHave = (pose: Pose, chosen?: Prop): Prop | undefined =>
+  standsFree(pose) ? undefined : chosen && pose.props.includes(chosen) ? chosen : pose.props[0]
 
 /** Tên món đồ dáng này phải có. null: đứng đâu cũng được */
-export function propOf(pose: Pose): string | null {
-  const prop = mustHave(pose)
+export function propOf(pose: Pose, chosen?: Prop): string | null {
+  const prop = mustHave(pose, chosen)
   return (prop && PROP_TEXT[prop]) ?? null
 }
 
 /** Tên món đồ phải kéo người tới, khi dáng cần đồ mà chỗ này do người dùng tự đặt */
-export function neededProp(spot: Spot): string | null {
+export function neededProp(spot: Spot, chosen?: Prop): string | null {
   const pose = poseById(spot.poseId)
-  return spot.stand === null && pose ? propOf(pose) : null
+  return spot.stand === null && pose ? propOf(pose, chosen) : null
 }
-export const leansOnRailing = (pose: Pose): boolean => mustHave(pose) === 'lan_can'
+export const leansOnRailing = (pose: Pose, chosen?: Prop): boolean => mustHave(pose, chosen) === 'lan_can'
 
 export const isLandscape = (spot: Spot): boolean => (spot.shot?.orientation ?? poseById(spot.poseId)?.photo.orientation) === 'ngang'
 
 const upper = (t: string) => t.replace(/^./u, (c) => c.toUpperCase())
-/** Bảng dưới bài Cách chụp: [tên dòng, câu]. lightKnown: có AI xem ảnh nên biết nguồn sáng */
-export function shootFacts(spot: Spot & { depthOff?: boolean }, steps: readonly LessonStep[], lightKnown = true): [string, string][] {
+/** Bảng dưới bài Cách chụp: [tên dòng, câu]. lightKnown: có AI xem ảnh nên biết nguồn sáng. plain: đang chụp như thường */
+export function shootFacts(spot: Spot, steps: readonly LessonStep[], lightKnown = true, plain = false): [string, string][] {
   const clean = poseById(spot.poseId)?.photo.clean,
     rows: [string, string | false | null | undefined][] = [
       // Đang chụp thường thì câu này sai: AI viết nó cho cách có chiều sâu, ví dụ "Đứng ngay sau khóm lá"
-      ['Đứng', !spot.depthOff && spot.camera && upper(spot.camera.replace(/^Đứng /, ''))],
+      ['Đứng', !plain && spot.camera && upper(spot.camera.replace(/^Đứng /, ''))],
       ['Sáng', lightKnown ? lightText(spot) : LIGHT_UNKNOWN],
       // Bài đã có bước dọn đồ của chính cảnh này thì không nhắc câu chung
       ['Dọn', steps.some((s) => s.kind === 'don') ? null : clean && upper(clean.replace(/^Dọn /, ''))],

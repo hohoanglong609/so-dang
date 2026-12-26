@@ -1,4 +1,6 @@
 // Việc nặng (dựng người mẫu, vẽ thẻ) chờ lúc tay đang nghỉ, để đang kéo thì hình không khựng.
+import { isStoring } from '../data/revive'
+
 const fingers = new Set<number>()
 let lastTouch = -1e9
 if (typeof window !== 'undefined') {
@@ -13,8 +15,19 @@ if (typeof window !== 'undefined') {
   addEventListener('pointerup', lift, true)
   addEventListener('pointercancel', lift, true)
 }
-/** Nhường cho màn hình vẽ một nhịp, và chờ tới khi tay đã rời hình */
+const beat = (ms: number) => new Promise((r) => setTimeout(r, ms))
+/**
+ * Nhường cho màn hình vẽ một nhịp. Đang ghi dở thì nhường tới khi ghi xong, tối đa 10 nhịp: mỗi bước ghi cần máy rảnh một chút,
+ * việc nặng chen vào giữa là thứ vừa bấm nằm ngoài kho tới nửa giây, tắt app lúc đó là mất
+ */
+export async function letStore(): Promise<void> {
+  let beats = 10
+  do await beat(20)
+  while (isStoring() && --beats)
+}
+/** Như trên, và chờ tới khi tay đã rời hình */
 export async function quiet(): Promise<void> {
-  do await new Promise((r) => setTimeout(r, 30))
+  do await beat(30)
   while (fingers.size || performance.now() - lastTouch < 150)
+  await letStore()
 }

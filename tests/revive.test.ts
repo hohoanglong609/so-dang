@@ -103,6 +103,16 @@ describe('withRevive', () => {
     await db.cards.count()
     expect(openings).toHaveLength(2)
   })
+  it('biết lúc nào còn việc ghi dở, kể cả khi việc đó hỏng', async () => {
+    const { isStoring, withRevive } = await import('../src/data/revive')
+    expect(isStoring()).toBe(false)
+    const job = withRevive(async () => {
+      throw new Error('hỏng')
+    })
+    expect(isStoring()).toBe(true)
+    await expect(job).rejects.toThrow('hỏng')
+    expect(isStoring()).toBe(false)
+  })
   it('lỗi khác thì ném ra như cũ: không chạy lại, không đóng kho', async () => {
     for (const e of [new DOMException('Hết chỗ', 'QuotaExceededError'), new DOMException('Unable to store record in object store', 'UnknownError'), new Error('Không tìm thấy cảnh này')]) {
       const job = failing(1, () => e)

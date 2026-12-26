@@ -3,8 +3,7 @@ import { useMemo, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { alone, illustrate } from '../../core/illustration'
 import { FRAMING_TEXT, leansOnRailing, propOf } from '../../core/scene-text'
-import { poseById, poseLesson, type Pose, type Spot } from '../../ve'
-import { screenChanged } from '../../ui/edit/second-tap'
+import { poseById, poseLesson, type Pose, type Prop, type Spot } from '../../ve'
 import { Heart } from '../../ui/Heart'
 import { LessonPlayer } from '../../ui/LessonPlayer'
 import { Pick } from '../../ui/Pick'
@@ -48,8 +47,10 @@ function PoseView({ pose }: { pose: Pose }) {
     view = VIEWS.find(([v]) => v === params.get('hinh'))?.[0] ?? 'xem',
     spot = useMemo(() => alone(pose), [pose]),
     at = useMemo(() => (view === 'chup' ? illustrate(pose) : null), [view, pose]),
-    need = propOf(pose),
-    safety = leansOnRailing(pose) ? pose.safety : undefined
+    // Chọn lan can rồi mở dáng tựa đâu cũng được thì màn này cũng phải nói lan can
+    prop = (state as { prop?: Prop } | null)?.prop,
+    need = propOf(pose, prop),
+    safety = leansOnRailing(pose, prop) ? pose.safety : undefined
   useScroll('mot-dang')
 
   const show = (hinh: View) => {
@@ -64,14 +65,12 @@ function PoseView({ pose }: { pose: Pose }) {
   return (
     <main className="screen full" style={{ paddingBottom: 'calc(var(--bottom) + 24px)' }}>
       {at ? (
-        <IllustratedShoot pose={pose} at={at} between={tabs} {...leave}>
+        <IllustratedShoot pose={pose} at={at} prop={prop} between={tabs} {...leave}>
           <button
             className="btn main big"
             style={{ marginTop: 16 }}
             onClick={() => {
               shot(pose.id)
-              // Dưới ngón tay sắp là một nút khác của màn trước
-              screenChanged()
               leave.onLeave()
             }}
           >

@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { cleanDeleted, recentScenes } from '../data/db'
 import { askToKeep } from '../data/keep'
 import { watchStore } from '../data/revive'
+import '../ui/edit/second-tap'
 import { recordThrown } from './errors'
 import { canInstall, installDue, skipInstall } from './install'
 import { LoadGuard } from './LoadGuard'
@@ -47,7 +48,8 @@ export function App() {
       (m) => {
         if (on) off = m.watchLostOnes()
       },
-      (e) => recordThrown(e, 'Tải phần hỏi AI'),
+      // Mất mạng thoáng qua, hoặc chuyển trang đúng lúc này. Màn nào cần tới phần đó thì tự tải lại, hỏng thật thì màn đó nói
+      () => undefined,
     )
     return () => {
       on = false
