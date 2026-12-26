@@ -90,14 +90,18 @@ describe('kéo người quá mép ảnh', () => {
       inside = ([x, y]: number[], more = 0) => x! >= Math.max(0, x0) - more && x! <= Math.min(p.width, x1) + more && y! >= Math.max(0, y0) - more && y! <= Math.min(p.height, y1) + more
     return (layDang(s.poseId, s.mirrored) as { nguoi: { L: { P: ArrayLike<number> }[] }[] }).nguoi.map((n) => {
       const points = n.L.flatMap(({ P }) => Array.from({ length: P.length / 3 }, (_, i) => [P[i * 3]!, P[i * 3 + 1]!, P[i * 3 + 2]!] as const)),
-        ground = Math.min(...points.map((q) => q[1])) + 0.05
+        ground = Math.min(...points.map((q) => q[1])) + 0.05,
+        across = points.map((q) => may(...q)[0]!),
+        [from, to] = [Math.min(...across), Math.max(...across)]
       return {
+        width: (Math.min(to, p.width, x1) - Math.max(from, 0, x0)) / (to - from),
         feetOut: points.filter((q) => q[1] < ground && !inside(may(...q), spare)).length,
         seen: points.filter((q) => inside(may(...q))).length / points.length,
       }
     })
   }
   const tilted = { ...photo, id: 'ngua', horizon: 0.85 },
+    narrow = { ...photo, id: 'hep', width: 1080, height: 1920 },
     STAGE = 390 / 456
   it.each(['dung-tay-dut-tui', 'ngoi-bet-om-goi', 'hai-nguoi-khoac-vai', 'ba-nguoi-ngoi-so-le'])('chân ở lại trong phần ảnh đang thấy, còn thấy từ nửa thân trở lên: %s', (poseId) => {
     for (const p of [photo, wide, tilted, { ...photo, id: 'chui', horizon: 0.15 }])
@@ -111,6 +115,13 @@ describe('kéo người quá mép ảnh', () => {
               expect(one.seen, `${p.id} ${ratio} ${dx} ${dy}`).toBeGreaterThanOrEqual(0.5)
             }
           }
+  })
+  it('ngồi bắt chéo chân thì thân nằm ngoài hẳn đế giày: chân còn trong ảnh mà thân ra quá nửa thì vẫn dừng', () => {
+    for (const mirrored of [false, true])
+      for (const dx of [-9, 9]) {
+        const to = moveSpot(narrow, spot({ poseId: 'ngoi-ghe-bat-cheo', y: 0.95, scale: 0.7, mirrored }), dx, 0)
+        expect(look(narrow, to, 9 / 16)[0]!.width).toBeGreaterThan(0.42)
+      }
   })
   it('dừng sát mép chứ không dừng sớm: người đứng một mình tới gần hết bề rộng', () => {
     const at = (dx: number) => moveSpot(photo, spot({ y: 0.7, scale: 0.13 }), dx, 0).x
@@ -130,6 +141,9 @@ describe('kéo người quá mép ảnh', () => {
       left = moveSpot(photo, huge, -9, 0).x,
       right = moveSpot(photo, huge, 9, 0).x
     expect(right - left).toBeGreaterThan(0.05)
+    // Ảnh hẹp 9:16: hàng chân ba người dài hơn cả bề ngang ảnh
+    const row = spot({ poseId: 'ba-nguoi-buoc-toi', y: 0.95, scale: 0.9 })
+    expect(moveSpot(narrow, row, 9, 0).x - moveSpot(narrow, row, -9, 0).x).toBeGreaterThan(0.02)
     expect(look(photo, moveSpot(photo, spot({ x: 1.3, y: 1.1 }), 0, 0), 0.75)[0]!.feetOut).toBe(0)
   })
 })

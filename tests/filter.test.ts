@@ -31,8 +31,7 @@ describe('tìm theo chữ', () => {
   it('"dựa" và "tựa" là một, "đưa" thì không', () => {
     for (const text of ['dựa tường', 'dua tuong', 'Tựa tường']) expect(find({ text, people: 1 }), text).toEqual(['tua-tuong-co-chan', 'khoanh-tay-tua-tuong'])
     expect(find({ text: 'tựa' })).not.toContain('dung-xoay-tay-dua-len')
-    const own = mine({ title: 'Dựa cột đèn' })
-    expect(ids(filterPoses([own], [], { text: 'tựa cột' }))).toEqual(['cua-toi'])
+    for (const title of ['Dựa cột đèn', 'Dựa cột đèn'.normalize('NFD')]) expect(ids(filterPoses([mine({ title })], [], { text: 'tựa cột' })), title).toEqual(['cua-toi'])
   })
   it('chữ đ gõ thành d vẫn ra, và ngược lại', () => {
     expect(find({ text: 'dut tui' })).toEqual(['dung-tay-dut-tui'])
