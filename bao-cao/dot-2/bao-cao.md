@@ -755,7 +755,6 @@ Cố ý làm hỏng từng chỗ vừa sửa rồi xem có bài nào đỏ khôn
 - Phần tính toán, 27 chỗ: 20 chỗ đỏ ngay. Năm chỗ chưa bài nào thấy thì đã thêm bài: nhóm rộng bị kẹt ở mép, người ra quá nửa thân, chữ "tựa" gõ kiểu tách dấu, giờ trên tên cảnh theo múi giờ của máy, ghi chú cắt giữa từ. Một chỗ do bài trên trình duyệt canh. Một chỗ chỉ là đổi câu chữ, không tính.
 - Phần trên trình duyệt, 31 chỗ: 24 chỗ đỏ ngay. Một chỗ là chọn nhầm bài để chạy, chạy đúng bài thì đỏ. Sáu chỗ phải thêm vào bài thử: sổ lỗi đếm mỗi lần thử lại, Enter lúc đang bỏ dấu, chiều sâu của thẻ cũ dính sang thẻ mới, kéo và chạm sàn ra ngoài phần ảnh đang thấy khi hình bị cắt mép dưới, câu báo thả tim hỏng khi máy báo trễ.
 - Bốn chỗ phiếu 2-6 ghi lại: `owed` xóa quá sớm và đọc năm ảnh cùng lúc nay có bài. Dọn cảnh cũ làm đổi ngày sửa: bỏ nhánh thừa. Kho đóng mà bị cấm tự mở lại: không tìm được cách nào thấy khác nhau, để nguyên.
-
 - Các chỗ sửa sau khi soát chéo: 30 chỗ ở phần tính toán, 29 chỗ trên trình duyệt. 57 chỗ đỏ ngay. Hai chỗ chưa bài nào thấy thì đã thêm vào bài: con trỏ sau khi dán có xuống dòng, và Chọn nhanh mượn dáng nào trước khi dáng đang hiện cao điểm hơn. Lượt sau cả hai cùng đỏ.
 
 ### Bài thử cũ phải đổi
@@ -765,7 +764,8 @@ Cố ý làm hỏng từng chỗ vừa sửa rồi xem có bài nào đỏ khôn
 - `e2e/new-version.spec.ts` "vẫn mở được app và xem được bài của cảnh mẫu": đỏ ở lượt chạy trọn bộ đầu tiên sau khi sửa chuyện chạm đúp. Bài thử bấm "Kiểm tra máy" rồi 0,07 giây sau bấm một dòng nằm đúng chỗ đó, nên app coi là chạm đúp và bỏ qua. Người thật không bấm nhanh vậy. Nay bài đợi màn hiện ra rồi đợi thêm 0,4 giây. Đã ghi lại mọi cặp chạm gần nhau trong trọn bộ bài thử trên cả hai trình duyệt: chỉ có bài này chạm nhầm kiểu đó, các cặp khác là bài cố ý thử chạm đúp hoặc đã đợi sẵn.
 - `e2e/depth-screens.spec.ts` "dải thẻ không ghi cỡ hình đoán rồi mới sửa", bài mới của phiếu này: đỏ một lần trên WebKit. Hình của thẻ xong trước, chữ hiện ở nhịp vẽ kế tiếp, bài đọc chữ đúng khúc giữa. Làm chữ chậm thêm 60 mili giây thì bài cũ đỏ 9 trên 10, bài mới xanh 10 trên 10. App đoán sai chữ thì bài mới vẫn đỏ.
 - `e2e/depth-screens.spec.ts` "mất mạng ngay trong lần mở đầu tiên": đỏ một lần trên WebKit. Cất đủ file xong thì chừng vài mili giây sau phần giữ file mới nắm trang, bài thử tắt mạng trúng khúc đó nên màn chưa mở phải hỏi ra mạng. Làm chậm khúc đó 0,7 giây thì đỏ 20 trên 20, đợi nắm trang rồi mới tắt mạng thì xanh 20 trên 20 (`e2e/built-app.ts`). Người dùng gặp đúng khúc đó thì thấy màn "Không mở được màn này", bấm "Tải lại" là mở được.
-- `e2e/library.spec.ts` "chọn nhanh: ba câu, lùi từng câu": bài bấm nút lùi hai lần liền tay, mà nay đó là chạm đúp. Thêm 0,45 giây giữa hai lần bấm.
+- `e2e/library.spec.ts` "chọn nhanh: ba câu, lùi từng câu": bài bấm nút lùi hai lần liền tay, mà nay đó là chạm đúp. Thêm 0,45 giây giữa hai lần bấm. Bài này còn đỏ một lần trong lượt trọn bộ WebKit thứ hai: bấm "Về 3 dáng vừa ra" xong là đọc ngay, lúc trình duyệt chưa lùi tới nơi. Làm bước lùi chậm 0,12 giây thì bài cũ đỏ 4 trên 4, nay đợi ba dáng hiện ra thì xanh 4 trên 4, chạy thường xanh 40 trên 40. App không sai.
+- `e2e/library.spec.ts` "máy hết chỗ, thả tim rồi về trang Cảnh ngay": đỏ một lần trong lượt trọn bộ WebKit đầu tiên sau khi soát chéo. Bài vặn đồng hồ của trang đi một phút trong lúc màn cũ còn chưa dọn xong, nên app tưởng câu báo đã hiện đủ lâu. Làm chậm khúc dọn 0,12 giây thì bài cũ đỏ 12 trên 12: 2 lần đúng dòng đó, 10 lần ở một khúc y vậy cuối bài. Nay về Cảnh thì đợi có danh sách, vào Dáng thì đợi app bắt đầu đọc tim: chậm như vậy vẫn xanh 12 trên 12, chạy thường xanh 120 trên 120. Người thật không gặp, app không sai. Bỏ phần để dành câu báo trong app thì bài mới vẫn đỏ.
 - `tests/depth-off.test.ts`, `tests/note.test.ts`, `tests/analyze-scene.test.ts`: đổi cách gọi hàm theo tham số mới, điều đòi hỏi giữ nguyên hoặc chặt hơn.
 - Các bài tìm câu chữ cũ đổi theo chữ mới của phiếu.
 
@@ -791,7 +791,7 @@ Ghi đủ ở mục "Đợt 2, phiếu 2-4" trong `TASKS.md`. Bảy chỗ Long n
 - `ghep/2-3-thu-vien.jpg` cạnh mẫu `11`: tựa ghi số dáng, bốn nút thay hai, nút tìm thay "Thêm dáng" của đợt 3.
 - `ghep/2-4-chinh-dang-app-da-cai.jpg`, `ghep/2-4-chinh-cach-chup-app-da-cai.jpg` cạnh mẫu `12`, `14`: nút trên cùng nằm dưới thanh trạng thái, nút dưới cùng nằm trên vạch dưới.
 
-Ảnh ở 360 và 430: `man/2-4-trang-canh-*.jpg`, `2-4-canh-moi-*.jpg`, `2-4-cho-ai-*.jpg`, `2-4-thu-vien-*.jpg`. Đã chụp lại mọi ảnh cũ còn chữ cũ của phiếu 2-1, 2-2, 2-3, 2-5, 2-6. Ảnh thêm sau khi soát chéo, đã xem ở 390, 360, 430:
+Ảnh ở 360 và 430: `man/2-4-trang-canh-*.jpg`, `2-4-canh-moi-*.jpg`, `2-4-cho-ai-*.jpg`, `2-4-thu-vien-*.jpg`. Đã chụp lại mọi ảnh cũ còn chữ cũ của phiếu 2-1, 2-2, 2-3, 2-5, 2-6. Ảnh thêm sau khi soát chéo (dải khóa sai xem ở cả 390, 360, 430):
 
 - `ghep/2-4-doi-dang-o-mep.jpg` cạnh mẫu `05`: khớp, người đổi sang dáng ngồi duỗi chân ở góc hình mà chân vẫn còn đủ.
 - `ghep/2-4-khoa-ai-sai.jpg` cạnh mẫu `05`: thêm dải nhắc hai nút ở trên cùng. Hình nằm thấp hơn mẫu 94 điểm, ở 390 × 844 hai nút chỉnh phải cuộn mới thấy.

@@ -513,7 +513,7 @@ test('chọn nhanh: ba câu, lùi từng câu, đổi ba dáng khác, xem một 
   await picked.nth(1).getByRole('link').click()
   await expect(page.getByRole('heading', { name: second[1]! })).toBeVisible()
   await button(page, 'Về 3 dáng vừa ra').click()
-  expect(await shown()).toEqual(second)
+  await expect.poll(shown).toEqual(second)
   // Đổi dáng không tạo thêm trang: lùi là về câu hỏi, rồi về tới trang Cảnh
   for (const question of ['Mấy người?', 'Có gì để dựa vào?', 'Đang ở đâu?']) {
     // Mấy nút lùi nằm cùng một góc. Bấm liền một chỗ dưới 0,4 giây thì tính là chạm đúp
