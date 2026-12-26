@@ -1704,3 +1704,13 @@ a.btn {
   margin-top: 4px;
   font-size: 15px;
 }
+
+/* ---------- Máy 360: hai câu ở trang Cảnh chỉ dài hơn chỗ trống vài điểm, bớt khe là vừa một dòng ---------- */
+@media (max-width: 379px) {
+  .list > li > a {
+    gap: 10px;
+  }
+  .screen > a.link {
+    letter-spacing: -0.01em;
+  }
+}

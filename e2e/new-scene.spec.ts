@@ -1534,4 +1534,13 @@ for (const width of [360, 390, 430])
     await expect(cards(page)).toHaveCount(5)
     await home(page)
     await check('trang Cảnh')
+    // Đủ năm chấm mà câu "Đã chụp" vẫn một dòng: hàng cao đúng bằng ảnh cộng lề, chữ không rớt lẻ
+    await expect(page.locator('.list li')).toContainText('Đã chụp 0 trong 5 chỗ')
+    expect((await page.locator('.list li').boundingBox())!.height).toBe(84)
+    const lines = await page.getByRole('link', { name: 'Không có mạng? Chọn nhanh một dáng' }).evaluate((a) => {
+      const r = document.createRange()
+      r.selectNodeContents(a)
+      return new Set([...r.getClientRects()].map((b) => b.top)).size
+    })
+    expect(lines).toBe(1)
   })
