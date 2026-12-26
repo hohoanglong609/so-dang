@@ -56,8 +56,13 @@ export function openLastPlace(at: string, now = Date.now()): string | null {
   opened = url === null ? null : split(url)
   return opened && isHome(at) ? opened.place : null
 }
-/** Các bước lùi phải có để về chỗ đó. Đang mở màn chỉnh, đang so hai cách thì phía sau là chính cảnh đó: nút lùi của máy đóng tấm phủ, không ra khỏi cảnh */
+/**
+ * Các bước lùi phải có để về chỗ đó. Đang mở màn chỉnh, đang so hai cách thì phía sau là chính cảnh đó: nút lùi của máy đóng tấm phủ, không ra khỏi cảnh.
+ * Đang so ảnh vừa chụp với mẫu thì phía sau là bài Cách chụp của chỗ đó
+ */
 export function entriesTo(place: string): string[] {
+  const [, scene, cho] = /^(\/canh\/[^/?]+)\/so(?:\?(.*))?$/.exec(place) ?? []
+  if (scene) return [`${scene}?${cho ? `${cho}&` : ''}hinh=chup`, place]
   const [path, query] = place.split('?'),
     rest = (query ?? '').split('&').filter((q) => !/^(chinh|so)=/.test(q)),
     under = [path, ...(rest.join('') ? [rest.join('&')] : [])].join('?')
