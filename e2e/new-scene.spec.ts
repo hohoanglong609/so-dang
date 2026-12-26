@@ -64,6 +64,29 @@ const fillUp = (page: Page) =>
     addEventListener('xoa-bot', () => (p.put = put), { once: true })
   })
 const freeUp = (page: Page) => page.evaluate(() => dispatchEvent(new Event('xoa-bot')))
+/** Giữ kho cảnh: mọi lần đọc và ghi khác phải đợi, cho tới khi gọi hàm trả về */
+const holdStore = async (page: Page) => {
+  await page.evaluate(
+    () =>
+      new Promise<void>((held) => {
+        const opening = indexedDB.open('so-dang')
+        let on = true
+        addEventListener('tha-kho', () => (on = false), { once: true })
+        opening.onsuccess = () => {
+          const scenes = opening.result.transaction('scenes', 'readwrite').objectStore('scenes'),
+            beat = () => {
+              scenes.count().onsuccess = () => {
+                held()
+                if (on) beat()
+                else opening.result.close()
+              }
+            }
+          beat()
+        }
+      }),
+  )
+  return () => page.evaluate(() => dispatchEvent(new Event('tha-kho')))
+}
 /** Tên nút, hoặc một điểm trên hình theo phần bề ngang, bề dọc */
 type Tap = string | [x: number, y: number]
 /**
@@ -310,7 +333,8 @@ test.describe('tấm chưa có ai', () => {
     await expect.poll(async () => (await inStore(page)).shots[3]).toMatchObject({ mine: true, mirrored: true })
   })
 
-  test('máy đầy lúc bấm Xem gợi ý AI rồi thêm chỗ: hết đầy là máy có cả phần của AI lẫn chỗ mới', async ({ page }) => {
+  /** Đã có chỗ của app, gợi ý của AI về muộn kèm một câu nhắc. Trả về gợi ý đó */
+  const offered = async (page: Page) => {
     const answer = JSON.parse(ANSWER)
     answer.scene = { ...answer.scene, warning: 'Trời sắp mưa, chụp nhanh.' }
     answer.photos = [1, 2, 3, 4, 5].map((photo) => ({ photo, horizon: 400 }))
@@ -321,8 +345,13 @@ test.describe('tấm chưa có ai', () => {
     await drawn(page, 5)
     give()
     await expect(news(page)).toContainText(OFFER)
-    const { title, summary, warning } = (await inStore(page)).offer
-    expect(warning).toBe('Trời sắp mưa, chụp nhanh.')
+    const { offer } = await inStore(page)
+    expect(offer.warning).toBe('Trời sắp mưa, chụp nhanh.')
+    return offer
+  }
+
+  test('máy đầy lúc bấm Xem gợi ý AI rồi thêm chỗ: hết đầy là máy có cả phần của AI lẫn chỗ mới', async ({ page }) => {
+    const { title, summary, warning } = await offered(page)
     await fillUp(page)
     await button(page, 'Xem').click()
     await expect(page.getByText(UNSAVED)).toBeVisible()
@@ -338,6 +367,21 @@ test.describe('tấm chưa có ai', () => {
     expect(shots).toHaveLength(seen)
     // Người trong hình cao thấp theo đường chân trời AI đo
     await expect.poll(() => horizons(page)).toEqual([0.4, 0.4, 0.4, 0.4, 0.4])
+  })
+
+  test('máy ghi chậm: bấm Xem, Đã hiểu rồi Thêm chỗ trong lúc chưa ghi xong thì câu nhắc không quay lại', async ({ page }) => {
+    const { title } = await offered(page),
+      release = await holdStore(page)
+    await button(page, 'Xem').click()
+    await page.waitForTimeout(400)
+    await button(page, 'Đã hiểu').click()
+    await expect(news(page)).toHaveCount(0)
+    await page.waitForTimeout(400)
+    await adders(page).first().click()
+    const seen = await cards(page).count()
+    await release()
+    await expect.poll(async () => (await inStore(page)).shots.length).toBe(seen)
+    expect(await inStore(page)).toMatchObject({ source: 'ai', title, warning: '' })
   })
 
   test('máy đầy lúc chọn món đồ rồi thêm chỗ: hết đầy là máy vẫn nhớ món đồ', async ({ page }) => {
@@ -843,33 +887,14 @@ test.describe('chọn món đồ rồi làm tiếp liền tay', () => {
   })
   test('máy đang ghi rất chậm: dáng vẫn đổi ngay, chạm sàn lúc chưa ghi xong thì chỗ đó vẫn còn', async ({ page }) => {
     const before = await start(page)
-    // Giữ kho cảnh cho tới khi thả: mọi lần đọc và ghi khác phải đợi
-    await page.evaluate(
-      () =>
-        new Promise<void>((held) => {
-          const opening = indexedDB.open('so-dang')
-          let on = true
-          addEventListener('tha-kho', () => (on = false))
-          opening.onsuccess = () => {
-            const scenes = opening.result.transaction('scenes', 'readwrite').objectStore('scenes'),
-              beat = () => {
-                scenes.count().onsuccess = () => {
-                  held()
-                  if (on) beat()
-                  else opening.result.close()
-                }
-              }
-            beat()
-          }
-        }),
-    )
+    const release = await holdStore(page)
     const title = page.locator('h2'),
       old = (await title.textContent())!
     await button(page, 'Ghế').click()
     await expect(button(page, 'Ghế')).toHaveAttribute('aria-pressed', 'true')
     await expect(title).not.toHaveText(old)
     await page.mouse.click(...(await inPicture(page, ...FLOOR)))
-    await page.evaluate(() => dispatchEvent(new Event('tha-kho')))
+    await release()
     const { prop, shots } = await saved(page)
     expect(prop).toBe('ghe')
     expect(shots[0].poseId).not.toBe(before[0].poseId)

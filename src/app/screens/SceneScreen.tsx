@@ -263,8 +263,9 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
     store(BASE, async () => {
       await setShots(scene.id, (kept) => {
         if (kept.source === 'ai' && all.source !== 'ai') throw new Error('Cảnh này đã nhận gợi ý của AI ở một thẻ khác')
-        // Tới lúc ghi bù thì có chỗ đã được sửa tiếp: lấy đúng các chỗ đang thấy
-        return { ...all, shots: latest.current.scene.shots }
+        // Tới lúc ghi thì có chỗ đã được sửa tiếp, câu nhắc đã bấm "Đã hiểu": lấy đúng thứ đang thấy
+        const { shots, warning } = latest.current.scene
+        return { ...all, shots, warning: all.warning && warning }
       })
       if (owed.current === all) owed.current = {}
     })
