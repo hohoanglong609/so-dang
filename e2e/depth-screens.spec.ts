@@ -121,7 +121,8 @@ test('dải thẻ không ghi cỡ hình đoán rồi mới sửa: chữ hiện r
     ).observe(document, { subtree: true, childList: true, characterData: true })
   })
   await open(page, 1, 'canh')
-  await expect(page.locator('.results canvas[data-ready="1"]')).toHaveCount(7)
+  // Máy chậm vẽ bảy người lâu hơn 15 giây, mà bài này không đo tốc độ
+  await expect(page.locator('.results canvas[data-ready="1"]')).toHaveCount(7, { timeout: 60_000 })
   expect(await page.evaluate(() => Object.values((window as unknown as { seen: Record<number, string[]> }).seen).map((a) => a.join(', ')))).toEqual([
     'Toàn thân',
     'Cảnh rộng',
