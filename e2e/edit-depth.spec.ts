@@ -103,31 +103,42 @@ test('đổi tên, khoanh, hoàn tác, về gốc, rồi Hủy thì không lưu 
   expect(errors).toEqual([])
 })
 
-test('khoanh lúc máy đang bận, cả vòng nằm gọn giữa hai khung hình: vẫn là khoanh, không thành một cái chạm', async ({ page }) => {
-  await open(page)
-  const ring = await aroundDoor(page)
-  await page.mouse.move(...ring[0]!)
-  // Giữ mọi khung hình lại tới lúc nhấc tay
-  const frames = await page.evaluateHandle(() => {
-    const real = window.requestAnimationFrame,
-      held: FrameRequestCallback[] = []
-    window.requestAnimationFrame = (f) => held.push(f)
-    return () => {
-      window.requestAnimationFrame = real
-      held.forEach((f) => real.call(window, f))
-    }
+// Nét khoanh tới sân bằng hai đường: khung hình kế tiếp, hoặc lúc nhấc tay nếu chưa có khung hình nào
+for (const [when, lateFrame] of [
+  ['rồi mới có khung hình, rồi mới nhấc tay', false],
+  ['nhấc tay rồi mới có khung hình', true],
+] as const)
+  test(`khoanh trọn vòng lúc máy đang kẹt, ${when}: vẫn là khoanh, không thành một cái chạm`, async ({ page }) => {
+    await open(page)
+    const ring = await aroundDoor(page)
+    await page.mouse.move(...ring[0]!)
+    // Giữ mọi khung hình lại
+    const frames = await page.evaluateHandle(() => {
+      const real = window.requestAnimationFrame,
+        held: FrameRequestCallback[] = []
+      window.requestAnimationFrame = (f) => held.push(f)
+      return () =>
+        new Promise((done) => {
+          window.requestAnimationFrame = real
+          held.forEach((f) => real.call(window, f))
+          real.call(window, done)
+        })
+    })
+    await page.mouse.down()
+    // Tay đi trọn vòng lúc trang đang mắc việc khác: trình duyệt gom các lần nhích tay lại, báo một lần
+    const jammed = page.waitForEvent('console', (m) => m.text() === 'kẹt'),
+      jam = page.evaluate(() => {
+        console.debug('kẹt')
+        const end = performance.now() + 600
+        while (performance.now() < end);
+      })
+    await jammed
+    await Promise.all([jam, ...ring.slice(1).map((to) => page.mouse.move(...to))])
+    if (!lateFrame) await frames.evaluate((go) => go())
+    await page.mouse.up()
+    if (lateFrame) await frames.evaluate((go) => go())
+    await expect(button(page, 'Khung cửa')).toHaveAttribute('aria-pressed', 'true')
   })
-  await page.mouse.down()
-  // Tay đi trọn vòng lúc trang đang mắc việc khác: trình duyệt gom các lần nhích tay lại, báo một lần
-  const jam = page.evaluate(() => {
-    const end = performance.now() + 600
-    while (performance.now() < end);
-  })
-  await Promise.all([jam, ...ring.slice(1).map((to) => page.mouse.move(...to))])
-  await page.mouse.up()
-  await frames.evaluate((go) => go())
-  await expect(button(page, 'Khung cửa')).toHaveAttribute('aria-pressed', 'true')
-})
 
 test('ra khỏi app lúc đang chọn: phần đã chọn được cất, quay lại bấm Hủy thì trả về như cũ', async ({ page }) => {
   await open(page)
