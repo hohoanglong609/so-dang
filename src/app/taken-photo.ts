@@ -4,7 +4,7 @@ import { readResult, type ResultPhoto } from '../data/result-photo'
 import { hold } from '../data/revive'
 import { recordThrown } from './errors'
 
-interface Taken {
+export interface Taken {
   /** Mã của chỗ chụp */
   of: string
   reading?: boolean
@@ -24,7 +24,12 @@ function keep(next: Taken | null): Taken | null {
   for (const tell of watchers) tell()
   return next
 }
-export const dropTaken = (): void => void keep(null)
+/** only: chỉ bỏ khi thứ đang giữ vẫn là nó. Trong lúc cất có khi đã chọn ảnh khác */
+export function dropTaken(only = taken): void {
+  if (taken === only) keep(null)
+}
+/** Đang có màn So với mẫu nào mở */
+export const isComparing = (): boolean => watchers.size > 0
 export function useTaken(of: string): Taken | null {
   const now = useSyncExternalStore(watch, () => taken)
   return now?.of === of ? now : null

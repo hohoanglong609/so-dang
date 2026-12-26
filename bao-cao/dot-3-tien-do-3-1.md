@@ -13,6 +13,17 @@ Nhánh `phieu/3-1`, tách từ nhánh chính (`25bff89`).
 
 - Mọi ô trong `viec/3-1.md`, làm hỏng thử, ảnh ở `bao-cao/dot-3/`, báo cáo, `TASKS.md`.
 
+## Sửa theo lượt soát chéo
+
+Danh sách ở mục "Soát chéo" của `bao-cao/dot-3/bao-cao.md` (viết sau cùng). Thứ tự làm, xong thì đánh dấu:
+
+- [x] Mất dấu và ảnh vừa cất khi máy lưu chậm: dấu hiện ngay lúc bấm (`keep` trong `SceneScreen`), ghi cả bộ thì dấu và mã ảnh lấy của kho (`withMarks` trong `src/core/kept.ts`), ảnh không còn chỗ nào trỏ tới bị xóa trong cùng lượt ghi (`editScene` trong `db.ts`).
+- [x] "Đạt rồi" hỏng mãi: ghi bù cả bộ bằng `writeAll` trước khi cất ảnh.
+- [x] Lượt cất trước xong thì không bỏ ảnh mới đang so.
+- [ ] Ảnh đã cất đọc hỏng, chạm đúp "Chọn ảnh vừa chụp", dấu phẩy rớt dòng, "Đang cất ảnh", vuốt đi tới sau "Đạt rồi".
+- [ ] 20 chỗ làm hỏng mà không bài nào thấy.
+- [ ] Chạy cuối: `match.spec.ts` 6 lượt WebKit, chậm tay trọn file, bài đo dòng chữ, `npm run check`, trọn bộ Chrome, trọn bộ WebKit. Báo cáo, `TASKS.md`.
+
 ## Bước tiếp theo
 
-- Phiên chính soát, mở yêu cầu gộp, đợi GitHub.
+- Làm ô đầu tiên chưa đánh dấu ở trên.

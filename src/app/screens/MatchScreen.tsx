@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { offSteps } from '../../core/off-steps'
 import { isLandscape } from '../../core/scene-text'
-import { getImage, saveResult } from '../../data/db'
+import { getImage } from '../../data/db'
 import type { ResultPhoto } from '../../data/result-photo'
 import type { SceneShot, StoredImage } from '../../data/types'
 import { BackButton } from '../../ui/BackButton'
@@ -16,8 +16,8 @@ import { useLate } from '../../ui/use-late'
 import { useLeave } from '../../ui/use-leave'
 import { drawResult, shootLesson, type OverviewPhoto } from '../../ve'
 import { recordThrown } from '../errors'
-import { dropTaken, pickTaken, useTaken } from '../taken-photo'
-import { Opening, PHOTO_LOST } from './SceneScreen'
+import { dropTaken, isComparing, pickTaken, useTaken, type Taken } from '../taken-photo'
+import { Opening, PHOTO_LOST, PHOTO_UNKEPT } from './SceneScreen'
 
 /** Màn cảnh đưa cho */
 export interface Matching {
@@ -32,14 +32,14 @@ export interface Matching {
   lost: boolean
   /** Đánh dấu đã chụp, không kèm ảnh, rồi về Chọn chỗ */
   onDone: () => void
-  /** Ảnh đã nằm trong máy cùng dấu đã chụp */
-  onKept: (imageId: string) => void
+  /** Cất ảnh vào máy cùng dấu đã chụp. Ném lỗi khi không cất được */
+  onKeep: (photo: ResultPhoto) => Promise<void>
   /** Về Chọn chỗ */
   onSpots: () => void
 }
 
 export function MatchScreen() {
-  const { sceneId, number, shot, spot, photo, lost, onDone, onKept, onSpots } = useOutletContext<Matching>(),
+  const { sceneId, number, shot, spot, photo, lost, onDone, onKeep, onSpots } = useOutletContext<Matching>(),
     lessonAt = `/canh/${sceneId}?cho=${number}&hinh=chup`,
     navigate = useNavigate(),
     { onLeave } = useLeave(lessonAt, ''),
@@ -57,20 +57,20 @@ export function MatchScreen() {
     [failed, setFailed] = useState(false),
     here = useRef(false),
     // So xong với ảnh này rồi. Màn đổi xong mới bỏ ảnh, bỏ trước thì hình trống một nhịp
-    over = useRef(false)
+    over = useRef(() => {})
   useLayoutEffect(() => {
     here.current = true
     return () => {
       here.current = false
-      if (over.current) dropTaken()
+      over.current()
       scrollTo(0, 0)
     }
   }, [])
   // Chọn ảnh khác thì câu báo của ảnh trước hết đúng
   useEffect(() => setFailed(false), [taken])
 
-  const finish = (go: () => void) => () => {
-      over.current = true
+  const finish = (go: () => void, only?: Taken) => () => {
+      over.current = () => dropTaken(only)
       go()
     },
     accept = async () => {
@@ -79,15 +79,15 @@ export function MatchScreen() {
       // Bấm hai lần liền cũng chỉ còn một ảnh: lần ghi sau xóa ảnh của lần trước
       setSaving(true)
       try {
-        onKept(await saveResult(sceneId, shot.id, taken.photo))
-      } catch (e) {
-        recordThrown(e, 'Cất ảnh vừa chụp')
+        await onKeep(taken.photo)
+      } catch {
         setSaving(false)
         return setFailed(true)
       }
       // Trong lúc cất đã lùi về bài thì đừng kéo người ta đi
-      if (here.current) finish(onSpots)()
-      else dropTaken()
+      if (here.current) finish(onSpots, taken)()
+      // Đã mở lại màn So thì để yên: ảnh đang hiện ở đó, bỏ đi là hình trống
+      else if (!isComparing()) dropTaken(taken)
     },
     pick = () => pickTaken(shot.id),
     skip = (
@@ -154,7 +154,7 @@ export function MatchScreen() {
       )}
       <div className="grow" />
       <div className={failed || taken?.problem ? 'dock solid' : 'dock'}>
-        {(failed || taken?.problem) && <p className="warn">{failed ? 'Chưa cất được ảnh. Máy có thể đã hết chỗ trống.' : taken?.problem}</p>}
+        {(failed || taken?.problem) && <p className="warn">{failed ? PHOTO_UNKEPT : taken?.problem}</p>}
         {(taken?.reading || (!shown && stored === undefined)) && <Reading />}
         {shown ? (
           <>

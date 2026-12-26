@@ -4,11 +4,12 @@ import { flushSync } from 'react-dom'
 import { useLocation, useNavigate, useOutlet, useParams, useSearchParams } from 'react-router-dom'
 import { changePose, keepInside, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type OverviewPhoto, type Prop, type Side, type Spot } from '../../ve'
 import { isPlain, spotInUse } from '../../core/depth-off'
-import { isChanged } from '../../core/kept'
+import { isChanged, withMarks } from '../../core/kept'
 import { BASE, saveQueue } from '../../core/save-queue'
 import { leansOnRailing, neededProp, shootFacts } from '../../core/scene-text'
-import { NO_SAMPLE_PHOTOS, deleteScene, ensureSampleScene, getScene, markDone, poseStates, setShots, updateShot, withPatch, type ScenePatch } from '../../data/db'
+import { NO_SAMPLE_PHOTOS, deleteScene, ensureSampleScene, getScene, markDone, poseStates, saveResult, setShots, updateShot, withPatch, type ScenePatch } from '../../data/db'
 import { openPhoto } from '../../data/overview'
+import type { ResultPhoto } from '../../data/result-photo'
 import { hold } from '../../data/revive'
 import { isSample } from '../../data/sample-scene'
 import type { PoseState, Scene, SceneShot } from '../../data/types'
@@ -64,6 +65,7 @@ const rememberDrag = () => {
 }
 /** Nằm ngay trong khung ảnh đang trống, vừa mở là thấy. Khung của Tạo dáng là người mẫu chứ không phải tấm ảnh, nên ở đó câu này nằm dưới bài */
 export const PHOTO_LOST = 'Không mở được tấm ảnh này.\nChọn chỗ ở tấm khác.'
+export const PHOTO_UNKEPT = 'Chưa cất được ảnh. Máy có thể đã hết chỗ trống.'
 /** Khung ảnh còn trống. Quá một giây mà không có chữ nào thì tưởng app hỏng */
 export function Opening() {
   const late = useLate()
@@ -156,6 +158,8 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
     { editing, open, close } = useEditing(),
     [photo, setPhoto] = useState<{ index: number; photo: OverviewPhoto } | null>(null),
     [unsaved, setUnsaved] = useState(false),
+    // Ảnh vừa chụp cất không được
+    [unkept, setUnkept] = useState(false),
     [photoLost, setPhotoLost] = useState(false),
     [knows, setKnows] = useState(knowsDrag),
     [changingPose, setChangingPose] = useState(false),
@@ -276,26 +280,49 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
       screenChanged()
       navigate(`${here}?cho=${index + 1}&hinh=canh`, { replace: true })
     },
-    ticked = (more: Partial<SceneShot> = {}) => onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === shot.id ? { ...s, doneAt: new Date().toISOString(), ...more } : s)) }),
+    /** Chỉ đổi trên màn. Vào kho là việc của markDone và saveResult */
+    ticked = (more: (s: SceneShot) => Partial<SceneShot>) => onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === shot.id ? { ...s, ...more(s) } : s)) }),
     done = () => {
       // Chuyển hình trước, ghi sau: chờ ghi xong mới chuyển thì người vừa bấm lùi bị kéo lại vào cảnh
       toSpots()
-      ticked()
+      setUnkept(false)
+      ticked(() => ({ doneAt: new Date().toISOString() }))
       store(`đã chụp ${shot.id}`, async () => {
         await markDone(scene.id, shot.id)
         states.current = await poseStates()
       })
     },
-    kept = (resultImageId: string) => {
-      ticked({ resultImageId })
+    keep = async (photo: ResultPhoto) => {
+      const doneAt = new Date().toISOString()
+      setUnkept(false)
+      // Hiện dấu ngay lúc bấm: đợi cất xong mới hiện thì trong lúc đó gợi ý mới còn thay được chỗ này, ảnh thành vô chủ
+      ticked(() => ({ doneAt }))
+      try {
+        // Cả bộ chỗ chưa vào được máy thì kho chưa biết chỗ này: ghi bù trước đã
+        if (owed.current) await store(BASE, writeAll)
+        const resultImageId = await saveResult(scene.id, shot.id, photo)
+        ticked(() => ({ resultImageId }))
+      } catch (e) {
+        recordThrown(e, 'Cất ảnh vừa chụp')
+        // Trong lúc cất mà đã đánh dấu lần nữa thì dấu đó không phải của lượt này
+        ticked((s) => (s.doneAt === doneAt ? { doneAt: shot.doneAt } : {}))
+        setUnkept(true)
+        throw e
+      }
       poseStates().then(
         (now) => (states.current = now),
         (e) => recordThrown(e, 'Đọc dáng đã chụp'),
       )
     },
-    match = useOutlet({ sceneId: scene.id, number: index + 1, shot, spot, photo: onStage, lost: photoLost, onDone: done, onKept: kept, onSpots: toSpots } satisfies Matching)
+    match = useOutlet({ sceneId: scene.id, number: index + 1, shot, spot, photo: onStage, lost: photoLost, onDone: done, onKeep: keep, onSpots: toSpots } satisfies Matching)
   // Sang chỗ khác, ra khỏi cảnh thì thôi giữ ảnh đang so dở
-  useEffect(() => dropTaken, [shot.id])
+  useEffect(
+    () => () => {
+      dropTaken()
+      setUnkept(false)
+    },
+    [shot.id],
+  )
   const learned = () => {
     if (knows) return
     rememberDrag()
@@ -310,21 +337,24 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
 
   /* ---------- Cảnh không có AI ---------- */
   /** Các lần đổi cả cảnh chưa vào được máy. Lần sau mang theo phần của lần trước: trong hàng đợi nó thế chỗ lần trước */
-  const owed = useRef<ScenePatch>({})
-  /** Thay cả bộ chỗ đứng. Màn hình là bản đúng, kho chép theo: đổi trên màn trước rồi mới ghi, máy ghi chậm hay ghi hỏng cũng không kéo màn hình về bản cũ */
-  const swap = (patch: ScenePatch) => {
-    // Vẽ xong ngay trong lần chạm này: lần chạm liền sau đó phải gặp người mới, không phải người vừa bị thay
-    flushSync(() => onChange((now) => now && withPatch(now, patch)))
-    const all = (owed.current = { ...owed.current, ...patch })
-    store(BASE, async () => {
+  const owed = useRef<ScenePatch | null>(null),
+    writeAll = async () => {
+      const all = owed.current
+      if (!all) return
       await setShots(scene.id, (kept) => {
         if (kept.source === 'ai' && all.source !== 'ai') throw new Error('Cảnh này đã nhận gợi ý của AI ở một thẻ khác')
         // Tới lúc ghi thì có chỗ đã được sửa tiếp, câu nhắc đã bấm "Đã hiểu": lấy đúng thứ đang thấy
         const { shots, warning } = latest.current.scene
-        return { ...all, shots, warning: all.warning && warning }
+        return { ...all, shots: withMarks(shots, kept.shots), warning: all.warning && warning }
       })
-      if (owed.current === all) owed.current = {}
-    })
+      if (owed.current === all) owed.current = null
+    }
+  /** Thay cả bộ chỗ đứng. Màn hình là bản đúng, kho chép theo: đổi trên màn trước rồi mới ghi, máy ghi chậm hay ghi hỏng cũng không kéo màn hình về bản cũ */
+  const swap = (patch: ScenePatch) => {
+    // Vẽ xong ngay trong lần chạm này: lần chạm liền sau đó phải gặp người mới, không phải người vừa bị thay
+    flushSync(() => onChange((now) => now && withPatch(now, patch)))
+    owed.current = { ...owed.current, ...patch }
+    store(BASE, writeAll)
   }
   /** Ghi lại một câu người dùng vừa trả lời, không đụng tới chỗ nào */
   const mark = (what: string, patch: ScenePatch) => {
@@ -346,6 +376,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
     trouble = (
       <>
         {(unsaved || isAnswered(scene.id)) && <p className="warn">Chưa lưu được thay đổi vừa rồi. Máy có thể đã hết chỗ trống, xóa bớt rồi làm lại.</p>}
+        {unkept && <p className="warn">{PHOTO_UNKEPT}</p>}
         {photoLost && view === 'dang' && <p className="warn">{PHOTO_LOST}</p>}
       </>
     )
