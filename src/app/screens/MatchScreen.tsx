@@ -193,7 +193,8 @@ export function MatchScreen() {
 function Slow({ children }: { children: string }) {
   return (
     useLate() && (
-      <p className="small" role="status">
+      // Nền đặc: câu dưới hình cuộn tới đây thì hai dòng chữ không nằm chồng lên nhau
+      <p className="small" role="status" style={{ background: 'var(--bg)' }}>
         {children}
       </p>
     )
