@@ -429,3 +429,41 @@ test('tấm ảnh hỏng: hai nút chỉnh mờ đi, bài Tạo dáng vẫn ch�
   await still(page)
   await expect(steps(page)).toHaveCount(0)
 })
+
+test('cảnh năm tấm có một tấm hỏng: từ tấm hỏng bấm lại tấm vừa xem, mười lần, không lần nào vẽ một tấm ảnh đã đóng', async ({ page }) => {
+  test.slow()
+  await open(page)
+  await page.evaluate(async () => {
+    const file = '/src/data/db.ts',
+      { createScene, db, getScene, setShots } = await import(/* @vite-ignore */ file),
+      { photos, shots } = await getScene('mau'),
+      five = [0, 1, 2, 0, 1].map((i) => photos[i]),
+      { id } = await createScene({ people: 1, photos: five })
+    // Mỗi tấm một chỗ, cùng một dáng cho nhanh
+    await setShots(id, { shots: five.map((_, photo) => ({ ...shots[0], id: `cho-${photo}`, photo })) })
+    const raw = await db.scenes.get(id)
+    raw.photos[1].blob = { bytes: new ArrayBuffer(9), type: 'image/jpeg' }
+    await db.scenes.put(raw)
+    location.hash = `/canh/${id}?cho=1&hinh=canh`
+  })
+  const drawn = (i: number) => expect(cards(page).nth(i).locator('canvas')).toHaveAttribute('data-ready', '1')
+  // Một ngón tay đặt lên màn ngay lúc dải thẻ hiện ra: các thẻ đợi tay nghỉ mới vẽ, nên tấm 3, 4, 5 chỉ mở sau cú bấm thẻ 2, máy nhanh hay chậm cũng vậy
+  await page.addInitScript(() =>
+    new MutationObserver((_, watch) => {
+      if (!document.querySelector('.results')) return
+      watch.disconnect()
+      dispatchEvent(new PointerEvent('pointerdown', { pointerId: 77, isPrimary: true }))
+    }).observe(document, { subtree: true, childList: true }),
+  )
+  for (let round = 0; round < 10; round++) {
+    // Mở lại từ đầu thì các thẻ mới phải vẽ lại, và kho ảnh mới đóng bớt tấm cũ
+    await page.reload()
+    await ready(page, 1)
+    await cards(page).nth(1).click()
+    await expect(page.locator('.stage').getByText(LOST)).toBeVisible()
+    for (const i of [2, 3, 4]) await drawn(i)
+    await cards(page).first().click()
+    await ready(page, 1)
+    await expect(page.getByText(LOST)).toHaveCount(0)
+  }
+})

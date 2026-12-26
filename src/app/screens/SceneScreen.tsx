@@ -162,7 +162,10 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
       (p) => on && setPhoto({ index: shot.photo, photo: p }),
       (e) => {
         recordThrown(e, 'Mở ảnh cảnh')
-        if (on) setPhotoLost(true)
+        if (!on) return
+        setPhotoLost(true)
+        // Bỏ luôn tấm xem trước đó: trong lúc xem tấm hỏng, vẽ thẻ của các tấm khác là kho ảnh đóng nó mất
+        setPhoto(null)
       },
     )
     return () => {
