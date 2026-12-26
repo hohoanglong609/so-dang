@@ -39,6 +39,8 @@ export function NewSceneScreen() {
     [asking, setAsking] = useState(false),
     picker = useRef<HTMLInputElement>(null),
     changer = useRef<HTMLInputElement>(null),
+    // Ghi chú lúc bộ gõ vừa bắt đầu ghép một từ
+    beforeWord = useRef<string | null>(null),
     // Có khi cảnh đã vào máy mà máy vẫn báo hỏng: bấm lại thì ghi đè lên đúng cảnh đó, không thành hai cảnh.
     // Rời màn là mã mới, vì cảnh kia có thể đã được mở ra sửa
     [sceneId] = useState(newId),
@@ -51,6 +53,16 @@ export function NewSceneScreen() {
     }
   }, [])
 
+  const takeNote = (box: HTMLTextAreaElement) => {
+    const { text, caret } = fitNote(box.value, beforeWord.current ?? note, box.selectionStart)
+    beforeWord.current = null
+    // Để React tự sửa chữ trong ô thì con trỏ nhảy xuống cuối, bấm xóa tiếp là xóa nhầm chữ khác
+    if (box.value !== text) {
+      box.value = text
+      box.setSelectionRange(caret, caret)
+    }
+    editDraft({ note: text })
+  }
   const good = cells.filter((c) => c.photo),
     reading = cells.some((c) => !c.photo && !c.problem),
     sendable = good.length > 0 && !reading,
@@ -185,7 +197,10 @@ export function NewSceneScreen() {
             rows={1}
             value={note}
             enterKeyHint="done"
-            onChange={(e) => editDraft({ note: fitNote(e.target.value, note) })}
+            // Bộ gõ đang ghép dấu thì để yên cho nó ghép xong: sửa ô lúc đó là đứt từ đang gõ
+            onChange={(e) => ((e.nativeEvent as InputEvent).isComposing ? editDraft({ note: e.target.value }) : takeNote(e.target))}
+            onCompositionStart={() => (beforeWord.current = note)}
+            onCompositionEnd={(e) => takeNote(e.currentTarget)}
             onKeyDown={(e) => {
               if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
               e.preventDefault()

@@ -1160,6 +1160,86 @@ test('ghi chú: ô cao theo chữ tới ba dòng, có số đếm, dán dài th�
   await expect(box).not.toBeFocused()
 })
 
+test('ghi chú: dán dài vào giữa câu thì chữ đã viết còn nguyên, con trỏ ở lại chỗ vừa gõ', async ({ page }) => {
+  await page.goto('/#/canh/moi')
+  const box = note(page),
+    /** Chọn từ chữ thứ mấy tới chữ thứ mấy rồi chèn, như người dùng dán */
+    put = (text: string, from: number, to = from) =>
+      box.evaluate(
+        (e: HTMLTextAreaElement, [text, from, to]) => {
+          e.focus()
+          e.setSelectionRange(from, to)
+          document.execCommand('insertText', false, text)
+        },
+        [text, from, to] as const,
+      ),
+    caret = () => box.evaluate((e: HTMLTextAreaElement) => [e.selectionStart, e.selectionEnd])
+  await box.fill('ĐẦU câu của tôi. CUỐI câu quan trọng')
+  await put(` ${'chỗ này có hồ sen và cầu gỗ '.repeat(9)}`, 16)
+  const got = await box.inputValue(),
+    [at] = await caret()
+  expect(got.length).toBeLessThanOrEqual(200)
+  expect(got).toMatch(/^ĐẦU câu của tôi\. chỗ này có hồ sen .*\S CUỐI câu quan trọng$/)
+  expect(got.slice(at)).toBe(' CUỐI câu quan trọng')
+  // Bấm xóa tiếp là xóa đúng chữ vừa dán
+  await box.press('Backspace')
+  await expect(box).toHaveValue(got.slice(0, at! - 1) + got.slice(at))
+
+  await box.fill('một hai')
+  await put('\nhai dòng\n', 3)
+  await expect(box).toHaveValue('một hai dòng hai')
+  expect(await caret()).toEqual([13, 13])
+
+  const full = `${'aa '.repeat(66)}aa`
+  await box.fill(full)
+  await put('b', 5)
+  await expect(box).toHaveValue(full)
+  expect(await caret()).toEqual([5, 5])
+  await expect(page.locator('.count')).toHaveText('200/200')
+})
+
+test('ghi chú: bộ gõ đang ghép dấu thì không ai sửa ô giữa chừng, ghép xong mới cắt phần quá 200', async ({ page, browserName }) => {
+  await page.goto('/#/canh/moi')
+  const box = note(page),
+    // Bộ gõ thật chỉ gọi được trên Chrome. WebKit thì tự phát đúng chuỗi sự kiện của Safari: ghép xong mới có một lần nhập cuối
+    ime = browserName === 'chromium' ? await page.context().newCDPSession(page) : null,
+    byHand = (steps: string[]) =>
+      box.evaluate((e: HTMLTextAreaElement, steps) => {
+        const put = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!,
+          [head, tail] = [e.value.slice(0, e.selectionStart), e.value.slice(e.selectionEnd)],
+          type = (text: string, isComposing: boolean) => {
+            put.call(e, head + text + tail)
+            e.setSelectionRange(head.length + text.length, head.length + text.length)
+            e.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing }))
+          }
+        e.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+        for (const text of steps) type(text, true)
+        const during = e.value
+        e.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: steps.at(-1)! }))
+        e.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: false }))
+        return during
+      }, steps),
+    word = async (steps: string[]) => {
+      if (!ime) return byHand(steps)
+      for (const text of steps) await ime.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length })
+      const during = await box.inputValue()
+      await ime.send('Input.insertText', { text: steps.at(-1)! })
+      return during
+    }
+  await box.fill('đứng cạnh  cho mát')
+  await box.evaluate((e: HTMLTextAreaElement) => e.setSelectionRange(10, 10))
+  await word(['t', 'tu', 'tuo', 'tươ', 'tươn', 'tương', 'tường'])
+  await expect(box).toHaveValue('đứng cạnh tường cho mát')
+  expect(await box.evaluate((e: HTMLTextAreaElement) => e.selectionStart)).toBe(15)
+
+  const almost = `${'aa '.repeat(66)}` // 198 chữ cái
+  await box.fill(almost)
+  expect(await word(['t', 'tu', 'tuo', 'tươ', 'tươn', 'tương', 'tường'])).toBe(`${almost}tường`)
+  await expect(box).toHaveValue(almost)
+  await word(['m', 'má'])
+  await expect(box).toHaveValue(`${almost}má`)
+})
+
 test('rời Cảnh mới, ghé màn khác rồi quay lại: ảnh, thứ tự, số người, ghi chú còn nguyên. Tạo xong cảnh thì lần sau trống', async ({ page }) => {
   await page.goto('/')
   await button(page, 'Chụp cảnh mới').click()
