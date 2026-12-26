@@ -15,7 +15,11 @@ const slider = (page: Page) => page.getByRole('slider'),
   taken = (page: Page) => page.locator('.compare img'),
   model = (page: Page) => page.locator('.compare canvas[data-ready]'),
   links = (page: Page) => page.locator('.off button'),
-  cut = async (page: Page) => Number(await slider(page).getAttribute('aria-valuenow')),
+  /** Vạch đang ở đâu. Đợi hai khung hình đã: React vẽ lại sau cú kéo một nhịp, đọc ngay thì có khi đọc trúng số cũ */
+  cut = async (page: Page) => {
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+    return Number(await slider(page).getAttribute('aria-valuenow'))
+  },
   /** Mở bài Cách chụp của một chỗ, đứng yên ở bước đầu */
   lessonAt = async (page: Page, cho = 3, id = 'mau') => {
     await page.goto(`/#/canh/${id}?cho=${cho}&hinh=chup`)
@@ -415,9 +419,14 @@ test('bấm Đạt rồi xong lùi ngay: ảnh vẫn vào máy, không bị kéo
 test('chạm đúp Đạt rồi, chạm đúp Về So với mẫu, chạm đúp Chọn ảnh vừa chụp: cú sau không làm gì ở màn mới', async ({ page }) => {
   // Ở chiều cao này nút Chỉnh cách chụp của Chọn chỗ nằm đúng chỗ nút Đạt rồi vừa đứng
   await page.setViewportSize({ width: 390, height: 720 })
+  // Hình vẽ thưa điểm lại: WebKit của bài thử vẽ bằng CPU, vẽ đủ nét thì bận cả nửa giây, cú sau tới trễ, không còn là chạm đúp
+  await page.addInitScript(() => Object.defineProperty(window, 'devicePixelRatio', { get: () => 0.5 }))
   // Mở thẳng màn So: lượt chạm hụt phải mở lại từ đầu, mà lượt trước có khi đã cất ảnh rồi
   const opened = async () => {
     await page.goto('about:blank')
+    // Dựng sẵn người mẫu của cả năm thẻ rồi mới chạm, cũng vì vậy
+    await page.goto('/#/canh/mau?cho=3&hinh=canh')
+    await expect(page.locator('.results canvas[data-ready="1"]')).toHaveCount(5)
     await page.goto('/#/canh/mau/so?cho=3')
     await expect(model(page)).toBeVisible()
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), button(page, PICK).or(button(page, 'Chọn ảnh khác')).click()])
@@ -763,17 +772,17 @@ test('ảnh vào kho rồi mà màn chưa kịp biết, đúng lúc đó đổi 
   expect((await marks(page)).filter((s) => s.done)).toEqual([{ id: 'mau-3', done: true, image: photo!.id }])
 })
 
-/** Hết chỗ cho ảnh, mà ghi vào rồi mới biết, như máy thật */
-const fullLate = (page: Page) =>
-  page.evaluate(() => {
+/** Hết chỗ cho ảnh, mà ghi vào rồi mới biết, như máy thật. width: chỉ hỏng ảnh rộng chừng đó */
+const fullLate = (page: Page, width = 0) =>
+  page.evaluate((width) => {
     const p = IDBObjectStore.prototype,
       { put } = p
     p.put = function (this: IDBObjectStore, ...a) {
       const asked = put.apply(this, a)
-      if (this.name === 'images') asked.addEventListener('success', () => this.transaction.abort())
+      if (this.name === 'images' && [0, a[0].width].includes(width)) asked.addEventListener('success', () => this.transaction.abort())
       return asked
     }
-  })
+  }, width)
 
 test('dáng vừa chụp cùng ảnh thì trong ngày không gợi ý lại, dù chỗ đó đã đổi sang dáng khác', async ({ page }) => {
   await withoutAi(page)
@@ -816,6 +825,21 @@ test('đang cất ảnh mà bấm Chụp lại rồi Không so: ảnh cất hỏ
   await expect(done(page)).toHaveCount(1)
   await expect.poll(async () => (await marks(page)).map((s) => s.done)).toEqual([false, false, true, false, false])
   expect(await images(page)).toEqual([])
+})
+
+test('hai lượt cất nối nhau, lượt trước hỏng, lượt sau được: ảnh sau nằm trong máy và không còn câu báo', async ({ page }) => {
+  await compare(page)
+  await fullLate(page, 1200)
+  const release = await acceptAndLeave(page)
+  await button(page, 'Cách chụp').click()
+  await (await choosing(page)).setFiles(SIDEWAYS)
+  await expect.poll(() => fit(page)).toEqual(['contain', 1600, 1200])
+  await button(page, 'Đạt rồi').click()
+  await expect(button(page, 'Đạt rồi')).toBeDisabled()
+  await release()
+  await expect(done(page)).toHaveCount(1)
+  await expect.poll(async () => (await images(page)).map((i) => i.said)).toEqual([[1600, 1200]])
+  await expect(page.locator('.warn')).toHaveCount(0)
 })
 
 test('cất hỏng sau khi đã lùi ra: dấu trở lại như cũ ở cả màn lẫn kho, và có câu báo', async ({ page }) => {

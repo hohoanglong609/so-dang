@@ -270,6 +270,8 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
 
   /* ---------- Chụp xong, so với mẫu: /canh/:id/so nằm trong màn này ---------- */
   const here = `/canh/${scene.id}`,
+    /** Lượt cất ảnh mới nhất của từng chỗ. Đã có lượt sau thì lượt trước hỏng không cần báo: ảnh đang cần là ảnh sau */
+    lastKeep = useRef(new Map<string, string>()),
     toMatch = () => {
       // Chạm hai lần liền
       if (location.hash.split('?')[0] !== `#${here}`) return
@@ -299,6 +301,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
     },
     keep = async (photo: ResultPhoto) => {
       const doneAt = new Date().toISOString()
+      lastKeep.current.set(shot.id, doneAt)
       setUnkept(false)
       // Hiện dấu ngay lúc bấm: đợi cất xong mới hiện thì trong lúc đó gợi ý mới còn thay được chỗ này, ảnh thành vô chủ
       ticked(() => ({ doneAt }))
@@ -311,7 +314,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
         recordThrown(e, 'Cất ảnh vừa chụp')
         // Trong lúc cất mà đã đánh dấu lần nữa thì dấu đó không phải của lượt này
         ticked((s) => (s.doneAt === doneAt ? { doneAt: shot.doneAt } : {}))
-        setUnkept(true)
+        if (lastKeep.current.get(shot.id) === doneAt) setUnkept(true)
         throw e
       }
       poseStates().then(
