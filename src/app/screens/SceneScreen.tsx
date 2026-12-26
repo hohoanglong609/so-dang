@@ -1,7 +1,7 @@
 // Màn cảnh: Chọn chỗ, Tạo dáng, Cách chụp trên cùng một cảnh. Đường dẫn giữ chỗ và hình đang xem.
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useOutlet, useParams, useSearchParams } from 'react-router-dom'
 import { changePose, keepInside, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type OverviewPhoto, type Prop, type Side, type Spot } from '../../ve'
 import { isPlain, spotInUse } from '../../core/depth-off'
 import { isChanged } from '../../core/kept'
@@ -29,11 +29,14 @@ import { Stage } from '../../ui/Stage'
 import { stageRatio } from '../../ui/stage-ratio'
 import { useBuilt } from '../../ui/use-built'
 import { useLate } from '../../ui/use-late'
+import { from } from '../../ui/use-leave'
 import type { LessonStart } from '../../ui/use-lesson'
 import { addSpot, fromLibrary, isAnswered, measures, stopAsking, takeOffer } from '../analyze-scene'
 import { recordThrown } from '../errors'
+import { dropTaken, pickTaken } from '../taken-photo'
 import { useAsking } from '../use-asking'
 import { useLessonPlace } from '../use-lesson-place'
+import type { Matching } from './MatchScreen'
 import { AiNews, PropPick } from './NoAi'
 
 type View = 'canh' | 'dang' | 'chup'
@@ -60,9 +63,9 @@ const rememberDrag = () => {
   }
 }
 /** Nằm ngay trong khung ảnh đang trống, vừa mở là thấy. Khung của Tạo dáng là người mẫu chứ không phải tấm ảnh, nên ở đó câu này nằm dưới bài */
-const PHOTO_LOST = 'Không mở được tấm ảnh này.\nChọn chỗ ở tấm khác.'
+export const PHOTO_LOST = 'Không mở được tấm ảnh này.\nChọn chỗ ở tấm khác.'
 /** Khung ảnh còn trống. Quá một giây mà không có chữ nào thì tưởng app hỏng */
-function Opening() {
+export function Opening() {
   const late = useLate()
   return (
     <p className="lost" role="status">
@@ -222,7 +225,13 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
       scrollTo({ top: 0 })
     }
   }
-  const leave = () => navigate('/')
+  // Mở từ "Lệch chỗ nào" của màn So với mẫu: xem bước đó xong thì lùi về so tiếp
+  const seeing = (useLocation().state as { step?: number } | null)?.step !== undefined,
+    leave = () => {
+      if (!seeing) return navigate('/')
+      screenChanged()
+      navigate(-1)
+    }
 
   /* ---------- Sửa chỗ đang chọn, lưu ngay ---------- */
   const [store] = useState(() =>
@@ -241,7 +250,8 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
   const save = (spot: Spot, more: Partial<SceneShot> = {}, of = shot): SceneShot => {
     // Đang chụp thường thì các màn chỉnh nhận chỗ đứng đã bỏ chiều sâu: cách AI tìm ra vẫn phải nằm nguyên để bật lại được
     const next: SceneShot = { ...of, ...spot, depth: of.depth, ...more, mine: of.mine || isChanged(of, spot) },
-      { id, ...patch } = next
+      // Dấu đã chụp và ảnh của nó ghi riêng: lần sửa này ghi hỏng, tới lúc ghi bù mà mang theo thì trỏ lại vào ảnh cũ đã xóa
+      { id, doneAt, resultImageId, ...patch } = next
     onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === id ? next : s)) })
     store(id, async () => {
       // Tới lúc ghi bù thì chỗ này có thể đã nhường cho gợi ý mới: không còn gì để ghi
@@ -249,17 +259,41 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
     })
     return next
   }
-  const done = () => {
-    const { id } = shot,
-      doneAt = new Date().toISOString()
-    // Chuyển hình trước, ghi sau: chờ ghi xong mới chuyển thì người vừa bấm lùi bị kéo lại vào cảnh
-    goTo({ hinh: 'canh' })
-    onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === id ? { ...s, doneAt } : s)) })
-    store(`đã chụp ${id}`, async () => {
-      await markDone(scene.id, id)
-      states.current = await poseStates()
-    })
-  }
+
+  /* ---------- Chụp xong, so với mẫu: /canh/:id/so nằm trong màn này ---------- */
+  const here = `/canh/${scene.id}`,
+    toMatch = () => {
+      // Chạm hai lần liền
+      if (location.hash.split('?')[0] !== `#${here}`) return
+      // iPhone chỉ mở bộ chọn ảnh ngay trong cú chạm: gọi trước khi đổi màn. Chỗ đã có ảnh thì mở thẳng ảnh đó
+      if (!shot.resultImageId) pickTaken(shot.id)
+      if (seeing) leave()
+      else navigate(`${here}/so?cho=${index + 1}`, { state: from('cách chụp') })
+    },
+    toSpots = () => {
+      screenChanged()
+      navigate(`${here}?cho=${index + 1}&hinh=canh`, { replace: true })
+    },
+    ticked = (more: Partial<SceneShot> = {}) => onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === shot.id ? { ...s, doneAt: new Date().toISOString(), ...more } : s)) }),
+    done = () => {
+      // Chuyển hình trước, ghi sau: chờ ghi xong mới chuyển thì người vừa bấm lùi bị kéo lại vào cảnh
+      toSpots()
+      ticked()
+      store(`đã chụp ${shot.id}`, async () => {
+        await markDone(scene.id, shot.id)
+        states.current = await poseStates()
+      })
+    },
+    kept = (resultImageId: string) => {
+      ticked({ resultImageId })
+      poseStates().then(
+        (now) => (states.current = now),
+        (e) => recordThrown(e, 'Đọc dáng đã chụp'),
+      )
+    },
+    match = useOutlet({ sceneId: scene.id, number: index + 1, shot, spot, photo: onStage, lost: photoLost, onDone: done, onKept: kept, onSpots: toSpots } satisfies Matching)
+  // Sang chỗ khác, ra khỏi cảnh thì thôi giữ ảnh đang so dở
+  useEffect(() => dropTaken, [shot.id])
   const learned = () => {
     if (knows) return
     rememberDrag()
@@ -305,6 +339,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
     scrollTo({ top: 0 })
   }
 
+  if (match) return <Fragment key={shot.id}>{match}</Fragment>
   const tabs = <Pick label="Hình" options={VIEWS} value={view} onPick={(hinh) => goTo({ hinh })} ref={keepFocus} />,
     trouble = (
       <>
@@ -380,6 +415,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
           tabs={tabs}
           trouble={trouble}
           onLeave={leave}
+          leaveName={seeing ? 'Về So với mẫu' : undefined}
           link={
             <button className="link" disabled={photoLost} onClick={() => open(view)}>
               {view === 'dang' ? 'Chỉnh dáng' : 'Chỉnh cách chụp'}
@@ -393,7 +429,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
               Đưa máy cho người chụp
             </button>
           ) : (
-            <button className="btn main big" style={{ marginTop: 16 }} onClick={done}>
+            <button className="btn main big" style={{ marginTop: 16 }} onClick={toMatch}>
               Tôi chụp xong rồi
             </button>
           )}
@@ -570,12 +606,13 @@ interface LessonViewProps {
   /** Chụp thường, hay có chiều sâu */
   onDepth: (off: boolean) => void
   onLeave: () => void
+  leaveName?: string
 }
 const WAYS = [
   [0, 'Có chiều sâu'],
   [1, 'Chụp thường'],
 ] as const satisfies readonly (readonly [0 | 1, string])[]
-function LessonView({ kind, shot, spot, photo, lost, start, covered, prop, lightKnown, tabs, trouble, link, children, onSide, onDepth, onLeave }: LessonViewProps) {
+function LessonView({ kind, shot, spot, photo, lost, start, covered, prop, lightKnown, tabs, trouble, link, children, onSide, onDepth, onLeave, leaveName }: LessonViewProps) {
   const ready = useBuilt(spot) && (kind === 'dang' || photo !== null),
     { onStep, resume } = useLessonPlace(),
     pose = poseById(shot.poseId)!,
@@ -595,7 +632,7 @@ function LessonView({ kind, shot, spot, photo, lost, start, covered, prop, light
   if (!lesson)
     return (
       <>
-        <Stage onLeave={onLeave}>{kind === 'chup' && (lost ? <p className="lost">{PHOTO_LOST}</p> : !photo && <Opening />)}</Stage>
+        <Stage onLeave={onLeave} leaveName={leaveName}>{kind === 'chup' && (lost ? <p className="lost">{PHOTO_LOST}</p> : !photo && <Opening />)}</Stage>
         {tabs}
         {trouble}
       </>
@@ -631,6 +668,7 @@ function LessonView({ kind, shot, spot, photo, lost, start, covered, prop, light
       warnings={warnings}
       between={tabs}
       onLeave={onLeave}
+      leaveName={leaveName}
     >
       {shoot && (
         <ShootDetails facts={shootFacts(shot, shoot.steps, lightKnown, isPlain(shot, spot))} side={pose.people === 1 && !shoot.facts.centered ? shoot.facts.side : null} onSide={onSide} />

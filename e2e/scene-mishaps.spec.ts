@@ -298,10 +298,14 @@ test('máy hết chỗ ngay lần mở đầu: không đổ cho mạng', async (
 test('chụp xong rồi bấm lùi ngay: không bị kéo lại vào cảnh', async ({ page }) => {
   await open(page)
   await lesson(page, 'Cách chụp')
-  await page.evaluate(() => {
+  await button(page, 'Tôi chụp xong rồi').click()
+  await expect(button(page, 'Không so, đánh dấu đã chụp')).toBeVisible()
+  await page.evaluate(async () => {
     const all = [...document.querySelectorAll<HTMLElement>('#root button')]
-    all.find((b) => b.textContent === 'Tôi chụp xong rồi')!.click()
-    all.find((b) => b.getAttribute('aria-label') === 'Về trang Cảnh')!.click()
+    all.find((b) => b.textContent === 'Không so, đánh dấu đã chụp')!.click()
+    let leave: HTMLElement | null
+    while (!(leave = document.querySelector('.leave'))) await new Promise(requestAnimationFrame)
+    leave.click()
   })
   await page.waitForTimeout(800)
   await expect(page).toHaveURL(/#\/$/)

@@ -528,9 +528,12 @@ button {
   pointer-events: none;
 }
 /* Tấm ảnh không mở được thì khung trống, câu báo đứng giữa khung */
-.stage .lost {
+.stage .lost,
+.compare .lost {
   position: absolute;
   inset: 50% 32px auto;
+  width: auto;
+  height: auto;
   translate: 0 -50%;
   color: #fff;
   font-weight: 600;
@@ -749,6 +752,8 @@ button {
   overflow: hidden;
   background: var(--scene);
   touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .compare > * {
   position: absolute;
@@ -756,6 +761,13 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Mọi cú chạm là của khung: giữ tay trên ảnh thì iPhone không hiện bảng lưu ảnh */
+  pointer-events: none;
+}
+/* Mẫu cầm dọc mà ảnh cầm ngang: thấy trọn tấm ảnh, chỗ trống không để lộ mẫu phía sau */
+.compare .whole {
+  object-fit: contain;
+  background: var(--scene);
 }
 .compare .top {
   clip-path: inset(0 0 0 var(--cut));
@@ -791,6 +803,10 @@ button {
 }
 .compare .tag.right {
   inset: 12px 12px auto auto;
+}
+/* Liên kết nằm trong câu, theo mẫu */
+.off .link {
+  min-height: 0;
 }
 
 /* ---------- Thư viện dáng ---------- */

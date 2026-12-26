@@ -1,7 +1,7 @@
 // Long sang app Camera rồi quay lại: iPhone cắt kết nối tới kho dữ liệu lúc app nằm nền. Không lần bấm nào được mất.
 import { expect, type Page } from '@playwright/test'
 import { done, google, KEY, PHOTOS } from './fake-google'
-import { atStep, button, cards, drag, hide, open, places, ready, steps, stored, test } from './scene-page'
+import { atStep, button, cards, drag, hide, markShot, open, places, ready, steps, stored, test } from './scene-page'
 
 const RED = /Chưa lưu được|Không lưu được|Không mở được/
 type Store = { opened: Set<IDBDatabase>; dead: Set<IDBDatabase>; allDead: boolean; puts: number; cuts: number }
@@ -257,7 +257,7 @@ test('đứt trước khi bấm Tôi chụp xong rồi: dấu tích vào máy, d
   await button(page, 'Cách chụp').click()
   await atStep(page, 'shoot-0')
   await cut(page)
-  await button(page, 'Tôi chụp xong rồi').click()
+  await markShot(page)
   await expect(cards(page).first()).toHaveClass(/shot/)
   await expect.poll(async () => (await rows(page, 'poseStates')).length).toBe(1)
   await expect(page.getByText(RED)).toHaveCount(0)
@@ -418,7 +418,7 @@ test.describe('mở lại kho cũng không được', () => {
     await expect.poll(() => times.loads).toBe(1)
     await expect(page).toHaveURL(/#\/canh\/mau\?cho=3&hinh=chup$/)
     await atStep(page, 'shoot-2')
-    await button(page, 'Tôi chụp xong rồi').click()
+    await markShot(page)
     await expect.poll(async () => !!(await rows(page, 'scenes'))[0].shots[2].doneAt).toBe(true)
     expect(times.loads).toBe(1)
   })

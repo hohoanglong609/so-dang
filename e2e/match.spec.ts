@@ -1,0 +1,504 @@
+// So ảnh vừa chụp với mẫu: chọn ảnh, kéo vạch, xem lại bước lệch, cất ảnh. Ảnh thử là ảnh cảnh mẫu, không có người.
+import { readFileSync } from 'node:fs'
+import { expect, type FileChooser, type Page } from '@playwright/test'
+import { KEY } from './fake-google'
+import { atStep, button, cards, doubleTap, drag, holdsSwipe, middle, open, ready, steps, stored, test } from './scene-page'
+
+const jpeg = (name: string) => ({ name: `${name}.jpg`, mimeType: 'image/jpeg', buffer: readFileSync(`public/canh-mau/${name}.jpg`) }),
+  UPRIGHT = jpeg('pho-2'), // 1200 x 1600
+  SIDEWAYS = jpeg('pho-3'), // 1600 x 1200
+  BROKEN = { name: 'hong.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(5000, 7) },
+  PICK = 'Chọn ảnh vừa chụp',
+  SKIP = 'Không so, đánh dấu đã chụp',
+  FULL = 'Chưa cất được ảnh. Máy có thể đã hết chỗ trống.'
+const slider = (page: Page) => page.getByRole('slider'),
+  taken = (page: Page) => page.locator('.compare img'),
+  model = (page: Page) => page.locator('.compare canvas[data-ready]'),
+  links = (page: Page) => page.locator('.off button'),
+  cut = async (page: Page) => Number(await slider(page).getAttribute('aria-valuenow')),
+  /** Mở bài Cách chụp của một chỗ, đứng yên ở bước đầu */
+  lessonAt = async (page: Page, cho = 3, id = 'mau') => {
+    await page.goto(`/#/canh/${id}?cho=${cho}&hinh=chup`)
+    await atStep(page, 'shoot-0')
+  },
+  /** Bấm nút, và nhận bộ chọn ảnh mở ra từ chính cú bấm đó */
+  choosing = async (page: Page, name = 'Tôi chụp xong rồi'): Promise<FileChooser> => (await Promise.all([page.waitForEvent('filechooser'), button(page, name).click()]))[0],
+  /** Chụp xong, chọn ảnh, tới lúc hai hình đã chồng lên nhau */
+  compare = async (page: Page, file = UPRIGHT, cho = 3, id = 'mau') => {
+    await lessonAt(page, cho, id)
+    await (await choosing(page)).setFiles(file)
+    await expect(taken(page)).toBeVisible()
+    await expect(model(page)).toBeVisible()
+  },
+  /** Ảnh đã chụp đang nằm trong kho */
+  images = (page: Page) =>
+    page.evaluate(async () => {
+      const file = '/src/data/db.ts',
+        { db, getImage } = await import(/* @vite-ignore */ file),
+        size = async (blob: Blob) => {
+          const { width, height } = await createImageBitmap(blob)
+          return [width, height]
+        }
+      return Promise.all(
+        ((await db.images.toCollection().primaryKeys()) as string[]).map(async (id) => {
+          const { kind, blob, thumb, width, height } = await getImage(id),
+            text = new TextDecoder('latin1').decode(await blob.arrayBuffer())
+          return { id, kind, said: [width, height], size: await size(blob), thumb: await size(thumb), exif: text.includes('Exif') }
+        }),
+      )
+    }),
+  resultOf = (page: Page, i: number, id = 'mau') =>
+    page.evaluate(
+      async ({ i, id }) => {
+        const file = '/src/data/db.ts',
+          { getScene } = await import(/* @vite-ignore */ file)
+        return (await getScene(id)).shots[i].resultImageId as string | undefined
+      },
+      { i, id },
+    )
+
+test('chạm Tôi chụp xong rồi: màn So với mẫu mở ra, cùng lúc bộ chọn ảnh cũng mở. Không chọn gì thì đứng ở đó', async ({ page }) => {
+  await lessonAt(page)
+  const chooser = await choosing(page)
+  expect(chooser.isMultiple()).toBe(false)
+  await expect(page).toHaveURL(/#\/canh\/mau\/so\?cho=3$/)
+  await expect(page.locator('h1')).toHaveText('So với mẫu')
+  await expect(model(page)).toBeVisible()
+  await expect(button(page, PICK)).toBeEnabled()
+  await expect(button(page, SKIP)).toBeVisible()
+  // Chưa có ảnh thì chưa có gì để kéo, để so, để cất
+  await expect(slider(page)).toHaveCount(0)
+  await expect(button(page, 'Đạt rồi')).toHaveCount(0)
+  await expect(links(page)).toHaveCount(0)
+  await expect(page.getByText('Kéo vạch giữa')).toHaveCount(0)
+  await button(page, 'Chỗ 3').click()
+  await expect(page).toHaveURL(/#\/canh\/mau\?cho=3&hinh=chup$/)
+  await atStep(page, 'shoot-0')
+  expect((await stored(page, 2)).done).toBe(false)
+})
+
+test('chọn xong trong lúc mã của màn So còn đang tải: màn hiện ra là thấy ảnh', async ({ page }) => {
+  let letGo = () => {}
+  const wait = new Promise<void>((ok) => (letGo = ok))
+  await page.route(/MatchScreen/, async (r) => (await wait, r.continue()))
+  await lessonAt(page)
+  const chooser = await choosing(page)
+  await chooser.setFiles(UPRIGHT)
+  await expect(page.locator('h1')).toHaveCount(0)
+  letGo()
+  await expect(taken(page)).toBeVisible()
+  await expect(button(page, 'Đạt rồi')).toBeVisible()
+})
+
+test('chạm đúp Tôi chụp xong rồi: bộ chọn mở một lần, không bấm nhầm nút của màn So nằm dưới ngón tay', async ({ page }) => {
+  let choosers = 0
+  page.on('filechooser', () => choosers++)
+  for (const wait of [40, 200]) {
+    await doubleTap(page, wait, async () => {
+      choosers = 0
+      await page.goto('about:blank')
+      await lessonAt(page)
+      const done = button(page, 'Tôi chụp xong rồi')
+      await done.scrollIntoViewIfNeeded()
+      return middle(done)
+    })
+    expect(choosers, `cách ${wait} ms`).toBe(1)
+    await expect(page).toHaveURL(/\/so\?cho=3$/)
+    expect((await stored(page, 2)).done).toBe(false)
+  }
+  // Bấm hai lần trước khi màn kịp đổi: vẫn chỉ một bước lùi
+  await page.goto('about:blank')
+  await lessonAt(page)
+  choosers = 0
+  await button(page, 'Tôi chụp xong rồi').evaluate((b: HTMLElement) => (b.click(), b.click()))
+  await expect(button(page, PICK)).toBeVisible()
+  expect(choosers).toBe(1)
+  await page.goBack()
+  await atStep(page, 'shoot-0')
+})
+
+test('hai hình chồng khít. Kéo ở bất cứ đâu, phím mũi tên đều dời vạch, ra ngoài mép thì dừng ở mép', async ({ page }) => {
+  await compare(page)
+  expect(await taken(page).boundingBox()).toEqual(await page.locator('.compare canvas').boundingBox())
+  const box = (await page.locator('.compare').boundingBox())!,
+    { x, y, width, height } = box
+  expect(width / height).toBeCloseTo(3 / 4, 2)
+  await expect(slider(page)).toHaveAccessibleName('Vạch giữa')
+  await expect(slider(page)).toHaveAttribute('aria-valuemin', '0')
+  await expect(slider(page)).toHaveAttribute('aria-valuemax', '100')
+  expect(await cut(page)).toBe(50)
+  const edge = () => page.locator('.compare .bar').evaluate((b) => (b.getBoundingClientRect().left + 2 - b.parentElement!.getBoundingClientRect().left) / b.parentElement!.clientWidth),
+    shownFrom = () => taken(page).evaluate((i) => getComputedStyle(i).clipPath)
+  // Đặt tay xa vạch, ở dưới thấp: vạch tới đúng chỗ ngón tay
+  await drag(page, [x + width * 0.8, y + height * 0.9], [x + width * 0.25, y + height * 0.8])
+  expect(await cut(page)).toBe(25)
+  expect(await edge()).toBeCloseTo(0.25, 1)
+  expect(await shownFrom()).toContain('25')
+  await drag(page, [x + width * 0.3, y + 200], [x - 14, y + 200])
+  expect(await cut(page)).toBe(0)
+  await drag(page, [x + width * 0.3, y + 200], [x + width + 14, y + 200])
+  expect(await cut(page)).toBe(100)
+  // Nhúc nhích lúc vuốt dọc hay chạm nhẹ thì vạch đứng yên
+  await drag(page, [x + 100, y + 300], [x + 104, y + 340])
+  expect(await cut(page)).toBe(100)
+  await slider(page).focus()
+  await page.keyboard.press('ArrowRight')
+  expect(await cut(page)).toBe(100)
+  for (const [key, want] of [['ArrowLeft', 95], ['ArrowLeft', 90], ['ArrowRight', 95], ['ArrowDown', 90], ['ArrowUp', 95]] as const) {
+    await page.keyboard.press(key)
+    expect(await cut(page), key).toBe(want)
+  }
+  // Vuốt dọc vẫn cuộn trang, còn kéo từ sát mép màn hình thì iPhone không được lùi trang
+  await expect(page.locator('.compare')).toHaveCSS('touch-action', 'pan-y')
+  expect([await holdsSwipe(slider(page), 18), await holdsSwipe(slider(page), 200)]).toEqual([true, false])
+})
+
+/** Cỡ tấm ảnh đang thấy và khung của nó */
+const fit = (page: Page) => taken(page).evaluate((i: HTMLImageElement) => [getComputedStyle(i).objectFit, i.naturalWidth, i.naturalHeight])
+/** Ảnh một màu, cỡ tùy ý */
+const plain = async (page: Page, width: number, height: number) => ({
+  name: 'anh.jpg',
+  mimeType: 'image/jpeg',
+  buffer: Buffer.from(
+    await page.evaluate(
+      ([width, height]) => {
+        const c = Object.assign(document.createElement('canvas'), { width, height }),
+          x = c.getContext('2d')!
+        x.fillStyle = '#c33'
+        x.fillRect(0, 0, width!, height!)
+        return c.toDataURL('image/jpeg').split(',')[1]!
+      },
+      [width, height],
+    ),
+    'base64',
+  ),
+})
+
+test('ảnh cầm khác chiều với mẫu thì để nguyên trong khung và nói ra. Ảnh vuông, ảnh dài hẹp cùng chiều thì phủ kín', async ({ page }) => {
+  await compare(page, SIDEWAYS)
+  await expect(page.getByText('Mẫu cầm máy dọc, ảnh này cầm ngang.')).toBeVisible()
+  expect(await fit(page)).toEqual(['contain', 1600, 1200])
+  for (const [width, height] of [[900, 900], [400, 2400], [90, 120]] as const) {
+    await button(page, 'Chỗ 3').click()
+    await atStep(page, 'shoot-0')
+    await (await choosing(page)).setFiles(await plain(page, width, height))
+    const k = Math.min(1, 1600 / Math.max(width, height))
+    await expect.poll(() => fit(page), `${width} x ${height}`).toEqual(['cover', Math.round(width * k), Math.round(height * k)])
+    await expect(page.getByText('Mẫu cầm máy')).toHaveCount(0)
+  }
+})
+
+test('mẫu cầm máy ngang: khung nằm ngang, ảnh dọc thì nói ngược lại', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(async () => {
+    const file = '/src/data/db.ts',
+      { createScene, setShots } = await import(/* @vite-ignore */ file),
+      blob = await (await fetch('canh-mau/pho-2.jpg')).blob(),
+      { id } = await createScene({ people: 3, photos: [{ blob, width: 1200, height: 1600, focal35: 26, wide: false }] })
+    await setShots(id, { shots: [{ id: 'ba', photo: 0, doubtful: false, poseId: 'ba-nguoi-vai-chong-vai', x: 0.5, y: 0.85, scale: 0.24, mirrored: false, side: null, light: 'deu', stand: null, camera: null, why: null, clean: [] }] })
+    Object.assign(document.body.dataset, { id })
+  })
+  const id = (await page.locator('body').getAttribute('data-id'))!
+  await compare(page, SIDEWAYS, 1, id)
+  const { width, height } = (await page.locator('.compare').boundingBox())!
+  expect(width / height).toBeCloseTo(4 / 3, 2)
+  expect(await fit(page)).toEqual(['cover', 1600, 1200])
+  await expect(page.getByText('Mẫu cầm máy')).toHaveCount(0)
+  await button(page, 'Chỗ 1').click()
+  await (await choosing(page)).setFiles(UPRIGHT)
+  await expect(page.getByText('Mẫu cầm máy ngang, ảnh này cầm dọc.')).toBeVisible()
+  expect((await fit(page))[0]).toBe('contain')
+})
+
+test('lệch chỗ nào: chạm thì mở đúng bước đó, đứng yên, lùi lại so tiếp với đúng ảnh cũ', async ({ page }) => {
+  await compare(page)
+  await expect(page.locator('.off')).toHaveText('Lệch chỗ nào thì mở lại bước đó: đưa vạch trên ngang chân mày, đưa người vào cột giữa.')
+  await drag(page, await middle(slider(page)).then(([x, y]) => [x, y]), [150, 400])
+  const count = await links(page).count()
+  for (let i = 0; i < count; i++) {
+    const words = (await links(page).nth(i).textContent())!
+    await links(page).nth(i).click()
+    await expect(page).toHaveURL(/#\/canh\/mau\?cho=3&hinh=chup$/)
+    const now = steps(page).and(page.locator('[aria-current="step"]'))
+    await expect(now).toContainText(words, { ignoreCase: true })
+    await expect(button(page, 'Tạm dừng')).toHaveCount(0)
+    // Lâu hơn một bước: tự chạy thì đã trôi sang bước khác
+    await page.waitForTimeout(i ? 0 : 4500)
+    await expect(now).toContainText(words, { ignoreCase: true })
+    // Hai lối về: nút trên hình, và vuốt lùi của iPhone
+    if (i) await page.goBack()
+    else await button(page, 'Về So với mẫu').click()
+    await expect(page).toHaveURL(/\/so\?cho=3$/)
+    await expect(taken(page)).toBeVisible()
+    expect((await fit(page)).slice(1)).toEqual([1200, 1600])
+  }
+  // Xem lại bước đó rồi chụp tấm khác: bấm nút cuối bài là chọn ảnh mới. Không chọn thì vẫn so với ảnh cũ
+  await links(page).first().click()
+  const chooser = await choosing(page)
+  await expect(taken(page)).toBeVisible()
+  expect((await fit(page)).slice(1)).toEqual([1200, 1600])
+  await chooser.setFiles(SIDEWAYS)
+  await expect.poll(() => fit(page)).toEqual(['contain', 1600, 1200])
+  // Mọi lượt đi về nãy giờ không chồng thêm bước lùi nào
+  await page.goBack()
+  await atStep(page, 'shoot-0')
+  await expect(button(page, 'Về trang Cảnh')).toBeVisible()
+})
+
+test('chỉnh lại ở bước đó rồi quay về: mẫu và các liên kết theo bản mới, bài chạy lại từ đầu', async ({ page }) => {
+  await compare(page)
+  const before = await model(page).evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  await links(page).first().click()
+  await atStep(page, 'shoot-3')
+  await button(page, 'Trái').click()
+  await expect(steps(page).nth(4)).toContainText('vạch dọc bên trái')
+  await button(page, 'Về So với mẫu').click()
+  await expect(links(page).last()).toHaveText('đặt người ở vạch dọc bên trái')
+  await expect(taken(page)).toBeVisible()
+  await expect(model(page)).toBeVisible()
+  expect(await model(page).evaluate((c: HTMLCanvasElement) => c.toDataURL())).not.toBe(before)
+})
+
+test('Đạt rồi: đúng một ảnh vào máy, đứng đúng chiều, không còn EXIF, thẻ có dấu tích và còn đó sau khi tải lại', async ({ page }) => {
+  await compare(page, { ...UPRIGHT, buffer: turned(readFileSync('public/canh-mau/pho-3.jpg')) })
+  // Bấm liền hai lần, lần sau tới trước khi nút kịp tắt
+  await button(page, 'Đạt rồi').evaluate((b: HTMLElement) => (b.click(), b.click()))
+  await expect(page).toHaveURL(/#\/canh\/mau\?cho=3&hinh=canh$/)
+  await expect(cards(page).nth(2)).toHaveClass('shot')
+  await expect(cards(page).nth(1)).not.toHaveClass('shot')
+  const all = await images(page)
+  expect(all).toEqual([{ id: expect.any(String), kind: 'da_chup', said: [1200, 1600], size: [1200, 1600], thumb: [300, 400], exif: false }])
+  expect(await resultOf(page, 2)).toBe(all[0]!.id)
+  await page.reload()
+  await expect(cards(page).nth(2)).toHaveClass('shot')
+  // Mở lại chỗ đó: thấy thẳng ảnh đã cất, không mở bộ chọn
+  let choosers = 0
+  page.on('filechooser', () => choosers++)
+  await button(page, 'Cách chụp').click()
+  await button(page, 'Tôi chụp xong rồi').click()
+  await expect(taken(page)).toBeVisible()
+  await expect(button(page, 'Chọn ảnh khác')).toBeVisible()
+  expect(choosers).toBe(0)
+  await button(page, 'Đạt rồi').click()
+  await ready(page)
+  expect(await images(page)).toEqual(all)
+})
+/** Chèn khối EXIF nói tấm ảnh nằm ngang này phải xoay 90 độ */
+function turned(photo: Buffer) {
+  const tiff = Buffer.from([0x49, 0x49, 0x2a, 0, 8, 0, 0, 0, 1, 0, 0x12, 1, 3, 0, 1, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0])
+  return Buffer.concat([photo.subarray(0, 2), Buffer.from([0xff, 0xe1, 0, tiff.length + 8]), Buffer.from('Exif\0\0', 'latin1'), tiff, photo.subarray(2)])
+}
+
+test('chỗ đã có ảnh: chọn ảnh khác rồi Đạt rồi thì ảnh cũ bị xóa hẳn, Chụp lại thì không đụng tới gì', async ({ page }) => {
+  await compare(page)
+  await expect(button(page, 'Chọn ảnh khác')).toHaveCount(0)
+  await button(page, 'Đạt rồi').click()
+  await ready(page)
+  const [old] = await images(page)
+  await button(page, 'Cách chụp').click()
+  await button(page, 'Tôi chụp xong rồi').click()
+  await (await choosing(page, 'Chọn ảnh khác')).setFiles(SIDEWAYS)
+  await expect.poll(() => fit(page)).toEqual(['contain', 1600, 1200])
+  await button(page, 'Chụp lại').click()
+  await atStep(page, 'shoot-0')
+  expect(await images(page)).toEqual([old])
+  // Ảnh chọn dở đã bỏ, còn ảnh đã cất
+  await button(page, 'Tôi chụp xong rồi').click()
+  await expect.poll(() => fit(page)).toEqual(['cover', 1200, 1600])
+  await (await choosing(page, 'Chọn ảnh khác')).setFiles(SIDEWAYS)
+  await expect.poll(() => fit(page)).toEqual(['contain', 1600, 1200])
+  await button(page, 'Đạt rồi').click()
+  await expect(cards(page).nth(2)).toHaveClass('shot')
+  const all = await images(page)
+  expect(all).toMatchObject([{ said: [1600, 1200], thumb: [400, 300] }])
+  expect(all[0]!.id).not.toBe(old!.id)
+  expect(await resultOf(page, 2)).toBe(all[0]!.id)
+})
+
+test('Chụp lại: về Cách chụp từ bước đầu, trang ở đầu, không cất gì, lần sau chọn ảnh từ đầu', async ({ page }) => {
+  await compare(page)
+  await button(page, 'Chụp lại').click()
+  await expect(page).toHaveURL(/#\/canh\/mau\?cho=3&hinh=chup$/)
+  await atStep(page, 'shoot-0')
+  await expect(button(page, 'Tạm dừng')).toBeVisible()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+  await choosing(page)
+  await expect(button(page, PICK)).toBeVisible()
+  await expect(taken(page)).toHaveCount(0)
+  expect(await images(page)).toEqual([])
+  expect((await stored(page, 2)).done).toBe(false)
+})
+
+test('Không so: đánh dấu đã chụp mà không có ảnh, về Chọn chỗ', async ({ page }) => {
+  await lessonAt(page)
+  await choosing(page)
+  await button(page, SKIP).click()
+  await expect(page).toHaveURL(/#\/canh\/mau\?cho=3&hinh=canh$/)
+  await expect(cards(page).nth(2)).toHaveClass('shot')
+  await expect.poll(async () => (await stored(page, 2)).done).toBe(true)
+  expect(await images(page)).toEqual([])
+  expect(await resultOf(page, 2)).toBeUndefined()
+})
+
+test('bấm Đạt rồi xong lùi ngay: ảnh vẫn vào máy, không bị kéo sang Chọn chỗ', async ({ page }) => {
+  await compare(page)
+  await page.evaluate(() => {
+    const all = [...document.querySelectorAll<HTMLElement>('#root button')]
+    all.find((b) => b.textContent === 'Đạt rồi')!.click()
+    all.find((b) => b.textContent === 'Chỗ 3')!.click()
+  })
+  await expect.poll(async () => (await images(page)).length).toBe(1)
+  await page.waitForTimeout(500)
+  await expect(page).toHaveURL(/#\/canh\/mau\?cho=3&hinh=chup$/)
+  await button(page, 'Chọn chỗ').click()
+  await expect(cards(page).nth(2)).toHaveClass('shot')
+})
+
+test('sang chỗ khác hay ra khỏi cảnh thì ảnh so dở bị bỏ, không hiện nhầm ở chỗ nào', async ({ page }) => {
+  await compare(page)
+  await button(page, 'Chỗ 3').click()
+  await button(page, 'Chọn chỗ').click()
+  for (const cho of [4, 3]) {
+    await cards(page).nth(cho - 1).click()
+    await button(page, 'Cách chụp').click()
+    await atStep(page, 'shoot-0')
+    await choosing(page)
+    await expect(button(page, PICK), `chỗ ${cho}`).toBeVisible()
+    await expect(taken(page)).toHaveCount(0)
+    await page.goBack()
+    await button(page, 'Chọn chỗ').click()
+  }
+  await compare(page)
+  await button(page, 'Chỗ 3').click()
+  await button(page, 'Về trang Cảnh').click()
+  await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+  await lessonAt(page)
+  await choosing(page)
+  await expect(button(page, PICK)).toBeVisible()
+  await expect(taken(page)).toHaveCount(0)
+})
+
+test('iPhone nạp lại app lúc đang so: về đúng màn này ở lúc chưa chọn ảnh, lùi là về bài Cách chụp của chỗ đó', async ({ page, context }) => {
+  await compare(page)
+  await page.reload()
+  await expect(button(page, PICK)).toBeEnabled()
+  await expect(model(page)).toBeVisible()
+  await expect(taken(page)).toHaveCount(0)
+  // App bị tắt hẳn: mở lại từ trang đầu
+  await page.close()
+  const again = await context.newPage()
+  await again.goto('/')
+  await expect(again).toHaveURL(/\/so\?cho=3$/)
+  await (await choosing(again, PICK)).setFiles(UPRIGHT)
+  await expect(taken(again)).toBeVisible()
+  await button(again, 'Chỗ 3').click()
+  await expect(again).toHaveURL(/#\/canh\/mau\?cho=3&hinh=chup$/)
+  await atStep(again, 'shoot-0')
+  await again.goBack()
+  await expect(button(again, 'Chụp cảnh mới')).toBeVisible()
+})
+
+/** Bảng này đầy: mọi lần ghi vào đó đều hỏng, cho tới khi gọi lại với chữ rỗng */
+const fill = (page: Page, tables: string) =>
+  page.evaluate((tables) => {
+    const p = IDBObjectStore.prototype as IDBObjectStore & { real?: IDBObjectStore['put'] },
+      put = (p.real ??= p.put)
+    p.put = function (this: IDBObjectStore, ...a) {
+      if (tables.split(' ').includes(this.name)) throw new DOMException('Hết chỗ', 'QuotaExceededError')
+      return put.apply(this, a)
+    }
+  }, tables)
+
+test('máy đầy lúc cất ảnh: nói ra, ảnh còn đó để thử lại, và vẫn đánh dấu được là đã chụp', async ({ page }) => {
+  await compare(page)
+  await fill(page, 'images')
+  await button(page, 'Đạt rồi').click()
+  await expect(page.getByText(FULL)).toBeVisible()
+  await expect(page).toHaveURL(/\/so\?cho=3$/)
+  await expect(taken(page)).toBeVisible()
+  await expect(button(page, 'Đạt rồi')).toBeEnabled()
+  expect((await stored(page, 2)).done).toBe(false)
+  await button(page, SKIP).click()
+  await expect(cards(page).nth(2)).toHaveClass('shot')
+  await expect.poll(async () => (await stored(page, 2)).done).toBe(true)
+  expect(await images(page)).toEqual([])
+  // Có chỗ lại thì bấm lại là được
+  await compare(page, UPRIGHT, 4)
+  await fill(page, 'images')
+  await button(page, 'Đạt rồi').click()
+  await expect(page.getByText(FULL)).toBeVisible()
+  await fill(page, '')
+  await button(page, 'Đạt rồi').click()
+  await expect(cards(page).nth(3)).toHaveClass('shot')
+  expect(await images(page)).toHaveLength(1)
+})
+
+test('chỗ vừa chỉnh mà máy đầy chưa lưu được: vẫn so với đúng bản đó, so xong bản chỉnh không mất', async ({ page }) => {
+  await open(page, 3)
+  const before = await stored(page, 2)
+  await fill(page, 'scenes')
+  await button(page, 'Lật người').click()
+  await expect(page.getByText('Chưa lưu được thay đổi vừa rồi')).toBeVisible()
+  await button(page, 'Cách chụp').click()
+  await (await choosing(page)).setFiles(UPRIGHT)
+  await expect(taken(page)).toBeVisible()
+  await fill(page, '')
+  await button(page, 'Đạt rồi').click()
+  await expect(cards(page).nth(2)).toHaveClass('shot')
+  const [first] = await images(page)
+  // Sửa thêm một lần là ghi bù lần trước: người đã lật vẫn lật, ảnh vẫn là ảnh vừa cất
+  await button(page, 'Lật người').click()
+  await button(page, 'Lật người').click()
+  await expect(page.getByText('Chưa lưu được thay đổi vừa rồi')).toHaveCount(0)
+  await expect.poll(async () => (await stored(page, 2)).mirrored).toBe(!before.mirrored)
+  expect(await resultOf(page, 2)).toBe(first!.id)
+})
+
+test('ảnh hỏng: nói ra và chọn lại được. Đang có ảnh mà chọn nhầm ảnh hỏng thì ảnh cũ còn đó', async ({ page }) => {
+  const SORRY = 'Không mở được ảnh này, thử ảnh JPEG hoặc PNG'
+  await lessonAt(page)
+  await (await choosing(page)).setFiles(BROKEN)
+  await expect(page.getByText(SORRY)).toBeVisible()
+  await (await choosing(page, PICK)).setFiles(UPRIGHT)
+  await expect(taken(page)).toBeVisible()
+  await expect(page.getByText(SORRY)).toHaveCount(0)
+  await button(page, 'Chỗ 3').click()
+  await (await choosing(page)).setFiles(BROKEN)
+  await expect(page.getByText(SORRY)).toBeVisible()
+  await expect(taken(page)).toBeVisible()
+  expect((await fit(page)).slice(1)).toEqual([1200, 1600])
+})
+
+test('ảnh có mặt người không đi đâu cả: từ lúc chọn tới lúc cất, không yêu cầu nào ra ngoài app, không dấu vết ở sổ lỗi', async ({ page, context, baseURL }) => {
+  await page.addInitScript((aiKey) => (localStorage['so-dang.cai-dat'] = JSON.stringify({ aiKey, aiConsentAt: '2026-12-24T03:00:00.000Z', autoPlay: true })), KEY)
+  // Nghe ở cả trình duyệt: thứ đi qua service worker thì page không thấy
+  const asked: string[] = []
+  context.on('request', (r) => asked.push(r.url()))
+  await compare(page)
+  await links(page).first().click()
+  await button(page, 'Về So với mẫu').click()
+  await button(page, 'Đạt rồi').click()
+  await expect(cards(page).nth(2)).toHaveClass('shot')
+  await button(page, 'Cách chụp').click()
+  await button(page, 'Tôi chụp xong rồi').click()
+  await expect(taken(page)).toBeVisible()
+  expect(asked.length).toBeGreaterThan(0)
+  expect(asked.filter((u) => !u.startsWith(baseURL!) && !u.startsWith('blob:') && !u.startsWith('data:'))).toEqual([])
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /loi|anh/.test(k)))).toEqual([])
+})
+
+test('màn vừa với máy 360, 390, 430 và cửa sổ thấp: không tràn ngang, cuộn được tới mọi thứ', async ({ page }) => {
+  for (const [width, height] of [[360, 780], [390, 844], [430, 932], [390, 664]] as const) {
+    await page.setViewportSize({ width, height })
+    await compare(page)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `rộng ${width}`).toBe(width)
+    const box = (await page.locator('.compare').boundingBox())!
+    expect([Math.round(box.x), Math.round(box.width)]).toEqual([16, width - 32])
+    // Câu dưới hình không nằm khuất sau hai nút khi đã cuộn hết
+    await page.evaluate(() => scrollTo(0, 9999))
+    const text = (await page.locator('.off').boundingBox())!,
+      row = (await button(page, 'Đạt rồi').boundingBox())!
+    expect(text.y + text.height, `${width} x ${height}`).toBeLessThanOrEqual(row.y)
+    expect(row.height).toBeGreaterThanOrEqual(44)
+  }
+})
