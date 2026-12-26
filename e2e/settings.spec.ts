@@ -262,7 +262,17 @@ test.describe('lỗi trong app', () => {
   test.use({ allowed: [/thử cho hỏng/] })
   test('lỗi không ai bắt vào sổ, mở lại app vẫn còn, lặp lại thì đếm', async ({ page }) => {
     await open(page)
-    for (let i = 0; i < 2; i++) await page.evaluate(() => void setTimeout(() => { throw new Error('thử cho hỏng') }))
+    // Đợi từng lỗi nổ xong rồi mới đi tiếp: máy bận thì lỗi thứ hai có khi nổ lúc đã sang màn khác, thành hai dòng
+    for (let i = 0; i < 2; i++)
+      await page.evaluate(
+        () =>
+          new Promise<void>((thrown) =>
+            setTimeout(() => {
+              setTimeout(thrown)
+              throw new Error('thử cho hỏng')
+            }),
+          ),
+      )
     await diagnostics(page)
     await expect(page.locator('.log li')).toHaveCount(1)
     await expect(page.locator('.log')).toContainText('thử cho hỏng')

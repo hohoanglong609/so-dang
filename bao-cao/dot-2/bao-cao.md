@@ -601,7 +601,7 @@ Các phần này chưa có mẫu riêng, nên đặt cạnh mẫu gần nhất.
 | Tắt thật tiến trình giữ kho của WebKit, bản đóng gói | 23 trên 23 ca đúng cả kho lẫn màn hình |
 | Làm hỏng thử | 111 trên 111 đỏ |
 
-Các lượt trọn bộ đỏ trước đó, để ai soát biết: WebKit 295 trên 296, bài khoanh vật, là lỗi thật của app, đã sửa. WebKit 278 trên 282, bốn bài có từ trước phiếu này, nguyên nhân ghi ở mục "Lỗi tự tìm ra". Chrome 290 trên 291, bài đợi ba thẻ. Rồi mỗi trình duyệt 291 trên 293, hai bài giả kho chậm sai cách. Không bài nào được sửa bằng cách tăng số lần chạy lại.
+Các lượt trọn bộ đỏ trước đó, để ai soát biết: WebKit 295 trên 296, bài khoanh vật, là lỗi thật của app, đã sửa. WebKit 278 trên 282, bốn bài có từ trước phiếu này, nguyên nhân ghi ở mục "Lỗi tự tìm ra". Chrome 290 trên 291, bài đợi ba thẻ. Rồi mỗi trình duyệt 291 trên 293, hai bài giả kho chậm sai cách. Lượt GitHub đầu tiên: Chrome 299 trên 299, WebKit 298 xanh ngay, một bài phải chạy lại mới xanh. Đó là bài "lỗi không ai bắt vào sổ" có từ phiếu 2-1: bài thử sang màn khác khi lỗi thứ hai chưa kịp nổ, app ghi đúng là hai chỗ khác nhau. Lúc máy bận bài cũ đỏ 23 trên 100, sửa cho đợi lỗi nổ xong thì xanh 100 trên 100. Không bài nào được sửa bằng cách tăng số lần chạy lại.
 
 ### Chưa thử được
 
