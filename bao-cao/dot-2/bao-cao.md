@@ -592,8 +592,9 @@ Các phần này chưa có mẫu riêng, nên đặt cạnh mẫu gần nhất.
 | Lệnh | Kết quả |
 | --- | --- |
 | `npm run check` | xanh: 973 test trong 40 file, build được |
-| `npm run e2e` trên máy cloud, Chrome, sau lần sửa mã cuối | xanh: 297 trên 297, không bài nào phải chạy lại |
-| Trọn bộ trên WebKit của máy cloud, đúng bản GitHub dùng, sau lần sửa mã cuối | xanh: 297 trên 297, không bài nào phải chạy lại |
+| `npm run e2e` trên máy cloud, Chrome, trước khi sửa nút "Tải bản mới" | xanh: 297 trên 297, không bài nào phải chạy lại |
+| Trọn bộ trên WebKit của máy cloud, đúng bản GitHub dùng, trước khi sửa nút "Tải bản mới" | xanh: 297 trên 297, không bài nào phải chạy lại |
+| `e2e/new-version.spec.ts` sau khi sửa nút "Tải bản mới" | xanh: Chrome 13 trên 13, WebKit chạy ba lần 39 trên 39 |
 | Ba bài thêm hoặc siết sau hai lượt đó, trên WebKit | bài khoanh 10 lượt, hai bài kia 8 lượt, xanh hết |
 | Bài mới và bài vừa đổi, mỗi bài 6 lượt | Chrome 384 trên 384. WebKit 382 trên 384: hai lượt đỏ cùng một bài thử đọc danh sách sớm quá, sửa rồi chạy lại 24 trên 24 |
 | Bài mới và bài vừa đổi, mỗi thao tác chậm thêm 1,1 giây | 64 trên 64 |
@@ -601,7 +602,11 @@ Các phần này chưa có mẫu riêng, nên đặt cạnh mẫu gần nhất.
 | Tắt thật tiến trình giữ kho của WebKit, bản đóng gói | 23 trên 23 ca đúng cả kho lẫn màn hình |
 | Làm hỏng thử | 111 trên 111 đỏ |
 
-Các lượt trọn bộ đỏ trước đó, để ai soát biết: WebKit 295 trên 296, bài khoanh vật, là lỗi thật của app, đã sửa. WebKit 278 trên 282, bốn bài có từ trước phiếu này, nguyên nhân ghi ở mục "Lỗi tự tìm ra". Chrome 290 trên 291, bài đợi ba thẻ. Rồi mỗi trình duyệt 291 trên 293, hai bài giả kho chậm sai cách. Lượt GitHub đầu tiên: Chrome 299 trên 299, WebKit 298 xanh ngay, một bài phải chạy lại mới xanh. Đó là bài "lỗi không ai bắt vào sổ" có từ phiếu 2-1: bài thử sang màn khác khi lỗi thứ hai chưa kịp nổ, app ghi đúng là hai chỗ khác nhau. Lúc máy bận bài cũ đỏ 23 trên 100, sửa cho đợi lỗi nổ xong thì xanh 100 trên 100. Không bài nào được sửa bằng cách tăng số lần chạy lại.
+Các lượt trọn bộ đỏ trước đó, để ai soát biết: WebKit 295 trên 296, bài khoanh vật, là lỗi thật của app, đã sửa. WebKit 278 trên 282, bốn bài có từ trước phiếu này, nguyên nhân ghi ở mục "Lỗi tự tìm ra". Chrome 290 trên 291, bài đợi ba thẻ. Rồi mỗi trình duyệt 291 trên 293, hai bài giả kho chậm sai cách. Lượt GitHub đầu tiên: Chrome 299 trên 299, WebKit 298 xanh ngay, một bài phải chạy lại mới xanh. Đó là bài "lỗi không ai bắt vào sổ" có từ phiếu 2-1: bài thử sang màn khác khi lỗi thứ hai chưa kịp nổ, app ghi đúng là hai chỗ khác nhau. Lúc máy bận bài cũ đỏ 23 trên 100, sửa cho đợi lỗi nổ xong thì xanh 100 trên 100. Lượt GitHub thứ hai: Chrome 299 trên 299, WebKit 298 xanh ngay, một bài khác phải chạy lại, là lỗi thật của app: xem "Nút Tải bản mới" ngay dưới. Không bài nào được sửa bằng cách tăng số lần chạy lại.
+
+Nút "Tải bản mới" không hiện (có từ trước đợt 2): bản mới đã nằm sẵn trong máy, nhưng WebKit có lúc quên báo cho trang vừa mở, mà app thì chỉ ngồi đợi lời báo đó. Ra ngoài rồi quay lại cũng không thấy, phải mở lại app. Chạy 1.000 lượt lúc máy bận thì gặp 44. Nay app hỏi xong thì tự nhìn trong máy (`src/app/new-version.ts`): chạy lại 1.000 lượt còn 1, lượt đó WebKit giữ cho thẻ thứ hai thông tin cũ nên app không có cách nào biết, mở lại là hết. Bài thử mới giả đúng cảnh quên báo, đỏ với mã cũ trên cả hai trình duyệt.
+
+Bài "vẫn mở được app và xem được bài của cảnh mẫu" lúc mất mạng đỏ 1 trên 598 lượt trên máy cloud. App không thiếu gì: trình duyệt đang hỏi "có bản mới chưa" bằng hai câu liền nhau, mạng đứt giữa hai câu. Cố ý cắt đúng chỗ đó 12 lượt thì cả 12 lượt app vẫn mở và chạy đủ. Bài thử nay bỏ qua cả hai câu hỏi, không riêng câu đầu.
 
 ### Chưa thử được
 
@@ -617,7 +622,7 @@ Ba điều đầu chỉ gặp khi kho dữ liệu chết và mở lại cũng h�
 - Đang có ảnh ở Cảnh mới mà đứng ở trang Cảnh: câu "Không mở được danh sách cảnh. Đóng app rồi mở lại." còn đó dù kho đã sống lại. Sang màn Dáng rồi về là hết. Đừng đóng app lúc này, vì đóng là mất ảnh đang chọn.
 - Cảnh ghi xong thật mà máy không kịp báo: app nói "Không lưu được cảnh này", bấm lại thì ra hai cảnh, một cảnh không có chỗ đứng. Bản cũ cũng để lại cảnh trống đó.
 - Máy đầy, thả tim rồi về trang Cảnh ngay, hơn 2 giây sau mới mở lại Dáng: tim đã tắt mà không có câu báo. Bản cũ cũng vậy.
-- WebKit: tải lại trang đúng lúc trình duyệt đang hỏi bản mới thì có lúc bản mới kẹt ở khúc cài, nút "Tải bản mới" không hiện trong lần mở đó. Đo riêng 20 lượt bị 3. Chưa rõ lần mở sau có tự hết không.
+- WebKit: tải lại trang đúng lúc trình duyệt đang hỏi bản mới thì có lúc bản mới kẹt ở khúc cài, nút "Tải bản mới" không hiện. Lúc máy bận gặp 50 trên 300 lượt, tải lại trang lần nữa cũng chưa hết, sửa ở app không đổi được. App cài ở màn hình chính không có nút tải lại trang nên khó gặp. Chưa thử tắt hẳn app rồi mở lại có hết không.
 - Chuyển trang lúc app vừa mở, đang tải nốt phần hỏi AI, thì "20 lỗi gần nhất" có khi thêm dòng "Tải phần hỏi AI". Vô hại, có từ phiếu 2-2.
 
 ### Ghi cho phiếu sau

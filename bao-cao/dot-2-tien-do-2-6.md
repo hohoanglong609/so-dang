@@ -102,7 +102,9 @@ Bản cuối, tắt thật kho đủ 23 ca, soi cả kho lẫn màn hình: 23 tr
 
 ## Kết quả lệnh gần nhất
 
-Mã app cuối là `1bef298`: trọn bộ 297 trên 297 trên Chrome và 297 trên 297 trên WebKit của máy cloud, không bài nào phải chạy lại. Sau đó chỉ đổi bài thử (`7f545e4`, `ffb3dda`) và báo cáo: `npm run check` xanh 973 test, các bài vừa đổi chạy lại nhiều lượt trên WebKit đều xanh.
+Mã app tới `1bef298`: trọn bộ 297 trên 297 trên Chrome và 297 trên 297 trên WebKit của máy cloud, không bài nào phải chạy lại. Sau đó chỉ đổi bài thử (`7f545e4`, `ffb3dda`) và báo cáo: `npm run check` xanh 973 test, các bài vừa đổi chạy lại nhiều lượt trên WebKit đều xanh.
+
+26/12, 13 giờ: hai lượt GitHub đầu đều xanh nhưng mỗi lượt có một bài WebKit phải chạy lại. Bài sổ lỗi là bài thử viết ẩu, sửa ở `f08009a`. Bài nút "Tải bản mới" là lỗi thật của app, sửa trong `src/app/new-version.ts`, có bài thử riêng. Số đo ghi ở `bao-cao/dot-2/bao-cao.md`, ngay dưới bảng lệnh của phiếu 2-6.
 
 Bản đóng gói của `3a13d2b`: tắt thật kho của WebKit 23 trên 23 ca đúng cả kho lẫn màn hình. Tự bấm thử ở 360, 390, 430, 390 × 664 và lúc giảm chuyển động: 137 điều mỗi cỡ, đúng hết, nhóm dùng sai chạy ba lượt, không có lỗi trang.
 
