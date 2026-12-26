@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type
 import { flushSync } from 'react-dom'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { changePose, mirrorSpot, poseById, poseLesson, poses, setSide, shootLesson, type OverviewPhoto, type Prop, type Side, type Spot } from '../../ve'
-import { spotInUse } from '../../core/depth-off'
+import { isPlain, spotInUse } from '../../core/depth-off'
 import { isChanged } from '../../core/kept'
 import { BASE, saveQueue } from '../../core/save-queue'
 import { leansOnRailing, neededProp, shootFacts } from '../../core/scene-text'
@@ -373,7 +373,8 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
         </LessonView>
       )}
       {onStage && editing === 'dang' && <EditPose key={shot.id} photo={onStage} spot={spot} onSave={saveEdit} onClose={close} />}
-      {onStage && editing === 'chup' && <EditShot key={shot.id} photo={onStage} spot={spot} onSave={saveEdit} onClose={close} />}
+      {/* Đang để 1x ở chỗ kéo nền: màn này vẫn phải biết vật ở xa nằm đâu, vì chọn lại 3x là khung chừa chỗ cho nó */}
+      {onStage && editing === 'chup' && <EditShot key={shot.id} photo={onStage} spot={shot.depthOff ? spot : shot} onSave={saveEdit} onClose={close} />}
     </main>
   )
 }
@@ -470,7 +471,7 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
         {shot.edit ? ', đã chỉnh' : ''}
       </h2>
       {/* Lý do của AI nói về cách có chiều sâu, như "Lá xanh mờ che một góc". Đang chụp thường thì không còn đúng */}
-      {shot.why && !shot.depthOff && <p>{shot.why}</p>}
+      {shot.why && !isPlain(shot) && <p>{shot.why}</p>}
       {need && (
         <p>
           Dáng này cần {need}. Chỗ này có {need} thì kéo người tới, không thì đổi dáng.
@@ -555,7 +556,7 @@ function LessonView({ kind, shot, spot, photo, lost, start, covered, lightKnown,
     shoot = useMemo(() => (ready && kind === 'chup' && photo ? shootLesson(photo, spot) : null), [ready, kind, photo, spot]),
     lesson = useMemo(() => shoot ?? (ready && kind === 'dang' ? poseLesson(spot) : null), [shoot, ready, kind, spot]),
     // Bộ máy tự bỏ cách không hợp với dáng, với khung, với chỗ người đứng: lúc đó hai cách ra cùng một bài
-    deepens = useMemo(() => !!shoot && shootLesson(photo!, shot).facts.depth !== null, [shoot, photo, shot]),
+    deepens = useMemo(() => !!shoot && shootLesson(photo!, spotInUse({ ...shot, depthOff: undefined })).facts.depth !== null, [shoot, photo, shot]),
     { comparing, open: compare, close: endCompare } = useComparing(),
     column = lesson?.steps.findIndex((s) => s.kind === 'cot' || s.kind === 'lech') ?? -1,
     from: LessonStart | null = start && column >= 0 ? { step: column, autoPlay: false } : resume(lesson)

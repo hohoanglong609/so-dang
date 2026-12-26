@@ -79,14 +79,16 @@ export function ResultStrip({ shots, selected, photos, load, onSelect, onAdd }: 
       {shots.map((s, i) => {
         const wide = isLandscape(s),
           width = widthOf(wide),
-          framing = FRAMING_TEXT[framings[s.id] ?? s.shot?.framing ?? poseById(s.poseId)!.photo.framing]
+          // Cách tạo chiều sâu có thể đổi cỡ hình của dáng, vẽ xong mới biết: để trống tới lúc đó, đừng ghi chữ rồi sửa lại
+          known = framings[s.id] ?? (spotInUse(s).depth ? null : (s.shot?.framing ?? poseById(s.poseId)!.photo.framing)),
+          framing = known && FRAMING_TEXT[known]
         return (
-          <button key={s.id} className={s.doneAt ? 'shot' : undefined} aria-pressed={i === selected} aria-label={`Chỗ ${i + 1}, ${framing}${photos.length > 1 ? `, tấm ${s.photo + 1}` : ''}${s.doneAt ? ', đã chụp' : ''}`} onClick={() => onSelect(i)}>
+          <button key={s.id} className={s.doneAt ? 'shot' : undefined} aria-pressed={i === selected} aria-label={`Chỗ ${i + 1}${framing ? `, ${framing}` : ''}${photos.length > 1 ? `, tấm ${s.photo + 1}` : ''}${s.doneAt ? ', đã chụp' : ''}`} onClick={() => onSelect(i)}>
             <canvas key={wide ? 'ngang' : 'doc'} data-shot={s.id} width={width * SHARP} height={HEIGHT * SHARP} style={{ width }} />
             <i className="num" style={{ fontStyle: 'normal' }}>
               {i + 1}
             </i>
-            <b>{framing}</b>
+            <b>{framing ?? '\u00a0'}</b>
             {photos.length > 1 && <span>Tấm {s.photo + 1}</span>}
           </button>
         )

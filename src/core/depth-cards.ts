@@ -25,8 +25,8 @@ export const DEPTH_CARDS: readonly DepthCard[] = [
   { id: 'khung_trong_khung', group: 'chieu_sau', title: 'Khung trong khung', line: 'Người mẫu qua khỏi khung một hai bước, người chụp để 1x, máy ngang ngực, lấy trọn khung.', good: at('sau-khung'), shot: 2 },
   { id: 'phan_chieu', group: 'chieu_sau', title: 'Soi bóng nước', line: 'Người mẫu đứng chỗ khô sau mép nước, người chụp để 1x, ngồi xuống, đưa máy sát mặt nước.', good: at('sau-phanchieu'), shot: 6 },
 
-  { id: 'ngang_goi', group: 'goc_may', title: 'Máy ngang gối', line: 'Chụp dáng đứng toàn thân dưới trời, mái, tán lá đẹp, máy cách người từ 2 mét.', good: at('cao-goi'), shot: 5 },
-  { id: 'ngang_hong', group: 'goc_may', title: 'Máy ngang hông', line: 'Chụp toàn thân thì hạ máy ngang hông.', good: at('cao-hong') },
+  { id: 'ngang_goi', group: 'goc_may', title: 'Máy ngang gối', line: 'Chỉ dùng khi trên đầu có trời, mái, tán lá đẹp, người mẫu đứng toàn thân, máy cách từ 2 mét.', good: at('cao-goi'), shot: 5 },
+  { id: 'ngang_hong', group: 'goc_may', title: 'Máy ngang hông', line: 'Chụp toàn thân thì cứ hạ máy ngang hông, trên đầu có gì đẹp mới xuống ngang gối.', good: at('cao-hong') },
   { id: 'ngang_mat', group: 'goc_may', title: 'Máy ngang mắt', line: 'Chụp nửa người, cận mặt thì nâng máy ngang mắt.', good: at('cao-mat') },
   { id: 'cao_hon_dau', group: 'goc_may', title: 'Máy cao hơn đầu', line: 'Chỉ dùng cho dáng ngồi, người đứng sẽ thành đầu to, chân ngắn.', good: at('cao-dau') },
   { id: '05x', group: 'goc_may', title: 'Zoom 0,5x', line: 'Đừng dùng để chụp người, mặt dễ méo, tay chân gần mép bị kéo dài.', good: at('ok-05x') },
@@ -36,6 +36,6 @@ export const DEPTH_CARDS: readonly DepthCard[] = [
 
   { id: 'mem', group: 'anh_sang', title: 'Sáng mềm', line: 'Mặt sáng đều, người mẫu đứng quay hướng nào cũng chụp được.', good: at('sang-mem') },
   { id: 'ngang', group: 'anh_sang', title: 'Nắng một bên', line: 'Người mẫu xoay mặt về phía nắng tới khi hai má đều sáng.', good: at('sang-ngang') },
-  { id: 'nguoc', group: 'anh_sang', title: 'Ngược sáng', line: 'Chạm giữ vào mặt trên màn hình, kéo mặt trời lên tới khi thấy rõ mắt.', good: at('sang-nguoc') },
+  { id: 'nguoc', group: 'anh_sang', title: 'Ngược sáng', line: 'Chạm giữ vào mặt trên màn hình, kéo hình mặt trời nhỏ cạnh ô vàng lên tới khi thấy rõ mắt.', good: at('sang-nguoc') },
   { id: 'dinh', group: 'anh_sang', title: 'Nắng trên đỉnh đầu', line: 'Hốc mắt dễ tối, đưa người mẫu vào chỗ râm là đẹp nhất.', good: at('sang-dinh') },
 ]

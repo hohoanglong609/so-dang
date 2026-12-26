@@ -43,6 +43,11 @@ it('mỗi thẻ một câu ngắn, câu cho người mẫu không nói trái ph�
   }
   for (const { line } of of('chieu_sau')) expect(line).toMatch(/^Người mẫu .+, người chụp /)
 })
+it('ngang gối và ngang hông: đọc thẻ nào cũng biết lúc nào dùng cái kia', () => {
+  const line = (id: string) => DEPTH_CARDS.find((c) => c.id === id)!.line
+  expect(line('ngang_goi')).toMatch(/^Chỉ dùng khi trên đầu có trời, mái, tán lá đẹp/)
+  expect(line('ngang_hong')).toContain('trên đầu có gì đẹp mới xuống ngang gối')
+})
 it('thẻ chiều sâu nào cũng có bài mẫu, thẻ nắng thì không', () => {
   expect(of('chieu_sau').every((c) => c.shot !== undefined)).toBe(true)
   expect(of('anh_sang').some((c) => c.shot !== undefined)).toBe(false)

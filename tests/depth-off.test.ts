@@ -64,6 +64,21 @@ describe.each(deep.map((s) => [s.depth!.kind, s] as const))('%s', (kind, spot) =
   })
 })
 
+it('kéo nền lại gần mà tự chọn 1x thì ra bài thường, chọn lại 2x, 3x thì bài cũ trở lại', () => {
+  const s = deep.find((d) => d.depth!.kind === 'nen_xa')!,
+    zoomed = (z: '1x' | '2x' | '3x') => asShot(framed(s, (e) => e.setZoom(z))),
+    near = zoomed('1x')
+  // Bài kéo nền dặn "Đừng đứng gần rồi để 1x" mà bước sau lại là "Để 1x"
+  expect(lesson(near)).toEqual(lesson({ ...near, depth: null }))
+  expect(JSON.stringify(lesson(near).steps)).not.toContain('rồi để 1x')
+  expect(shootFacts(near, lesson(near).steps).map(([name]) => name)).toEqual(['Sáng', 'Dọn'])
+  // Hình trong màn chỉnh, lúc cách kéo nền vẫn còn, là đúng khung của bài
+  expect(lesson(near).facts.frame).toEqual(shootLesson(photo, near).facts.frame)
+  expect(near.depth).toEqual(s.depth)
+  for (const z of ['2x', '3x'] as const) expect(lesson(zoomed(z)).facts.depth).toBe('nen_xa')
+  // Các cách khác để 1x là đúng bài
+  for (const d of deep) if (d !== s) expect(lesson(asShot(framed(d, (e) => e.setZoom('1x')))).facts.depth).toBe(d.depth!.kind)
+})
 it('không tắt thì trả đúng đối tượng cũ, để hình đã vẽ không phải vẽ lại', () => {
   const s = asShot(deep[0]!)
   expect(spotInUse(s)).toBe(s)
