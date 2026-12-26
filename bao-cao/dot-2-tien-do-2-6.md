@@ -1,6 +1,6 @@
 # Tiến độ phiếu 2-6
 
-Cập nhật: 00 giờ 14 ngày 26/12/2026, giờ Việt Nam.
+Cập nhật: 11 giờ 40 ngày 26/12/2026, giờ Việt Nam.
 
 Nhánh `phieu/2-6`, tách từ nhánh chính sau khi 2-5 đã gộp.
 
@@ -32,7 +32,7 @@ Không có.
 
 ## Bước tiếp theo
 
-Hết việc của phiếu trên nhánh này. Phiên chính soát lại, cho một agent khác bấm thử theo mục "Đạt khi", mở yêu cầu gộp, đợi GitHub.
+Agent khác đã soát xong, lỗi tìm ra đã sửa. Mở yêu cầu gộp, đợi GitHub, gộp, xem trang web.
 
 ## Số đo để ghi vào báo cáo
 
@@ -102,9 +102,9 @@ Bản cuối, tắt thật kho đủ 23 ca, soi cả kho lẫn màn hình: 23 tr
 
 ## Kết quả lệnh gần nhất
 
-Trên mã cuối (`3a13d2b`, sau đó chỉ đổi báo cáo): `npm run check` xanh 971 test. `npm run e2e` trên Chrome 293 trên 293, 9,1 phút. Trọn bộ trên WebKit của máy cloud 293 trên 293, 12 phút. Không bài nào phải chạy lại.
+Mã app cuối là `1bef298`: trọn bộ 297 trên 297 trên Chrome và 297 trên 297 trên WebKit của máy cloud, không bài nào phải chạy lại. Sau đó chỉ đổi bài thử (`7f545e4`, `ffb3dda`) và báo cáo: `npm run check` xanh 973 test, các bài vừa đổi chạy lại nhiều lượt trên WebKit đều xanh.
 
-Bản đóng gói của mã đó: tắt thật kho của WebKit 23 trên 23 ca đúng cả kho lẫn màn hình. Tự bấm thử ở 360, 390, 430, 390 × 664 và lúc giảm chuyển động: 137 điều mỗi cỡ, đúng hết, nhóm dùng sai chạy ba lượt, không có lỗi trang.
+Bản đóng gói của `3a13d2b`: tắt thật kho của WebKit 23 trên 23 ca đúng cả kho lẫn màn hình. Tự bấm thử ở 360, 390, 430, 390 × 664 và lúc giảm chuyển động: 137 điều mỗi cỡ, đúng hết, nhóm dùng sai chạy ba lượt, không có lỗi trang.
 
 Bài mới và bài vừa đổi, mỗi bài 6 lượt: Chrome 384 trên 384, WebKit 382 trên 384, hai lượt đỏ cùng một bài đọc danh sách sớm quá, đã sửa rồi chạy lại 24 trên 24. Tay chậm 1,1 giây 64 trên 64. Làm hỏng thử 111 trên 111 đỏ.
 

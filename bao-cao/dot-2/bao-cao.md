@@ -531,7 +531,7 @@ Một agent khác, không viết phần này, đọc lại mã và tự bấm th
 | Máy ghi chậm, bấm "Xem", "Đã hiểu" rồi "Thêm chỗ" liền nhau thì mở lại cảnh, câu AI nhắc hiện lại | Nhẹ | Lúc ghi mới đọc câu nhắc, lấy đúng thứ đang thấy trên màn. Một bài thử |
 | Thả tim lúc máy đầy thì câu đỏ theo sang mọi màn Dáng, còn mãi dù máy đã hết đầy | Nhẹ | Câu đó hiện đủ hai giây rồi thì màn mở sau không nhắc lại. Bài thử có sẵn được nối thêm |
 
-Các phần khác đều đúng: kho bị cắt tám kiểu quanh lúc kéo người, 80 vòng bấm dày với kho tắt ở lúc bất kỳ, đi ngẫu nhiên màn Chọn chỗ bốn lượt 35 bước, 312 vòng bấm nhiều nút lúc máy đầy, đứt, chậm. Dọn cảnh cũ lúc nâng bản: 8 trên 8 lượt cảnh còn dùng y nguyên, cảnh đã xóa còn 0 byte ảnh. Vào ra Cảnh mới 40 lần với năm tấm 12 triệu điểm ảnh thì bộ nhớ trở về mức cũ.
+Các phần khác đều đúng: kho bị cắt tám kiểu quanh lúc kéo người, 80 vòng bấm dày với kho tắt ở lúc bất kỳ, đi ngẫu nhiên màn Chọn chỗ bốn lượt 35 bước, 312 vòng bấm nhiều nút lúc máy đầy, đứt, chậm. Dọn cảnh cũ lúc nâng bản: 8 trên 8 lượt cảnh còn dùng y nguyên, cảnh đã xóa còn 0 byte ảnh. Vào ra Cảnh mới 40 lần với năm tấm 12 triệu điểm ảnh thì bộ nhớ trở về mức cũ. Hai chỗ sửa cuối (nét khoanh, câu đỏ của tim) cũng được soát riêng: 400.000 chuỗi chạm ngẫu nhiên, màn Chỉnh dáng và Chỉnh cách chụp nhận y hệt như trước.
 
 ### Dùng sai thử
 
@@ -539,7 +539,7 @@ Bấm "Gợi ý cho tôi" bốn cái liền lúc mất mạng: ra đúng một c
 
 ### Làm hỏng thử
 
-Trong một bản chép riêng của kho, làm hỏng app ở 111 chỗ, mỗi lần một chỗ. Lượt đầu có 104 chỗ, 8 chỗ không bài nào thấy: đã thêm bài hoặc sửa bài cho cả tám. Lượt cuối 111 trên 111 đỏ. Thêm một lượt bỏ lần lượt 15 chỗ bọc `withRevive` trong `src/data/db.ts`: chỗ nào cũng có bài đỏ.
+Trong một bản chép riêng của kho, làm hỏng app ở 111 chỗ, mỗi lần một chỗ. Lượt đầu có 104 chỗ, 8 chỗ không bài nào thấy: đã thêm bài hoặc sửa bài cho cả tám. Lượt cuối 111 trên 111 đỏ. Người soát làm hỏng thêm và tìm ra bảy chỗ nữa không bài nào thấy mà người dùng sẽ thấy: nét khoanh (2), câu đỏ theo sang màn trước, hỏi AI xong hoặc xóa cảnh rồi mà app vẫn không dám tải lại trang (2), đồng hồ máy bị vặn lùi, rời Cảnh mới rồi vẫn bị kéo vào cảnh. Đã thêm bài, làm hỏng lại thì cả bảy đỏ. Thêm một lượt bỏ lần lượt 15 chỗ bọc `withRevive` trong `src/data/db.ts`: chỗ nào cũng có bài đỏ.
 
 | Việc | Số chỗ | Ví dụ |
 | --- | --- | --- |
@@ -591,16 +591,17 @@ Các phần này chưa có mẫu riêng, nên đặt cạnh mẫu gần nhất.
 
 | Lệnh | Kết quả |
 | --- | --- |
-| `npm run check` | xanh: 971 test trong 40 file, build được |
-| `npm run e2e` trên máy cloud, Chrome | xanh: 293 trên 293, 9,1 phút, không bài nào phải chạy lại |
-| Trọn bộ trên WebKit của máy cloud, đúng bản GitHub dùng | xanh: 293 trên 293, 12 phút, không bài nào phải chạy lại |
+| `npm run check` | xanh: 973 test trong 40 file, build được |
+| `npm run e2e` trên máy cloud, Chrome, sau lần sửa mã cuối | xanh: 297 trên 297, không bài nào phải chạy lại |
+| Trọn bộ trên WebKit của máy cloud, đúng bản GitHub dùng, sau lần sửa mã cuối | xanh: 297 trên 297, không bài nào phải chạy lại |
+| Ba bài thêm hoặc siết sau hai lượt đó, trên WebKit | bài khoanh 10 lượt, hai bài kia 8 lượt, xanh hết |
 | Bài mới và bài vừa đổi, mỗi bài 6 lượt | Chrome 384 trên 384. WebKit 382 trên 384: hai lượt đỏ cùng một bài thử đọc danh sách sớm quá, sửa rồi chạy lại 24 trên 24 |
 | Bài mới và bài vừa đổi, mỗi thao tác chậm thêm 1,1 giây | 64 trên 64 |
 | Bài mới và bài vừa đổi, mã trong trang chạy chậm | 59 trên 59 |
 | Tắt thật tiến trình giữ kho của WebKit, bản đóng gói | 23 trên 23 ca đúng cả kho lẫn màn hình |
 | Làm hỏng thử | 111 trên 111 đỏ |
 
-Các lượt trọn bộ đỏ trước đó, để ai soát biết: WebKit 278 trên 282, bốn bài có từ trước phiếu này, nguyên nhân ghi ở mục "Lỗi tự tìm ra". Chrome 290 trên 291, bài đợi ba thẻ. Rồi mỗi trình duyệt 291 trên 293, hai bài giả kho chậm sai cách. Không bài nào được sửa bằng cách tăng số lần chạy lại.
+Các lượt trọn bộ đỏ trước đó, để ai soát biết: WebKit 295 trên 296, bài khoanh vật, là lỗi thật của app, đã sửa. WebKit 278 trên 282, bốn bài có từ trước phiếu này, nguyên nhân ghi ở mục "Lỗi tự tìm ra". Chrome 290 trên 291, bài đợi ba thẻ. Rồi mỗi trình duyệt 291 trên 293, hai bài giả kho chậm sai cách. Không bài nào được sửa bằng cách tăng số lần chạy lại.
 
 ### Chưa thử được
 
@@ -610,12 +611,19 @@ Các lượt trọn bộ đỏ trước đó, để ai soát biết: WebKit 278 
 
 ### Lỗi đã biết, chưa sửa
 
+Ba điều đầu chỉ gặp khi kho dữ liệu chết và mở lại cũng hỏng. Hơn 100 lần tắt thật kho của WebKit chưa lần nào ra tình huống đó, phải dựng giả mới thấy.
+
+- Thả tim hoặc bấm "Tôi chụp xong rồi" ở một dáng: câu đỏ hiện chừng 2 giây rồi trang tự tải lại, tim hoặc dấu tích đó mất, chạm lại thì được. Bản cũ thì tim vẫn sáng dù chưa lưu và chạm lại mãi cũng hỏng.
+- Đang có ảnh ở Cảnh mới mà đứng ở trang Cảnh: câu "Không mở được danh sách cảnh. Đóng app rồi mở lại." còn đó dù kho đã sống lại. Sang màn Dáng rồi về là hết. Đừng đóng app lúc này, vì đóng là mất ảnh đang chọn.
+- Cảnh ghi xong thật mà máy không kịp báo: app nói "Không lưu được cảnh này", bấm lại thì ra hai cảnh, một cảnh không có chỗ đứng. Bản cũ cũng để lại cảnh trống đó.
+- Máy đầy, thả tim rồi về trang Cảnh ngay, hơn 2 giây sau mới mở lại Dáng: tim đã tắt mà không có câu báo. Bản cũ cũng vậy.
 - WebKit: tải lại trang đúng lúc trình duyệt đang hỏi bản mới thì có lúc bản mới kẹt ở khúc cài, nút "Tải bản mới" không hiện trong lần mở đó. Đo riêng 20 lượt bị 3. Chưa rõ lần mở sau có tự hết không.
 - Chuyển trang lúc app vừa mở, đang tải nốt phần hỏi AI, thì "20 lỗi gần nhất" có khi thêm dòng "Tải phần hỏi AI". Vô hại, có từ phiếu 2-2.
 
 ### Ghi cho phiếu sau
 
 - Phiếu 2-4: lỗi trong `kiem-thu-duet.md` và `kiem-thu-duet-2-5.md` chưa đụng tới ở đây, kể cả các câu chữ đã quyết sẵn ở mục 15, 16, 19. Lỗi bản mới kẹt ở trên cũng nên xem lại ở phiếu đó.
+- Phiếu 2-4: bốn chỗ làm hỏng mà chưa bài nào đỏ, nên thêm bài: `owed` trong `SceneScreen.tsx` xóa quá sớm hoặc không bao giờ xóa; đọc năm ảnh cùng lúc thay vì từng tấm (`NewSceneScreen.tsx`); kho đóng mà bị cấm tự mở lại (`revive.ts`); dọn cảnh cũ làm đổi ngày sửa (`db.ts`).
 - Phiếu 2-7: `save` trong `SceneScreen.tsx` luôn ghi chiều sâu đang có của chỗ đó. Màn chọn vật trả về chiều sâu mới thì phải đưa qua tham số thứ hai `more`, nếu không bản cũ đè lên.
 - Phiếu 3-3: bản sao lưu cũ không làm cảnh đã xóa sống lại, vì dòng của cảnh vẫn còn với `deletedAt`. Nhưng ảnh `da_chup` của cảnh đó mà nằm trong bản sao lưu thì nhập vào sẽ thành ảnh không của cảnh nào. Lúc nhập nên bỏ qua.
 
