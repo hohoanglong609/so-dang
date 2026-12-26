@@ -68,23 +68,23 @@ export const onStage = async (page: Page, x: number, y: number): Promise<[number
 export const holdsSwipe = (canvas: Locator, x: number) =>
   canvas.evaluate((c, x) => !c.dispatchEvent(Object.assign(new Event('touchstart', { bubbles: true, cancelable: true }), { touches: [{ clientX: x }] })), x)
 /** Chỗ đứng đang lưu trong máy */
-export const stored = (page: Page, index = 0) =>
-  page.evaluate(async (i) => {
+export const stored = (page: Page, index = 0, id = 'mau') =>
+  page.evaluate(async ({ i, id }) => {
     const db = '/src/data/db.ts',
       { getScene } = await import(/* @vite-ignore */ db),
-      { x, y, scale, mirrored, side, poseId, edit, shot, doneAt } = (await getScene('mau')).shots[i]
+      { x, y, scale, mirrored, side, poseId, edit, shot, doneAt } = (await getScene(id)).shots[i]
     return { x, y, scale, mirrored, side, poseId, edited: !!edit, framed: !!shot, done: !!doneAt }
-  }, index)
+  }, { i: index, id })
 /** Giữa người, giữa mặt, và một điểm trống trong khung vàng, theo điểm ảnh màn hình */
-export const places = async (page: Page, index = 0) => {
+export const places = async (page: Page, index = 0, id = 'mau') => {
   const box = (await stage(page).boundingBox())!,
     at = await page.evaluate(
-      async ({ i, ratio }) => {
+      async ({ i, ratio, id }) => {
         const [engine, db, inner] = ['/src/ve/index.ts', '/src/data/db.ts', '/src/ve/may/hinh.js'],
           ve = await import(/* @vite-ignore */ engine!),
           { mayCuaAnh, layDang } = await import(/* @vite-ignore */ inner!),
           { getScene } = await import(/* @vite-ignore */ db!),
-          scene = await getScene('mau'),
+          scene = await getScene(id),
           spot = scene.shots[i],
           { width, height } = scene.photos[spot.photo],
           photo = { id: 'e2e', image: null, width, height, focal35: 26, horizon: 0.5, number: spot.photo + 1 },
@@ -99,7 +99,7 @@ export const places = async (page: Page, index = 0) => {
           corner: [(f.x + f.width * 0.9 - x0) / (x1 - x0), (f.y + f.height * 0.12 - y0) / (y1 - y0)],
         }
       },
-      { i: index, ratio: box.width / box.height },
+      { i: index, ratio: box.width / box.height, id },
     ),
     px = ([x, y]: number[]): [number, number] => [box.x + x! * box.width, box.y + y! * box.height]
   return { person: px(at.person), face: px(at.face), corner: px(at.corner) }
