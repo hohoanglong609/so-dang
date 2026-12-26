@@ -77,9 +77,17 @@ export function AiNews({ scene: { id, photos, reason, offer, offerHidden }, onOf
   return (
     <div className="news">
       <p role="status">{offer || (never && aiKey) ? 'Đang gợi ý từ thư viện.' : failText(reason ?? 'cancelled')}</p>
-      <button className="link" onClick={offer ? () => answer(true) : again}>
-        {offer ? 'Xem gợi ý AI' : never || !(aiKey || isAnswered(id)) ? 'Hỏi AI' : 'Hỏi AI lại'}
-      </button>
+      <div className="links">
+        <button className="link" onClick={offer ? () => answer(true) : again}>
+          {offer ? 'Xem gợi ý AI' : never || !(aiKey || isAnswered(id)) ? 'Hỏi AI' : 'Hỏi AI lại'}
+        </button>
+        {/* Khóa sai thật thì hỏi lại bao nhiêu lần cũng vậy: đưa tới chỗ dán khóa khác. Chưa có khóa thì nút trên đã đi tới đó */}
+        {reason === 'bad_key' && aiKey && !offer && (
+          <button className="link" onClick={() => navigate('/cai-dat')}>
+            Mở Cài đặt
+          </button>
+        )}
+      </div>
     </div>
   )
 }

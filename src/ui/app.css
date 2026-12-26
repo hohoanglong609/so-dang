@@ -1567,6 +1567,12 @@ a.btn {
   flex: none;
   min-width: 44px;
 }
+/* Hai nút thì xếp chồng: nằm ngang là câu bên trái còn chưa tới nửa màn */
+.news .links {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
 /* Nhường chỗ cho câu trên. Thấp hơn 105vw thì ảnh dọc 3:4 phải thu vào giữa, hai bên thừa ra */
 .news + .stage {
   --tall: min(118vw, (100svh - var(--top)) * 0.54);

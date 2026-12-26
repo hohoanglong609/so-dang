@@ -446,6 +446,29 @@ test.describe('AI không trả lời được', () => {
     await expect(news(page)).toContainText('Khóa AI chưa dùng được. Khóa mới tạo cần khoảng một phút mới chạy.')
     await drawn(page, 3)
     expect(calls).toHaveLength(1)
+    // Hỏi lại với đúng khóa đó thì vẫn sai: phải có đường tới chỗ dán khóa khác. Hai nút nằm gọn, không đè nhau ở cỡ máy nào
+    for (const width of [360, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 })
+      const [again, open] = await Promise.all(['Hỏi AI lại', 'Mở Cài đặt'].map(async (name) => (await news(page).getByRole('button', { name }).boundingBox())!))
+      for (const box of [again!, open!]) {
+        expect(box.height).toBeGreaterThanOrEqual(44)
+        expect(box.x + box.width).toBeLessThanOrEqual(width - 15)
+      }
+      expect(open!.y >= again!.y + again!.height || open!.x >= again!.x + again!.width).toBe(true)
+    }
+    await button(page, 'Mở Cài đặt').click()
+    await expect(page.locator('#khoa-ai')).toBeVisible()
+    await page.goBack()
+    await expect(button(page, 'Hỏi AI lại')).toBeVisible()
+    await expect(cards(page)).toHaveCount(3)
+  })
+  test('lỗi khác thì không có nút Mở Cài đặt', async ({ page }) => {
+    await settle(page)
+    await google(page, quota)
+    await newScene(page)
+    await expect(news(page)).toContainText(BUSY)
+    await expect(button(page, 'Hỏi AI lại')).toBeVisible()
+    await expect(button(page, 'Mở Cài đặt')).toHaveCount(0)
   })
 
   test('trả lời sai khuôn', async ({ page }) => {
