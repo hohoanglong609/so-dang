@@ -234,8 +234,18 @@ test('máy hết chỗ, thả tim ở giữa trang: câu báo hiện ngay trư�
   })
   const far = cells(page).nth(13).locator('.heart')
   await far.click()
-  await expect(page.getByText('Chưa lưu được dáng yêu thích.')).toBeInViewport({ ratio: 1 })
+  const sorry = page.getByText('Chưa lưu được dáng yêu thích.')
+  await expect(sorry).toBeInViewport({ ratio: 1 })
   await expect(far).toHaveAttribute('aria-pressed', 'false')
+
+  // Đọc xong rồi sang màn khác thì thôi, không theo mãi
+  await page.waitForTimeout(2100)
+  await cells(page).nth(13).getByRole('link').click()
+  await expect(button(page, 'Tạo dáng')).toBeVisible()
+  await expect(sorry).toHaveCount(0)
+  await page.goBack()
+  await expect(cells(page)).toHaveCount(21)
+  await expect(sorry).toHaveCount(0)
 })
 
 test('chín bố cục: mỗi thẻ một cặp hình, chạm vào chạy bài Cách chụp của bố cục đó', async ({ page }) => {
