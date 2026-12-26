@@ -519,6 +519,19 @@ Nâng từ bản trước lên bản này ở cùng địa chỉ, kho có hai c�
 - Khung chat tìm ra lúc làm phiếu 2-8 trên mã của phiếu này: máy vừa ghi được trở lại mà bấm hai cái liền vào cùng một chỗ thì bản cũ có thể ghi sau bản mới. Trên màn vẫn đúng, tải lại mới thấy sai. Đã sửa trong `src/core/save-queue.ts`, có bài thử. Bấm loạn 60.000 lượt trên máy tính: mã cũ sai 1.061 lượt, mã mới 0.
 - Bài thử chạm đúp ở màn chỉnh có lần đỏ trên WebKit của GitHub: Playwright chụp lại trang trước mỗi cú chạm, máy yếu thì hai cú chạm cách nhau hơn 1 giây nên không còn là chạm đúp. Nay tắt phần chụp đó cho WebKit. Ép còn một lõi yếu: trước 1,1 tới 1,6 giây giữa hai cú, nay 0,3 tới 0,5 giây, sáu bài chạm đúp xanh cả.
 - Bài thử "máy đầy lúc thêm" cũng có lần đỏ trên GitHub vì lý do ngược lại: trên màn thấp, nút "Lật người" cuộn tới sát chỗ vừa chạm, hai cú cách nhau dưới 0,4 giây nên app coi là chạm đúp và bỏ cú sau, đúng như đã định. Nay bài thử đợi đủ 0,4 giây rồi mới chạm: trước đỏ 4 trên 6, nay xanh 30 trên 30.
+- Khoanh quanh một vật lúc máy đang bận thì app mất gần hết nét khoanh, chỉ còn hai tới năm điểm, nên coi đó là một cái chạm và có lúc gọi khung cửa là "Bức tường". Có từ lúc có màn chọn vật (trang thử), lộ ra nhờ một bài thử đỏ 1 trên 296 trên WebKit. Nay màn này nhận đủ mọi chỗ ngón tay đi qua, kể cả các chỗ trình duyệt gom lại báo một lần. Bỏ nửa nào của phần sửa thì bài thử mới cũng đỏ, đủ cả hai thì 80 trên 80 lượt WebKit xanh. Hai màn chỉnh dáng, chỉnh khung chạy như cũ.
+
+### Soát chéo
+
+Một agent khác, không viết phần này, đọc lại mã và tự bấm thử trên Chrome và WebKit, có tắt thật kho dữ liệu. Không có lỗi nặng. Ba lỗi dưới đây đều có bài thử đỏ trước rồi mới sửa.
+
+| Lỗi | Mức | Đã sửa |
+| --- | --- | --- |
+| Máy đầy, bấm "Xem" gợi ý AI hoặc chọn món đồ, rồi bấm "Thêm chỗ". Máy hết đầy thì câu đỏ tắt, nhưng tên cảnh, câu AI nhắc hoặc món vừa chọn không vào máy, tải lại là mất | Vừa | "Thêm chỗ" mang theo cả phần còn đang đợi ghi. Hai bài thử |
+| Máy ghi chậm, bấm "Xem", "Đã hiểu" rồi "Thêm chỗ" liền nhau thì mở lại cảnh, câu AI nhắc hiện lại | Nhẹ | Lúc ghi mới đọc câu nhắc, lấy đúng thứ đang thấy trên màn. Một bài thử |
+| Thả tim lúc máy đầy thì câu đỏ theo sang mọi màn Dáng, còn mãi dù máy đã hết đầy | Nhẹ | Câu đó hiện đủ hai giây rồi thì màn mở sau không nhắc lại. Bài thử có sẵn được nối thêm |
+
+Các phần khác đều đúng: kho bị cắt tám kiểu quanh lúc kéo người, 80 vòng bấm dày với kho tắt ở lúc bất kỳ, đi ngẫu nhiên màn Chọn chỗ bốn lượt 35 bước, 312 vòng bấm nhiều nút lúc máy đầy, đứt, chậm. Dọn cảnh cũ lúc nâng bản: 8 trên 8 lượt cảnh còn dùng y nguyên, cảnh đã xóa còn 0 byte ảnh. Vào ra Cảnh mới 40 lần với năm tấm 12 triệu điểm ảnh thì bộ nhớ trở về mức cũ.
 
 ### Dùng sai thử
 
