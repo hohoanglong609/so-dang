@@ -60,6 +60,19 @@ const rememberDrag = () => {
 }
 /** Nằm ngay trong khung ảnh đang trống, vừa mở là thấy. Khung của Tạo dáng là người mẫu chứ không phải tấm ảnh, nên ở đó câu này nằm dưới bài */
 const PHOTO_LOST = 'Không mở được tấm ảnh này.\nChọn chỗ ở tấm khác.'
+/** Khung ảnh còn trống. Mở nhanh thì không nói gì, chữ vừa hiện đã mất là chớp mắt. Quá một giây mà không có chữ nào thì tưởng app hỏng */
+function Opening() {
+  const [late, setLate] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setLate(true), 1_000)
+    return () => clearTimeout(t)
+  }, [])
+  return (
+    <p className="lost" role="status">
+      {late && 'Đang mở ảnh'}
+    </p>
+  )
+}
 /** Màn hình chỉ nói là chưa lưu được, còn vì sao thì nằm ở sổ lỗi */
 const noteUnsaved = (e: unknown): never => {
   recordThrown(e, 'Lưu cảnh')
@@ -116,7 +129,9 @@ export function SceneScreen() {
   if (!problem)
     return (
       <main className="screen full" aria-busy="true">
-        <Stage>{null}</Stage>
+        <Stage>
+          <Opening />
+        </Stage>
       </main>
     )
   return (
@@ -467,8 +482,10 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
             onMove={onMove}
             tapFloor={noAi}
           />
+        ) : lost ? (
+          <p className="lost">{PHOTO_LOST}</p>
         ) : (
-          lost && <p className="lost">{PHOTO_LOST}</p>
+          <Opening />
         )}
         {/* Chân ở phần dưới hình thì câu này lên đầu hình, khỏi che đúng chỗ đang phải nhìn */}
         {photo && hint && <div className={shot.y > 0.75 ? 'hint up' : 'hint'}>{noAi ? 'Chạm vào sàn để dời người tới đó' : 'Kéo người để đổi chỗ, chạm người để chỉnh dáng'}</div>}
@@ -581,7 +598,7 @@ function LessonView({ kind, shot, spot, photo, lost, start, covered, prop, light
   if (!lesson)
     return (
       <>
-        <Stage onLeave={onLeave}>{lost && kind === 'chup' && <p className="lost">{PHOTO_LOST}</p>}</Stage>
+        <Stage onLeave={onLeave}>{kind === 'chup' && (lost ? <p className="lost">{PHOTO_LOST}</p> : !photo && <Opening />)}</Stage>
         {tabs}
         {trouble}
       </>

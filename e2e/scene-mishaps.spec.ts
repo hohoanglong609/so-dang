@@ -369,6 +369,53 @@ test.describe('mất mạng lúc mở màn', () => {
   })
 })
 
+test('mở thẳng cảnh mẫu lúc mạng chậm: khung còn trống quá một giây thì nói đang mở ảnh, ảnh về là hết', async ({ page }) => {
+  let arrive = () => {}
+  const late = new Promise<void>((ok) => (arrive = ok)),
+    line = page.locator('.stage').getByText('Đang mở ảnh')
+  await page.route(/canh-mau.*\.jpg/, async (r) => (await late, r.continue()))
+  await page.goto('/#/canh/mau-sau', { waitUntil: 'commit' })
+  await expect(line).toBeVisible()
+  await expect(cards(page)).toHaveCount(0)
+  arrive()
+  await ready(page)
+  await expect(line).toHaveCount(0)
+})
+test('đã vào cảnh mà tấm ảnh mở lâu: hai màn có ảnh đều nói đang mở ảnh, nhưng chỉ sau một giây, để mở nhanh thì không chớp chữ', async ({ page }) => {
+  await open(page)
+  await page.addInitScript(() => {
+    const w = window as unknown as { letGo: () => void; empty?: number; told?: number },
+      held = new Promise<void>((ok) => (w.letGo = ok)),
+      make = window.createImageBitmap
+    window.createImageBitmap = (async (...a: Parameters<typeof make>) => (await held, make(...a))) as typeof make
+    new MutationObserver(() => {
+      const stage = document.querySelector('.stage')
+      if (stage) w.empty ??= performance.now()
+      if (stage?.textContent?.includes('Đang mở ảnh')) w.told ??= performance.now()
+    }).observe(document, { subtree: true, childList: true, characterData: true })
+  })
+  await page.reload()
+  const line = page.locator('.stage').getByText('Đang mở ảnh')
+  await expect(line).toBeVisible()
+  expect(
+    await page.evaluate(() => {
+      const { empty, told } = window as unknown as { empty: number; told: number }
+      return told - empty
+    }),
+  ).toBeGreaterThan(950)
+  await button(page, 'Cách chụp').click()
+  await expect(line).toBeVisible()
+  // Tạo dáng không cần ảnh nên không phải đợi
+  await button(page, 'Tạo dáng').click()
+  await atStep(page, 'pose-0')
+  await expect(line).toHaveCount(0)
+  await button(page, 'Chọn chỗ').click()
+  await expect(line).toBeVisible()
+  await page.evaluate(() => (window as unknown as { letGo: () => void }).letGo())
+  await ready(page)
+  await expect(line).toHaveCount(0)
+})
+
 test.describe('màn hỏng vì lỗi trong mã, tải lại vẫn hỏng', () => {
   test.use({ allowed: [/vỡ khi vẽ|error occurred in/] })
   /** Thay hẳn một màn bằng màn cứ vẽ là hỏng */
