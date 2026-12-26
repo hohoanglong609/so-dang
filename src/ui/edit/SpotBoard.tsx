@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { buildFigure, drawSpots, isBuilt, moveSpot, poseById, scaleSpot, shootLesson, spotArea, touchesFigure, touchesRing, visibleArea, type OverviewPhoto, type Spot } from '../../ve'
 import { onLateFonts } from '../late-fonts'
+import { letStore } from '../quiet'
 import { hold } from './stage-loop'
 
 const SLOP = 6, // đi quá chừng này điểm ảnh mới tính là kéo
@@ -81,7 +82,7 @@ export function SpotBoard({ photo, spots, selected, firstNumber, onSelect, onOpe
     void (async () => {
       for (const s of [spots[selected]!, ...spots]) {
         if (isBuilt(s)) continue
-        await new Promise((r) => setTimeout(r, 20))
+        await letStore()
         if (!on) return
         buildFigure(s)
         paint(false)

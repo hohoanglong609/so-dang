@@ -20,6 +20,7 @@ import { SpotBoard } from '../../ui/edit/SpotBoard'
 import { useEditing } from '../../ui/edit/use-editing'
 import { fontsSoon } from '../../ui/late-fonts'
 import { LessonPlayer } from '../../ui/LessonPlayer'
+import { paramsNow } from '../../ui/params-now'
 import { Pick } from '../../ui/Pick'
 import { PoseStrip } from '../../ui/PoseStrip'
 import { ResultStrip } from '../../ui/ResultStrip'
@@ -145,7 +146,8 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
     // Vừa đổi Trái, Giữa, Phải: chỗ này vào thẳng bước canh cột
     [sided, setSided] = useState<SceneShot | null>(null)
   const { shots } = scene,
-    index = Math.max(0, Math.min(shots.length - 1, (Number.parseInt(params.get('cho') ?? '1', 10) || 1) - 1)),
+    indexIn = (p: URLSearchParams) => Math.max(0, Math.min(shots.length - 1, (Number.parseInt(p.get('cho') ?? '1', 10) || 1) - 1)),
+    index = indexIn(params),
     shot = shots[index]!,
     spot = useMemo(() => spotInUse(shot), [shot]),
     // Nhận gợi ý của AI thì đường chân trời của ảnh đổi theo
@@ -193,16 +195,11 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
       if (focused.current && document.activeElement === document.body) group?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true })
     }, [])
   const goTo = (to: { cho?: number; hinh?: View }) => {
-    setParams(
-      (now) => {
-        const next = new URLSearchParams(now)
-        next.set('cho', String((to.cho ?? index) + 1))
-        next.set('hinh', to.hinh ?? view)
-        next.delete('so')
-        return next
-      },
-      { replace: true },
-    )
+    const next = paramsNow()
+    next.set('cho', String((to.cho ?? indexIn(next)) + 1))
+    next.set('hinh', to.hinh ?? view)
+    next.delete('so')
+    setParams(next, { replace: true })
     if (to.hinh && to.hinh !== view) {
       focused.current = document.activeElement !== document.body
       setSided(null)
@@ -223,9 +220,11 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
   )
   // Cảnh vừa đọc lại từ kho: món hỏng của lần mở trước không còn trên màn, để nó ghi bù là đè lên thứ sắp sửa
   useEffect(() => hold(scene.id, null), [])
-  const save = (spot: Spot, more: Partial<SceneShot> = {}): SceneShot => {
+  /** Thẻ đang chọn đúng ở lúc bấm. Vừa chạm thẻ khác mà màn chưa kịp vẽ lại thì shot còn là thẻ cũ */
+  const picked = () => latest.current.scene.shots[indexIn(paramsNow())] ?? shot
+  const save = (spot: Spot, more: Partial<SceneShot> = {}, of = shot): SceneShot => {
     // Đang chụp thường thì các màn chỉnh nhận chỗ đứng đã bỏ chiều sâu: cách AI tìm ra vẫn phải nằm nguyên để bật lại được
-    const next: SceneShot = { ...shot, ...spot, depth: shot.depth, ...more, mine: shot.mine || isChanged(shot, spot) },
+    const next: SceneShot = { ...of, ...spot, depth: of.depth, ...more, mine: of.mine || isChanged(of, spot) },
       { id, ...patch } = next
     onChange((now) => now && { ...now, shots: now.shots.map((s) => (s.id === id ? next : s)) })
     store(id, async () => {
@@ -321,7 +320,16 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
             learned()
             save(s, { doubtful: false })
           }}
-          onSave={save}
+          onMirror={() => {
+            const s = picked()
+            save(mirrorSpot(s), {}, s)
+          }}
+          onPose={(id) => {
+            const s = picked(),
+              next = changePose(s, id)
+            // Dáng mới không dùng được cách cũ thì bỏ luôn dấu chụp thường, vì không còn gì để tắt
+            save(next, next.depth ? {} : { depth: null, depthOff: undefined }, s)
+          }}
           onProp={(prop) => swap(fromLibrary(scene, states.current, prop))}
           onOffer={answerOffer}
           onHeard={() => mark('đã hiểu', { warning: '' })}
@@ -397,7 +405,8 @@ interface SpotViewProps {
   onLeave: () => void
   onOpen: (what: 'dang' | 'chup') => void
   onMove: (spot: Spot) => void
-  onSave: (spot: Spot, more?: Partial<SceneShot>) => void
+  onMirror: () => void
+  onPose: (id: string) => void
   /** Cảnh không có AI: vừa chọn món đồ để dựa */
   onProp: (prop: Prop) => void
   /** Cảnh không có AI: xem hay không xem gợi ý AI vừa trả về */
@@ -406,7 +415,7 @@ interface SpotViewProps {
   onHeard: () => void
   onDelete: () => void
 }
-function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose, onChangingPose, load, onSelect, onAdd, onLeave, onOpen, onMove, onSave, onProp, onOffer, onHeard, onDelete }: SpotViewProps) {
+function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose, onChangingPose, load, onSelect, onAdd, onLeave, onOpen, onMove, onMirror, onPose, onProp, onOffer, onHeard, onDelete }: SpotViewProps) {
   const { shots } = scene,
     noAi = scene.source === 'quy_tac',
     shot = shots[index]!,
@@ -483,21 +492,13 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
         <button className="btn" aria-expanded={changingPose} onClick={() => onChangingPose(!changingPose)}>
           Đổi dáng
         </button>
-        <button className="btn" onClick={() => onSave(mirrorSpot(shot))}>
+        <button className="btn" onClick={onMirror}>
           Lật người
         </button>
       </div>
       {changingPose && (
         <div ref={strip} style={{ scrollMarginBottom: 'calc(var(--bottom) + 8px)' }}>
-          <PoseStrip
-            poses={choices}
-            selected={shot.poseId}
-            onPick={(id) => {
-              const next = changePose(shot, id)
-              // Dáng mới không dùng được cách cũ thì bỏ luôn dấu chụp thường, vì không còn gì để tắt
-              onSave(next, next.depth ? {} : { depth: null, depthOff: undefined })
-            }}
-          />
+          <PoseStrip poses={choices} selected={shot.poseId} onPick={onPose} />
         </div>
       )}
       {asking ? (

@@ -1,6 +1,7 @@
 // Mở màn chỉnh bằng đường dẫn (?chinh=dang, ?chinh=chup hoặc ?chinh=sau): vuốt lùi trên iPhone, nút lùi trên Android thì đóng màn chỉnh, không rời khỏi cảnh.
 import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { paramsNow } from '../params-now'
 
 export type Editing = 'dang' | 'chup' | 'sau'
 const KEY = 'chinh'
@@ -22,7 +23,7 @@ export function useEditing(): { editing: Editing | null; open: (what: Editing) =
     open(what) {
       if (editing || moving.current) return
       moving.current = true
-      const next = new URLSearchParams(params)
+      const next = paramsNow()
       next.set(KEY, what)
       setParams(next, { state: { fromHere: true } })
     },

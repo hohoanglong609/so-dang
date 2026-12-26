@@ -467,3 +467,30 @@ test('cảnh năm tấm có một tấm hỏng: từ tấm hỏng bấm lại t�
     await expect(page.getByText(LOST)).toHaveCount(0)
   }
 })
+
+test('chọn thẻ khác rồi bấm nút ngay, màn chưa kịp vẽ lại: nút nào cũng áp lên thẻ vừa chọn', async ({ page }) => {
+  await open(page)
+  /** Hai cú bấm liền trong một nhịp, như lúc máy đang bận dựng người */
+  const both = (card: number, name: string) =>
+    page.evaluate(
+      ([card, name]) => {
+        document.querySelectorAll<HTMLElement>('.results button:not(.add)')[card as number]!.click()
+        ;[...document.querySelectorAll<HTMLElement>('main button')].find((b) => b.textContent!.trim() === name)!.click()
+      },
+      [card, name] as const,
+    )
+  const [first, second] = [await stored(page, 0), await stored(page, 1)]
+  await both(1, 'Lật người')
+  await expect.poll(async () => (await stored(page, 1)).mirrored).toBe(!second.mirrored)
+  expect((await stored(page, 0)).mirrored).toBe(first.mirrored)
+  await expect(cards(page).nth(1)).toHaveAttribute('aria-pressed', 'true')
+
+  await both(0, 'Chỉnh dáng')
+  await expect(page).toHaveURL(/cho=1&hinh=canh&chinh=dang$/)
+  await still(page)
+  await button(page, 'Hủy').click()
+  await expect(dialog(page)).toHaveCount(0)
+
+  await both(1, 'Cách chụp')
+  await expect(page).toHaveURL(/cho=2&hinh=chup$/)
+})
