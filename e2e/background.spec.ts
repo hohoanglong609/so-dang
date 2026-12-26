@@ -78,7 +78,7 @@ const openings = (page: Page) => page.evaluate(() => (window as unknown as { sto
   },
   repair = (page: Page) => page.evaluate(() => void ((window as unknown as { store: Store }).store.allDead = false)),
   /** Đọc thẳng trong kho bằng kết nối riêng: đọc qua app thì chính lần đọc đó làm kho mở lại */
-  rows = (page: Page, table: 'scenes' | 'poseStates') =>
+  rows = (page: Page, table: 'scenes' | 'poseStates' | 'images') =>
     page.evaluate(
       (table) =>
         new Promise<any[]>((ok, no) => {
@@ -87,7 +87,7 @@ const openings = (page: Page) => page.evaluate(() => (window as unknown as { sto
           opening.onsuccess = () => {
             const all = opening.result.transaction(table).objectStore(table).getAll()
             all.onerror = no
-            all.onsuccess = () => (opening.result.close(), ok(all.result.map(({ photos, ...row }) => ({ ...row, photoCount: photos?.length }))))
+            all.onsuccess = () => (opening.result.close(), ok(all.result.map(({ photos, blob, thumb, ...row }) => ({ ...row, photoCount: photos?.length, sizes: [blob, thumb].map((b) => b?.bytes?.byteLength) }))))
           }
         }),
       table,
@@ -189,6 +189,30 @@ test('đứt rồi mới chạm thẻ của tấm phải mở lại: vẫn thấ
   await expect(cards(page).nth(1)).toHaveAttribute('aria-pressed', 'true')
   await ready(page, 1)
 })
+
+/** Chụp xong chỗ 1, chọn ảnh, tới lúc so được */
+const comparing = async (page: Page) => {
+  await button(page, 'Cách chụp').click()
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), button(page, 'Tôi chụp xong rồi').click()])
+  await chooser.setFiles(PHOTOS[0]!)
+  await expect(page.locator('.compare img')).toBeVisible()
+}
+for (const [when, stop] of [
+  ['lúc đang so', cut],
+  ['giữa lúc đang cất', cutMidWrite],
+] as const)
+  test(`đứt ${when} ảnh vừa chụp: Đạt rồi vẫn cất trọn ảnh, đúng một tấm`, async ({ page }) => {
+    await open(page)
+    await comparing(page)
+    await stop(page)
+    await button(page, 'Đạt rồi').click()
+    await expect(cards(page).first()).toHaveClass('shot')
+    await expect(page.getByText(RED)).toHaveCount(0)
+    const kept = await rows(page, 'images')
+    expect(kept).toMatchObject([{ kind: 'da_chup', sizes: [expect.any(Number), expect.any(Number)] }])
+    for (const size of kept[0].sizes) expect(size).toBeGreaterThan(1000)
+    expect((await rows(page, 'scenes'))[0].shots[0].resultImageId).toBe(kept[0].id)
+  })
 
 test('đứt đúng lúc đang mở một tấm: tấm đó vẫn hiện ra', async ({ page }) => {
   await page.goto('/#/canh/moi')
@@ -421,6 +445,24 @@ test.describe('mở lại kho cũng không được', () => {
     await markShot(page)
     await expect.poll(async () => !!(await rows(page, 'scenes'))[0].shots[2].doneAt).toBe(true)
     expect(times.loads).toBe(1)
+  })
+
+  test('đang so ảnh thì không tự tải lại trang, tải lại là mất ảnh: nói ra và ảnh còn đó', async ({ page }) => {
+    await open(page)
+    await comparing(page)
+    const times = counting(page)
+    await hide(page, true)
+    await cut(page, 'tới lúc tải lại trang')
+    await hide(page, false)
+    await button(page, 'Đạt rồi').click()
+    await expect(page.getByText('Chưa cất được ảnh. Máy có thể đã hết chỗ trống.')).toBeVisible()
+    await expect(page.locator('.compare img')).toBeVisible()
+    expect(times.loads).toBe(0)
+    await repair(page)
+    await button(page, 'Đạt rồi').click()
+    await expect(cards(page).first()).toHaveClass('shot')
+    expect(await rows(page, 'images')).toHaveLength(1)
+    expect(times.loads).toBe(0)
   })
 
   test('tải lại rồi mà kho vẫn hỏng: nói ra, không tải đi tải lại', async ({ page }) => {

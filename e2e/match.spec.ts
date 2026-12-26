@@ -128,12 +128,13 @@ test('hai hình chồng khít. Kéo ở bất cứ đâu, phím mũi tên đều
   await expect(slider(page)).toHaveAttribute('aria-valuemax', '100')
   expect(await cut(page)).toBe(50)
   const edge = () => page.locator('.compare .bar').evaluate((b) => (b.getBoundingClientRect().left + 2 - b.parentElement!.getBoundingClientRect().left) / b.parentElement!.clientWidth),
-    shownFrom = () => taken(page).evaluate((i) => getComputedStyle(i).clipPath)
+    // "inset(0px 0px 0px 25%)": ảnh vừa chụp hiện từ đâu
+    shownFrom = () => taken(page).evaluate((i) => Number(/([\d.]+)%\)$/.exec(getComputedStyle(i).clipPath)?.[1]))
   // Đặt tay xa vạch, ở dưới thấp: vạch tới đúng chỗ ngón tay
   await drag(page, [x + width * 0.8, y + height * 0.9], [x + width * 0.25, y + height * 0.8])
   expect(await cut(page)).toBe(25)
   expect(await edge()).toBeCloseTo(0.25, 1)
-  expect(await shownFrom()).toContain('25')
+  expect(Math.round(await shownFrom())).toBe(25)
   await drag(page, [x + width * 0.3, y + 200], [x - 14, y + 200])
   expect(await cut(page)).toBe(0)
   await drag(page, [x + width * 0.3, y + 200], [x + width + 14, y + 200])
@@ -480,6 +481,53 @@ test('ảnh hỏng: nói ra và chọn lại được. Đang có ảnh mà chọ
   await expect(page.getByText(SORRY)).toBeVisible()
   await expect(taken(page)).toBeVisible()
   expect((await fit(page)).slice(1)).toEqual([1200, 1600])
+})
+
+test('ảnh mở chậm: quá một giây thì nói Đang mở ảnh, cả lúc vừa chọn lẫn lúc mở ảnh đã cất', async ({ page }) => {
+  const words = page.getByText('Đang mở ảnh', { exact: true })
+  await lessonAt(page)
+  const chooser = await choosing(page)
+  await expect(model(page)).toBeVisible()
+  await page.evaluate(() => {
+    const real = window.createImageBitmap.bind(window) as (blob: Blob, how?: ImageBitmapOptions) => Promise<ImageBitmap>,
+      gate = new Promise<void>((letGo) => Object.assign(window, { letGo }))
+    window.createImageBitmap = ((blob: Blob, how?: ImageBitmapOptions) => gate.then(() => real(blob, how))) as typeof createImageBitmap
+  })
+  await chooser.setFiles(UPRIGHT)
+  await expect(button(page, PICK)).toBeDisabled()
+  await expect(words).toHaveCount(0)
+  await expect(words).toBeVisible()
+  await page.evaluate(() => (window as unknown as { letGo: () => void }).letGo())
+  await expect(taken(page)).toBeVisible()
+  await expect(words).toHaveCount(0)
+  await button(page, 'Đạt rồi').click()
+  await ready(page)
+  await button(page, 'Cách chụp').click()
+  await page.evaluate(() => {
+    const p = IDBObjectStore.prototype,
+      { get } = p
+    // Đọc xong mà báo trễ hai giây
+    p.get = function (this: IDBObjectStore, key: IDBValidKey) {
+      const asked = get.call(this, key)
+      if (this.name !== 'images') return asked
+      const late = new EventTarget() as unknown as IDBRequest
+      Object.defineProperties(late, { result: { get: () => asked.result }, error: { get: () => asked.error }, source: { value: this }, transaction: { value: this.transaction } })
+      const store = this,
+        until = Date.now() + 2_000
+      asked.onsuccess = function wait(e) {
+        if (Date.now() < until) store.count().onsuccess = wait
+        else late.onsuccess?.call(late, { ...e, target: late, type: 'success', stopPropagation() {}, preventDefault() {} } as unknown as Event)
+      }
+      return late
+    } as typeof p.get
+  })
+  await button(page, 'Tôi chụp xong rồi').click()
+  await expect(page.locator('h1')).toHaveText('So với mẫu')
+  // Đang đọc ảnh cũ thì chưa mời chọn ảnh mới: nút hiện ra rồi biến mất là chớp mắt
+  await expect(button(page, PICK)).toHaveCount(0)
+  await expect(words).toBeVisible()
+  await expect(taken(page)).toBeVisible()
+  await expect(words).toHaveCount(0)
 })
 
 test('ảnh có mặt người không đi đâu cả: từ lúc chọn tới lúc cất, không yêu cầu nào ra ngoài app, không dấu vết ở sổ lỗi', async ({ page, context, baseURL }) => {
