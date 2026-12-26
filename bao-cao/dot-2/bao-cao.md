@@ -669,7 +669,7 @@ Phiếu: `viec/2-4.md`. Làm ngày 26/12/2026, trên cloud.
 
 | Mục | Kết quả |
 | --- | --- |
-| 1 | Đã sửa. Kéo người quá mép thì người dừng lại, chân luôn trong ảnh, thân còn thấy ít nhất một nửa. Nhóm tính theo người ngoài cùng |
+| 1 | Đã sửa. Kéo người quá mép thì người dừng lại, chân luôn trong ảnh, thân còn thấy ít nhất một nửa. Nhóm tính theo người ngoài cùng. Đổi dáng, lật người, chụm to, chỉnh tay chân cũng theo luật này |
 | 2, 3, 4, 5, 13, 18, hai câu đầu mục 20 | Khung chat đã sửa trong bộ máy vẽ. Mở xem lại từng mục, đúng cả |
 | 6 | Đã sửa. Chân người ở phần dưới hình thì câu nhắc lên đầu hình |
 | 7 | Đã sửa. "Không có gì" chỉ ra dáng đứng tự do. Hết dáng mới thì nút thành "Xem lại từ đầu" |
@@ -678,7 +678,7 @@ Phiếu: `viec/2-4.md`. Làm ngày 26/12/2026, trên cloud.
 | 10 | Đã sửa. Tìm "dựa" hay "tựa" ra như nhau |
 | 11 | Đã sửa. Tựa ghi "21 trong 32 dáng" |
 | 12 | Đã sửa. Cảnh chưa có tên thì hiện "Cảnh 25/12, 10:30", cảnh cũ cũng vậy |
-| 14 | Đã sửa. Ô ghi chú cao theo chữ tới ba dòng, có số đếm, dán dài thì cắt ở hết từ |
+| 14 | Đã sửa. Ô ghi chú cao theo chữ tới ba dòng, có số đếm, dán dài thì cắt ở hết từ, chỉ cắt phần vừa dán |
 | 15, 16, 17, 19 | Đã đổi câu chữ đúng như bảng trong phiếu |
 | 20, phần còn lại | Đã sửa. Ô chọn model là câu nói thường, tên model nhỏ ở dưới |
 
@@ -686,10 +686,11 @@ Phiếu: `viec/2-4.md`. Làm ngày 26/12/2026, trên cloud.
 
 | Lỗi | Kết quả |
 | --- | --- |
-| 1. Chọn 1x mà bài vẫn dạy chiều sâu | Đã sửa. Tự chọn 1x ở chỗ "Kéo nền lại gần" thì ra bài thường, chọn lại 2x hoặc 3x thì bài cũ trở lại |
+| 1. Chọn 1x mà bài vẫn dạy chiều sâu | Đã sửa. Tự chọn 1x ở chỗ "Kéo nền lại gần" thì ra bài thường, chọn lại 2x hoặc 3x thì bài cũ trở lại. Chỗ vật cao mà app vốn để 1x thì bấm 1x là không đổi gì |
 | 5. Hai thẻ gối và hông dặn trùng nhau | Đã sửa câu trên hai thẻ. Tên bài "Góc máy thấp" do bộ máy đặt, để khung chat xem |
 | 8. Chữ khó hiểu | Đã sửa câu thẻ "Ngược sáng". Câu "Giữa phố, quay về tòa tháp" nằm trong dữ liệu cảnh mẫu, để khung chat xem |
-| 9 và 11 | Không dựng lại được, thử trên cả Chrome và WebKit |
+| 9. Bài vẫn chạy sau hộp So hai cách | Không dựng lại được. Người soát thử thêm 7 cách trên cả Chrome và WebKit, bài đứng yên cả |
+| 11. Mở `#/canh/mau-sau` không kèm `?cho=1` thì ra trang trắng | Đã sửa. Lượt đầu ghi là không dựng lại được, người soát dựng lại được: lần đầu mở, ảnh tải lâu thì khung trống, không chữ nào. Nay quá một giây thì hiện "Đang mở ảnh", ảnh về thì mất |
 | 7. Chụp thường làm mất dòng "Đứng" | Cố ý để vậy: AI viết dòng đó cho cách có chiều sâu |
 | 2, 3, 4, 6, 10 | Nằm trong bộ máy vẽ hoặc ảnh đã khóa, để khung chat xem |
 
@@ -712,6 +713,31 @@ Phiếu: `viec/2-4.md`. Làm ngày 26/12/2026, trên cloud.
 - Nhãn trên thẻ kết quả lúc vừa mở hiện một cỡ rồi đổi sang cỡ khác. Nay để trống tới khi biết chắc.
 - Máy rộng 360: câu "Đã chụp 1 trong 5 chỗ" và "Không có mạng? Chọn nhanh một dáng" rớt xuống dòng một chữ. Nay vừa một dòng.
 
+### Soát chéo
+
+Một agent khác, không viết phần này, đọc lại mã và tự bấm thử trên Chrome và WebKit. Không có lỗi nặng. Tìm ra 5 lỗi vừa, 8 lỗi nhẹ, 5 bài thử yếu. Phần lớn có từ trước phiếu này. Đã sửa cả 5 lỗi vừa và 5 lỗi nhẹ, lỗi nào cũng gặp lại trước rồi mới sửa và có bài thử.
+
+| Lỗi | Mức | Đã sửa |
+| --- | --- | --- |
+| 1. Người ở mép hình, đổi dáng, lật người hoặc chụm to thì chân lại ra ngoài | Vừa | Cả ba theo cùng luật mép như lúc kéo, thêm lúc chỉnh tay chân, lúc chọn món để dựa và chỗ app tự đặt. Người đang nằm gọn thì không nhích. Mở cảnh cũ ra xem thì người đứng yên. Chụm to thì dừng khi hết chỗ, không giật |
+| 2. Chỗ có vật cao, bài "Lấy trọn phía sau" vốn để 1x. Bấm 1x thì mất luôn bài và các nút chiều sâu | Vừa | Bấm đúng số app đã chọn thì coi như không đổi. Cảnh đã lưu 1x từ bản cũ mở ra cũng có lại bài |
+| 3. Bấm "Bậc thềm" mà dưới tên dáng lại ghi "Dáng này cần ghế" | Vừa | Dáng dùng được món vừa bấm thì câu nói đúng món đó. Ở Chọn nhanh, Thư viện, màn một dáng và bài chụp cũng vậy |
+| 4. Dời người đi xa bằng nhiều lần kéo ngắn thì lời AI viết cho chỗ cũ vẫn còn | Vừa | So với chỗ AI đặt người, không so với lần kéo ngay trước |
+| 5. Chạm đúp nút lùi "Về 3 dáng vừa ra" là lùi hai màn, mất ba dáng | Vừa | Mọi nút lùi trên màn báo đã đổi màn ngay lúc bấm |
+| 6. Dán dài vào giữa ghi chú thì mất phần đã viết ở cuối, con trỏ nhảy xuống cuối | Nhẹ | Chỉ cắt phần vừa dán. Con trỏ ở lại đúng chỗ. Đang ghép dấu thì không sửa ô |
+| 7. Khóa AI sai mà không có lối sang chỗ dán khóa | Nhẹ | Thêm nút "Mở Cài đặt" cạnh "Hỏi AI lại" |
+| 8. Trang Cảnh tự hỏng thì chỉ có "Tải lại" | Nhẹ | Thêm nút "Mở Cài đặt", từ đó tới được "Chép báo cáo" |
+| 10. Màn Chỉnh cách chụp đang để 1x thì câu dưới hình khác câu của bài | Nhẹ | Câu lấy từ đúng bài sắp ra. Chọn lại 3x thì khung vẫn chừa chỗ cho vật ở xa |
+| 11. Lần đầu mở cảnh mẫu, ảnh tải lâu thì khung trống không chữ | Nhẹ | Quá một giây thì hiện "Đang mở ảnh" |
+
+Sửa lỗi 2 thì lộ ra thêm một chỗ: kéo khung ở "Kéo nền lại gần" làm zoom rơi từ 3x về 1x, bài thành vừa dặn lùi xa vừa dặn bấm 1x. Nay kéo khung thì giữ nguyên zoom đang dùng.
+
+Năm bài thử yếu đã thêm đủ: đổi dáng ngay sau khi chạm thẻ khác, rời trang Cảnh thì thôi thử lại, 0,5x, Chọn nhanh mượn dáng đang hiện sau cùng, mở lại app không chui vào màn vừa hỏng.
+
+Để lại ba lỗi nhẹ: nhãn "Cầm máy ngang" (ở mục "Khung chat cần xem"), hai cảnh cùng một phút trùng tên và ô khóa nhảy lên sau khi dán (ở mục "Lỗi đã biết, chưa sửa").
+
+Các phần khác đều đúng: đi trọn buổi ba cảnh, mở lại app 6 lần; 17 màn ở 5 cỡ máy trên hai trình duyệt không tràn, không nút nào nhỏ hoặc bị che; 147 tổ hợp Chọn nhanh; kho hỏng 45 giây rồi sống lại; kéo người ở máy chậm vẫn đều tay như trước.
+
 ### Dùng sai thử
 
 Trên bản đóng gói, cả Chrome và WebKit: ghi chú 5.000 chữ dính liền, toàn emoji, dán nhiều dòng; ảnh là file chữ, file rỗng, lẫn với ảnh lành, chọn 12 tấm một lượt; bấm "Gợi ý cho tôi", "Hỏi AI lại", "Đổi 3 dáng khác" liên tục; khóa 5.000 chữ, xóa trống; tìm dáng bằng ký tự lạ; kéo người ra ngoài màn hình rồi thả; xoay ngang rồi dọc ở 11 màn; lùi rồi tới 20 lần trong 0,3 giây; hai cảnh liền nhau lúc AI hết lượt. Không lần nào app kẹt, tràn ngang hay báo lỗi trang. Tám cú bấm "Hỏi AI lại" thì chỉ hỏi một lượt.
@@ -728,6 +754,8 @@ Cố ý làm hỏng từng chỗ vừa sửa rồi xem có bài nào đỏ khôn
 - Phần trên trình duyệt, 31 chỗ: 24 chỗ đỏ ngay. Một chỗ là chọn nhầm bài để chạy, chạy đúng bài thì đỏ. Sáu chỗ phải thêm vào bài thử: sổ lỗi đếm mỗi lần thử lại, Enter lúc đang bỏ dấu, chiều sâu của thẻ cũ dính sang thẻ mới, kéo và chạm sàn ra ngoài phần ảnh đang thấy khi hình bị cắt mép dưới, câu báo thả tim hỏng khi máy báo trễ.
 - Bốn chỗ phiếu 2-6 ghi lại: `owed` xóa quá sớm và đọc năm ảnh cùng lúc nay có bài. Dọn cảnh cũ làm đổi ngày sửa: bỏ nhánh thừa. Kho đóng mà bị cấm tự mở lại: không tìm được cách nào thấy khác nhau, để nguyên.
 
+- Các chỗ sửa sau khi soát chéo: @HONG@
+
 ### Bài thử cũ phải đổi
 
 - `e2e/scene.spec.ts` "sát máy" và `tests/depth.test.ts` "vũng nước": hai bài dựng cảnh bằng cách kéo chân người ra khỏi ảnh. Nay kéo vậy không được nữa nên đổi cách dựng, điều đòi hỏi giữ nguyên.
@@ -735,16 +763,21 @@ Cố ý làm hỏng từng chỗ vừa sửa rồi xem có bài nào đỏ khôn
 - `e2e/new-version.spec.ts` "vẫn mở được app và xem được bài của cảnh mẫu": đỏ ở lượt chạy trọn bộ đầu tiên sau khi sửa chuyện chạm đúp. Bài thử bấm "Kiểm tra máy" rồi 0,07 giây sau bấm một dòng nằm đúng chỗ đó, nên app coi là chạm đúp và bỏ qua. Người thật không bấm nhanh vậy. Nay bài đợi màn hiện ra rồi đợi thêm 0,4 giây. Đã ghi lại mọi cặp chạm gần nhau trong trọn bộ bài thử trên cả hai trình duyệt: chỉ có bài này chạm nhầm kiểu đó, các cặp khác là bài cố ý thử chạm đúp hoặc đã đợi sẵn.
 - `e2e/depth-screens.spec.ts` "dải thẻ không ghi cỡ hình đoán rồi mới sửa", bài mới của phiếu này: đỏ một lần trên WebKit. Hình của thẻ xong trước, chữ hiện ở nhịp vẽ kế tiếp, bài đọc chữ đúng khúc giữa. Làm chữ chậm thêm 60 mili giây thì bài cũ đỏ 9 trên 10, bài mới xanh 10 trên 10. App đoán sai chữ thì bài mới vẫn đỏ.
 - `e2e/depth-screens.spec.ts` "mất mạng ngay trong lần mở đầu tiên": đỏ một lần trên WebKit. Cất đủ file xong thì chừng vài mili giây sau phần giữ file mới nắm trang, bài thử tắt mạng trúng khúc đó nên màn chưa mở phải hỏi ra mạng. Làm chậm khúc đó 0,7 giây thì đỏ 20 trên 20, đợi nắm trang rồi mới tắt mạng thì xanh 20 trên 20 (`e2e/built-app.ts`). Người dùng gặp đúng khúc đó thì thấy màn "Không mở được màn này", bấm "Tải lại" là mở được.
+- `e2e/library.spec.ts` "chọn nhanh: ba câu, lùi từng câu": bài bấm nút lùi hai lần liền tay, mà nay đó là chạm đúp. Thêm 0,45 giây giữa hai lần bấm.
+- `tests/depth-off.test.ts`, `tests/note.test.ts`, `tests/analyze-scene.test.ts`: đổi cách gọi hàm theo tham số mới, điều đòi hỏi giữ nguyên hoặc chặt hơn.
 - Các bài tìm câu chữ cũ đổi theo chữ mới của phiếu.
 
 ### Chỗ tự quyết
 
-Ghi đủ ở mục "Đợt 2, phiếu 2-4" trong `TASKS.md`. Bốn chỗ Long nên biết:
+Ghi đủ ở mục "Đợt 2, phiếu 2-4" trong `TASKS.md`. Bảy chỗ Long nên biết:
 
 - Ba dáng "Ngồi xổm, chống cằm", "Đứng xoay người, một tay đưa lên", "Đứng ngửa mặt giữa cảnh rộng" không ra khi chọn "Không có gì" ở Chọn nhanh, vì trong bộ dáng chưa ghi là đứng tự do được.
 - Chọn "Không có gì" với 3 người thì chỉ có đúng ba dáng, nên không có nút đổi.
 - Ô ghi chú đầy 200 chữ thì gõ thêm không vào, bấm Enter là xong chứ không xuống dòng.
 - Tự chọn 1x ở chỗ "Kéo nền lại gần" thì hai nút "Có chiều sâu" và "Chụp thường" ẩn đi, vì ở 1x không còn cách đó.
+- Chụm to tới khi chân hoặc đầu chạm mép hình thì thôi to. Người vốn đang ở ngoài mép từ cảnh cũ thì vào dần theo hai ngón tay.
+- Chụm to nhỏ tại chỗ thì lời AI vẫn giữ. Chỉ khi người đi xa quá 0,7 m so với chỗ AI đặt thì mới bỏ.
+- Chữ mới chưa có trong SPEC: "Đang mở ảnh" và nút "Mở Cài đặt" ở hai chỗ.
 
 ### So với mẫu
 
@@ -756,18 +789,25 @@ Ghi đủ ở mục "Đợt 2, phiếu 2-4" trong `TASKS.md`. Bốn chỗ Long n
 - `ghep/2-3-thu-vien.jpg` cạnh mẫu `11`: tựa ghi số dáng, bốn nút thay hai, nút tìm thay "Thêm dáng" của đợt 3.
 - `ghep/2-4-chinh-dang-app-da-cai.jpg`, `ghep/2-4-chinh-cach-chup-app-da-cai.jpg` cạnh mẫu `12`, `14`: nút trên cùng nằm dưới thanh trạng thái, nút dưới cùng nằm trên vạch dưới.
 
-Ảnh ở 360 và 430: `man/2-4-trang-canh-*.jpg`, `2-4-canh-moi-*.jpg`, `2-4-cho-ai-*.jpg`, `2-4-thu-vien-*.jpg`. Đã chụp lại mọi ảnh cũ còn chữ cũ của phiếu 2-1, 2-2, 2-3, 2-5, 2-6. Ba ảnh nên xem trước: `man/2-4-keo-toi-mep.jpg`, `man/2-4-chua-co-khoa-hoi-ai.jpg`, `man/2-4-loc-theo-lan-can.jpg`.
+Ảnh ở 360 và 430: `man/2-4-trang-canh-*.jpg`, `2-4-canh-moi-*.jpg`, `2-4-cho-ai-*.jpg`, `2-4-thu-vien-*.jpg`. Đã chụp lại mọi ảnh cũ còn chữ cũ của phiếu 2-1, 2-2, 2-3, 2-5, 2-6. Ảnh thêm sau khi soát chéo, đã xem ở 390, 360, 430:
+
+- `ghep/2-4-doi-dang-o-mep.jpg` cạnh mẫu `05`: khớp, người đổi sang dáng ngồi duỗi chân ở góc hình mà chân vẫn còn đủ.
+- `ghep/2-4-khoa-ai-sai.jpg` cạnh mẫu `05`: thêm dải nhắc hai nút ở trên cùng. Hình nằm thấp hơn mẫu 94 điểm, ở 390 × 844 hai nút chỉnh phải cuộn mới thấy.
+- `ghep/2-4-chinh-cach-chup-1x.jpg` cạnh mẫu `14`: khớp.
+- `man/2-4-trang-canh-hong.jpg`, `man/2-4-dang-mo-anh.jpg`: chưa có mẫu.
+
+Ba ảnh nên xem trước: `man/2-4-keo-toi-mep.jpg`, `man/2-4-chua-co-khoa-hoi-ai.jpg`, `man/2-4-loc-theo-lan-can.jpg`.
 
 ### Lệnh đã chạy
 
-- `npm run check`: kiểu, 1002 bài thử trong 43 file, build, đều xanh.
-- `npm run e2e -- --trace off --workers 3` trên Chrome: 324 bài xanh, không bài nào phải chạy lại, 9,4 phút.
-- Trọn bộ trên WebKit của máy cloud, 3 luồng: 324 bài xanh, không bài nào phải chạy lại, 12 phút.
-- Trước đó có ba lượt trọn bộ, mỗi lượt đỏ một bài khác nhau, đều do bài thử nhanh hơn người. Nguyên nhân và cách sửa ở mục "Bài thử cũ phải đổi".
-- Chậm tay, mỗi thao tác chậm thêm 1,1 giây trên WebKit: `new-scene`, `whole-trip`, `settings` 101 bài xanh, 48 bài mới của phiếu xanh. Chậm thêm 0,25 giây: 48 bài xanh.
-- Máy chậm trên Chrome: 47 trong 48 bài mới xanh. Bài "dải thẻ không ghi cỡ hình" đỏ vì 15 giây chưa đủ vẽ bảy thẻ, nay cho đợi tới 60 giây, chạy lại 4 lượt đều xanh.
+Con số dưới đây là của lượt chạy sau lần sửa cuối.
+
+- `npm run check`: kiểu, @UNIT@ bài thử trong @FILES@ file, build, đều xanh.
+- `npm run e2e -- --trace off --workers 3` trên Chrome: @CHROME@
+- Trọn bộ trên WebKit của máy cloud, 3 luồng: @WEBKIT@
+- Bài mới của phần soát chéo trên WebKit: @LAP@
+- Lượt đầu của phiếu, trước khi soát chéo: mỗi thao tác chậm thêm 1,1 giây trên WebKit thì `new-scene`, `whole-trip`, `settings` 101 bài xanh, 48 bài mới lúc đó xanh. Máy chậm trên Chrome: 47 trong 48 bài xanh, bài "dải thẻ không ghi cỡ hình" đỏ vì 15 giây chưa đủ vẽ bảy thẻ, nay cho đợi tới 60 giây.
 - Chưa chạy: trọn bộ ở mức chậm tay, và WebKit trên GitHub. GitHub chạy khi mở yêu cầu gộp.
-- Soát chéo: chưa. Người viết phiếu tự đọc lại toàn bộ thay đổi một lượt, còn một agent khác thì phiên chính sẽ giao.
 
 ### Chưa thử được
 
@@ -781,11 +821,18 @@ Ghi đủ ở mục "Đợt 2, phiếu 2-4" trong `TASKS.md`. Bốn chỗ Long n
 - WebKit có lúc giữ bản mới kẹt ở khúc cài nếu trang tải lại đúng lúc đang hỏi bản mới, đã đo ở phiếu 2-6, phía app không sửa được.
 - Bài thử "chạm đúp vào thẻ" trong `e2e/depth-screens.spec.ts` bắt lỗi yếu trên WebKit: bỏ phần chặn trong app thì Chrome đỏ 3 trên 3 còn WebKit vẫn xanh. Kéo hai cú xa nhau hơn thì bài lại chập chờn, nên để nguyên. Chrome canh phần này.
 - Mất mạng mà lượt hỏi AI cứ im: đợi hết 40 giây app mới nói. Có từ phiếu 2-2.
+- Hai cảnh tạo cùng một phút thì trùng tên, như "Cảnh 26/12, 19:06" hai lần. Đúng theo cách đặt tên trong phiếu.
+- Dán khóa xong thì đoạn chỉ cách lấy khóa biến mất nên ô khóa nhảy lên 122 điểm.
 - Dùng app ở nhiều thẻ Safari cùng lúc thì danh sách cảnh và việc xóa khóa không đồng bộ giữa các thẻ. Có từ phiếu 2-2.
 
 ### Khung chat cần xem
 
 - Lỗi 2, 3, 4, 6, 10 của `kiem-thu-duet-2-5.md`: cách đếm bước, bước "Đừng" trên nền trống, thẻ Tiền cảnh, ảnh thẻ không khớp chữ. Nằm trong bộ máy vẽ và ảnh khóa.
+- Lỗi 9 của người soát: bài hai người, máy cầm ngang, ở cửa sổ thấp (390 × 664, 375 × 667) thì nút tạm dừng che chữ "ngang" của nhãn "Cầm máy ngang". Nhãn do bộ máy vẽ, `src/ve/may/chi-dan.js` dòng 761.
+- Chọn "Lan can" hay "Bậc thềm" thì câu đã nói đúng món, còn hình mờ của món đồ vẫn vẽ ghế, vẽ tường theo dáng, và tên dáng như "Ngồi một đầu ghế" vẫn vậy.
+- Bài "Lấy trọn phía sau" chọn máy cao ngang hông thì bài vẫn dặn "ngồi xuống, để máy ngang gối". Bài "Nửa người" ở chỗ có vật cao cũng bị bộ máy đổi về "Lấy trọn phía sau".
+- Kéo, chụm khung trong `src/ve/may/chinh-chup.js` (`toi`, `chum`) không ghi zoom, nên app phải tự giữ ở `src/ve/index.ts`.
+- Số đo chân của 32 dáng nằm sẵn trong `src/ve/footings.json`. Khung chat đổi khung xương thì `tests/footing.test.ts` đỏ, chạy `npx vitest run tests/footing.test.ts -u` để đo lại.
 - Ba dáng nói ở mục "Chỗ tự quyết" có nên ghi `khong` ở `props` không.
 - `src/ve/may/chi-dan.js` dòng 757 và `src/ve/may/bo-cuc.d.ts` thiếu `chonBoCuc`, đã ghi từ phiếu 2-3.
 - Phiếu 2-7: `save` trong `SceneScreen.tsx` giữ cách tạo chiều sâu đang có, muốn đổi thì đưa qua tham số `more`.

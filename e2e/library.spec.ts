@@ -437,6 +437,41 @@ test('đường dẫn của dáng không có thì nói rõ và có lối về', 
   await expect(page.getByRole('heading', { name: 'Cảnh', exact: true })).toBeVisible()
 })
 
+test('vừa mở app: nút Chọn nhanh đợi danh sách cảnh ra rồi mới hiện, khỏi trượt đi dưới ngón tay. Kho im quá lâu thì vẫn hiện', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { answer?: boolean; late: (() => void)[] },
+      { openKeyCursor } = IDBIndex.prototype,
+      { setTimeout: set } = window
+    // Kho chỉ trả lời khi được cho phép
+    IDBIndex.prototype.openKeyCursor = function (...asked) {
+      const held = {} as IDBRequest<IDBCursor | null>,
+        wait = () => {
+          if (w.answer) openKeyCursor.apply(this, asked).onsuccess = (e) => held.onsuccess!(e)
+          else this.count().onsuccess = wait
+        }
+      wait()
+      return held
+    }
+    w.late = []
+    window.setTimeout = ((f: () => void, ms?: number) => (ms === 1000 ? w.late.push(f) : set(f, ms))) as typeof setTimeout
+  })
+  const quick = page.getByRole('link', { name: 'Không có mạng? Chọn nhanh một dáng' }),
+    sample = page.getByRole('link', { name: 'Xem thử với cảnh mẫu' }),
+    waited = () => page.evaluate(() => (window as unknown as { late: unknown[] }).late.length)
+  await page.goto('/')
+  await expect.poll(waited).toBeGreaterThan(0)
+  await expect(quick).toHaveCount(0)
+  await page.evaluate(() => ((window as unknown as { answer: boolean }).answer = true))
+  await expect(sample).toBeVisible()
+  await expect(quick).toBeVisible()
+  await page.reload()
+  await expect.poll(waited).toBeGreaterThan(0)
+  await expect(quick).toHaveCount(0)
+  await page.evaluate(() => (window as unknown as { late: (() => void)[] }).late.forEach((f) => f()))
+  await quick.click()
+  await expect(page.getByRole('heading', { name: 'Đang ở đâu?' })).toBeVisible()
+})
+
 test('chọn nhanh: ba câu, lùi từng câu, đổi ba dáng khác, xem một dáng rồi quay lại vẫn ba dáng đó', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Không có mạng? Chọn nhanh một dáng' }).click()

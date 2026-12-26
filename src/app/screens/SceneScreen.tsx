@@ -28,6 +28,7 @@ import { ShootDetails } from '../../ui/ShootDetails'
 import { Stage } from '../../ui/Stage'
 import { stageRatio } from '../../ui/stage-ratio'
 import { useBuilt } from '../../ui/use-built'
+import { useLate } from '../../ui/use-late'
 import type { LessonStart } from '../../ui/use-lesson'
 import { addSpot, fromLibrary, isAnswered, measures, stopAsking, takeOffer } from '../analyze-scene'
 import { recordThrown } from '../errors'
@@ -60,13 +61,9 @@ const rememberDrag = () => {
 }
 /** Nằm ngay trong khung ảnh đang trống, vừa mở là thấy. Khung của Tạo dáng là người mẫu chứ không phải tấm ảnh, nên ở đó câu này nằm dưới bài */
 const PHOTO_LOST = 'Không mở được tấm ảnh này.\nChọn chỗ ở tấm khác.'
-/** Khung ảnh còn trống. Mở nhanh thì không nói gì, chữ vừa hiện đã mất là chớp mắt. Quá một giây mà không có chữ nào thì tưởng app hỏng */
+/** Khung ảnh còn trống. Quá một giây mà không có chữ nào thì tưởng app hỏng */
 function Opening() {
-  const [late, setLate] = useState(false)
-  useEffect(() => {
-    const t = setTimeout(() => setLate(true), 1_000)
-    return () => clearTimeout(t)
-  }, [])
+  const late = useLate()
   return (
     <p className="lost" role="status">
       {late && 'Đang mở ảnh'}

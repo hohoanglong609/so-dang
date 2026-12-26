@@ -6,6 +6,7 @@ import { SAMPLE_ID, recentScenes } from '../../data/db'
 import type { SceneCard } from '../../data/types'
 import { TabBar } from '../../ui/TabBar'
 import { useBlobUrl } from '../../ui/use-blob-url'
+import { useLate } from '../../ui/use-late'
 import { from } from '../../ui/use-leave'
 import { isWorthKeeping, useDraft } from '../draft'
 import { recordThrown } from '../errors'
@@ -20,6 +21,7 @@ export function HomeScreen({ takeNew }: { takeNew: (() => void) | null }) {
     draft = useDraft(),
     drafting = isWorthKeeping(draft),
     [tries, setTries] = useState(0),
+    late = useLate(),
     // AI xem xong cảnh nào thì tên và số chỗ của cảnh đó vừa đổi
     waiting = [...asking.keys()].join(),
     navigate = useNavigate()
@@ -78,9 +80,12 @@ export function HomeScreen({ takeNew }: { takeNew: (() => void) | null }) {
           </Link>
         )
       )}
-      <Link className="link" to="/chon-nhanh" state={from('Cảnh')}>
-        Không có mạng? Chọn nhanh một dáng
-      </Link>
+      {/* Hiện sẵn thì danh sách vừa ra là đẩy nút này đi, ngón tay đang bấm rơi vào thứ khác. Kho mãi không trả lời thì vẫn phải có */}
+      {(scenes || late) && (
+        <Link className="link" to="/chon-nhanh" state={from('Cảnh')}>
+          Không có mạng? Chọn nhanh một dáng
+        </Link>
+      )}
       <div className="grow" />
       <TabBar current="/" />
     </main>

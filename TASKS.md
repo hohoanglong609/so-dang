@@ -238,7 +238,14 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Chữ trên ba thẻ Góc máy đổi cho khỏi trùng nhau: ngang gối, ngang hông, ngược sáng (`src/core/depth-cards.ts`).
 - Lưu cảnh mới mà máy báo hỏng thì bấm lại là ghi đè đúng cảnh đó. Rời màn Cảnh mới rồi làm lại thì là cảnh khác.
 - Chạm đúp ở nút sang màn khác thì cú thứ hai bỏ qua: trong 0,4 giây, cách chỗ chạm đầu dưới 40 điểm. Trước đây chỉ vài nút có luật này.
-- Màn "Không mở được màn này" có thêm nút "Về trang Cảnh". SPEC chưa có nút này, thêm vì app cài ở màn hình chính không có thanh địa chỉ.
+- Màn "Không mở được màn này" có thêm nút "Về trang Cảnh". SPEC chưa có nút này, thêm vì app cài ở màn hình chính không có thanh địa chỉ. Chính trang Cảnh hỏng thì nút đó là "Mở Cài đặt".
+- Đổi dáng, lật người, chụm, chỉnh tay chân, chọn món để dựa và chỗ app tự đặt đều theo luật mép của lúc kéo. Người đang nằm gọn thì không nhích, mở cảnh cũ ra xem thì người đứng yên.
+- Chụm to thì dừng khi hết chỗ trong hình. Người vốn ở ngoài mép thì vào dần theo hai ngón tay.
+- Lời AI cho một chỗ bỏ đi khi người cách chỗ AI đặt quá 0,7 m, dù đi bằng mấy lần kéo. Chụm to nhỏ không tính là đi. Cảnh lưu từ trước thì lấy chỗ đang đứng làm gốc.
+- Dáng dùng được nhiều món thì câu "Dáng này cần" nói món vừa chọn, ở cảnh không có AI, Chọn nhanh, Thư viện và màn một dáng. Chọn lan can thì câu dặn an toàn cũng hiện.
+- Ở chỗ có chiều sâu, bấm 1x mà app vốn đã để 1x thì coi như không đổi gì. Kéo khung ở "Kéo nền lại gần" thì giữ zoom đang dùng.
+- Ghi chú: dán một từ dài quá chỗ còn lại thì không nhận từ đó, không cắt ngang.
+- Khóa AI sai thì cạnh "Hỏi AI lại" có thêm "Mở Cài đặt". Ảnh quá một giây chưa mở xong thì khung ảnh ghi "Đang mở ảnh". SPEC chưa có hai chữ này.
 
 ## Ý để sau
 
@@ -250,6 +257,7 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 
 ## Nhật ký
 
+- 26/12/2026, @GIO@: Claude Code sửa các chỗ một agent khác soát ra ở phiếu 2-4: không có lỗi nặng, sửa 5 lỗi vừa, 5 lỗi nhẹ, thêm 5 bài thử, để lại 3 lỗi nhẹ. Người ở mép hình mà đổi dáng, lật, chụm thì chân vẫn trong hình (`src/ve/index.ts`, `src/ve/footing.ts`), bấm 1x ở bài "Lấy trọn phía sau" không mất bài (`src/core/depth-off.ts`), câu nói đúng món vừa chọn, chạm đúp nút lùi chỉ lùi một màn (`src/ui/use-leave.ts`). `npm run check` xanh (@UNIT@ bài), trọn bộ trên trình duyệt xanh @E2E@ bài trên Chrome và trên WebKit của máy cloud. Chưa thử: iPhone thật, khóa AI thật.
 - 26/12/2026, 18:59: Claude Code làm phiếu 2-4 trên cloud, phiếu cuối của đợt 2. Sửa lỗi "ảnh đã đóng", các lỗi Duet thử trên bản web và ở phiếu 2-5 thuộc phần app, và lỗi nhỏ còn lại từ 2-1, 2-2, 2-6. Kéo người thì chân luôn nằm trong hình (`src/ve/index.ts`, `src/ui/edit/SpotBoard.tsx`), nút nào cũng áp lên thẻ đang chọn lúc bấm (`src/app/screens/SceneScreen.tsx`), màn hỏng có lối về trang Cảnh (`src/app/LoadGuard.tsx`). Đi hết mọi màn, tắt mạng ở từng bước, có một bài thử đi trọn một buổi chụp (`e2e/whole-trip.spec.ts`). `npm run check` xanh (1002 bài), `npm run e2e` 324 bài xanh trên Chrome và 324 bài xanh trên WebKit của máy cloud. Chưa thử: iPhone thật, khóa AI thật. Báo cáo ở `bao-cao/dot-2/bao-cao.md`, đầu file nói cho cả đợt, cuối file là phiếu 2-4.
 - 26/12/2026, 0 giờ 14: Claude Code làm phiếu 2-6 trên cloud. App nằm nền mà Safari cắt kho dữ liệu thì tự mở lại rồi làm nốt việc dở (`src/data/revive.ts`), không mất cú kéo, cảnh đang tạo, dấu đã chụp, tim. Xin iPhone giữ dữ liệu (`src/data/keep.ts`). Xóa cảnh trả lại chỗ trống, kể cả cảnh xóa từ trước. Rời Cảnh mới thì ảnh đã chọn còn nguyên (`src/app/draft.ts`). "Không" chỉ cất gợi ý AI đi, xem lại được. Cảnh không AI có chiều sâu, tấm trống có thẻ "Thêm chỗ", lời AI nhắc về ảnh hiện ở Chọn chỗ, chụp theo một dáng cũng có nút "Tôi chụp xong rồi". Tắt thật tiến trình giữ kho của WebKit: bản cũ hỏng 6 trên 12 ca, bản mới đúng cả 23 ca. Agent khác soát chéo tìm ra ba lỗi, đã sửa. Khoanh vật lúc máy đang bận hay bị mất nét, đã sửa. `npm run check` xanh 973 test, trọn bộ trên trình duyệt xanh 297 trên 297 trên Chrome và trên WebKit của máy cloud. Chưa thử: iPhone thật, khóa AI thật. Báo cáo ở `bao-cao/dot-2/bao-cao.md`, mục "Phiếu 2-6".
 - 25/12/2026, 19 giờ: khung chat tìm ra vì sao chụp ngửa máy thì người mẫu thành khổng lồ, đứng lơ lửng: app luôn coi như máy cầm thẳng. iPhone ghi sẵn độ nghiêng trong ảnh, `src/core/tilt.ts` đọc được, đang chạy ở trang thử. Phiếu 2-8 nối vào cảnh thật. Màn chọn vật: nhãn tên nằm hẳn trên nóc tháp, mặt tiền nhà thờ không còn bị gọi là cửa. Đã soát 16 cặp hình đợt 2 đặt cạnh mẫu: đúng thứ tự, chữ, màu, khoảng cách.

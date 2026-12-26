@@ -791,13 +791,13 @@ test('không đọc được danh sách cảnh: rời trang Cảnh là thôi th�
     IDBIndex.prototype.openKeyCursor = () => {
       throw new DOMException('hỏng', 'UnknownError')
     }
-    // Các lần hẹn giờ còn chờ
+    // Các lần hẹn giờ còn chờ. Không cho tới giờ: chỉ còn cách hủy mới hết
     const w = window as unknown as { due: Set<unknown> },
       { setTimeout: set, clearTimeout: clear } = window
     w.due = new Set()
     window.setTimeout = ((f: () => void, ms?: number) => {
       if (ms !== 3000) return set(f, ms)
-      const id = set(() => (w.due.delete(id), f()), ms)
+      const id = set(() => {}, 1e9)
       w.due.add(id)
       return id
     }) as typeof setTimeout
@@ -809,7 +809,8 @@ test('không đọc được danh sách cảnh: rời trang Cảnh là thôi th�
   await expect.poll(due).toBe(1)
   await button(page, 'Chụp cảnh mới').click()
   await expect(note(page)).toBeVisible()
-  expect(await due()).toBe(0)
+  // React dọn màn cũ sau khi đã vẽ màn mới, chậm hơn chừng một khung hình
+  await expect.poll(due).toBe(0)
 })
 
 test('không đọc được cảnh: nói ra, bấm là về trang Cảnh, kho lành thì mở được', async ({ page }) => {
