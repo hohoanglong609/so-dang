@@ -77,10 +77,10 @@ function Picked({ params, onShow }: { params: URLSearchParams; onShow: (seen: st
       <ul className="picked" style={{ marginTop: 14 }}>
         {shown.map((id) => {
           const pose = poseById(id)!,
-            need = propOf(pose)
+            need = propOf(pose, query.prop)
           return (
             <li key={id}>
-              <Link to={`/dang/${id}`} state={from('Về 3 dáng vừa ra')} onClick={screenChanged}>
+              <Link to={`/dang/${id}`} state={from('Về 3 dáng vừa ra', query.prop)} onClick={screenChanged}>
                 <PosePicture pose={pose} />
                 <span>
                   <b>{pose.title}</b>

@@ -176,7 +176,7 @@ function PoseGrid({ filter, shown, onChange, onLeave, onClear }: PoseGridProps) 
           <ul className="poses" style={{ marginTop: 14 }}>
             {list.map((p) => (
               <li key={p.id}>
-                <Link to={`/dang/${p.id}`} state={from('Về thư viện dáng')} onClick={onLeave}>
+                <Link to={`/dang/${p.id}`} state={from('Về thư viện dáng', filter.prop)} onClick={onLeave}>
                   <PosePicture pose={p} />
                   <b>{p.title}</b>
                   <span className="small">{FRAMING_TEXT[p.photo.framing]}</span>

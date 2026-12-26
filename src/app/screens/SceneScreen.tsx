@@ -357,6 +357,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
           start={sided === shot}
           covered={editing !== null && !photoLost}
           // Chỗ thêm ở tấm AI không nói gì tới thì không có mục sun: app cũng không biết nắng ở đâu
+          prop={scene.prop}
           lightKnown={scene.source !== 'quy_tac' && (shot.light !== 'deu' || shot.sun !== undefined)}
           tabs={tabs}
           trouble={trouble}
@@ -420,7 +421,7 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
     noAi = scene.source === 'quy_tac',
     shot = shots[index]!,
     pose = poseById(shot.poseId)!,
-    need = neededProp(shot),
+    need = neededProp(shot, scene.prop),
     // Các chỗ cùng tấm nằm liền nhau (setShots xếp sẵn), nên số trên hình đếm tiếp từ chỗ đầu
     here = useMemo(() => shots.map((s, i) => ({ s, i })).filter(({ s }) => s.photo === shot.photo), [shots, shot.photo]),
     spots = useMemo(() => here.map(({ s }) => spotInUse(s)), [here]),
@@ -534,6 +535,8 @@ interface LessonViewProps {
   /** Vào thẳng bước canh cột vì vừa đổi chỗ đặt người trong khung */
   start: boolean
   covered: boolean
+  /** Cảnh không có AI: món đồ để dựa người dùng đã chọn */
+  prop?: Prop
   /** AI đã xem ảnh nên biết nguồn sáng ở đâu */
   lightKnown: boolean
   tabs: ReactNode
@@ -550,7 +553,7 @@ const WAYS = [
   [0, 'Có chiều sâu'],
   [1, 'Chụp thường'],
 ] as const satisfies readonly (readonly [0 | 1, string])[]
-function LessonView({ kind, shot, spot, photo, lost, start, covered, lightKnown, tabs, trouble, link, children, onSide, onDepth, onLeave }: LessonViewProps) {
+function LessonView({ kind, shot, spot, photo, lost, start, covered, prop, lightKnown, tabs, trouble, link, children, onSide, onDepth, onLeave }: LessonViewProps) {
   const ready = useBuilt(spot) && (kind === 'dang' || photo !== null),
     { onStep, resume } = useLessonPlace(),
     pose = poseById(shot.poseId)!,
@@ -575,7 +578,7 @@ function LessonView({ kind, shot, spot, photo, lost, start, covered, lightKnown,
       </>
     )
   const warnings = [
-    leansOnRailing(pose) && pose.safety,
+    leansOnRailing(pose, prop) && pose.safety,
     shoot?.facts.tooClose && 'Đứng quá gần, mặt dễ méo, tăng zoom lên.',
     shoot?.facts.outside && 'Ảnh cảnh chưa đủ rộng, lùi lại chụp thêm một tấm sẽ canh chuẩn hơn.',
   ].filter((w): w is string => !!w)

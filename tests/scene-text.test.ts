@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changePose, poseById, poses, shootLesson, type OverviewPhoto, type Spot } from '../src/ve'
+import { changePose, poseById, poses, shootLesson, type OverviewPhoto, type Prop, type Spot } from '../src/ve'
 import { LIGHT_TEXT, LIGHT_UNKNOWN, isLandscape, leansOnRailing, neededProp, propOf, shootFacts } from '../src/core/scene-text'
 import { sampleScene } from '../src/data/sample-scene'
 
@@ -27,6 +27,27 @@ describe('dáng cần đồ để dựa', () => {
   })
   it('đổi dáng thì tính theo dáng mới', () => {
     expect(neededProp(changePose(sampleScene.shots[0]!.spot, 'ngoi-ban-om-ly'))).toBe('ghế')
+  })
+  it('người dùng đã chọn món để dựa: dáng dùng được món đó thì nói đúng món đó, không nói món khác', () => {
+    const name: Partial<Record<Prop, string>> = { ghe: 'ghế', tuong: 'bức tường', cau_thang: 'bậc thềm', cua_so: 'cửa sổ', lan_can: 'lan can' }
+    for (const p of poses)
+      for (const prop of Object.keys(name) as Prop[]) {
+        const want = propOf(p) && p.props.includes(prop) ? name[prop]! : propOf(p)
+        expect(propOf(p, prop), `${p.id}, ${prop}`).toBe(want)
+        expect(neededProp(own(p.id), prop), `${p.id}, ${prop}`).toBe(want)
+      }
+    expect(propOf(poseById('hai-nguoi-ngoi-lech')!, 'cau_thang')).toBe('bậc thềm')
+    // Dáng không dùng được món đó, hoặc chỗ này không có gì: nói món dáng vẫn cần
+    expect(propOf(poseById('ngoi-ghe-bat-cheo')!, 'lan_can')).toBe('ghế')
+    expect(propOf(poseById('ngoi-ghe-bat-cheo')!, 'khong')).toBe('ghế')
+  })
+  it('chọn lan can cho dáng tựa đâu cũng được thì là đang tựa lan can: phải có câu an toàn', () => {
+    const three = poseById('ba-nguoi-tua-so-le')!
+    expect(leansOnRailing(three)).toBe(false)
+    expect(leansOnRailing(three, 'lan_can')).toBe(true)
+    expect(three.safety).toBeTruthy()
+    expect(leansOnRailing(three, 'tuong')).toBe(false)
+    expect(leansOnRailing(poseById('nhin-qua-vai')!, 'lan_can')).toBe(false)
   })
   it('câu an toàn chỉ hiện ở dáng thật sự tựa lan can', () => {
     const shown = poses.filter((p) => leansOnRailing(p)).map((p) => p.id)

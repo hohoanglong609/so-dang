@@ -26,21 +26,22 @@ const PROP_TEXT: Partial<Record<Prop, string>> = { ghe: 'ghế', tuong: 'bức t
 
 /** Dáng ghi "khong" hoặc "loi_di" thì đứng tự do được, đồ còn lại chỉ là gợi ý thêm (SPEC mục 7) */
 export const standsFree = (pose: Pose): boolean => pose.props.includes('khong') || pose.props.includes('loi_di')
-/** Món đồ dáng này phải có */
-export const mustHave = (pose: Pose): Prop | undefined => (standsFree(pose) ? undefined : pose.props[0])
+/** Món đồ dáng này phải có. Dáng dùng được nhiều món thì lấy món người dùng đã chọn để dựa, chưa ai chọn thì lấy món đầu */
+export const mustHave = (pose: Pose, chosen?: Prop): Prop | undefined =>
+  standsFree(pose) ? undefined : chosen && pose.props.includes(chosen) ? chosen : pose.props[0]
 
 /** Tên món đồ dáng này phải có. null: đứng đâu cũng được */
-export function propOf(pose: Pose): string | null {
-  const prop = mustHave(pose)
+export function propOf(pose: Pose, chosen?: Prop): string | null {
+  const prop = mustHave(pose, chosen)
   return (prop && PROP_TEXT[prop]) ?? null
 }
 
 /** Tên món đồ phải kéo người tới, khi dáng cần đồ mà chỗ này do người dùng tự đặt */
-export function neededProp(spot: Spot): string | null {
+export function neededProp(spot: Spot, chosen?: Prop): string | null {
   const pose = poseById(spot.poseId)
-  return spot.stand === null && pose ? propOf(pose) : null
+  return spot.stand === null && pose ? propOf(pose, chosen) : null
 }
-export const leansOnRailing = (pose: Pose): boolean => mustHave(pose) === 'lan_can'
+export const leansOnRailing = (pose: Pose, chosen?: Prop): boolean => mustHave(pose, chosen) === 'lan_can'
 
 export const isLandscape = (spot: Spot): boolean => (spot.shot?.orientation ?? poseById(spot.poseId)?.photo.orientation) === 'ngang'
 

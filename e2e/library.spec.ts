@@ -464,15 +464,38 @@ test('chọn nhanh: ba câu, lùi từng câu, đổi ba dáng khác, xem một 
   expect(await shown()).toEqual(second)
   // Đổi dáng không tạo thêm trang: lùi là về câu hỏi, rồi về tới trang Cảnh
   for (const question of ['Mấy người?', 'Có gì để dựa vào?', 'Đang ở đâu?']) {
+    // Mấy nút lùi nằm cùng một góc. Bấm liền một chỗ dưới 0,4 giây thì tính là chạm đúp
+    await page.waitForTimeout(450)
     await button(page, 'Câu trước').click()
     await ask(question)
-    // Bấm liền một chỗ dưới 0,4 giây thì tính là chạm đúp
-    await page.waitForTimeout(450)
   }
+  await page.waitForTimeout(450)
   await button(page, 'Cảnh').click()
   await ask('Cảnh')
 })
 
+test('chọn món để dựa ở Chọn nhanh hay ở thư viện: thẻ và màn một dáng đều nói đúng món đó', async ({ page }) => {
+  const three = 'Đứng tựa, mỗi người một hướng',
+    lines = page.getByText('Toàn thân, cần lan can')
+  await page.goto('/#/chon-nhanh?noi=bien&dua=lan_can&nguoi=3')
+  await expect(page.locator('.picked li').filter({ hasText: three })).toContainText('Toàn thân, cần lan can')
+  await page.getByRole('link', { name: three }).click()
+  await expect(lines).toBeVisible()
+  await expect(page.getByText('Không ngồi hay trèo lên lan can, không tì mạnh.')).toBeVisible()
+  // Đổi hình rồi về, tải lại trang: vẫn là món đó
+  await button(page, 'Cách chụp').click()
+  await expect(page.getByText('Không ngồi hay trèo lên lan can, không tì mạnh.')).toBeVisible()
+  await button(page, 'Xem dáng').click()
+  await page.reload()
+  await expect(lines).toBeVisible()
+
+  await fresh(page, '/dang?nguoi=3&do=lan_can')
+  await page.getByRole('link', { name: three }).click()
+  await expect(lines).toBeVisible()
+  // Mở thẳng, không ai chọn món nào thì nói món đầu của dáng
+  await fresh(page, '/dang/ba-nguoi-tua-so-le')
+  await expect(page.getByText('Toàn thân, cần bức tường')).toBeVisible()
+})
 test('chọn nhanh, không có gì để dựa: không ra dáng cần ghế, hết dáng mới thì xem lại từ đầu', async ({ page }) => {
   await page.goto('/#/chon-nhanh')
   await button(page, 'Biển').click()

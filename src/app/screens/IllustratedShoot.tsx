@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { borrowedNote, illustratedFacts, type Illustration } from '../../core/illustration'
 import { leansOnRailing, shootFacts } from '../../core/scene-text'
-import { setSide, shootLesson, type OverviewPhoto, type Pose } from '../../ve'
+import { setSide, shootLesson, type OverviewPhoto, type Pose, type Prop } from '../../ve'
 import { fontsSoon } from '../../ui/late-fonts'
 import { LessonPlayer } from '../../ui/LessonPlayer'
 import { ShootDetails } from '../../ui/ShootDetails'
@@ -15,12 +15,14 @@ interface Props {
   /** Dáng đang xem. Người trong hình có thể mượn của dáng khác, xem at */
   pose: Pose
   at: Illustration
+  /** Món đồ để dựa đã chọn ở màn trước */
+  prop?: Prop
   between?: ReactNode
   children?: ReactNode
   onLeave: () => void
   leaveName: string
 }
-export function IllustratedShoot({ pose, at, between, children, onLeave, leaveName }: Props) {
+export function IllustratedShoot({ pose, at, prop, between, children, onLeave, leaveName }: Props) {
   const [photo, setPhoto] = useState<OverviewPhoto | null>(null),
     { open, trouble } = useIllustration(),
     // Nơi gọi vẽ lại thì at là một bản mới, nên phải giữ bản lúc mở màn mới biết người dùng đã đổi chỗ đứng hay chưa
@@ -50,7 +52,7 @@ export function IllustratedShoot({ pose, at, between, children, onLeave, leaveNa
       </>
     )
   const column = lesson.steps.findIndex((s) => s.kind === 'cot' || s.kind === 'lech'),
-    warnings = [leansOnRailing(pose) && pose.safety, lesson.facts.tooClose && 'Đứng quá gần, mặt dễ méo, tăng zoom lên.'].filter((w): w is string => !!w)
+    warnings = [leansOnRailing(pose, prop) && pose.safety, lesson.facts.tooClose && 'Đứng quá gần, mặt dễ méo, tăng zoom lên.'].filter((w): w is string => !!w)
   return (
     <LessonPlayer
       lesson={lesson}
