@@ -78,6 +78,10 @@ it('kéo nền lại gần mà tự chọn 1x thì ra bài thường, chọn l�
   expect(editShot(photo, near).now).toEqual(editShot(photo, spotInUse(photo, near)).now)
   expect(near.depth).toEqual(s.depth)
   for (const z of ['2x', '3x'] as const) expect(lesson(zoomed(z)).facts.depth).toBe('nen_xa')
+  // Bản cũ có khi lưu 0,5x: còn rộng hơn 1x, càng không phải kéo nền
+  const wide = asShot({ ...s, shot: { zoom: '0.5x' } })
+  expect(isPlain(wide, spotInUse(photo, wide))).toBe(true)
+  expect(lesson(wide).facts.depth).toBeNull()
   // Các cách khác để 1x là đúng bài
   for (const d of deep) if (d !== s) expect(lesson(asShot(framed(d, (e) => e.setZoom('1x')))).facts.depth).toBe(d.depth!.kind)
 })

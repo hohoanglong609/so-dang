@@ -91,6 +91,23 @@ describe('ra 3 dáng, đổi 3 dáng khác', () => {
       }
     }
   })
+  it('còn một hai dáng mới thì mượn dáng cũ, dáng đang hiện mượn sau cùng: chỉ khi không còn dáng cũ nào khác', () => {
+    const all = poses.filter((p) => p.people === 1)
+    let borrowed = 0
+    for (let size = 4; size <= 11; size++) {
+      const list = all.slice(0, size)
+      let seen = next(1, [], [], list)
+      for (let left = size - 3; left > 0; left -= 3) {
+        const before = shownNow(seen),
+          others = seen.filter((id) => !before.includes(id)).length,
+          short = Math.max(0, 3 - left)
+        seen = next(1, seen, [], list)
+        expect(shownNow(seen).filter((id) => before.includes(id)), `${size} dáng, còn ${left} dáng mới`).toHaveLength(Math.max(0, short - others))
+        borrowed += Math.min(short, others)
+      }
+    }
+    expect(borrowed).toBeGreaterThan(3)
+  })
   it('"Không có gì" thì chỉ ra dáng đứng tự do được, dù đổi bao nhiêu lần', () => {
     for (const people of [1, 2, 3] as const) {
       let seen: string[] = []

@@ -485,6 +485,20 @@ test('chọn thẻ khác rồi bấm nút ngay, màn chưa kịp vẽ lại: nú
   expect((await stored(page, 0)).mirrored).toBe(first.mirrored)
   await expect(cards(page).nth(1)).toHaveAttribute('aria-pressed', 'true')
 
+  // Dải dáng đang mở, chạm thẻ khác rồi chạm luôn một dáng: người ở thẻ vừa chọn đổi, người ở thẻ cũ đứng yên
+  await button(page, 'Đổi dáng').click()
+  const pose = await page.evaluate(() => {
+    const next = [...document.querySelectorAll<HTMLElement>('.strip button[aria-pressed="false"]')].at(-1)!
+    document.querySelectorAll<HTMLElement>('.results button:not(.add)')[0]!.click()
+    next.click()
+    return next.getAttribute('aria-label')!
+  })
+  await expect(page.locator('h2')).toHaveText(pose)
+  await expect.poll(async () => (await stored(page, 0)).poseId).not.toBe(first.poseId)
+  expect((await stored(page, 1)).poseId).toBe(second.poseId)
+  await cards(page).nth(1).click()
+  await expect(cards(page).nth(1)).toHaveAttribute('aria-pressed', 'true')
+
   await both(0, 'Chỉnh dáng')
   await expect(page).toHaveURL(/cho=1&hinh=canh&chinh=dang$/)
   await still(page)

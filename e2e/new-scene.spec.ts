@@ -786,6 +786,32 @@ test('không đọc được danh sách cảnh: kho sống lại là danh sách 
   await expect(sorry).toHaveCount(0)
 })
 
+test('không đọc được danh sách cảnh: rời trang Cảnh là thôi thử lại', async ({ page }) => {
+  await page.addInitScript(() => {
+    IDBIndex.prototype.openKeyCursor = () => {
+      throw new DOMException('hỏng', 'UnknownError')
+    }
+    // Các lần hẹn giờ còn chờ
+    const w = window as unknown as { due: Set<unknown> },
+      { setTimeout: set, clearTimeout: clear } = window
+    w.due = new Set()
+    window.setTimeout = ((f: () => void, ms?: number) => {
+      if (ms !== 3000) return set(f, ms)
+      const id = set(() => (w.due.delete(id), f()), ms)
+      w.due.add(id)
+      return id
+    }) as typeof setTimeout
+    window.clearTimeout = ((id?: number) => (w.due.delete(id), clear(id))) as typeof clearTimeout
+  })
+  await page.goto('/')
+  await expect(page.getByText('Không mở được danh sách cảnh. Đóng app rồi mở lại.')).toBeVisible()
+  const due = () => page.evaluate(() => (window as unknown as { due: Set<unknown> }).due.size)
+  await expect.poll(due).toBe(1)
+  await button(page, 'Chụp cảnh mới').click()
+  await expect(note(page)).toBeVisible()
+  expect(await due()).toBe(0)
+})
+
 test('không đọc được cảnh: nói ra, bấm là về trang Cảnh, kho lành thì mở được', async ({ page }) => {
   await newScene(page)
   await drawn(page, 3)
