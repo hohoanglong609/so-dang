@@ -1,6 +1,6 @@
 // Màn cảnh lúc lỡ tay hoặc gặp sự cố: chạm đúp, nhấc từng ngón, máy không cho lưu, mất mạng, iOS tải lại app.
 import { expect, type Page } from '@playwright/test'
-import { atStep, button, cards, dialog, hide, holdsSwipe, lesson, open, places, ready, stage, steps, still, stored, test } from './scene-page'
+import { atStep, button, cards, dialog, doubleTap, hide, holdsSwipe, lesson, middle, open, places, ready, stage, steps, still, stored, test } from './scene-page'
 
 type Finger = [kind: 'pointerdown' | 'pointermove' | 'pointerup', id: number, x: number, y: number]
 /** Ngón tay giả trên hình: chuột của Playwright chỉ có một ngón */
@@ -363,4 +363,48 @@ test('phông chữ tới trễ, bảng kiểu bị dựng lại giữa chừng: 
   })
   release()
   await redrawn()
+})
+
+test.describe('chạm đúp nút sang màn khác', () => {
+  test('cú thứ hai không bấm trúng nút nào của màn vừa hiện ra', async ({ page }) => {
+    test.slow()
+    const home = (name: string) => async () => {
+      await page.goto('about:blank')
+      await page.goto('/#/')
+      // Mở lại app là về màn vừa xem, từ đó về trang Cảnh
+      await page.evaluate(() => (location.hash = '#/'))
+      const link = page.getByRole('link', { name, exact: true })
+      await link.scrollIntoViewIfNeeded()
+      await expect(page.getByRole('link', { name: 'Xem thử với cảnh mẫu' })).toBeVisible()
+      return middle(link)
+    }
+    // Màn mới đã tải sẵn: hiện ra ngay dưới ngón tay, trước cả cú thứ hai
+    await page.goto('/#/chon-nhanh')
+    await expect(button(page, 'Thiên nhiên')).toBeVisible()
+    await doubleTap(page, 150, home('Không có mạng? Chọn nhanh một dáng'))
+    await expect(page).toHaveURL(/#\/chon-nhanh$/)
+    await doubleTap(page, 150, home('Xem thử với cảnh mẫu'))
+    await expect(page).toHaveURL(/cho=1&hinh=canh$/)
+  })
+
+  test('máy chậm, màn mới chưa kịp hiện: vẫn chỉ sang một bước, lùi một lần là về', async ({ page }) => {
+    let arrive = () => {},
+      before = 0
+    const held = new Promise<void>((done) => (arrive = done))
+    await page.route(/NewSceneScreen/, async (route) => {
+      await held
+      await route.continue().catch(() => {}) // lượt chạm trước đã bỏ trang này
+    })
+    await doubleTap(page, 100, async () => {
+      await page.goto('about:blank')
+      await page.goto('/#/')
+      const go = button(page, 'Chụp cảnh mới')
+      await expect(go).toBeVisible()
+      before = await page.evaluate(() => history.length)
+      return middle(go)
+    })
+    arrive()
+    await expect(page.locator('.cell.empty')).toHaveCount(5)
+    expect(await page.evaluate(() => history.length)).toBe(before + 1)
+  })
 })
