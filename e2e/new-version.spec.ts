@@ -24,6 +24,8 @@ let dir: string, server: Server, home: string
 let site: 'cu' | 'moi' | 'mat-mang'
 /** Những file app còn phải hỏi ra mạng lúc mất mạng */
 let missed: string[]
+/** Bỏ câu hỏi "có bản mới chưa": trình duyệt hỏi sw.js, rồi hỏi tiếp file workbox mà sw.js gọi tới. Mạng đứt giữa hai câu thì chỉ thấy câu sau */
+const lacking = () => missed.filter((name) => !/^(sw|workbox-\w+)\.js$/.test(name))
 
 test.beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), 'so-dang-'))
@@ -71,6 +73,8 @@ const tryPage = async (page: Page, name: string) => {
 test('có bản mới thì màn đầu mời tải, không tự nạp lại, bấm mới đổi', async ({ page }) => {
   await firstOpen(page)
   await page.reload()
+  // Nạp lại trang đúng lúc trình duyệt còn đang hỏi bản mới thì WebKit để bản mới kẹt mãi ở khúc cài
+  await settled(page)
   await expect(button(page, 'Tải bản mới')).toHaveCount(0)
   site = 'moi'
   await page.reload()
@@ -96,11 +100,30 @@ for (const [when, again] of [
     await expect(page).toHaveTitle('Bản mới')
   })
 
+// WebKit có lúc quên báo "có bản mới" cho trang vừa mở: 44 trên 1000 lượt lúc máy bận. Bản mới nằm đợi sẵn mà app không hay
+test('trình duyệt quên báo là có bản mới: app hỏi xong thì tự nhìn, vẫn mời tải', async ({ page }) => {
+  await page.addInitScript(() => {
+    const p = ServiceWorkerRegistration.prototype,
+      listen = p.addEventListener
+    p.addEventListener = function (this: ServiceWorkerRegistration, ...all: Parameters<typeof listen>) {
+      if (all[0] !== 'updatefound') listen.apply(this, all)
+    }
+  })
+  await firstOpen(page)
+  await expect(button(page, 'Tải bản mới')).toHaveCount(0)
+  site = 'moi'
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await button(page, 'Tải bản mới').click()
+  await expect(page).toHaveTitle('Bản mới')
+})
+
 test('thẻ khác đã tải bản mới rồi: thẻ này không tự nạp lại, bấm thì cũng ra bản mới', async ({ page, context }) => {
   await firstOpen(page)
   const other = await context.newPage()
   await other.goto(home)
   await settled(page)
+  // Bản mới tới đúng lúc thẻ này còn đang mở thì WebKit có khi giữ cho nó thông tin cũ, hỏi lại cũng vậy (1 trên 1000)
+  await settled(other)
   site = 'moi'
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
   await expect(button(page, 'Tải bản mới')).toBeVisible()
@@ -152,6 +175,37 @@ test('AI đang xem thì chưa mời tải bản mới, xem xong mới mời', as
   await expect(page.getByRole('link', { name: /Đã chụp 0 trong 5 chỗ/ })).toBeVisible()
 })
 
+// Ảnh đã chọn ở Cảnh mới nằm trong bộ nhớ, nạp lại trang là mất
+test('đang soạn dở Cảnh mới, có ảnh hay mới có ghi chú, thì chưa mời tải bản mới. Bỏ hết rồi mới mời', async ({ page }) => {
+  await firstOpen(page)
+  await button(page, 'Chụp cảnh mới').click()
+  await page.getByLabel('Ảnh của chỗ đó').setInputFiles(PHOTOS.slice(0, 1))
+  await expect(page.locator('.cell .num')).toHaveText(['1'])
+  site = 'moi'
+  await button(page, 'Cảnh').click()
+  await page.waitForFunction(() => navigator.serviceWorker.getRegistration().then((app) => !!app?.waiting))
+  // Đi một vòng rồi mới nhìn: nhìn ngay thì app còn chưa kịp biết là có bản mới
+  await button(page, 'Chụp cảnh mới').click()
+  await expect(page.locator('.cell .num')).toHaveText(['1'])
+  await button(page, 'Cảnh').click()
+  await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+  await expect(button(page, 'Tải bản mới')).toHaveCount(0)
+  await button(page, 'Chụp cảnh mới').click()
+  await page.locator('.cell .num').click()
+  await button(page, 'Xóa tấm 1').click()
+  const note = page.getByLabel(/^Muốn chụp kiểu gì/)
+  await note.fill('Áo trắng, lên nhạc')
+  await button(page, 'Cảnh').click()
+  await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+  await expect(button(page, 'Tải bản mới')).toHaveCount(0)
+  // Số người thì bấm lại một cái là xong, không tính là đang soạn
+  await button(page, 'Chụp cảnh mới').click()
+  await note.fill('')
+  await button(page, '2 người').click()
+  await button(page, 'Cảnh').click()
+  await expect(button(page, 'Tải bản mới')).toBeVisible()
+})
+
 test('đang xem bài thì không chen vào, về màn đầu mới mời tải', async ({ page }) => {
   await firstOpen(page)
   await page.getByRole('link', { name: 'Xem thử với cảnh mẫu' }).click()
@@ -176,8 +230,7 @@ test.describe('mất mạng', () => {
     await atStep(page, 'shoot-1')
     await button(page, 'Chọn chỗ').click()
     await ready(page)
-    // Chỉ còn câu hỏi "có bản mới chưa" là đi ra mạng
-    expect(missed.filter((name) => name !== 'sw.js')).toEqual([])
+    expect(lacking()).toEqual([])
   })
 
   // App vừa cài lên màn hình chính, mở một lần rồi ra chỗ không có mạng: chưa ai nạp lại trang lần nào
@@ -195,7 +248,7 @@ test.describe('mất mạng', () => {
     await button(page, 'Gợi ý cho tôi').click()
     await expect(page.locator('.results canvas[data-ready="1"]')).toHaveCount(3)
     await expect(page.locator('body')).toHaveAttribute('data-opened', 'once')
-    expect(missed.filter((name) => name !== 'sw.js')).toEqual([])
+    expect(lacking()).toEqual([])
   })
 
   test('tắt mạng từ đầu: chọn ba ảnh, trong 5 giây có người trên cả ba tấm, chạm sàn đổi chỗ, xem hết hai bài', async ({ page, context, browserName }) => {
@@ -254,7 +307,7 @@ test.describe('mất mạng', () => {
     await button(page, 'Tôi chụp xong rồi').click()
     await expect(cards(page).first()).toHaveClass(/shot/)
     expect(calls).toEqual([])
-    expect(missed.filter((name) => name !== 'sw.js')).toEqual([])
+    expect(lacking()).toEqual([])
   })
 
   test('vẫn đủ hình 32 dáng', async ({ page }) => {
@@ -285,7 +338,7 @@ test.describe('mất mạng', () => {
     }
     expect(pictures).toHaveLength(32)
     expect(new Set(pictures).size, 'mỗi dáng một hình riêng').toBe(32)
-    expect(missed.filter((name) => name !== 'sw.js')).toEqual([])
+    expect(lacking()).toEqual([])
   })
 
   test('màn Kiểm tra máy nói đúng là mở được khi mất mạng, máy còn chỗ, và đang là bản nào', async ({ page, browserName }) => {
@@ -300,6 +353,6 @@ test.describe('mất mạng', () => {
       await expect(page.locator('.facts')).toContainText('Mở khi mất mạngĐược')
       await expect(page.locator('.facts')).toContainText(/Phiên bản app\d+\.\d+\.\d+ \([\w-]{8}\)/)
     }
-    expect(missed.filter((name) => name !== 'sw.js')).toEqual([])
+    expect(lacking()).toEqual([])
   })
 })

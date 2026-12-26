@@ -451,3 +451,188 @@ Phần này chưa có mẫu màn, nên đặt cạnh mẫu gần nhất và hìn
 - iPhone thật: đi hết 7 chỗ có giật không, "So hai cách" hiện nhanh tới đâu, hình có khác nhau rõ dưới nắng không.
 - Một cảnh thật do AI gắn chiều sâu. Ở đây chỉ thử bằng câu trả lời giả.
 - WebKit chỉ chạy trên GitHub, và ở đó xanh, gồm cả bài mất mạng ngay lần mở đầu tiên mà 18 ảnh vẫn hiện.
+
+## Phiếu 2-6: không mất gì khi ra ngoài, không AI vẫn có chiều sâu
+
+Phiếu: `viec/2-6.md`. Làm ngày 25/12/2026, trên cloud. Đã lấy nhánh chính mới nhất về nhánh này (SPEC bản 8, bộ máy vẽ mới), không vướng chỗ nào.
+
+### Đã làm
+
+- App nằm nền mà Safari cắt kết nối kho dữ liệu thì app tự mở lại, rồi làm nốt việc đang dở: kéo người, tạo cảnh, "Tôi chụp xong rồi", thả tim. Không có câu đỏ, không ra hai bản. Mở lại không được thì tải lại trang, nhiều nhất một lần trong 2 phút, về đúng chỗ đang xem. Còn lượt ghi chưa xong thì đợi.
+- App xin iPhone giữ dữ liệu sau khi tạo cảnh, và lúc mở app nếu đã có cảnh. Kiểm tra máy có dòng "Giữ dữ liệu lâu dài", có cả trong "Chép báo cáo".
+- Xóa cảnh là bỏ hẳn ảnh, chỗ đứng, gợi ý đang chờ, ảnh thu nhỏ của cảnh đó. Các cảnh xóa từ trước được dọn lúc mở app. Câu hỏi lại đổi theo phiếu.
+- Rời Cảnh mới rồi quay lại thì ảnh, số người, ghi chú còn nguyên, tới khi tạo xong cảnh hoặc tắt app.
+- Bấm "Không" chỉ cất gợi ý AI đi. Dòng trên cùng là "Đang gợi ý từ thư viện." với nút "Xem gợi ý AI". Bấm thì có ngay, không hỏi AI thêm lượt nào.
+- Cảnh không có AI: thẻ nửa người và cận mặt có nền mờ, bài có bước "Đưa người mẫu ra trước ba bước", có "Có chiều sâu", "Chụp thường", "So hai cách". Toàn thân giữ như cũ. Đổi sang dáng phải có ghế, tường thì app bỏ cách này.
+- Câu AI nhắc về ảnh nằm trên cùng màn Chọn chỗ, có nút "Đã hiểu". Bấm rồi thì mở lại cũng không hiện nữa.
+- Cuối dải thẻ, mỗi tấm chưa có ai có một thẻ "Thêm chỗ" là chính tấm đó với dấu cộng. Chạm thì có người đứng giữa tấm và mở luôn chỗ mới. Cảnh có AI cũng có.
+- Cuối bài Cách chụp của một dáng có nút "Tôi chụp xong rồi". Ở Chọn nhanh, dáng chụp trong 24 giờ qua có dấu tích, lần sau app gợi ý dáng khác trước.
+
+### Đo được
+
+Tắt thật tiến trình giữ kho của WebKit quanh từng việc, chạy bản đóng gói, soi cả kho lẫn màn hình, rồi tải lại và soi lần nữa. Đây là WebKit của Playwright trên Linux, không phải iPhone. "Yên" là đứt rồi mới bấm. "Giữa" là kho đứng hình, bấm, rồi mới tắt hẳn.
+
+| Việc | Bản cũ | Bản mới |
+| --- | --- | --- |
+| Dời người, yên | giữ được | giữ được |
+| Dời người, giữa | câu đỏ, mất chỗ vừa dời | giữ được |
+| Đứt lúc ngón tay đang kéo | giữ được | giữ được |
+| Tạo cảnh năm tấm, yên | "Không lưu được cảnh này", không có cảnh nào | một cảnh, đủ 5 tấm, 3 chỗ |
+| Tạo cảnh năm tấm, giữa | "Không lưu được cảnh này", không có cảnh nào | một cảnh, đủ 5 tấm, 3 chỗ |
+| "Tôi chụp xong rồi" trong cảnh, yên | giữ được | giữ được |
+| "Tôi chụp xong rồi" trong cảnh, giữa | câu đỏ, mất dấu tích và dáng đã chụp | giữ được |
+| Thả tim ở thư viện, yên | giữ được | giữ được |
+| Thả tim ở thư viện, giữa | câu báo, mất tim | giữ được |
+| Đứt hai lần liền | giữ được | giữ được |
+| Đứt lúc AI giả đang xem | giữ được, hỏi 1 lượt | giữ được, hỏi 1 lượt |
+| Đứt rồi chạm thẻ của tấm phải mở lại | "Không mở được tấm ảnh này" ở 2 thẻ | cả 5 thẻ thấy ảnh |
+
+Bản cũ hỏng 6 trên 12 ca. Bản mới đúng cả 12, và đúng thêm 11 ca chỉ thử trên bản mới: đi đúng từng bước của mục "Đạt khi", "Thêm chỗ" (2), xóa cảnh (2), "Tôi chụp xong rồi" ở một dáng (2), đang soạn cảnh ở màn khác, hình nhỏ của thư viện, kéo người rồi rời cảnh và mở lại liền (2).
+
+Lúc đứt, kho báo `UnknownError: An internal error was encountered in the Indexed Database server`. Ảnh đang mở cũng hỏng theo, báo `NotFoundError` hoặc `NotReadableError`, vì WebKit để nội dung ảnh cùng tiến trình với kho. Phiếu chưa nói tới điều này. Chỉ mở lại kho mà không lo phần ảnh thì cảnh còn đó nhưng thẻ của tấm khác báo "Không mở được tấm ảnh này".
+
+Xóa cảnh, đo trên WebKit, bốn cảnh năm tấm rồi xóa ba:
+
+| | Bản cũ | Bản mới |
+| --- | --- | --- |
+| File kho khi có bốn cảnh | 4,71 MB | 4,71 MB |
+| Trống bên trong sau khi xóa ba cảnh | 0 MB | 3,47 MB |
+| File kho sau khi tạo lại ba cảnh | 8,19 MB | 4,72 MB |
+
+File kho không tự nhỏ lại: chỗ trống nằm bên trong, cảnh sau dùng. Nên số "Dung lượng đã dùng" ở Kiểm tra máy không giảm ngay sau khi xóa.
+
+Nâng từ bản trước lên bản này ở cùng địa chỉ, kho có hai cảnh đã xóa và hai cảnh còn dùng: hai cảnh đã xóa còn 0 tấm, hai cảnh còn dùng giống từng byte, mở ra đủ chỗ, không câu đỏ.
+
+### Lỗi tự tìm ra, đã sửa
+
+- Kho đứt thì ảnh đang giữ trong bộ nhớ cũng hỏng, xem ở trên. Nay app nhớ thêm một bản của từng tấm để dựng lại. Hình nhỏ của dáng ở thư viện cũng tự có lại. Đứt đúng lúc trình duyệt đang mở dở một tấm thì app dựng lại tấm đó rồi mở thêm một lần.
+- Kho vừa mở lại, app ghi rồi đọc liền thì đọc ra bản cũ. Dấu tích ở Chọn nhanh vì vậy không hiện, tải lại mới thấy, và danh sách cảnh có thể thiếu cảnh vừa tạo. Nay lần đọc đứng đúng sau lần ghi.
+- Rời Thư viện đúng lúc một hình nhỏ tới lượt vẽ mà máy đang bận: từ đó Thư viện và Chọn nhanh không vẽ thêm hình nào, tới khi tải lại trang. Có từ phiếu 2-3, thấy nhờ một dòng lỗi lúc tự bấm thử. Mã cũ đỏ 3 trên 3 ở cả Chrome và WebKit.
+- Chạm đúp lúc máy đang bận: trình duyệt giao cả hai lần đặt tay rồi mới tới hai cú bấm, nên cú thứ hai lọt qua phần chặn có từ đợt 1 (`src/ui/edit/second-tap.ts`). Chạm đúp "Không" vì vậy bấm luôn "Xem gợi ý AI". Đã sửa, có bài thử cho cả hai thứ tự.
+- Thêm chỗ ở tấm 4 rồi chọn "Ghế" hoặc "Tường" thì chỗ của app ở tấm khác biến mất, vì phần chọn dáng chỉ bù cho đủ ba. Nay bù đủ số chỗ đang có.
+- Đang "Chụp thường" mà đổi sang dáng tựa tường thì dấu tắt chiều sâu còn nằm lại trong máy, dù chỗ đó không còn cách nào để tắt.
+- Câu báo máy đầy ở Chọn nhanh nằm đầu trang, đang cuộn xuống thì không thấy. Nay câu nổi trên cùng màn như ở thư viện.
+- Kho im hẳn thì app giữ một nhịp đếm 0,1 giây chạy mãi, tốn pin. Nay hết hạn là dừng.
+- Rời màn thì app trả ngay bộ nhớ của ảnh, đúng lúc Safari có khi còn đang mở dở tấm đó, bảng điều khiển báo không tải được. Có từ trước phiếu này: mã cũ đỏ 12 trên 48 lượt. Nay trả sau 10 giây, 48 trên 48 lượt xanh.
+- Ba bài thử có từ trước lúc xanh lúc đỏ trên WebKit vì không đợi đủ. Hai bài chạm khi màn chỉnh chưa đóng, khi khung ảnh đang thay: cho app chậm lại 0,3 tới 0,4 giây thì bài cũ đỏ 4 trên 4, bài mới xanh 4 trên 4. Bài "Tải bản mới" nạp lại trang đúng lúc trình duyệt đang hỏi bản mới: hỏng 3 trên 20, đợi hỏi xong thì 0 trên 20. Chỗ này là tật của WebKit, xem mục "Lỗi đã biết".
+- Một bài thử của phiếu này cũng vậy: đọc danh sách dáng sớm quá, 6 lượt WebKit thì đỏ 2. Nay đợi danh sách đổi xong rồi mới đọc, 24 trên 24.
+- Khung chat tìm ra lúc làm phiếu 2-8 trên mã của phiếu này: máy vừa ghi được trở lại mà bấm hai cái liền vào cùng một chỗ thì bản cũ có thể ghi sau bản mới. Trên màn vẫn đúng, tải lại mới thấy sai. Đã sửa trong `src/core/save-queue.ts`, có bài thử. Bấm loạn 60.000 lượt trên máy tính: mã cũ sai 1.061 lượt, mã mới 0.
+- Bài thử chạm đúp ở màn chỉnh có lần đỏ trên WebKit của GitHub: Playwright chụp lại trang trước mỗi cú chạm, máy yếu thì hai cú chạm cách nhau hơn 1 giây nên không còn là chạm đúp. Nay tắt phần chụp đó cho WebKit. Ép còn một lõi yếu: trước 1,1 tới 1,6 giây giữa hai cú, nay 0,3 tới 0,5 giây, sáu bài chạm đúp xanh cả.
+- Bài thử "máy đầy lúc thêm" cũng có lần đỏ trên GitHub vì lý do ngược lại: trên màn thấp, nút "Lật người" cuộn tới sát chỗ vừa chạm, hai cú cách nhau dưới 0,4 giây nên app coi là chạm đúp và bỏ cú sau, đúng như đã định. Nay bài thử đợi đủ 0,4 giây rồi mới chạm: trước đỏ 4 trên 6, nay xanh 30 trên 30.
+- Khoanh quanh một vật lúc máy đang bận thì app mất gần hết nét khoanh, chỉ còn hai tới năm điểm, nên coi đó là một cái chạm và có lúc gọi khung cửa là "Bức tường". Có từ lúc có màn chọn vật (trang thử), lộ ra nhờ một bài thử đỏ 1 trên 296 trên WebKit. Nay màn này nhận đủ mọi chỗ ngón tay đi qua, kể cả các chỗ trình duyệt gom lại báo một lần. Bỏ nửa nào của phần sửa thì bài thử mới cũng đỏ, đủ cả hai thì 80 trên 80 lượt WebKit xanh. Hai màn chỉnh dáng, chỉnh khung chạy như cũ.
+
+### Soát chéo
+
+Một agent khác, không viết phần này, đọc lại mã và tự bấm thử trên Chrome và WebKit, có tắt thật kho dữ liệu. Không có lỗi nặng. Ba lỗi dưới đây đều có bài thử đỏ trước rồi mới sửa.
+
+| Lỗi | Mức | Đã sửa |
+| --- | --- | --- |
+| Máy đầy, bấm "Xem" gợi ý AI hoặc chọn món đồ, rồi bấm "Thêm chỗ". Máy hết đầy thì câu đỏ tắt, nhưng tên cảnh, câu AI nhắc hoặc món vừa chọn không vào máy, tải lại là mất | Vừa | "Thêm chỗ" mang theo cả phần còn đang đợi ghi. Hai bài thử |
+| Máy ghi chậm, bấm "Xem", "Đã hiểu" rồi "Thêm chỗ" liền nhau thì mở lại cảnh, câu AI nhắc hiện lại | Nhẹ | Lúc ghi mới đọc câu nhắc, lấy đúng thứ đang thấy trên màn. Một bài thử |
+| Thả tim lúc máy đầy thì câu đỏ theo sang mọi màn Dáng, còn mãi dù máy đã hết đầy | Nhẹ | Câu đó hiện đủ hai giây rồi thì màn mở sau không nhắc lại. Bài thử có sẵn được nối thêm |
+
+Các phần khác đều đúng: kho bị cắt tám kiểu quanh lúc kéo người, 80 vòng bấm dày với kho tắt ở lúc bất kỳ, đi ngẫu nhiên màn Chọn chỗ bốn lượt 35 bước, 312 vòng bấm nhiều nút lúc máy đầy, đứt, chậm. Dọn cảnh cũ lúc nâng bản: 8 trên 8 lượt cảnh còn dùng y nguyên, cảnh đã xóa còn 0 byte ảnh. Vào ra Cảnh mới 40 lần với năm tấm 12 triệu điểm ảnh thì bộ nhớ trở về mức cũ. Hai chỗ sửa cuối (nét khoanh, câu đỏ của tim) cũng được soát riêng: 400.000 chuỗi chạm ngẫu nhiên, màn Chỉnh dáng và Chỉnh cách chụp nhận y hệt như trước.
+
+### Dùng sai thử
+
+Bấm "Gợi ý cho tôi" bốn cái liền lúc mất mạng: ra đúng một cảnh. Bấm "Thêm chỗ" năm cái liền: thêm đúng một chỗ. Chạm đúp "Không", "Đã hiểu", "Tôi chụp xong rồi": chỉ tính cú đầu. Chọn ba file mà một file không phải ảnh, ghi chú dài hơn 200 chữ, đi qua ba màn rồi lùi về. Kéo người quá mép ảnh. Xóa cảnh rồi lùi về đúng cảnh đó. Cảnh 2 người, 3 người có năm tấm, thêm chỗ ở cả hai tấm trống rồi mở đủ năm bài. Máy đầy lúc tạo cảnh và lúc ghi dấu đã chụp. Bấm từng dòng của phiếu trên bản đóng gói: 137 điều mỗi cỡ, ở 360 × 780, 390 × 844, 430 × 932, 390 × 664 và lúc giảm chuyển động, đúng hết.
+
+### Làm hỏng thử
+
+Trong một bản chép riêng của kho, làm hỏng app ở 111 chỗ, mỗi lần một chỗ. Lượt đầu có 104 chỗ, 8 chỗ không bài nào thấy: đã thêm bài hoặc sửa bài cho cả tám. Lượt cuối 111 trên 111 đỏ. Người soát làm hỏng thêm và tìm ra bảy chỗ nữa không bài nào thấy mà người dùng sẽ thấy: nét khoanh (2), câu đỏ theo sang màn trước, hỏi AI xong hoặc xóa cảnh rồi mà app vẫn không dám tải lại trang (2), đồng hồ máy bị vặn lùi, rời Cảnh mới rồi vẫn bị kéo vào cảnh. Đã thêm bài, làm hỏng lại thì cả bảy đỏ. Thêm một lượt bỏ lần lượt 15 chỗ bọc `withRevive` trong `src/data/db.ts`: chỗ nào cũng có bài đỏ.
+
+| Việc | Số chỗ | Ví dụ |
+| --- | --- | --- |
+| 1. Kho đứt | 43 | không mở lại kho, chạy lại ngược thứ tự, tạo cảnh bằng `add`, tải lại không giới hạn 2 phút, đang chờ AI vẫn tải lại, đọc chen lên trước lần ghi, mở ảnh bằng bản đã hỏng |
+| 2. Giữ dữ liệu | 6 | không xin sau khi tạo cảnh, máy không có API thì ném lỗi, Kiểm tra máy luôn nói "Có" |
+| 3. Xóa cảnh | 11 | giữ lại ảnh gốc, xóa luôn ảnh mẫu của dáng, dọn cả cảnh còn dùng, mở app không dọn |
+| 4. Cảnh mới | 10 | rời màn là bỏ hết, bấm lần nữa thêm một cảnh, đang soạn vẫn mời tải bản mới |
+| 5. "Không" | 7 | vứt gợi ý, "Xem gợi ý AI" đi hỏi lại, chạm đúp rơi vào nút mới |
+| 6. Chiều sâu | 5 | toàn thân cũng tách khỏi nền, đổi sang dáng tựa tường vẫn giữ, dấu cũ còn nằm trong máy |
+| 7. AI nhắc | 4 | "Đã hiểu" không vào máy, hiện cả câu tả cảnh |
+| 8. "Thêm chỗ" | 13 | chạm đúp thêm hai chỗ, lặp lại dáng đã dùng, thẻ vẽ tấm khác, không cuộn về thẻ mới |
+| 9. Dáng đã chụp | 9 | không ghi giờ chụp, dấu tích không hết sau 24 giờ, máy đầy mà không báo |
+| Ảnh và hình nhỏ | 3 | trả bộ nhớ ngay lúc rời màn, không bao giờ trả, ô đã gỡ khỏi trang vẫn xếp hàng vẽ |
+
+Tám chỗ lúc đầu không bài nào thấy: còn lượt ghi mà vẫn tải lại trang; lượt đã bỏ về sau vẫn được tính; việc mới không đợi lượt mở lại; ảnh gửi AI đọc từ bản đã hỏng; rời Cảnh mới thì thôi đọc ảnh; chỉ có ghi chú vẫn mời tải bản mới; chỉ đổi số người thì không mời; thẻ của tấm ngang vẽ khung dọc.
+
+### Bài thử cũ phải đổi
+
+- Hai bài làm hỏng lệnh `add` lúc tạo cảnh nay làm hỏng `put`, vì phiếu bảo ghi bằng `put`.
+- Bài "xóa mềm" nói dữ liệu còn sau khi xóa: phiếu bảo xóa hẳn, nên nay bài nói cảnh đã xóa thì không thấy, không sửa được. Hai bài so byte ảnh trước đây coi hai tấm khác nhau là giống, nay so thật từng byte.
+- Bài "không xem thì bỏ" gợi ý AI nay là cất đi chứ không vứt.
+- Bài đếm thẻ của dải không tính thẻ "Thêm chỗ". Riêng bài "năm ảnh 12 triệu điểm ảnh" đợi bốn thẻ thay vì ba, vì tấm thứ tư có thẻ "Thêm chỗ".
+- Bài "kho trả lời chậm mà đã chạm tim" (phiếu 2-3) giữ lại câu trả lời của kho 2 giây rồi mới đưa cho app. Nay app đọc trong một phiên, nên cách giả đó thành ra phiên đóng trước khi có câu trả lời, điều trình duyệt thật không bao giờ làm. Nay bài thử giữ phiên mở cho tới khi đọc xong. Cách giả mới xanh với cả cách đọc cũ lẫn mới, bỏ khúc "vừa chạm thì đọc lại" thì đỏ.
+- Bài "ghi xong rồi kho mới đứt" làm hỏng phiên đầu tiên. Nay phiên đầu là phiên đọc, nên bài nhắm đúng phiên ghi đầu tiên.
+
+### Chỗ tự quyết
+
+Ghi đủ ở mục "Đợt 2, phiếu 2-6" trong `TASKS.md`. Bốn chỗ Long nên biết:
+
+- Còn thứ chưa vào máy, hoặc AI đang xem, hoặc đang soạn cảnh, thì app không tự tải lại trang dù kho hỏng. Nó cứ 2 giây thử lại một lần.
+- Chỗ thêm bằng thẻ "Thêm chỗ" chưa bỏ đi riêng được, muốn bỏ thì phải xóa cả cảnh. Đã ghi vào "Ý để sau".
+- Bấm nhầm "Tôi chụp xong rồi" ở một dáng thì chưa gỡ được, 24 giờ sau dấu tích tự hết.
+- Đang có ảnh trong Cảnh mới thì trang Cảnh chưa mời "Tải bản mới", vì tải bản mới là mất ảnh đang chọn.
+
+### So với mẫu
+
+Các phần này chưa có mẫu riêng, nên đặt cạnh mẫu gần nhất.
+
+- `ghep/2-6-ai-nhac.jpg`, `ghep/2-6-xem-goi-y-ai.jpg` cạnh mẫu `05`: thêm một dải chữ trên cùng, cùng kiểu với cảnh không AI, ảnh thấp xuống 52 điểm. Phần dưới giữ thứ tự, cỡ, màu.
+- `ghep/2-6-them-cho.jpg` cạnh mẫu `05`: thẻ "Thêm chỗ" cao bằng, bo góc bằng, chữ bằng thẻ có người, khác ở dấu cộng và không có số. Tấm ngang thì thẻ ngang.
+- `ghep/2-6-khong-ai-chieu-sau.jpg` cạnh mẫu `07`: giống bài có chiều sâu của phiếu 2-5, thêm hàng hai nút dưới tên bài.
+- `ghep/2-6-mot-dang-chup-xong.jpg` cạnh mẫu `07`: nút cuối bài cùng cỡ, cùng màu với nút trong cảnh.
+- `ghep/2-6-giu-du-lieu-chua.jpg`: Kiểm tra máy không có mẫu, đặt cạnh mẫu `03` để so lề, chữ, nút. Dòng mới cùng kiểu các dòng khác.
+- `ghep/2-6-chon-nhanh-dau-tich.jpg` cạnh mẫu `11`: dấu tích cùng kiểu với thẻ đã chụp trong cảnh.
+
+Ảnh từng màn ở 360, 390, 430 nằm trong `man/2-6-*.jpg`. Đã mở từng ảnh ra nhìn: không cắt chữ, trang không tràn ngang, không nút nào thấp dưới 44.
+
+### Lệnh đã chạy
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `npm run check` | xanh: 973 test trong 40 file, build được |
+| `npm run e2e` trên máy cloud, Chrome, trước khi sửa nút "Tải bản mới" | xanh: 297 trên 297, không bài nào phải chạy lại |
+| Trọn bộ trên WebKit của máy cloud, đúng bản GitHub dùng, trước khi sửa nút "Tải bản mới" | xanh: 297 trên 297, không bài nào phải chạy lại |
+| `e2e/new-version.spec.ts` sau khi sửa nút "Tải bản mới" | xanh: Chrome 13 trên 13, WebKit chạy ba lần 39 trên 39 |
+| Ba bài thêm hoặc siết sau hai lượt đó, trên WebKit | bài khoanh 10 lượt, hai bài kia 8 lượt, xanh hết |
+| Bài mới và bài vừa đổi, mỗi bài 6 lượt | Chrome 384 trên 384. WebKit 382 trên 384: hai lượt đỏ cùng một bài thử đọc danh sách sớm quá, sửa rồi chạy lại 24 trên 24 |
+| Bài mới và bài vừa đổi, mỗi thao tác chậm thêm 1,1 giây | 64 trên 64 |
+| Bài mới và bài vừa đổi, mã trong trang chạy chậm | 59 trên 59 |
+| Tắt thật tiến trình giữ kho của WebKit, bản đóng gói | 23 trên 23 ca đúng cả kho lẫn màn hình |
+| Làm hỏng thử | 111 trên 111 đỏ |
+
+Các lượt trọn bộ đỏ trước đó, để ai soát biết: WebKit 295 trên 296, bài khoanh vật, là lỗi thật của app, đã sửa. WebKit 278 trên 282, bốn bài có từ trước phiếu này, nguyên nhân ghi ở mục "Lỗi tự tìm ra". Chrome 290 trên 291, bài đợi ba thẻ. Rồi mỗi trình duyệt 291 trên 293, hai bài giả kho chậm sai cách. Lượt GitHub đầu tiên: Chrome 299 trên 299, WebKit 298 xanh ngay, một bài phải chạy lại mới xanh. Đó là bài "lỗi không ai bắt vào sổ" có từ phiếu 2-1: bài thử sang màn khác khi lỗi thứ hai chưa kịp nổ, app ghi đúng là hai chỗ khác nhau. Lúc máy bận bài cũ đỏ 23 trên 100, sửa cho đợi lỗi nổ xong thì xanh 100 trên 100. Lượt GitHub thứ hai: Chrome 299 trên 299, WebKit 298 xanh ngay, một bài khác phải chạy lại, là lỗi thật của app: xem "Nút Tải bản mới" ngay dưới. Không bài nào được sửa bằng cách tăng số lần chạy lại.
+
+Nút "Tải bản mới" không hiện (có từ trước đợt 2): bản mới đã nằm sẵn trong máy, nhưng WebKit có lúc quên báo cho trang vừa mở, mà app thì chỉ ngồi đợi lời báo đó. Ra ngoài rồi quay lại cũng không thấy, phải mở lại app. Chạy 1.000 lượt lúc máy bận thì gặp 44. Nay app hỏi xong thì tự nhìn trong máy (`src/app/new-version.ts`): chạy lại 1.000 lượt còn 1, lượt đó WebKit giữ cho thẻ thứ hai thông tin cũ nên app không có cách nào biết, mở lại là hết. Bài thử mới giả đúng cảnh quên báo, đỏ với mã cũ trên cả hai trình duyệt.
+
+Bài "vẫn mở được app và xem được bài của cảnh mẫu" lúc mất mạng đỏ 1 trên 598 lượt trên máy cloud. App không thiếu gì: trình duyệt đang hỏi "có bản mới chưa" bằng hai câu liền nhau, mạng đứt giữa hai câu. Cố ý cắt đúng chỗ đó 12 lượt thì cả 12 lượt app vẫn mở và chạy đủ. Bài thử nay bỏ qua cả hai câu hỏi, không riêng câu đầu.
+
+### Chưa thử được
+
+- iPhone thật. Safari cắt kho lúc nào, sau bao lâu, là điều chỉ máy thật mới có. Ở đây dựng lại bằng cách tắt tiến trình giữ kho, câu lỗi khác câu trên iPhone vài chữ nhưng cùng khớp mẫu phiếu ghi.
+- iPhone có trả lời "Có" ở dòng "Giữ dữ liệu lâu dài" không. WebKit ở đây luôn trả lời "chưa".
+- Khóa AI thật. Mọi lần hỏi AI ở đây đều là câu trả lời giả.
+
+### Lỗi đã biết, chưa sửa
+
+Ba điều đầu chỉ gặp khi kho dữ liệu chết và mở lại cũng hỏng. Hơn 100 lần tắt thật kho của WebKit chưa lần nào ra tình huống đó, phải dựng giả mới thấy.
+
+- Thả tim hoặc bấm "Tôi chụp xong rồi" ở một dáng: câu đỏ hiện chừng 2 giây rồi trang tự tải lại, tim hoặc dấu tích đó mất, chạm lại thì được. Bản cũ thì tim vẫn sáng dù chưa lưu và chạm lại mãi cũng hỏng.
+- Đang có ảnh ở Cảnh mới mà đứng ở trang Cảnh: câu "Không mở được danh sách cảnh. Đóng app rồi mở lại." còn đó dù kho đã sống lại. Sang màn Dáng rồi về là hết. Đừng đóng app lúc này, vì đóng là mất ảnh đang chọn.
+- Cảnh ghi xong thật mà máy không kịp báo: app nói "Không lưu được cảnh này", bấm lại thì ra hai cảnh, một cảnh không có chỗ đứng. Bản cũ cũng để lại cảnh trống đó.
+- Máy đầy, thả tim rồi về trang Cảnh ngay, hơn 2 giây sau mới mở lại Dáng: tim đã tắt mà không có câu báo. Bản cũ cũng vậy.
+- WebKit: tải lại trang đúng lúc trình duyệt đang hỏi bản mới thì có lúc bản mới kẹt ở khúc cài, nút "Tải bản mới" không hiện. Lúc máy bận gặp 50 trên 300 lượt, tải lại trang lần nữa cũng chưa hết, sửa ở app không đổi được. App cài ở màn hình chính không có nút tải lại trang nên khó gặp. Chưa thử tắt hẳn app rồi mở lại có hết không.
+- Chuyển trang lúc app vừa mở, đang tải nốt phần hỏi AI, thì "20 lỗi gần nhất" có khi thêm dòng "Tải phần hỏi AI". Vô hại, có từ phiếu 2-2.
+
+### Ghi cho phiếu sau
+
+- Phiếu 2-4: lỗi trong `kiem-thu-duet.md` và `kiem-thu-duet-2-5.md` chưa đụng tới ở đây, kể cả các câu chữ đã quyết sẵn ở mục 15, 16, 19. Lỗi bản mới kẹt ở trên cũng nên xem lại ở phiếu đó.
+- Phiếu 2-4: bốn chỗ làm hỏng mà chưa bài nào đỏ, nên thêm bài: `owed` trong `SceneScreen.tsx` xóa quá sớm hoặc không bao giờ xóa; đọc năm ảnh cùng lúc thay vì từng tấm (`NewSceneScreen.tsx`); kho đóng mà bị cấm tự mở lại (`revive.ts`); dọn cảnh cũ làm đổi ngày sửa (`db.ts`).
+- Phiếu 2-7: `save` trong `SceneScreen.tsx` luôn ghi chiều sâu đang có của chỗ đó. Màn chọn vật trả về chiều sâu mới thì phải đưa qua tham số thứ hai `more`, nếu không bản cũ đè lên.
+- Phiếu 3-3: bản sao lưu cũ không làm cảnh đã xóa sống lại, vì dòng của cảnh vẫn còn với `deletedAt`. Nhưng ảnh `da_chup` của cảnh đó mà nằm trong bản sao lưu thì nhập vào sẽ thành ảnh không của cảnh nào. Lúc nhập nên bỏ qua.
+
+### Long thử trên iPhone
+
+1. Mở một cảnh, sang app Camera vài phút, khóa màn hình một lúc, quay lại. Cảnh còn đúng chỗ, kéo người vẫn giữ?
+2. Tắt mạng, tạo cảnh từ ba tấm, mở thẻ 2, vào Cách chụp, bấm "So hai cách".

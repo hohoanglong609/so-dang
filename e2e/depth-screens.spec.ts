@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, type Page } from '@playwright/test'
 import { firstOpen, serveBuilt, type BuiltApp } from './built-app'
+import { PHOTOS } from './fake-google'
 import { atStep, button, cards, dialog, doubleTap, middle, stage, steps, still, test } from './scene-page'
 
 test.describe.configure({ mode: 'parallel' })
@@ -84,6 +85,57 @@ test('góc máy thấp và cảnh không có chiều sâu thì không có hai n�
   await expect(ways(page)).toHaveCount(0)
   await page.goto('/#/canh/mau?cho=1&hinh=chup')
   await expect(title(page)).toHaveText(called('Toàn thân cao hơn'))
+  await expect(ways(page)).toHaveCount(0)
+})
+
+test('cảnh không AI: nửa người và cận mặt có chiều sâu, toàn thân thì không, tựa tường thì không', async ({ page }) => {
+  const pictures = page.locator('.results canvas[data-ready="1"]'),
+    AHEAD = 'Đưa người mẫu ra trước ba bước',
+    shots = () =>
+      page.evaluate(async () => {
+        const db = '/src/data/db.ts',
+          { getScene } = await import(/* @vite-ignore */ db)
+        return JSON.parse(JSON.stringify((await getScene(location.hash.split(/[/?]/)[2])).shots))
+      }),
+    go = async (card: number) => {
+      await cards(page).nth(card).click()
+      await button(page, 'Cách chụp').click()
+      await atStep(page, 'shoot-0')
+    }
+  await page.goto('/#/canh/moi')
+  await page.getByLabel('Ảnh của chỗ đó').setInputFiles(PHOTOS)
+  await button(page, 'Gợi ý cho tôi').click()
+  await expect(pictures).toHaveCount(3)
+  for (const [card, deep] of [false, true, true].entries()) {
+    await go(card)
+    await expect(steps(page).filter({ hasText: AHEAD })).toHaveCount(deep ? 1 : 0)
+    for (const name of [DEEP, PLAIN, 'So hai cách']) await expect(button(page, name)).toHaveCount(deep ? 1 : 0)
+    await button(page, 'Chọn chỗ').click()
+  }
+  await button(page, 'Tường').click()
+  await expect.poll(async () => (await shots()).map((s: { poseId: string; depth?: object }) => [s.poseId, !!s.depth])).toEqual([
+    ['tua-tuong-co-chan', false],
+    ['khoanh-tay-tua-tuong', false],
+    ['nghieng-mat-phia-sang', true],
+  ])
+  await go(1)
+  await expect(steps(page).filter({ hasText: AHEAD })).toHaveCount(0)
+  await expect(ways(page)).toHaveCount(0)
+  await button(page, 'Chọn chỗ').click()
+  // Đang chụp thường mà đổi sang dáng phải có lan can: trong máy không còn cách cũ, cũng không còn dấu nằm trơ
+  await go(2)
+  await expect(title(page)).toHaveText(called('Tách khỏi nền'))
+  await button(page, PLAIN).click()
+  await expect(title(page)).toHaveText(called('Cận mặt'))
+  await expect.poll(async () => (await shots())[2].depthOff).toBe(true)
+  await button(page, 'Chọn chỗ').click()
+  await button(page, 'Đổi dáng').click()
+  await page.getByRole('group', { name: 'Đổi dáng' }).getByRole('button', { name: 'Gác tay lan can, quay mặt lại' }).click()
+  await expect.poll(async () => (await shots())[2].poseId).toBe('gac-tay-lan-can')
+  expect((await shots())[2].depth).toBeNull()
+  expect((await shots())[2]).not.toHaveProperty('depthOff')
+  await button(page, 'Cách chụp').click()
+  await atStep(page, 'shoot-0')
   await expect(ways(page)).toHaveCount(0)
 })
 

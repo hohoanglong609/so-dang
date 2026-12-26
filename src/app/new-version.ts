@@ -13,16 +13,18 @@ export function useNewVersion(home: boolean) {
       { signal } = off
     void navigator.serviceWorker.ready.then((app) => {
       if (signal.aborted) return
-      const coming = () => {
+      // Đang cài thì đợi cài xong, đang nằm đợi thì mời luôn
+      const look = () => {
           const next = app.installing
           next?.addEventListener('statechange', () => next.state !== 'redundant' && setFresh(next), { signal })
+          if (app.waiting) setFresh(app.waiting)
         },
-        ask = () => void app.update().catch(() => undefined)
-      app.addEventListener('updatefound', coming, { signal })
+        // Hỏi xong thì tự nhìn: trang vừa mở mà máy bận thì WebKit có lúc quên báo updatefound, bản mới nằm đợi mà app không hay
+        ask = () => void app.update().catch(() => undefined).then(look)
+      app.addEventListener('updatefound', look, { signal })
       // iPhone giữ app nằm chờ cả ngày, mở lại không nạp lại trang: phải tự hỏi trang web có bản mới chưa
       document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && ask(), { signal })
-      if (app.waiting) setFresh(app.waiting)
-      coming()
+      look()
       if (home) ask()
     })
     return () => off.abort()

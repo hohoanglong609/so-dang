@@ -23,6 +23,7 @@ export default defineConfig({
     ? [{ name: 'chromium', use: { ...phone, launchOptions: { executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome' } } }]
     : [
         { name: 'chromium', use: phone },
-        { name: 'webkit', use: { ...devices['iPhone 14'] } },
+        // Ghi vết mà chụp lại cả trang trước mỗi cú chạm thì máy chậm mất gần nửa giây: hai cú chạm đúp cách nhau quá 0,4 giây, bài thử đỏ oan
+        { name: 'webkit', use: { ...devices['iPhone 14'], trace: { mode: 'retain-on-failure', snapshots: false } } },
       ],
 })

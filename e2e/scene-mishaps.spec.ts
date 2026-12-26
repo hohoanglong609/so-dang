@@ -1,6 +1,6 @@
 // Màn cảnh lúc lỡ tay hoặc gặp sự cố: chạm đúp, nhấc từng ngón, máy không cho lưu, mất mạng, iOS tải lại app.
 import { expect, type Page } from '@playwright/test'
-import { atStep, button, cards, dialog, holdsSwipe, lesson, open, places, ready, stage, steps, still, stored, test } from './scene-page'
+import { atStep, button, cards, dialog, hide, holdsSwipe, lesson, open, places, ready, stage, steps, still, stored, test } from './scene-page'
 
 type Finger = [kind: 'pointerdown' | 'pointermove' | 'pointerup', id: number, x: number, y: number]
 /** Ngón tay giả trên hình: chuột của Playwright chỉ có một ngón */
@@ -32,12 +32,6 @@ const tapAgain = (page: Page, x: number, y: number, ms: number) =>
     },
     [x, y, ms] as const,
   )
-const hide = (page: Page, hidden: boolean) =>
-  page.evaluate((hidden) => {
-    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (hidden ? 'hidden' : 'visible') })
-    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
-    document.dispatchEvent(new Event('visibilitychange'))
-  }, hidden)
 const handOnHip = async (page: Page) => {
   await button(page, 'Tay').click()
   await button(page, 'Chống hông').click()
@@ -201,6 +195,68 @@ test('xóa cảnh mà máy không ghi được thì ở lại và báo', async (
   await button(page, 'Xóa cảnh').click()
   await expect(page.getByText(UNSAVED)).toBeVisible()
   await expect(cards(page)).toHaveCount(5)
+})
+
+test('xóa cảnh lúc còn thay đổi chưa vào máy: quay lại app thì không cố ghi vào cảnh đã xóa', async ({ page }) => {
+  await open(page)
+  await breakStorage(page, 1)
+  await stage(page).press('ArrowRight')
+  await expect(page.getByText(UNSAVED)).toBeVisible()
+  await button(page, 'Xóa cảnh').click()
+  await button(page, 'Xóa cảnh').click()
+  await expect(page.getByRole('link', { name: 'Xem thử với cảnh mẫu' })).toBeVisible()
+  await hide(page, true)
+  await hide(page, false)
+  // Một lượt ghi khác vào sau: lượt ghi bù, nếu có, thì đã chạy xong
+  await page.goto('/#/dang')
+  await page.locator('.heart').first().click()
+  await expect.poll(() => page.evaluate(async (db) => (await (await import(/* @vite-ignore */ db)).poseStates()).length, '/src/data/db.ts')).toBe(1)
+  expect(await page.evaluate(() => localStorage['so-dang.loi'])).not.toContain('Không tìm thấy cảnh này')
+})
+
+test('mở app thì dọn những cảnh đã xóa từ trước: cảnh đó hết ảnh, cảnh còn dùng giống từng byte', async ({ page }) => {
+  await open(page)
+  const [gone, kept] = await page.evaluate(async (path) => {
+    const { createScene, db, getScene, setShots } = await import(/* @vite-ignore */ path),
+      { photos, shots } = await getScene('mau'),
+      ids: string[] = []
+    for (let i = 0; i < 4; i++) {
+      const { id } = await createScene({ people: 1, photos, cover: photos[0].blob })
+      await setShots(id, { shots })
+      ids.push(id)
+    }
+    // Bản trước xóa cảnh chỉ là đánh dấu
+    for (const id of ids.slice(0, 2)) {
+      await db.scenes.update(id, { deletedAt: '2026-12-20T08:00:00.000Z', updatedAt: '2026-12-20T08:00:00.000Z' })
+      await db.cards.update(id, { deleted: true })
+    }
+    return [ids.slice(0, 2), [...ids.slice(2), 'mau']]
+  }, '/src/data/db.ts')
+  /** Từng cảnh: mấy byte ảnh, và cả dòng của nó với ảnh đổi thành mã băm */
+  const look = (ids: string[]) =>
+    page.evaluate(
+      async ([path, ids]) => {
+        const { db } = await import(/* @vite-ignore */ path as string),
+          // Cảnh mẫu chưa có dòng ở danh sách, lượt dọn thêm cho nó một dòng để lần sau khỏi đọc cả cảnh: không so dòng đó
+          rows = [...(await db.scenes.bulkGet(ids)), ...(await db.cards.bulkGet((ids as string[]).filter((id) => id !== 'mau')))]
+        let size = 0
+        const hashed = async (v: unknown): Promise<unknown> => {
+          if (v instanceof ArrayBuffer) return (size += v.byteLength), new Uint8Array(await crypto.subtle.digest('SHA-256', v)).join()
+          if (typeof v !== 'object' || !v) return v
+          return Promise.all(Object.entries(v).map(async ([k, x]) => [k, await hashed(x)]))
+        }
+        return { text: JSON.stringify(await hashed(rows)), size }
+      },
+      ['/src/data/db.ts', ids] as const,
+    )
+  const before = await look(kept)
+  expect((await look(gone)).size).toBeGreaterThan(1e6)
+  await page.reload()
+  await expect.poll(async () => (await look(gone)).size).toBe(0)
+  expect(await look(kept)).toEqual(before)
+  await ready(page)
+  await button(page, 'Về trang Cảnh').click()
+  await expect(page.locator('.list li')).toHaveCount(2)
 })
 
 test('máy hết chỗ ngay lần mở đầu: không đổ cho mạng', async ({ page }) => {

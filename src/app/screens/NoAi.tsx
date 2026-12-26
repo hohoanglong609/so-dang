@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { failText } from '../../ai/analyze'
 import { loadSettings } from '../../data/settings'
 import type { Scene } from '../../data/types'
+import { screenChanged } from '../../ui/edit/second-tap'
 import { onLateFonts } from '../../ui/late-fonts'
 import type { Prop } from '../../ve'
 import { askAi, isAnswered } from '../analyze-scene'
@@ -25,18 +26,23 @@ interface NewsProps {
   onOffer: (take: boolean) => void
 }
 /** Dòng trên cùng */
-export function AiNews({ scene: { id, photos, reason, offer }, onOffer }: NewsProps) {
+export function AiNews({ scene: { id, photos, reason, offer, offerHidden }, onOffer }: NewsProps) {
   const job = useAsking().get(id),
     navigate = useNavigate(),
     [consenting, setConsenting] = useState(false)
-  if (offer)
+  const answer = (take: boolean) => {
+    // Bấm xong là có nút khác nằm đúng chỗ ngón tay: chạm đúp thì cú sau bỏ qua
+    screenChanged()
+    onOffer(take)
+  }
+  if (offer && !offerHidden)
     return (
       <div className="news offer">
         <p role="status">Có gợi ý từ AI, xem không?</p>
-        <button className="link" onClick={() => onOffer(false)}>
+        <button className="link" onClick={() => answer(false)}>
           Không
         </button>
-        <button className="link" onClick={() => onOffer(true)}>
+        <button className="link" onClick={() => answer(true)}>
           Xem
         </button>
       </div>
@@ -68,9 +74,9 @@ export function AiNews({ scene: { id, photos, reason, offer }, onOffer }: NewsPr
   }
   return (
     <div className="news">
-      <p role="status">{failText(reason ?? 'cancelled')}</p>
-      <button className="link" onClick={again}>
-        Hỏi AI lại
+      <p role="status">{offer ? 'Đang gợi ý từ thư viện.' : failText(reason ?? 'cancelled')}</p>
+      <button className="link" onClick={offer ? () => answer(true) : again}>
+        {offer ? 'Xem gợi ý AI' : 'Hỏi AI lại'}
       </button>
     </div>
   )

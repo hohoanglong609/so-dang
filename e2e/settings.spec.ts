@@ -64,6 +64,7 @@ const check = (page: Page, text: string) => page.locator('.checks li', { hasText
  */
 const measured = async (page: Page) => {
   await expect(page.locator('.facts')).toContainText('Mở khi mất mạngChưa được')
+  await expect(page.locator('.facts')).not.toContainText('Đang xem')
   await expect(page.locator('.facts')).toContainText(/Dựng một dáng[\d,]+ giây/)
   await expect(page.locator('.checks li[data-state="wait"]')).toHaveCount(0)
 }
@@ -166,6 +167,25 @@ test('kiểm tra trước khi đi: từng dòng được hay chưa, dòng nào c
   await expect(page.locator('h1')).toHaveText('Cài đặt')
 })
 
+for (const [says, kept] of [
+  ['Có', true],
+  ['Chưa, cài app lên màn hình chính rồi mở lại', false],
+  ['Máy không cho biết', null],
+] as const)
+  test(`giữ dữ liệu lâu dài: "${says}", trên màn và trong báo cáo`, async ({ page }) => {
+    await page.addInitScript((kept) => {
+      const storage = kept === null ? undefined : { persisted: async () => false, persist: async () => kept }
+      Object.defineProperty(navigator, 'storage', { value: storage, configurable: true })
+    }, kept)
+    const pasted = await clipboard(page)
+    await diagnostics(page)
+    await expect(page.locator('.facts dt', { hasText: 'Giữ dữ liệu lâu dài' }).locator('+ dd')).toHaveText(says)
+    await measured(page)
+    await button(page, 'Chép báo cáo').click()
+    await expect(page.getByText('Đã chép báo cáo.')).toBeVisible()
+    expect((await pasted()).split('\n')).toContain(`Giữ dữ liệu lâu dài: ${says}`)
+  })
+
 test('khóa trả lời được, máy còn chỗ', async ({ page }) => {
   await disk(page, 900)
   const keys = await google(page, hello)
@@ -242,7 +262,17 @@ test.describe('lỗi trong app', () => {
   test.use({ allowed: [/thử cho hỏng/] })
   test('lỗi không ai bắt vào sổ, mở lại app vẫn còn, lặp lại thì đếm', async ({ page }) => {
     await open(page)
-    for (let i = 0; i < 2; i++) await page.evaluate(() => void setTimeout(() => { throw new Error('thử cho hỏng') }))
+    // Đợi từng lỗi nổ xong rồi mới đi tiếp: máy bận thì lỗi thứ hai có khi nổ lúc đã sang màn khác, thành hai dòng
+    for (let i = 0; i < 2; i++)
+      await page.evaluate(
+        () =>
+          new Promise<void>((thrown) =>
+            setTimeout(() => {
+              setTimeout(thrown)
+              throw new Error('thử cho hỏng')
+            }),
+          ),
+      )
     await diagnostics(page)
     await expect(page.locator('.log li')).toHaveCount(1)
     await expect(page.locator('.log')).toContainText('thử cho hỏng')

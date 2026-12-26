@@ -1,5 +1,8 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { cleanDeleted, recentScenes } from '../data/db'
+import { askToKeep } from '../data/keep'
+import { watchStore } from '../data/revive'
 import { recordThrown } from './errors'
 import { canInstall, installDue, skipInstall } from './install'
 import { LoadGuard } from './LoadGuard'
@@ -32,6 +35,10 @@ export function App() {
     document.addEventListener('visibilitychange', see)
     return () => document.removeEventListener('visibilitychange', see)
   }, [])
+  useEffect(watchStore, [])
+  useEffect(() => void cleanDeleted().catch((e: unknown) => recordThrown(e, 'Dọn cảnh đã xóa')), [])
+  // Chưa có cảnh thật thì chưa có gì để xin giữ. Đọc hỏng thì trang Cảnh nói
+  useEffect(() => void recentScenes(1).then((found) => void (found.length && askToKeep()), () => undefined), [])
   // Cảnh nào hỏi AI hụt thì tự hỏi lại. Phần này kéo theo bộ máy vẽ nên tải sau khi trang đầu đã hiện
   useEffect(() => {
     let on = true,

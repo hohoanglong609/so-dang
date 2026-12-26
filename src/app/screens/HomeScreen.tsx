@@ -6,6 +6,7 @@ import type { SceneCard } from '../../data/types'
 import { TabBar } from '../../ui/TabBar'
 import { useBlobUrl } from '../../ui/use-blob-url'
 import { from } from '../../ui/use-leave'
+import { isWorthKeeping, useDraft } from '../draft'
 import { recordThrown } from '../errors'
 import { useAsking } from '../use-asking'
 
@@ -14,6 +15,7 @@ const COVER = { backgroundImage: `url(${import.meta.env.BASE_URL}canh-mau/pho-3.
 export function HomeScreen({ takeNew }: { takeNew: (() => void) | null }) {
   const [scenes, setScenes] = useState<SceneCard[] | 'broken' | null>(null),
     asking = useAsking(),
+    drafting = isWorthKeeping(useDraft()),
     // AI xem xong cảnh nào thì tên và số chỗ của cảnh đó vừa đổi
     waiting = [...asking.keys()].join(),
     navigate = useNavigate()
@@ -33,8 +35,8 @@ export function HomeScreen({ takeNew }: { takeNew: (() => void) | null }) {
   return (
     <main className="screen">
       <h1>Cảnh</h1>
-      {/* Tải bản mới là nạp lại trang, lượt đang hỏi AI sẽ mất: đợi xem xong mới mời */}
-      {takeNew && !asking.size && (
+      {/* Tải bản mới là nạp lại trang, lượt đang hỏi AI và ảnh đang chọn dở sẽ mất: đợi xong mới mời */}
+      {takeNew && !asking.size && !drafting && (
         <button className="btn" style={{ marginTop: 12 }} onClick={takeNew}>
           Tải bản mới
         </button>

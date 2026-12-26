@@ -23,6 +23,15 @@ const onPhoto = async (page: Page, x: number, y: number): Promise<[number, numbe
     high = b.width / 0.75
   return [b.x + (x / 1000) * b.width, b.y + (b.height - high) / 2 + (y / 1000) * high]
 }
+/** Một vòng quanh cửa gỗ, 26 đoạn, hết vòng thì về đúng chỗ bắt đầu */
+const aroundDoor = async (page: Page): Promise<[number, number][]> => {
+  const [cx, cy] = await onPhoto(page, 720, 520),
+    [ex, ey] = await onPhoto(page, 960, 720)
+  return Array.from({ length: 27 }, (_, i) => {
+    const a = (i / 26) * Math.PI * 2
+    return [cx + (ex - cx) * Math.cos(a), cy + (ey - cy) * Math.sin(a)]
+  })
+}
 /** Màu trung bình của hình nhỏ "ảnh sẽ ra": đổi vật thì hình phải đổi theo */
 const small = (page: Page) =>
   page.locator('.told canvas').evaluate((c: HTMLCanvasElement) => {
@@ -67,13 +76,11 @@ test('đổi tên, khoanh, hoàn tác, về gốc, rồi Hủy thì không lưu 
   await expect(tell(page)).toContainText('Để bậc thang chạy tới chân người')
 
   // Khoanh quanh cửa gỗ
-  const [cx, cy] = await onPhoto(page, 720, 520),
-    [ex, ey] = await onPhoto(page, 960, 720)
-  await page.mouse.move(ex, cy)
+  const ring = await aroundDoor(page)
+  await page.mouse.move(...ring[0]!)
   await page.mouse.down()
-  for (let i = 1; i <= 26; i++) {
-    const a = (i / 26) * Math.PI * 2
-    await page.mouse.move(cx + (ex - cx) * Math.cos(a), cy + (ey - cy) * Math.sin(a))
+  for (const to of ring.slice(1)) {
+    await page.mouse.move(...to)
     await page.waitForTimeout(12)
   }
   await page.mouse.up()
@@ -95,6 +102,43 @@ test('đổi tên, khoanh, hoàn tác, về gốc, rồi Hủy thì không lưu 
   await expect(page.locator('.caption')).not.toContainText('khung cửa')
   expect(errors).toEqual([])
 })
+
+// Nét khoanh tới sân bằng hai đường: khung hình kế tiếp, hoặc lúc nhấc tay nếu chưa có khung hình nào
+for (const [when, lateFrame] of [
+  ['rồi mới có khung hình, rồi mới nhấc tay', false],
+  ['nhấc tay rồi mới có khung hình', true],
+] as const)
+  test(`khoanh trọn vòng lúc máy đang kẹt, ${when}: vẫn là khoanh, không thành một cái chạm`, async ({ page }) => {
+    await open(page)
+    const ring = await aroundDoor(page)
+    await page.mouse.move(...ring[0]!)
+    // Giữ mọi khung hình lại
+    const frames = await page.evaluateHandle(() => {
+      const real = window.requestAnimationFrame,
+        held: FrameRequestCallback[] = []
+      window.requestAnimationFrame = (f) => held.push(f)
+      return () =>
+        new Promise((done) => {
+          window.requestAnimationFrame = real
+          held.forEach((f) => real.call(window, f))
+          real.call(window, done)
+        })
+    })
+    await page.mouse.down()
+    // Tay đi trọn vòng lúc trang đang mắc việc khác: trình duyệt gom các lần nhích tay lại, báo một lần
+    const jammed = page.waitForEvent('console', (m) => m.text() === 'kẹt'),
+      jam = page.evaluate(() => {
+        console.debug('kẹt')
+        const end = performance.now() + 600
+        while (performance.now() < end);
+      })
+    await jammed
+    await Promise.all([jam, ...ring.slice(1).map((to) => page.mouse.move(...to))])
+    if (!lateFrame) await frames.evaluate((go) => go())
+    await page.mouse.up()
+    if (lateFrame) await frames.evaluate((go) => go())
+    await expect(button(page, 'Khung cửa')).toHaveAttribute('aria-pressed', 'true')
+  })
 
 test('ra khỏi app lúc đang chọn: phần đã chọn được cất, quay lại bấm Hủy thì trả về như cũ', async ({ page }) => {
   await open(page)

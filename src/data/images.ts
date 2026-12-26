@@ -9,6 +9,20 @@ export interface NewPhoto {
 }
 export type Decoded = ImageBitmap | HTMLImageElement
 
+// Safari để nội dung của Blob cùng tiến trình với kho dữ liệu. Kho đứt lúc app nằm nền thì mọi Blob đang giữ cũng rỗng ruột, nên nhớ thêm byte để dựng lại
+const bytesOf = new WeakMap<Blob, ArrayBuffer>()
+export function fromBytes(bytes: ArrayBuffer, type: string): Blob {
+  const blob = new Blob([bytes], { type })
+  bytesOf.set(blob, bytes)
+  return blob
+}
+export const toBytes = async (blob: Blob): Promise<ArrayBuffer> => bytesOf.get(blob) ?? blob.arrayBuffer()
+/** Bản chắc chắn mở được lúc này. Không có byte để dựng lại thì đành dùng chính nó */
+export function fresh(blob: Blob): Blob {
+  const bytes = bytesOf.get(blob)
+  return bytes ? new Blob([bytes], { type: blob.type }) : blob
+}
+
 const LONG_SIDE = 2048
 const QUALITY = 0.85
 const USUAL_FOCAL = 26
@@ -48,16 +62,16 @@ async function redraw(blob: Blob, longSide: number, quality: number) {
   // Trả bộ nhớ ngay, iPhone giữ canvas cũ rất lâu
   canvas.width = canvas.height = 0
   if (!small) throw new Error(NO_MEMORY)
-  return { blob: small, width, height }
+  return { blob: fromBytes(await small.arrayBuffer(), small.type), width, height }
 }
 
 /** Mở ảnh, đã xoay đúng chiều theo EXIF. Dùng xong thì gọi release */
 export async function decode(blob: Blob): Promise<Decoded> {
   try {
-    return await createImageBitmap(blob, { imageOrientation: 'from-image' })
+    return await createImageBitmap(fresh(blob), { imageOrientation: 'from-image' })
   } catch {
-    // Có ảnh, có máy chỉ mở được bằng thẻ <img>
-    const url = URL.createObjectURL(blob)
+    // Có ảnh, có máy chỉ mở được bằng thẻ <img>. Dựng lại lần nữa: kho đứt đúng lúc đang mở thì bản vừa đưa cũng hỏng theo
+    const url = URL.createObjectURL(fresh(blob))
     try {
       const image = new Image()
       image.src = url
@@ -70,7 +84,7 @@ export async function decode(blob: Blob): Promise<Decoded> {
 }
 /** Không kèm phần "data:image/jpeg;base64," đứng trước */
 export async function toBase64(blob: Blob): Promise<string> {
-  const bytes = new Uint8Array(await blob.arrayBuffer())
+  const bytes = new Uint8Array(await toBytes(blob))
   let text = ''
   // Trải cả tấm ảnh ra làm tham số một lần thì trình duyệt báo quá sâu
   for (let i = 0; i < bytes.length; i += 32_768) text += String.fromCharCode(...bytes.subarray(i, i + 32_768))

@@ -142,7 +142,8 @@ test('chạm người, chạm khung vàng, kéo người, phím tắt', async ({
   await expect(page.getByRole('dialog', { name: 'Chỉnh dáng' })).toBeVisible()
   await still(page)
   await button(page, 'Hủy').click()
-  await expect(button(page, 'Chỗ 1')).toBeVisible()
+  // Nút nằm sau màn chỉnh thì Playwright vẫn coi là thấy: phải đợi chính màn chỉnh đóng, không thì cú chạm dưới đây rơi vào nó
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.mouse.click(...corner)
   await expect(page.getByRole('dialog', { name: 'Chỉnh cách chụp' })).toBeVisible()
   await page.keyboard.press('Escape')
