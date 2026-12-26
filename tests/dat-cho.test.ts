@@ -199,6 +199,32 @@ describe('kéo người quá mép ảnh', () => {
     expect(look(photo, pinchSpot(photo, lost, 1.12, STAGE), STAGE)[0]!.feetOut).toBe(0)
     expect(look(photo, pinchSpot(photo, lost, 0.88, STAGE), STAGE)[0]!.feetOut).toBe(0)
   })
+  it('người to sẵn, không chỗ nào trong hình chứa hết: chụm to thì đứng yên, chụm nhỏ tới lúc lọt mới vào hình, không văng lên chân trời', () => {
+    for (const [poseId, y, scale] of [
+      ['ngoi-bet-om-goi', 0.98, 0.8],
+      ['hai-nguoi-nghieng-dau', 0.98, 0.8],
+      ['hai-nguoi-nghieng-dau', 0.92, 0.6],
+      ['dung-tay-dut-tui', 0.98, 0.6],
+    ] as const) {
+      const at = spot({ poseId, y, scale }),
+        name = `${poseId} ${scale}`
+      for (const k of [1.01, 1.2, 2]) {
+        const to = pinchSpot(photo, at, k, STAGE)
+        expect(to, `${name} x${k}`).toMatchObject({ x: at.x, y: at.y, scale: expect.closeTo(at.scale, 9) })
+      }
+      let entered = false
+      for (let k = 0.98; k > 0.2; k *= 0.98) {
+        const to = pinchSpot(photo, at, k, STAGE),
+          people = look(photo, to, STAGE)
+        expect(to.scale).toBeCloseTo(scale * k, 9)
+        if (people.every((one) => one.feetOut === 0)) entered = true
+        else expect([entered, to.x, to.y], `${name} x${k}`).toEqual([false, at.x, at.y])
+        // Vào hình là chân ở gần mép dưới, không phải lơ lửng ngang chân trời
+        if (to.y !== at.y) expect(to.y, `${name} x${k}`).toBeGreaterThan(0.62)
+      }
+      expect(entered, name).toBe(true)
+    }
+  })
   it('chỉnh cho chân duỗi ra ngoài hình thì người bị đẩy vào', () => {
     const [at] = corners(photo, spot({ poseId: 'dung-tay-dut-tui' }), STAGE),
       editor = editPose(photo, at!)

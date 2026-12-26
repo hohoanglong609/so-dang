@@ -736,6 +736,8 @@ Chạy lặp bài thử thì lộ ra một lỗi nữa, có từ phiếu 2-3: v�
 
 Năm bài thử yếu đã thêm đủ: đổi dáng ngay sau khi chạm thẻ khác, rời trang Cảnh thì thôi thử lại, 0,5x, Chọn nhanh mượn dáng đang hiện sau cùng, mở lại app không chui vào màn vừa hỏng.
 
+Agent đó đọc và bấm thử lại toàn bộ phần sửa: mười lỗi trên đã hết. Tìm thêm một lỗi nhẹ do chính phần sửa gây ra: người đã to sẵn tới mức không chỗ nào trong hình chứa hết (chỉ có ở cảnh từng chụm rất to ở bản cũ), chụm to thêm thì nhảy lên tận chân trời. Nay chụm to thì người đứng yên, chụm nhỏ tới lúc lọt thì mới vào hình. Có bài thử, bỏ phần sửa ra thì bài đỏ.
+
 Để lại ba lỗi nhẹ: nhãn "Cầm máy ngang" (ở mục "Khung chat cần xem"), hai cảnh cùng một phút trùng tên và ô khóa nhảy lên sau khi dán (ở mục "Lỗi đã biết, chưa sửa").
 
 Các phần khác đều đúng: đi trọn buổi ba cảnh, mở lại app 6 lần; 17 màn ở 5 cỡ máy trên hai trình duyệt không tràn, không nút nào nhỏ hoặc bị che; 147 tổ hợp Chọn nhanh; kho hỏng 45 giây rồi sống lại; kéo người ở máy chậm vẫn đều tay như trước.
@@ -804,7 +806,7 @@ Ba ảnh nên xem trước: `man/2-4-keo-toi-mep.jpg`, `man/2-4-chua-co-khoa-hoi
 
 Con số dưới đây là của lượt chạy sau lần sửa cuối.
 
-- `npm run check`: kiểu, 1029 bài thử trong 44 file, build, đều xanh.
+- `npm run check`: kiểu, 1030 bài thử trong 44 file, build, đều xanh.
 - `npm run e2e -- --trace off --workers 3` trên Chrome: 341 bài xanh, không bài nào phải chạy lại, 9,5 phút.
 - Trọn bộ trên WebKit của máy cloud, 3 luồng: 341 bài xanh, không bài nào phải chạy lại, 12,5 phút. Hai lượt trước đó mỗi lượt đỏ một bài, đều do bài thử đọc sớm hơn trình duyệt. Nguyên nhân và cách sửa ở mục "Bài thử cũ phải đổi".
 - 24 bài mới hoặc vừa đổi sau khi soát chéo, lặp 6 lượt trên WebKit: 144 trên 144 xanh. Lượt lặp trước đó đỏ 2 trên 138: một là lỗi nút "Chọn nhanh" ở mục "Soát chéo", một là bài "rời trang Cảnh là thôi thử lại" đọc sớm hơn lúc màn cũ dọn xong, đã sửa bài.
@@ -828,6 +830,9 @@ Con số dưới đây là của lượt chạy sau lần sửa cuối.
 - Hai cảnh tạo cùng một phút thì trùng tên, như "Cảnh 26/12, 19:06" hai lần. Đúng theo cách đặt tên trong phiếu.
 - Dán khóa xong thì đoạn chỉ cách lấy khóa biến mất nên ô khóa nhảy lên 122 điểm.
 - Dùng app ở nhiều thẻ Safari cùng lúc thì danh sách cảnh và việc xóa khóa không đồng bộ giữa các thẻ. Có từ phiếu 2-2.
+- Dán ghi chú dài quá 200 chữ, hoặc có xuống dòng, rồi bấm Hoàn tác của bàn phím thì chữ cũ không trở lại, vì app vừa sửa ô.
+- Máy đọc danh sách cảnh lâu hơn một giây thì nút "Chọn nhanh một dáng" hiện ra trước rồi tụt xuống 76 điểm khi danh sách tới. Dưới một giây thì không.
+- Ở chỗ "Kéo nền lại gần", bấm "Ngang" trong Chỉnh cách chụp là mất bài đó và các nút chiều sâu, không câu nào nói vì sao. Có từ phiếu 2-5.
 
 ### Khung chat cần xem
 

@@ -301,11 +301,11 @@ function edgesOf(photo: OverviewPhoto, spot: Spot, ratio: number) {
     },
     /** Rộng hơn cả tấm ảnh thì hai mép đổi chỗ cho nhau, vẫn kéo qua lại được */
     across: (s: Spot, margin: number) => span(s, margin).sort((a, b) => a - b) as [number, number],
-    /** Lọt trọn trong hình: chân vừa bề ngang, thấy đỉnh đầu mọi người */
+    /** Lọt trọn trong hình: chân vừa bề ngang và trên mép dưới, thấy đỉnh đầu mọi người */
     holds(s: Spot): boolean {
       const [least, most] = span(s, -Infinity),
         { may } = mayCuaAnh(anh, toSpot(s))
-      return least <= most && people.every((p) => may(0, p.high, 0)[1] >= top)
+      return least <= most && fits(s) && people.every((p) => may(0, p.high, 0)[1] >= top)
     },
   }
 }
@@ -333,10 +333,12 @@ export const keepInside = (photo: OverviewPhoto, from: Spot, to: Spot, ratio = p
 /** Chụm hai ngón: to ra mà chân chạm mép dưới thì người lùi lên, hết chỗ trong hình thì thôi to */
 export function pinchSpot(photo: OverviewPhoto, from: Spot, factor: number, ratio: number): Spot {
   const edges = edgesOf(photo, from, ratio),
-    // Chụm là sửa cỡ, không phải bước đi: lùi lên mà cỡ giữ nguyên
+    // Chụm là sửa cỡ, không phải bước đi: lùi lên mà cỡ giữ nguyên.
+    // To tới mức lùi đâu cũng không lọt thì để yên một chỗ: cố đẩy vào là người văng lên tận chân trời
     sized = (k: number) => {
-      const s = scaleSpot(from, k)
-      return inside(edges, s, (y) => ({ ...s, y }))
+      const s = scaleSpot(from, k),
+        to = inside(edges, s, (y) => ({ ...s, y }))
+      return edges.holds(to) ? to : s
     }
   let k = factor
   if (factor > 1 && !edges.holds(sized(factor)))
