@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Đồi chè Cầu Đất — Sổ Dáng</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #fff8f5;
+        --card: #fff;
+        --ink: #2b2328;
+        --muted: #6b5f66;
+        --accent: #a63d60;
+        --accent-soft: #fbe6ec;
+        --line: #e9cfd7;
+        --scene: #10202f;
+        --frame: #ffd34d;
+        --danger: #b23a25;
+        --ok: #1a7f49;
+        --radius: 14px;
+        --top: env(safe-area-inset-top, 0px);
+        --bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      .screen {
+        width: 100%;
+        max-width: 390px;
+        min-height: 844px;
+        margin: 0 auto;
+        padding: max(28px, var(--top)) 16px max(32px, var(--bottom));
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      /* Đầu màn hình */
+      .header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 4px;
+      }
+
+      .back-btn {
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--card);
+        color: var(--accent);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .back-btn:active {
+        background: var(--accent-soft);
+      }
+
+      .back-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .back-btn svg {
+        width: 22px;
+        height: 22px;
+        display: block;
+      }
+
+      .title {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0;
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1.18;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      /* Khối thông tin */
+      .info-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 13px 14px;
+      }
+
+      .info-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 7px;
+      }
+
+      .info-icon {
+        flex: 0 0 auto;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .info-icon svg {
+        width: 16px;
+        height: 16px;
+        display: block;
+      }
+
+      .info-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+
+      .info-text {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.46;
+        color: var(--ink);
+      }
+
+      .info-text + .info-text {
+        margin-top: 5px;
+      }
+
+      .info-note {
+        margin: 7px 0 0;
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--muted);
+      }
+
+      .wear-list {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .wear-row {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.44;
+        color: var(--ink);
+      }
+
+      .wear-label {
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      /* Nhóm thẻ công thức */
+      .section-heading {
+        margin: 6px 2px -4px;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+
+      .formula-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .formula-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+
+      .formula-card[open] {
+        border-color: var(--accent);
+      }
+
+      .formula-summary {
+        list-style: none;
+        padding: 13px 13px 12px;
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .formula-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .formula-summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+        border-radius: var(--radius);
+      }
+
+      .formula-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      /* Ô vuông xám chỗ hình thu nhỏ dáng */
+      .pose-thumb {
+        flex: 0 0 auto;
+        width: 56px;
+        height: 56px;
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--muted) 15%, var(--card));
+        border: 1px solid color-mix(in srgb, var(--muted) 22%, var(--card));
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .pose-thumb svg {
+        width: 28px;
+        height: 28px;
+        display: block;
+        opacity: 0.72;
+      }
+
+      .formula-main {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding-top: 1px;
+      }
+
+      .formula-badge {
+        display: inline-flex;
+        align-items: center;
+        margin-bottom: 5px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+
+      .formula-badge--easy {
+        background: color-mix(in srgb, var(--ok) 12%, var(--card));
+        border: 1px solid color-mix(in srgb, var(--ok) 28%, var(--card));
+        color: var(--ok);
+      }
+
+      .formula-badge--hard {
+        background: var(--accent-soft);
+        border: 1px solid var(--line);
+        color: var(--accent);
+      }
+
+      .formula-title {
+        margin: 0;
+        font-size: 15.5px;
+        font-weight: 700;
+        line-height: 1.32;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+
+      .formula-chevron {
+        flex: 0 0 auto;
+        width: 18px;
+        height: 18px;
+        margin-top: 4px;
+        color: var(--muted);
+        transition: transform 0.16s ease;
+      }
+
+      .formula-card[open] .formula-chevron {
+        transform: rotate(180deg);
+        color: var(--accent);
+      }
+
+      /* Hàng bốn ô chữ ngắn */
+      .chip-row {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 6px;
+        margin-top: 11px;
+      }
+
+      .chip {
+        flex: 0 1 auto;
+        min-width: 0;
+        padding: 5px 8px;
+        border-radius: 8px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 11.5px;
+        font-weight: 600;
+        line-height: 1.25;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      /* Phần nội dung khi thẻ mở */
+      .formula-body {
+        padding: 12px 13px 14px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+      }
+
+      .detail-list {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .detail-item {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.46;
+        color: var(--ink);
+      }
+
+      .detail-label {
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .detail-item--warn {
+        padding: 9px 11px;
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--danger) 7%, var(--card));
+        border: 1px solid color-mix(in srgb, var(--danger) 20%, var(--card));
+      }
+
+      .detail-item--warn .detail-label {
+        color: var(--danger);
+      }
+
+      /* Hai nút cuối thẻ mở */
+      .action-row {
+        display: flex;
+        gap: 10px;
+      }
+
+      .btn {
+        flex: 1 1 0;
+        min-height: 44px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 14.5px;
+        font-weight: 700;
+        line-height: 1.2;
+        text-align: center;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .btn-primary {
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: var(--card);
+      }
+
+      .btn-primary:active {
+        background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+      }
+
+      .btn-secondary {
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--accent);
+      }
+
+      .btn-secondary:active {
+        background: var(--accent-soft);
+      }
+
+      /* Nguồn ở cuối màn */
+      .sources {
+        margin-top: 4px;
+        padding: 2px 2px 0;
+      }
+
+      .sources-title {
+        margin: 0 0 4px;
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--muted);
+      }
+
+      .sources-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .sources-item {
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="screen" aria-label="Đồi chè Cầu Đất">
+      <header class="header">
+        <button class="back-btn" type="button" aria-label="Quay lại">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <h1 class="title">Đồi chè Cầu Đất</h1>
+      </header>
+
+      <section class="info-card" aria-labelledby="nen-toi-title">
+        <div class="info-head">
+          <span class="info-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+          </span>
+          <h2 class="info-title" id="nen-toi-title">Nên tới</h2>
+        </div>
+        <p class="info-text">5h30 đến 6h30 săn mây, hoặc 16h đến 17h nắng xiên.</p>
+      </section>
+
+      <section class="info-card" aria-labelledby="ve-luu-y-title">
+        <div class="info-head">
+          <span class="info-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.5a1.5 1.5 0 0 0 0 3V15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.5a1.5 1.5 0 0 0 0-3V9z" />
+              <path d="M13 7v2" />
+              <path d="M13 11.5v1" />
+              <path d="M13 15v2" />
+            </svg>
+          </span>
+          <h2 class="info-title" id="ve-luu-y-title">Vé và lưu ý</h2>
+        </div>
+        <p class="info-text">Vé khoảng 30.000 đ, bài khác ghi miễn phí.</p>
+        <p class="info-text">Không đi vào giữa luống chè; hỏi trước khi chụp người hái chè.</p>
+        <p class="info-note">Giá và giờ theo bài viết, hỏi lại tại chỗ.</p>
+      </section>
+
+      <section class="info-card" aria-labelledby="mac-gi-title">
+        <div class="info-head">
+          <span class="info-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M8.5 4.5L5 6.5 3 10.5l3 1.5 1-2V19.5h10V10l1 2 3-1.5-2-4-3.5-2a3.5 3.5 0 0 1-7 0z" />
+            </svg>
+          </span>
+          <h2 class="info-title" id="mac-gi-title">Mặc gì</h2>
+        </div>
+        <div class="wear-list">
+          <p class="wear-row">
+            <span class="wear-label">Kiểu:</span> váy maxi hoặc váy xòe một màu, áo len mỏng, giày thể thao.
+          </p>
+          <p class="wear-row">
+            <span class="wear-label">Màu hợp nền:</span> trắng, kem, đỏ đô, vàng mù tạt, cam đất.
+          </p>
+          <p class="wear-row">
+            <span class="wear-label">Màu nên tránh:</span> xanh lá, xanh rêu.
+          </p>
+          <p class="wear-row">
+            <span class="wear-label">Đạo cụ:</span> nón lá, khăn choàng mỏng, giỏ mây.
+          </p>
+        </div>
+      </section>
+
+      <h2 class="section-heading">Công thức chụp</h2>
+
+      <div class="formula-list">
+        <!-- Thẻ 1 (đã mở) -->
+        <details class="formula-card" open>
+          <summary class="formula-summary">
+            <div class="formula-top">
+              <div class="pose-thumb" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="5.5" r="2.2" />
+                  <path d="M12 8v6.5" />
+                  <path d="M8.5 10.5L12 9l3.5 1.5" />
+                  <path d="M9.5 20.5l2.5-6 2.5 6" />
+                </svg>
+              </div>
+              <div class="formula-main">
+                <span class="formula-badge formula-badge--easy">Cho người mới</span>
+                <p class="formula-title">Vịn lan can cầu gỗ ngắm mây</p>
+              </div>
+              <svg
+                class="formula-chevron"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
+            <div class="chip-row" aria-label="Thông số nhanh">
+              <span class="chip">Toàn thân cao hơn</span>
+              <span class="chip">1x</span>
+              <span class="chip">Ngang hông</span>
+              <span class="chip">Đường dẫn</span>
+            </div>
+          </summary>
+
+          <div class="formula-body">
+            <div class="detail-list">
+              <p class="detail-item">
+                <span class="detail-label">Chỗ đứng:</span> sát lan can cầu gỗ, người nghiêng nhẹ ra trước.
+              </p>
+              <p class="detail-item">
+                <span class="detail-label">Chỗ đặt máy:</span> chéo phía sau lưng khoảng 45 độ, cách 3 đến 4 m.
+              </p>
+              <p class="detail-item">
+                <span class="detail-label">Hướng nhìn:</span> nhìn ra mây.
+              </p>
+              <p class="detail-item">
+                <span class="detail-label">Chuyển động:</span> không.
+              </p>
+              <p class="detail-item detail-item--warn">
+                <span class="detail-label">Lỗi hay gặp:</span> lúc trời còn tối mà chạm đo sáng vào mặt thì mây trắng xóa.
+              </p>
+            </div>
+
+            <div class="action-row">
+              <button class="btn btn-primary" type="button">Xem cách chụp</button>
+              <button class="btn btn-secondary" type="button">Xem dáng</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- Thẻ 2 -->
+        <details class="formula-card">
+          <summary class="formula-summary">
+            <div class="formula-top">
+              <div class="pose-thumb" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="5.5" r="2.2" />
+                  <path d="M12 8v6.5" />
+                  <path d="M8.5 10.5L12 9l3.5 1.5" />
+                  <path d="M9.5 20.5l2.5-6 2.5 6" />
+                </svg>
+              </div>
+              <div class="formula-main">
+                <span class="formula-badge formula-badge--hard">Khó hơn</span>
+                <p class="formula-title">Đứng trên lối giữa hai luống chè, mây phía sau</p>
+              </div>
+              <svg
+                class="formula-chevron"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
+            <div class="chip-row" aria-label="Thông số nhanh">
+              <span class="chip">Toàn thân</span>
+              <span class="chip">1x</span>
+              <span class="chip">Ngang ngực</span>
+              <span class="chip">Đối xứng</span>
+            </div>
+          </summary>
+        </details>
+
+        <!-- Thẻ 3 -->
+        <details class="formula-card">
+          <summary class="formula-summary">
+            <div class="formula-top">
+              <div class="pose-thumb" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="5.5" r="2.2" />
+                  <path d="M12 8v6.5" />
+                  <path d="M8.5 10.5L12 9l3.5 1.5" />
+                  <path d="M9.5 20.5l2.5-6 2.5 6" />
+                </svg>
+              </div>
+              <div class="formula-main">
+                <p class="formula-title">Nửa người lọt giữa luống chè, nắng xiên</p>
+              </div>
+              <svg
+                class="formula-chevron"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
+            <div class="chip-row" aria-label="Thông số nhanh">
+              <span class="chip">Nửa người</span>
+              <span class="chip">2x</span>
+              <span class="chip">Ngang mắt</span>
+              <span class="chip">Một phần ba</span>
+            </div>
+          </summary>
+        </details>
+      </div>
+
+      <footer class="sources" aria-labelledby="nguon-title">
+        <h2 class="sources-title" id="nguon-title">Nguồn</h2>
+        <ul class="sources-list">
+          <li class="sources-item">Trang A, 2025</li>
+          <li class="sources-item">Trang B, 2026</li>
+        </ul>
+      </footer>
+    </main>
+  </body>
+</html>
