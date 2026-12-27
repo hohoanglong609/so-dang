@@ -16,10 +16,11 @@ const slider = (page: Page) => page.getByRole('slider'),
   model = (page: Page) => page.locator('.compare canvas[data-ready]'),
   links = (page: Page) => page.locator('.off button'),
   /** Vạch đang ở đâu. Đợi hai khung hình đã: React vẽ lại sau cú kéo một nhịp, đọc ngay thì có khi đọc trúng số cũ */
-  cut = async (page: Page) => {
-    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
-    return Number(await slider(page).getAttribute('aria-valuenow'))
-  },
+  cut = (page: Page) =>
+    slider(page).evaluate(async (s) => {
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+      return Number(s.getAttribute('aria-valuenow'))
+    }),
   /** Mở bài Cách chụp của một chỗ, đứng yên ở bước đầu */
   lessonAt = async (page: Page, cho = 3, id = 'mau') => {
     await page.goto(`/#/canh/${id}?cho=${cho}&hinh=chup`)
@@ -161,6 +162,11 @@ test('hai hình chồng khít. Kéo ở bất cứ đâu, phím mũi tên đều
     await page.keyboard.press(key)
     expect(await cut(page), key).toBe(want)
   }
+})
+
+test('kéo vạch không làm việc khác: vuốt dọc vẫn cuộn trang, sát mép màn hình thì không lùi trang, chữ không bị bôi đen', async ({ page }) => {
+  await compare(page)
+  const { x, y, width } = (await page.locator('.compare').boundingBox())!
   // Vuốt dọc vẫn cuộn trang, còn kéo từ sát mép màn hình thì iPhone không được lùi trang
   await expect(page.locator('.compare')).toHaveCSS('touch-action', 'pan-y')
   expect([await holdsSwipe(slider(page), 18), await holdsSwipe(slider(page), 200), await holdsSwipe(slider(page), 372)]).toEqual([true, false, true])
