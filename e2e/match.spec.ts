@@ -1272,6 +1272,10 @@ test('chữ to cỡ nào, máy rộng cỡ nào thì dấu phẩy cũng đi li�
   await compare(page)
   // Theo mẫu: liên kết nào vừa một dòng thì nằm trọn một dòng
   expect(await links(page).evaluateAll((all) => all.map((a) => a.getClientRects().length))).toEqual([1, 1])
+  // Chạm như chạm nút: hai dòng liền nhau không có khe nào chạm hụt, chạm đúp không phóng to trang
+  const [first, second] = await links(page).evaluateAll((all) => all.map((a) => a.getBoundingClientRect().toJSON() as DOMRect))
+  expect(first!.bottom).toBeGreaterThanOrEqual(second!.top)
+  await expect(links(page).first()).toHaveCSS('touch-action', 'manipulation')
   const strays = await page.locator('.off').evaluate((p) => {
     const found: string[] = [],
       letter = (text: Node, at: number) => {

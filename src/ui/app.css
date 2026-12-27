@@ -808,8 +808,13 @@ button {
 .off span {
   display: inline-block;
 }
+/* Vẫn chạm như nút: không nháy xám, bấm giữ không hiện bảng xem trước của iPhone, hai dòng liền nhau không hở */
 .off .link {
   display: inline;
+  padding-block: 2px;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
 }
 
 /* ---------- Thư viện dáng ---------- */
