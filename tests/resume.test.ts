@@ -95,6 +95,8 @@ describe('mở app', () => {
     expect(app.entriesTo('/canh/a?cho=3&hinh=canh&chinh=dang')).toEqual(['/canh/a?cho=3&hinh=canh', '/canh/a?cho=3&hinh=canh&chinh=dang'])
     expect(app.entriesTo('/canh/a?chinh=chup')).toEqual(['/canh/a', '/canh/a?chinh=chup'])
     expect(app.entriesTo('/canh/a?cho=1&hinh=chup&so=1')).toEqual(['/canh/a?cho=1&hinh=chup', '/canh/a?cho=1&hinh=chup&so=1'])
+    expect(app.entriesTo('/canh/a/so?cho=3')).toEqual(['/canh/a?cho=3&hinh=chup', '/canh/a/so?cho=3'])
+    expect(app.entriesTo('/canh/a/so')).toEqual(['/canh/a?hinh=chup', '/canh/a/so'])
     for (const plain of ['/canh/a?cho=3&hinh=chup', '/dang?xem=bo-cuc&bai=nua_nguoi', '/cai-dat']) expect(app.entriesTo(plain)).toEqual([plain])
   })
 

@@ -1,6 +1,6 @@
 // Chỗ nào là của người dùng: gợi ý mới không được thay.
 import { describe, expect, it } from 'vitest'
-import { isChanged, isKept } from '../src/core/kept'
+import { isChanged, isKept, withMarks } from '../src/core/kept'
 import type { SceneShot } from '../src/data/types'
 import { applyPoseEdit, applyShotEdit, changePose, defaultSpots, editPose, editShot, mirrorSpot, moveSpot, poses, scaleSpot, setSide, type OverviewPhoto } from '../src/ve'
 
@@ -24,5 +24,26 @@ describe('chỗ của người dùng', () => {
     editor.setZoom('3x')
     const after = [moveSpot(photo, spot, 0.1, 0), scaleSpot(spot, 1.2), changePose(spot, 'nhin-qua-vai'), mirrorSpot(spot), setSide(spot, 'trai'), applyShotEdit(spot, editor)]
     expect(after.map((s) => isChanged(spot, s))).toEqual(after.map(() => true))
+  })
+})
+
+describe('withMarks: ghi cả bộ chỗ xuống kho', () => {
+  const at = '2026-12-24T00:00:00.000Z',
+    marks = (shots: SceneShot[]) => shots.map(({ id, doneAt, resultImageId }) => [id, doneAt, resultImageId])
+  it('kho vừa có ảnh mới mà màn hình còn cầm mã ảnh cũ: lấy của kho, phần còn lại lấy của màn hình', () => {
+    const [after] = withMarks([shot({ id: 'a', x: 0.7, doneAt: 'cũ', resultImageId: 'anh-cu' })], [shot({ id: 'a', x: 0.2, doneAt: at, resultImageId: 'anh-moi' })])
+    expect(after).toMatchObject({ x: 0.7, doneAt: at, resultImageId: 'anh-moi' })
+  })
+  it('màn hình đã đánh dấu mà kho chưa có dấu: chưa cất xong thì chưa ghi, kể cả chỗ kho chưa biết', () => {
+    expect(marks(withMarks([shot({ id: 'a', doneAt: at }), shot({ id: 'b', doneAt: at })], [shot({ id: 'a' })]))).toEqual([
+      ['a', undefined, undefined],
+      ['b', undefined, undefined],
+    ])
+  })
+  it('ai nấy giữ dấu của mình, đúng thứ tự trên màn', () => {
+    expect(marks(withMarks([shot({ id: 'b' }), shot({ id: 'a' })], [shot({ id: 'a', doneAt: at }), shot({ id: 'b', doneAt: at, resultImageId: 'anh-b' })]))).toEqual([
+      ['b', at, 'anh-b'],
+      ['a', at, undefined],
+    ])
   })
 })

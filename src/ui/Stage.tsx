@@ -3,8 +3,8 @@ import { useEffect, useLayoutEffect, useRef, type ComponentProps, type ReactNode
 import { Icon } from './Icon'
 import { onLateFonts } from './late-fonts'
 
-const MAX_WIDTH = 1300, // điểm ảnh. Rộng hơn thì iPhone vẽ chậm mà mắt không thấy khác
-  EDGE = 24 // iPhone coi vuốt từ mép vào chừng này là lùi trang
+const MAX_WIDTH = 1300 // điểm ảnh. Rộng hơn thì iPhone vẽ chậm mà mắt không thấy khác
+export const EDGE = 24 // iPhone coi vuốt từ mép vào chừng này là lùi trang
 
 interface Props {
   onLeave?: () => void

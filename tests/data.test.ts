@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto'
 import { Dexie } from 'dexie'
 import { readFile } from 'node:fs/promises'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanDeleted, createScene, db, deleteScene, ensureSampleScene, getImage, getScene, markDone, markPoseShot, poseStates, recentScenes, SAMPLE_ID, saveImage, setFavorite, setShots, updateShot, type NewScene } from '../src/data/db'
+import { cleanDeleted, createScene, db, deleteScene, ensureSampleScene, getImage, getScene, markDone, markPoseShot, poseStates, recentScenes, SAMPLE_ID, saveImage, saveResult, setFavorite, setShots, updateShot, type NewScene } from '../src/data/db'
 import { fitSize, focalFrom, jpegSize, readPhoto, shrink, toBase64, type NewPhoto } from '../src/data/images'
 import { openPhoto } from '../src/data/overview'
 import { sampleScene } from '../src/data/sample-scene'
@@ -236,6 +236,79 @@ describe('danh sách cảnh', () => {
     vi.spyOn(db.cards, 'put').mockRejectedValueOnce(new DOMException('Hết chỗ', 'QuotaExceededError'))
     await expect(createScene(input({ cover: cover() }))).rejects.toThrow('Hết chỗ')
     expect(await db.scenes.count()).toBe(0)
+  })
+})
+
+describe('cất ảnh vừa chụp', () => {
+  const photo = (mark: string) => ({ blob: new Blob([`${mark} lớn`], { type: 'image/jpeg' }), thumb: new Blob([`${mark} nhỏ`], { type: 'image/jpeg' }), width: 1600, height: 1200 }),
+    images = async () => (await db.images.toCollection().primaryKeys()) as string[],
+    whole = async () => plain(await Promise.all(db.tables.map((t) => t.toArray()))),
+    real = IDBObjectStore.prototype.put
+  it('ảnh vào kho loại da_chup, chỗ đó có dấu kèm mã ảnh, dáng cũng được nhớ là đã chụp', async () => {
+    const id = await withShots(shot('a', 0), shot('b', 1)),
+      made = await saveResult(id, 'b', photo('một'))
+    await reopen()
+    expect(await getImage(made)).toMatchObject({ id: made, kind: 'da_chup', width: 1600, height: 1200 })
+    expect(await (await getImage(made))!.blob.text()).toBe('một lớn')
+    expect(await (await getImage(made))!.thumb.text()).toBe('một nhỏ')
+    expect((await getScene(id))!.shots).toMatchObject([{ id: 'a' }, { id: 'b', resultImageId: made, doneAt: '2026-12-22T12:00:00.000Z' }])
+    expect((await getScene(id))!.shots[0]!.doneAt).toBeUndefined()
+    expect(await poseStates()).toMatchObject([{ poseId: 'dung-tay-dut-tui', shotAt: '2026-12-22T12:00:00.000Z' }])
+    expect(await recentScenes()).toMatchObject([{ id, done: 1 }])
+  })
+  it('chỗ đó có ảnh cũ thì ảnh cũ bị xóa hẳn, ảnh của chỗ khác còn nguyên', async () => {
+    const id = await withShots(shot('a', 0), shot('b', 1)),
+      other = await saveResult(id, 'a', photo('khác')),
+      old = await saveResult(id, 'b', photo('cũ')),
+      made = await saveResult(id, 'b', photo('mới'))
+    expect((await images()).sort()).toEqual([other, made].sort())
+    expect(await getImage(old)).toBeUndefined()
+    // Đánh dấu lại mà không kèm ảnh thì ảnh đang có vẫn ở đó
+    await markDone(id, 'b')
+    expect((await getScene(id))!.shots[1]!.resultImageId).toBe(made)
+  })
+  it('ghi bộ chỗ khác: ảnh của chỗ không còn trong bộ bị xóa cùng lúc, không nằm lại trong máy. Chỗ còn thì ảnh còn', async () => {
+    const id = await withShots(shot('a', 0), shot('b', 1)),
+      other = await withShots(shot('a', 0)),
+      [gone, kept, elsewhere] = [await saveResult(id, 'a', photo('một')), await saveResult(id, 'b', photo('hai')), await saveResult(other, 'a', photo('ba'))]
+    // Không đụng tới các chỗ thì không đụng tới ảnh
+    await setShots(id, { title: 'Phố' })
+    await setShots(id, () => null)
+    expect(await images()).toHaveLength(3)
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => {
+      throw new DOMException('Hết chỗ', 'QuotaExceededError')
+    })
+    await expect(setShots(id, (now) => ({ shots: now.shots.filter((q) => q.id === 'b') }))).rejects.toThrow('Hết chỗ')
+    put.mockRestore()
+    expect(await getImage(gone)).toBeDefined()
+    await setShots(id, (now) => ({ shots: now.shots.filter((q) => q.id === 'b') }))
+    expect((await images()).sort()).toEqual([kept, elsewhere].sort())
+  })
+  it('máy đầy ở nhát ghi nào cũng vậy: ảnh cũ, dấu cũ còn nguyên, không sót nửa ảnh mới', async () => {
+    const id = await withShots(shot('a', 0))
+    await saveResult(id, 'a', photo('cũ'))
+    const before = await whole()
+    for (const table of ['images', 'scenes', 'poseStates']) {
+      const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, ...a) {
+        if (this.name === table) throw new DOMException('Hết chỗ', 'QuotaExceededError')
+        return real.apply(this, a)
+      })
+      await expect(saveResult(id, 'a', photo('mới')), table).rejects.toThrow('Hết chỗ')
+      put.mockRestore()
+      expect(await whole(), table).toBe(before)
+    }
+  })
+  it('chỗ đã bị xóa ở nơi khác thì báo lỗi, không để lại ảnh mồ côi', async () => {
+    const id = await withShots(shot('a', 0))
+    await expect(saveResult(id, 'x', photo('một'))).rejects.toThrow('Không tìm thấy chỗ này')
+    expect(await images()).toEqual([])
+  })
+  it('xóa cảnh thì ảnh đã chụp của cảnh đó cũng mất, ảnh của cảnh khác còn', async () => {
+    const [a, b] = [await withShots(shot('a', 0)), await withShots(shot('b', 0))]
+    await saveResult(a, 'a', photo('một'))
+    const made = await saveResult(b, 'b', photo('hai'))
+    await deleteScene(a)
+    expect(await images()).toEqual([made])
   })
 })
 

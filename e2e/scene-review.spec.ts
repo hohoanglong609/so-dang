@@ -1,6 +1,6 @@
 // Những lỗi agent soát chéo tìm ra trên màn cảnh: mỗi bài giữ một lỗi không quay lại.
 import { expect, type Page } from '@playwright/test'
-import { atStep, button, cards, dialog, drag, lesson, onStage, open, places, ready, stage, steps, still, stored, test } from './scene-page'
+import { atStep, button, cards, dialog, drag, lesson, markShot, onStage, open, places, ready, stage, steps, still, stored, test } from './scene-page'
 
 type Finger = [kind: 'pointerdown' | 'pointermove' | 'pointerup', id: number, x: number, y: number]
 const fingers = (page: Page, list: Finger[]) =>
@@ -339,7 +339,7 @@ test('dấu đã chụp ghi hỏng thì còn báo cho tới khi ghi bù được
   await open(page)
   await lesson(page, 'Cách chụp')
   await breakStorage(page, 1)
-  await button(page, 'Tôi chụp xong rồi').click()
+  await markShot(page)
   await expect(page.getByText(UNSAVED)).toBeVisible()
   await ready(page)
   await stage(page).press('ArrowRight')
@@ -355,7 +355,7 @@ test('chỗ ghi hỏng từ trước, lúc ghi bù không xóa mất dấu đã 
   await stage(page).press('ArrowRight')
   await expect(page.getByText(UNSAVED)).toBeVisible()
   await lesson(page, 'Cách chụp')
-  await button(page, 'Tôi chụp xong rồi').click()
+  await markShot(page)
   await expect(page.getByText(UNSAVED)).toHaveCount(0)
   expect(await stored(page)).toMatchObject({ done: true })
   expect((await stored(page)).x).toBeCloseTo(before.x + 0.02, 5)

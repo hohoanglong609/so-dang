@@ -33,7 +33,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | [2-8](viec/2-8.md) | Biết máy nghiêng bao nhiêu lúc chụp. Khung chat làm, song song với 2-4 | đang làm, khung chat |
 | [2-4](viec/2-4.md) | Nối và soát, làm sau cùng | xong |
 | [2-6](viec/2-6.md) | Không mất gì khi ra ngoài, không AI vẫn có chiều sâu. Làm trước 2-4 | xong |
-| [3-1](viec/3-1.md) | So ảnh vừa chụp với mẫu | chưa |
+| [3-1](viec/3-1.md) | So ảnh vừa chụp với mẫu | xong |
 | [3-2](viec/3-2.md) | Gửi bài chụp cho người khác | chưa |
 | [3-3](viec/3-3.md) | Sao lưu | chưa |
 | [3-4](viec/3-4.md) | Lưu dáng của mình, nhập dáng bằng chữ | chưa |
@@ -75,7 +75,7 @@ Trạng thái: `chưa`, `đang làm`, `chờ kiểm thử`, `chờ soát`, `cầ
 | 0 | Khung dự án, bộ máy vẽ, chỉnh dáng và chỉnh cách chụp trên hình, câu lệnh AI, màn mẫu, test nền | Trang thử chỉnh và trang mẫu trên iPhone | chờ Long thử |
 | [1](viec/dot-1.md) | Dữ liệu, AI và trang chấm, màn cảnh với ba hình | Cảnh mẫu trên iPhone, chấm 10 cảnh thật | chờ Long thử |
 | [2](viec/dot-2.md) | Trọn quy trình, thư viện, cài lên iPhone | Ra ngoài chụp thử | chờ Long thử |
-| [3](viec/dot-3.md) | So với mẫu, dáng của nhóm, sao lưu | Gửi bài cho bạn, nhập dáng mới | chưa |
+| [3](viec/dot-3.md) | So với mẫu, dáng của nhóm, sao lưu | Gửi bài cho bạn, nhập dáng mới | đang làm |
 | [4](viec/dot-4.md) | Soát toàn bộ | Chụp thử 10 chỗ | chưa |
 
 ## Việc của Long
@@ -248,8 +248,26 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Khóa AI sai thì cạnh "Hỏi AI lại" có thêm "Mở Cài đặt". Ảnh quá một giây chưa mở xong thì khung ảnh ghi "Đang mở ảnh". SPEC chưa có hai chữ này.
 - Nút "Không có mạng? Chọn nhanh một dáng" ở trang Cảnh đợi danh sách cảnh ra rồi mới hiện, để khỏi trượt đi dưới ngón tay. Quá một giây thì hiện luôn.
 
+**Đợt 3, phiếu 3-1**
+
+- Bấm "Tôi chụp xong rồi" ở chỗ đã có ảnh cất thì mở thẳng ảnh đó, bộ chọn không bật lên. Muốn thay thì bấm "Chọn ảnh khác". Nút này chỉ có ở chỗ đã cất ảnh, như phiếu và mẫu.
+- Đang so một ảnh chưa cất, lùi về bài rồi bấm "Tôi chụp xong rồi" lần nữa thì bộ chọn vẫn bật. Bấm Hủy thì ảnh đang so còn nguyên.
+- Mở một bước từ "Lệch chỗ nào" thì nút lùi trên hình đưa về màn So, không về trang Cảnh.
+- Sang chỗ khác hoặc ra khỏi cảnh thì ảnh đang so dở bị bỏ. Tắt app cũng vậy: ảnh có mặt người nên chỉ vào máy khi bấm "Đạt rồi".
+- Máy đầy lúc cất thì đứng lại ở màn So, ảnh còn đó để bấm lại, và hiện thêm nút "Không so, đánh dấu đã chụp".
+- Bấm "Đạt rồi" thì dấu đã chụp hiện ngay, cất hỏng thì trả lại như trước. Lùi ra rồi mới hỏng thì câu "Chưa cất được ảnh. Máy có thể đã hết chỗ trống." hiện ở Cách chụp và Chọn chỗ của cảnh đó.
+- Ghi cả bộ chỗ thì dấu và mã ảnh lấy của kho, không lấy của màn. Ảnh không còn chỗ nào trỏ tới bị xóa ngay trong lượt ghi đó.
+- Hai câu mới, SPEC chưa có: "Không mở được ảnh đã chụp." khi ảnh đã cất đọc hỏng, "Đang cất ảnh" khi cất lâu hơn một giây.
+- Xem lại ảnh đã cất rồi bấm "Đạt rồi" thì chỉ về Chọn chỗ, không ghi thêm gì.
+- Vạch giữa mở ở chính giữa, mẫu vẽ ở 52%. Liên kết trong câu "Lệch chỗ nào" cao đúng một dòng chữ như mẫu, thấp hơn mức 44 điểm của nút.
+- Ảnh vuông thì phủ kín khung, không coi là cầm khác chiều.
+- Bấm "Chụp lại" hoặc lùi thì bài Cách chụp hiện ra từ đầu trang, không về chỗ đang cuộn.
+- Đang so ảnh mà iPhone ngắt kho dữ liệu, mở lại không được thì app không tự tải lại trang như ở màn khác, vì tải lại là mất ảnh.
+- Từ đây "Tôi chụp xong rồi" trong một cảnh không đánh dấu ngay nữa. Ở Dáng và Chọn nhanh, nơi không có cảnh, nút này vẫn như cũ.
+
 ## Ý để sau
 
+- Màn So với mẫu: cho "Chọn ảnh khác" hiện cả khi vừa chọn xong lần đầu. Hiện chọn nhầm tấm thì phải lùi về bài rồi bấm lại "Tôi chụp xong rồi".
 - Chạm vật thì cắt theo đúng đường viền của nó, bằng một model nhỏ chạy ngay trên máy (MediaPipe). Thêm một thư viện và một file chừng 15 MB, nên cần Long đồng ý và phải đo trên iPhone. Hiện app khoanh theo hình chữ nhật.
 - Thư viện, tab Góc máy: thêm thẻ "Lấy trọn phía sau" cho nhà thờ, tòa tháp đứng gần. Khung chat đã dựng sẵn tấm ảnh mẫu thứ năm của Phố đèn lồng, chụp gần tòa tháp.
 - Máy cloud chạy được WebKit đúng bản GitHub dùng: lấy phần `ms-playwright/webkit-*` và thư viện hệ thống từ ảnh máy của Playwright ở `mcr.microsoft.com`, không cài gì vào kho. Bắt được lỗi WebKit trước khi đẩy, đỡ mỗi lượt đợi GitHub 16 phút. Muốn dùng lâu dài thì cần một script trong kho.
@@ -258,6 +276,7 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 
 ## Nhật ký
 
+- 27/12/2026, 08:09: Claude Code làm phiếu 3-1 trên cloud. "Tôi chụp xong rồi" mở màn So với mẫu và bộ chọn ảnh trong cùng một cú chạm (`src/app/screens/MatchScreen.tsx`, `src/app/taken-photo.ts`), kéo vạch để so, chạm chỗ lệch là mở đúng bước (`src/core/off-steps.ts`), "Đạt rồi" cất ảnh và đánh dấu trong một lượt ghi (`saveResult` trong `src/data/db.ts`). Ảnh không rời máy. Đã soát chéo và sửa: máy lưu chậm không còn làm mất dấu và ảnh vừa cất, máy có chỗ lại thì "Đạt rồi" cất được ngay. `npm run check` xanh (1046 bài), trọn bộ trên trình duyệt 389 bài: Chrome xanh hết, WebKit đỏ một bài thử bấm nhanh quá, sửa bài rồi chạy lại xanh. Chưa thử trên iPhone thật. Báo cáo ở `bao-cao/dot-3/bao-cao.md`.
 - 26/12/2026, 23:57: Claude Code sửa các chỗ một agent khác soát ra ở phiếu 2-4: không có lỗi nặng, sửa 5 lỗi vừa, 5 lỗi nhẹ, thêm 5 bài thử, để lại 3 lỗi nhẹ. Người ở mép hình mà đổi dáng, lật, chụm thì chân vẫn trong hình (`src/ve/index.ts`, `src/ve/footing.ts`), bấm 1x ở bài "Lấy trọn phía sau" không mất bài (`src/core/depth-off.ts`), câu nói đúng món vừa chọn, chạm đúp nút lùi chỉ lùi một màn (`src/ui/use-leave.ts`). `npm run check` xanh (1029 bài), trọn bộ trên trình duyệt xanh 341 bài trên Chrome và trên WebKit của máy cloud. Chưa thử: iPhone thật, khóa AI thật.
 - 26/12/2026, 18:59: Claude Code làm phiếu 2-4 trên cloud, phiếu cuối của đợt 2. Sửa lỗi "ảnh đã đóng", các lỗi Duet thử trên bản web và ở phiếu 2-5 thuộc phần app, và lỗi nhỏ còn lại từ 2-1, 2-2, 2-6. Kéo người thì chân luôn nằm trong hình (`src/ve/index.ts`, `src/ui/edit/SpotBoard.tsx`), nút nào cũng áp lên thẻ đang chọn lúc bấm (`src/app/screens/SceneScreen.tsx`), màn hỏng có lối về trang Cảnh (`src/app/LoadGuard.tsx`). Đi hết mọi màn, tắt mạng ở từng bước, có một bài thử đi trọn một buổi chụp (`e2e/whole-trip.spec.ts`). `npm run check` xanh (1002 bài), `npm run e2e` 324 bài xanh trên Chrome và 324 bài xanh trên WebKit của máy cloud. Chưa thử: iPhone thật, khóa AI thật. Báo cáo ở `bao-cao/dot-2/bao-cao.md`, đầu file nói cho cả đợt, cuối file là phiếu 2-4.
 - 26/12/2026, 0 giờ 14: Claude Code làm phiếu 2-6 trên cloud. App nằm nền mà Safari cắt kho dữ liệu thì tự mở lại rồi làm nốt việc dở (`src/data/revive.ts`), không mất cú kéo, cảnh đang tạo, dấu đã chụp, tim. Xin iPhone giữ dữ liệu (`src/data/keep.ts`). Xóa cảnh trả lại chỗ trống, kể cả cảnh xóa từ trước. Rời Cảnh mới thì ảnh đã chọn còn nguyên (`src/app/draft.ts`). "Không" chỉ cất gợi ý AI đi, xem lại được. Cảnh không AI có chiều sâu, tấm trống có thẻ "Thêm chỗ", lời AI nhắc về ảnh hiện ở Chọn chỗ, chụp theo một dáng cũng có nút "Tôi chụp xong rồi". Tắt thật tiến trình giữ kho của WebKit: bản cũ hỏng 6 trên 12 ca, bản mới đúng cả 23 ca. Agent khác soát chéo tìm ra ba lỗi, đã sửa. Khoanh vật lúc máy đang bận hay bị mất nét, đã sửa. `npm run check` xanh 973 test, trọn bộ trên trình duyệt xanh 297 trên 297 trên Chrome và trên WebKit của máy cloud. Chưa thử: iPhone thật, khóa AI thật. Báo cáo ở `bao-cao/dot-2/bao-cao.md`, mục "Phiếu 2-6".

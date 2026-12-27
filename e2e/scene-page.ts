@@ -67,6 +67,14 @@ export const onStage = async (page: Page, x: number, y: number): Promise<[number
 /** Đặt ngón tay lên canvas cách mép trái x điểm ảnh: trang có chặn cử chỉ vuốt lùi của iPhone không */
 export const holdsSwipe = (canvas: Locator, x: number) =>
   canvas.evaluate((c, x) => !c.dispatchEvent(Object.assign(new Event('touchstart', { bubbles: true, cancelable: true }), { touches: [{ clientX: x }] })), x)
+/** Chụp xong một chỗ của cảnh mà không so với mẫu */
+export const markShot = async (page: Page) => {
+  await button(page, 'Tôi chụp xong rồi').click()
+  await expect(button(page, 'Không so, đánh dấu đã chụp')).toBeVisible()
+  // Hai nút nằm sát nhau: bấm liền trong 0,4 giây là app coi như chạm đúp và bỏ qua
+  await page.waitForTimeout(400)
+  await button(page, 'Không so, đánh dấu đã chụp').click()
+}
 /** Chỗ đứng đang lưu trong máy */
 export const stored = (page: Page, index = 0, id = 'mau') =>
   page.evaluate(async ({ i, id }) => {

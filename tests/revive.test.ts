@@ -1,7 +1,7 @@
 // Kho đứt lúc app nằm nền: mở lại, chạy lại đúng một lần, không sinh ra hai bản, lần ghi cũ không đè lên lần ghi mới.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanDeleted, createScene, db, deleteScene, ensureSampleScene, getImage, getScene, markDone, markPoseShot, poseStates, recentScenes, saveImage, setFavorite, setShots, updateShot, type NewScene } from '../src/data/db'
+import { cleanDeleted, createScene, db, deleteScene, ensureSampleScene, getImage, getScene, markDone, markPoseShot, poseStates, recentScenes, saveImage, saveResult, setFavorite, setShots, updateShot, type NewScene } from '../src/data/db'
 import { hold, watchStore, withRevive } from '../src/data/revive'
 import type { SceneShot } from '../src/data/types'
 
@@ -205,6 +205,33 @@ describe('mọi hàm của kho sống qua một lần đứt', () => {
     stop()
     const [, states] = await Promise.all([markPoseShot('ngoi'), poseStates()])
     expect(states.map((s) => s.poseId)).toEqual(['ngoi'])
+  })
+  it.each([
+    ['kho đang mở', () => {}],
+    ['kho đứt', () => cut()],
+    ['Dexie đã tự đóng kho', () => db.close({ disableAutoOpen: false })],
+  ])('phiên cất ảnh vừa mở mà đọc ảnh liền, %s: ảnh có đó', async (_, stop) => {
+    const old = { id: 'anh', kind: 'da_chup' as const, blob: new Blob(['cũ']), thumb: new Blob(['nhỏ']), width: 1, height: 1, createdAt: '', updatedAt: '' }
+    await saveImage(old)
+    stop()
+    // Ghi như saveImage, nhưng byte có sẵn: phiên ghi mở ngay trong nhịp này, lần đọc phải đứng sau nó
+    const written = withRevive(() => db.transaction('rw', db.images, async () => void (await db.images.update('anh', { blob: { bytes: new TextEncoder().encode('mới').buffer, type: '' } })))),
+      found = await getImage('anh')
+    await written
+    expect(await found!.blob.text()).toBe('mới')
+  })
+  it('đứt đúng lúc bấm Đạt rồi: ảnh và dấu đã chụp cùng vào máy, đúng một ảnh', async () => {
+    const id = await withShots(shot('a')),
+      photo = { blob: new Blob(['lớn']), thumb: new Blob(['nhỏ']), width: 1600, height: 1200 }
+    cut()
+    const first = await saveResult(id, 'a', photo)
+    expect((await getScene(id))!.shots[0]).toMatchObject({ resultImageId: first, doneAt: expect.any(String) })
+    // Ghi xong thật mà câu báo xong thì mất: chạy lại không được xóa nhầm chính ảnh vừa cất
+    unconfirmed = true
+    const second = await saveResult(id, 'a', photo)
+    expect((await getScene(id))!.shots[0]!.resultImageId).toBe(second)
+    expect(await db.images.toCollection().primaryKeys()).toEqual([second])
+    expect(second).not.toBe(first)
   })
   it('đang ghi cảnh mới mà kho đứt, về trang Cảnh lúc kho đang mở lại: danh sách có cảnh vừa tạo', async () => {
     const open = db.open.bind(db)

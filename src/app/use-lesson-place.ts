@@ -6,10 +6,10 @@ import type { Lesson } from '../ve'
 import { rememberPlace, stepAtOpen, withStep } from './resume'
 
 export function useLessonPlace() {
-  const { pathname, search } = useLocation(),
+  const { pathname, search, state } = useLocation(),
     here = pathname + search,
-    // Mở lại app: bài đầu tiên vào thẳng bước đang xem lúc trước
-    [opened] = useState(() => stepAtOpen(here)),
+    // Mở lại app: bài đầu tiên vào thẳng bước đang xem lúc trước. Từ "Lệch chỗ nào" thì vào thẳng bước vừa chạm
+    [opened] = useState(() => stepAtOpen(here) || ((state as { step?: number } | null)?.step ?? 0)),
     first = useRef<Lesson | null>(null)
   return {
     onStep: useCallback((step: number) => rememberPlace(withStep(here, step)), [here]),

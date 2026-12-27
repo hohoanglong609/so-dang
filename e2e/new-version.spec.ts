@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { extname, join } from 'node:path'
 import { expect, type Page } from '@playwright/test'
 import { ANSWER, KEY, PHOTOS, spoken } from './fake-google'
-import { atStep, button, cards, onStage, ready, steps, test } from './scene-page'
+import { atStep, button, cards, markShot, onStage, ready, steps, test } from './scene-page'
 
 const KINDS: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -307,7 +307,7 @@ test.describe('mất mạng', () => {
         await atStep(page, `${step}-${i}`)
       }
     }
-    await button(page, 'Tôi chụp xong rồi').click()
+    await markShot(page)
     await expect(cards(page).first()).toHaveClass(/shot/)
     expect(calls).toEqual([])
     expect(lacking()).toEqual([])

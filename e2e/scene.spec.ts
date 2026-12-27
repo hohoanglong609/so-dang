@@ -1,6 +1,6 @@
 // Màn cảnh trên cảnh mẫu: chọn chỗ, hai bài chạy từng bước, chỉnh rồi tải lại vẫn còn.
 import { expect, type Page } from '@playwright/test'
-import { atStep, button, cards, CROPPED, dialog, drag, lesson, lowest, onStage, open, places, reach, ready, say, stage, steps, still, stored, test } from './scene-page'
+import { atStep, button, cards, CROPPED, dialog, drag, lesson, lowest, markShot, onStage, open, places, reach, ready, say, stage, steps, still, stored, test } from './scene-page'
 
 test('trang đầu mở cảnh mẫu: đủ 5 thẻ, chọn thẻ thì đổi ảnh', async ({ page }) => {
   await page.goto('/')
@@ -436,7 +436,7 @@ test('chỉnh trong lúc xem bài: bài đứng lại, xong thì chạy lại t�
 test('chụp xong thì về Chọn chỗ, thẻ có dấu tích và còn đó sau khi tải lại', async ({ page }) => {
   await open(page)
   await lesson(page, 'Cách chụp')
-  await button(page, 'Tôi chụp xong rồi').click()
+  await markShot(page)
   await expect(button(page, 'Chọn chỗ')).toHaveAttribute('aria-pressed', 'true')
   await expect(cards(page).first()).toHaveClass('shot')
   // Dấu hiện ngay, ghi xuống máy xong sau chừng 0,1 giây: tải lại trước lúc đó là bài thử tự làm mất

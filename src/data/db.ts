@@ -5,6 +5,7 @@ import { groupByPhoto } from '../core/group-shots'
 import { newId } from '../core/id'
 import type { People } from '../ve'
 import { fromBytes, jpegSize, shrink, toBytes, type NewPhoto } from './images'
+import type { ResultPhoto } from './result-photo'
 import { withRevive } from './revive'
 import { isSample, sampleScenes, type SampleScene } from './sample-scene'
 import type { AiOffer, CustomPose, PoseState, Scene, SceneCard, SceneShot, ScenePhoto, StoredImage } from './types'
@@ -116,9 +117,11 @@ const empty = (id: string, at?: string): Promise<void> =>
   })
 
 export const SCENE_GONE = 'Không tìm thấy cảnh này, có thể đã bị xóa'
+/** Mã các ảnh đã chụp */
+const resultsOf = (shots: SceneShot[]): string[] => shots.flatMap((q) => q.resultImageId ?? [])
 /** Đọc rồi ghi trong cùng một lượt khóa bảng: hai lần sửa liền nhau xếp hàng, không đè mất của nhau. Làm thẳng trên dạng trong kho, không đụng tới ảnh. change trả null thì thôi */
 const editScene = (id: string, change: (s: RawScene) => Partial<RawScene> | null): Promise<void> =>
-  db.transaction('rw', db.scenes, db.cards, async () => {
+  db.transaction('rw', db.scenes, db.cards, db.images, async () => {
     const s = await liveScene(id)
     if (!s) throw new Error(SCENE_GONE)
     const changed = change(s)
@@ -126,6 +129,9 @@ const editScene = (id: string, change: (s: RawScene) => Partial<RawScene> | null
     const next = { ...s, ...changed, updatedAt: now() }
     await db.scenes.put(next)
     await db.cards.update(id, cardOf(next))
+    // Chỗ bị thay, hay có ảnh mới, thì ảnh cũ không còn đường nào mở ra, xóa cảnh cũng không tìm thấy nó nữa
+    const left = resultsOf(next.shots)
+    await db.images.bulkDelete(resultsOf(s.shots).filter((i) => !left.includes(i)))
   })
 
 /* ---------- Danh sách cảnh ---------- */
@@ -218,19 +224,32 @@ function findShot(s: RawScene, shotId: string): SceneShot {
   if (!q) throw new Error('Không tìm thấy chỗ này trong cảnh, mở lại cảnh rồi thử lại')
   return q
 }
-/** Chụp xong một chỗ: ghi vào chỗ đó, và vào dáng để lần sau gợi ý dáng khác. Không gửi ảnh thì giữ ảnh cũ */
-export const markDone = (sceneId: string, shotId: string, resultImageId?: string): Promise<void> =>
-  withRevive(() =>
-    db.transaction('rw', db.scenes, db.cards, db.poseStates, async () => {
-      const doneAt = now()
-      let poseId = ''
-      await editScene(sceneId, (s) => {
-        poseId = findShot(s, shotId).poseId
-        return { shots: s.shots.map((q) => (q.id === shotId ? { ...q, doneAt, ...(resultImageId ? { resultImageId } : {}) } : q)) }
-      })
-      await editState(poseId, { shotAt: doneAt })
+/** Chụp xong một chỗ: ghi vào chỗ đó, và vào dáng để lần sau gợi ý dáng khác */
+const tick = (sceneId: string, shotId: string, resultImageId?: string): Promise<void> =>
+  db.transaction('rw', db.scenes, db.cards, db.poseStates, db.images, async () => {
+    const doneAt = now()
+    let poseId = ''
+    await editScene(sceneId, (s) => {
+      poseId = findShot(s, shotId).poseId
+      return { shots: s.shots.map((q) => (q.id === shotId ? { ...q, doneAt, ...(resultImageId ? { resultImageId } : {}) } : q)) }
+    })
+    await editState(poseId, { shotAt: doneAt })
+  })
+/** Không gửi ảnh thì giữ ảnh cũ */
+export const markDone = (sceneId: string, shotId: string, resultImageId?: string): Promise<void> => withRevive(() => tick(sceneId, shotId, resultImageId))
+/** Cất ảnh vừa chụp, đánh dấu xong, bỏ ảnh cũ trong cùng một lượt ghi: máy đầy hay đứt giữa chừng thì ảnh cũ và dấu cũ còn nguyên. Trả về mã ảnh */
+export async function saveResult(sceneId: string, shotId: string, { blob, thumb, width, height }: ResultPhoto): Promise<string> {
+  const id = newId(),
+    at = now(),
+    raw: RawImage = { id, kind: 'da_chup', blob: await pack(blob), thumb: await pack(thumb), width, height, createdAt: at, updatedAt: at }
+  await withRevive(() =>
+    db.transaction('rw', db.scenes, db.cards, db.poseStates, db.images, async () => {
+      await db.images.put(raw)
+      await tick(sceneId, shotId, id)
     }),
   )
+  return id
+}
 
 /* ---------- Dáng ---------- */
 const editState = (poseId: string, change: Partial<PoseState>): Promise<void> =>
@@ -249,8 +268,9 @@ export async function saveImage(image: StoredImage): Promise<void> {
   const [blob, thumb] = await Promise.all([pack(image.blob), pack(image.thumb)])
   await withRevive(() => db.images.put({ ...image, blob, thumb }))
 }
+/** Mở phiên như getScene: vừa cất xong mà mở ra xem liền thì phải thấy ảnh đó */
 export async function getImage(id: string): Promise<StoredImage | undefined> {
-  const i = await withRevive(() => db.images.get(id))
+  const i = await withRevive(() => db.transaction('r', db.images, () => db.images.get(id)))
   return i && !i.deletedAt ? { ...i, blob: unpack(i.blob), thumb: unpack(i.thumb) } : undefined
 }
 

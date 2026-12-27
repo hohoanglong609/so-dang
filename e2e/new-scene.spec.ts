@@ -2,7 +2,7 @@
 // Google ở đây luôn là giả, không bài nào gọi ra ngoài.
 import { expect, type Page, type Route } from '@playwright/test'
 import { ANSWER, badKey, done, google, json, KEY, PHOTOS, quota, says } from './fake-google'
-import { adders, atStep, button, cards, dialog, middle, onStage, slowReads, stage, steps, still, test } from './scene-page'
+import { adders, atStep, button, cards, dialog, markShot, middle, onStage, slowReads, stage, steps, still, test } from './scene-page'
 import { MODELS } from '../src/ai/models'
 
 const QUESTION = 'Ảnh cảnh sẽ được gửi cho Google và có thể được dùng để cải thiện sản phẩm của họ. Chỉ gửi ảnh không có mặt người.',
@@ -172,7 +172,7 @@ test('từ trang Cảnh tới bài Cách chụp của cả 5 chỗ', async ({ pa
     expect(await steps(page).count()).toBeGreaterThanOrEqual(5)
     if (i < 4) await button(page, 'Chọn chỗ').click()
   }
-  await button(page, 'Tôi chụp xong rồi').click()
+  await markShot(page)
   await home(page)
   await expect(page.getByRole('link', { name: /^Phố tường vàng Đã chụp 1 trong 5 chỗ/ })).toBeVisible()
   await expect(page.locator('.done i')).toHaveCount(5)
@@ -268,7 +268,7 @@ test.describe('tấm chưa có ai', () => {
     // Dùng được như mọi chỗ khác
     await button(page, 'Cách chụp').click()
     await atStep(page, 'shoot-0')
-    await button(page, 'Tôi chụp xong rồi').click()
+    await markShot(page)
     await expect(cards(page).nth(3)).toHaveClass('shot')
     await home(page)
     await expect(page.getByRole('link', { name: /Đã chụp 1 trong 5 chỗ/ })).toBeVisible()
@@ -630,7 +630,7 @@ test('không chờ: vào cảnh ngay, AI về sau thì hỏi, chỗ đã chỉnh
   await button(page, 'Lật người').click()
   await cards(page).nth(1).click()
   await button(page, 'Cách chụp').click()
-  await button(page, 'Tôi chụp xong rồi').click()
+  await markShot(page)
   await expect(cards(page).nth(1)).toHaveClass(/shot/)
   const mine = (await inStore(page)).shots
   give()
@@ -1040,7 +1040,7 @@ test.describe('chọn món đồ rồi làm tiếp liền tay', () => {
     await tapAtOnce(page, ['Ghế', FLOOR])
     await select(page, 1)
     await button(page, 'Cách chụp').click()
-    await button(page, 'Tôi chụp xong rồi').click()
+    await markShot(page)
     await expect(cards(page).nth(1)).toHaveClass(/shot/)
     const seated = (await page.locator('h2').textContent())!
     await button(page, 'Tường').click()

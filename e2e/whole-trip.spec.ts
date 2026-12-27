@@ -1,7 +1,7 @@
 // Một buổi chụp trọn vẹn, chỉ bấm như người dùng: từ trang Cảnh trống tới lúc đã chụp một chỗ, rồi sang cảnh thứ hai khi AI hết lượt.
 import { expect, type Page, type Route } from '@playwright/test'
 import { done, google, KEY, PHOTOS, quota } from './fake-google'
-import { atStep, button, cards, dialog, drag, places, stage, steps, still, stored, test } from './scene-page'
+import { atStep, button, cards, dialog, drag, markShot, places, stage, steps, still, stored, test } from './scene-page'
 
 const news = (page: Page) => page.locator('.news'),
   rows = (page: Page) => page.locator('.list li'),
@@ -79,7 +79,7 @@ test('trọn một buổi: ba ảnh, chờ AI, đặt chỗ, chỉnh dáng, ch�
   await walk(page, 'Tạo dáng')
   await walk(page, 'Cách chụp')
   await expect(page.getByText('nửa người', { exact: false }).first()).toBeVisible()
-  await button(page, 'Tôi chụp xong rồi').click()
+  await markShot(page)
   await expect(page).toHaveURL(/hinh=canh$/)
   await button(page, 'Về trang Cảnh').click()
   await expect(rows(page)).toHaveCount(1)
