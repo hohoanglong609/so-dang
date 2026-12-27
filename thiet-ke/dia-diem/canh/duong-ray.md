@@ -1,9 +1,13 @@
-# Đường ray buổi sáng (`duong-ray.jpg`)
+# Cảnh đường ray Ga Đà Lạt (`duong-ray.jpg`)
 
-Cỡ ảnh: 1200 x 1600 px (JPEG, ~325 KB). Độ sáng trung bình gần bằng `public/canh-mau/pho-1.jpg` (130,8 so với 128,1 trên thang 0–255).
+Ảnh JPEG 1200 × 1600 (dọc), buổi sáng khoảng 8–9 giờ, nắng xiên mềm từ bên trái, không người, không chữ hay biển hiệu.
 
-- Trên ray: chân (600, 960), cao khoảng 480 px — Mặt tà vẹt phẳng ở giữa hai thanh ray, hai bên thoáng và người đứng không che mất nhà ga phía xa.
-- Cạnh hàng rào bên này: chân (250, 1140), cao khoảng 730 px — Có nền sỏi phẳng ngay cạnh hàng rào gỗ và bụi hoa dại bên trái, giúp lấy nét gần và tạo chiều sâu rõ với người đứng giữa ray.
-- Xa gần nhà ga: chân (705, 658), cao khoảng 95 px — Góc sân ga bằng phẳng ngay cạnh bức tường vàng nhạt mái nhọn, tách bạch khỏi đường ray và hợp để chụp toàn cảnh xa.
+## Ba chỗ đặt người (tọa độ px trên ảnh 1200 × 1600)
 
-Ảnh tạo bằng công cụ tạo ảnh `generate_image` tích hợp sẵn trong Antigravity, sau đó chỉnh kích thước về 1200 x 1600 và nén JPEG bằng Python Pillow.
+- Giữa hai thanh ray gần máy: chân `(600, 1345)`, cao khoảng `650 px` — hai thanh ray tạo đường dẫn thẳng về phía nhà ga nên người đứng ở tiền cảnh rất cân đối và làm rõ chiều sâu.
+- Trên sân ga bê tông bên phải: chân `(950, 1090)`, cao khoảng `360 px` — mặt sân ga cao ráo rộng thoáng, nằm giữa khoảng trống trước hàng cột trắng nên có nắng xiên sáng và không đè lên ba mái chóp nhà ga.
+- Cạnh toa tàu gỗ bên trái: chân `(285, 1055)`, cao khoảng `275 px` — nền đá dăm phẳng sát toa tàu nâu đỏ giúp tạo dáng tựa hoặc đi ngang rất tự nhiên và tách hẳn khỏi hai vị trí còn lại.
+
+Công cụ tạo ảnh: `generate_image` (có bước hậu kỳ bằng Python Pillow: dọn vệt mờ nhỏ trên cánh cửa chớp tối, nâng sáng nhẹ để không tối hơn `public/canh-mau/pho-1.jpg`, đổi cỡ về 1200 × 1600 và nén JPEG dưới 350 KB).
+
+bản này thay bản 9ac5337
