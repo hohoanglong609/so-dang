@@ -39,11 +39,19 @@ Một phiên khác soát bản `d029433`. Từng lỗi dưới đây có bài th
 
 - **Nặng: mất dấu và ảnh khi máy lưu chậm.** Bấm "Đạt rồi", lùi ngay rồi chạm "Ghế" trước khi lưu xong thì chỗ vừa chụp bị thay, ảnh nằm lại trong máy không ai trỏ tới, xóa cảnh cũng không mất. Nay dấu hiện ngay lúc bấm nên chỗ đó được giữ. Ghi cả bộ chỗ thì dấu và mã ảnh lấy của kho. Ảnh nào không còn chỗ trỏ tới thì bị xóa trong cùng lượt ghi. Nhận gợi ý của AI lúc đang cất cũng mắc lỗi này, nay hết.
 - **Vừa: "Đạt rồi" hỏng mãi.** Đổi món đồ lúc máy đầy, sau đó máy có chỗ lại mà bấm "Đạt rồi" vẫn báo hỏng. Nay app ghi bù bộ chỗ trước, cùng đường ghi cũ, rồi mới cất ảnh. Còn đầy thì báo như cũ, không cất lén về sau.
-- **Nhẹ, đã sửa cả:** lượt cất trước xong thì bỏ luôn ảnh mới đang so; ảnh đã cất không mở lại được mà màn im lặng (nay ghi "Không mở được ảnh đã chụp."); chạm đúp "Chọn ảnh vừa chụp" gọi bộ chọn hai lần; chữ to 130% thì dấu phẩy rớt xuống đầu dòng; cất lâu hơn một giây chỉ thấy nút mờ (nay ghi "Đang cất ảnh"); so xong rồi vuốt đi tới thì nút lùi còn ghi "Về So với mẫu".
+- **Nhẹ, đã sửa cả:** lượt cất trước xong thì bỏ luôn ảnh mới đang so; ảnh đã cất không mở lại được mà màn im lặng (nay ghi "Không mở được ảnh đã chụp."); chạm đúp "Chọn ảnh vừa chụp" gọi bộ chọn hai lần; chữ to 130% thì dấu phẩy rớt xuống đầu dòng; cất lâu hơn một giây chỉ thấy nút mờ (nay ghi "Đang cất ảnh"); so xong rồi vuốt đi tới thì nút lùi còn ghi "Về So với mẫu". Dấu phẩy và nút lùi phải sửa thêm lần nữa, xem bên dưới.
 - **Tự tìm thêm lúc sửa:** cất hỏng khi đã lùi ra thì không thấy câu nào, nay câu "Chưa cất được ảnh…" hiện cả ở Cách chụp và Chọn chỗ. Hai lượt cất nối nhau mà lượt trước hỏng, lượt sau được thì câu đó nằm lại dù ảnh sau đã vào máy, nay hết.
 - **20 chỗ làm hỏng mà không bài nào thấy:** đã thêm bài cho cả 20. Làm hỏng lại 50 chỗ trong bản chép riêng, gồm 20 chỗ đó và mọi đoạn mã vừa thêm: lượt cuối bài nào cũng đỏ. Hai đoạn làm hỏng mà bài vẫn xanh hóa ra là mã thừa, đã bỏ.
 
 Chạy lại bốn script của người soát trên bản đóng gói mới, cả Chrome và WebKit: không còn mất dấu, không còn ảnh vô chủ. "Thêm chỗ" lúc máy bận trước đây hỏng 5 trên 5 lượt ở WebKit, nay 0 trên 5.
+
+Người soát kiểm lại lần hai ở `1d23bee`: lỗi nặng và lỗi vừa đã hết, còn ba lỗi nhẹ. Ba lỗi đó nay cũng đã sửa, bài thử đỏ trước rồi mới sửa mã, và người soát đã xem lại:
+
+- Chữ to 130% ở máy 360, liên kết phải xuống dòng thì dấu phẩy trôi ra sát lề phải. Nay dấu phẩy nằm trong cùng khối với liên kết.
+- So xong, lùi hẳn ra trang Cảnh rồi vuốt đi tới thì nút lùi vẫn ghi "Về So với mẫu".
+- Mở bộ chọn, rời cảnh rồi ảnh mới tới thì ảnh bị giữ trong bộ nhớ, kho đứt hẳn mà app không dám tự tải lại. Nay ảnh đó bị bỏ.
+
+Người soát làm hỏng thử 43 chỗ theo cách riêng: 42 chỗ đỏ. Chỗ còn lại (bấm "Đạt rồi" cho ảnh cũ lúc ảnh mới còn đang tới) nay có bài giữ.
 
 Ảnh của ba trạng thái mới: `man/3-1-dang-cat-anh.jpg`, `man/3-1-anh-da-cat-khong-mo-duoc.jpg`, `man/3-1-may-day-ve-bai.jpg`.
 
@@ -77,10 +85,10 @@ Ba ảnh nên xem trước: `man/3-1-so-voi-mau.jpg`, `man/3-1-mo-buoc-lech.jpg`
 Con số dưới đây là của lượt chạy sau lần sửa cuối, sau soát chéo.
 
 - `npm run check`: kiểu, 1046 bài thử trong 45 file, build, đều xanh.
-- `npm run e2e -- --trace off --workers 3` trên Chrome: 386 bài xanh, không bài nào phải chạy lại, 10,1 phút.
-- Trọn bộ trên WebKit của máy cloud, 3 luồng: 386 bài xanh, không bài nào phải chạy lại, 14,3 phút.
-- Lặp 6 lượt trên WebKit: `e2e/match.spec.ts` 252 trên 252, các bài kho đứt trong `background` 90 trên 90.
-- Mỗi thao tác chậm thêm 1,1 giây trên Chrome, trọn `e2e/match.spec.ts`: 42 trên 42. Kiểu vẽ chữ của GitHub, trọn file đó: 42 trên 42.
+- `npm run e2e -- --trace off --workers 3` trên Chrome: 389 bài xanh, không bài nào phải chạy lại, 12,0 phút.
+- Trọn bộ trên WebKit của máy cloud, 3 luồng: 388 trên 389 bài xanh, 18,1 phút. Bài đỏ là bài "ảnh tới chậm" vừa viết thêm: nó bấm "Chọn ảnh khác" hai lần cách nhau chừng 0,3 giây, app coi là chạm đúp và bỏ qua cú sau, đúng như thiết kế. Sửa bài cho đợi đủ 0,4 giây rồi chạy lại: riêng bài đó 40 trên 40, cả file như dòng dưới. Mã của app không đổi sau lượt trọn bộ này.
+- Lặp 3 lượt trên WebKit: `e2e/match.spec.ts` 132 trên 132. Trước lần sửa cuối đã lặp 6 lượt, 252 trên 252, và các bài kho đứt trong `background` 90 trên 90.
+- Mỗi thao tác chậm thêm 1,1 giây trên Chrome, trọn `e2e/match.spec.ts`: 44 trên 44. Kiểu vẽ chữ của GitHub, trọn file đó: 44 trên 44.
 - Năm bài từng đỏ, đều do bài thử chứ app không sai. Hai bài chạm đúp: WebKit của máy cloud vẽ bằng CPU nên giao cú chạm sau trễ quá 0,4 giây, không còn là chạm đúp. Nay dựng sẵn màn, vẽ thưa điểm rồi mới chạm, chạy 4 luồng cho nặng máy thì 8 trên 8. Bài "ảnh mở chậm" nhìn từ ngoài thì lỡ mốc 1 giây, nay ghi diễn biến ngay trong trang. Bài "ngón thứ hai" đọc số trước khi màn kịp vẽ lại, nay đợi hai khung hình. Bài kéo vạch quá dài so với hạn 90 giây lúc chậm tay, đã tách đôi.
 
 ### Chưa thử được
@@ -91,6 +99,8 @@ Con số dưới đây là của lượt chạy sau lần sửa cuối, sau soá
 ### Lỗi đã biết, chưa sửa
 
 - Cửa sổ thấp (390 × 664, Safari chưa cài lên màn hình chính) hoặc chữ to 130% thì câu "Lệch chỗ nào" nằm dưới hai nút, cuộn mới thấy. Muốn thấy ngay thì phải thu nhỏ hình so, khác mẫu, nên để Long quyết.
+- So xong, vuốt đi tới gặp lại bài ở bước lệch rồi tải lại trang đúng ở đó thì nút lùi lại ghi "Về So với mẫu", bấm thì về Chọn chỗ. Không mất gì.
+- Mở cùng một cảnh ở hai thẻ trình duyệt, thẻ này cất ảnh rồi thẻ kia đổi món đồ để dựa thì mất dấu và ảnh vừa cất. App cài trên iPhone chỉ có một thẻ nên không gặp.
 - Bấm "Đạt rồi" rồi ra khỏi cảnh ngay, mà lần cất đó hỏng, thì chỉ có trong sổ lỗi, không có câu báo. Mở lại cảnh thì chỗ đó chưa có dấu.
 - Cất hai ảnh nối nhau cho cùng một chỗ mà cả hai đều hỏng thì dấu còn trên màn tới khi mở lại cảnh. Câu báo hỏng vẫn hiện.
 - Ảnh đã cất chỉ xem lại được bằng nút "Tôi chụp xong rồi" ở cuối bài Cách chụp của chỗ đó. SPEC chưa nói tới lối nào khác.
