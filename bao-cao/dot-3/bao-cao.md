@@ -33,18 +33,31 @@ Chạm đúp "Tôi chụp xong rồi" (40 và 200 mili giây), bấm hai lần t
 
 Làm hỏng 43 chỗ trong một bản chép riêng, mỗi lần một chỗ, rồi xem bài thử có đỏ không: 40 chỗ đỏ ngay. Hai chỗ chưa bài nào thấy thì đã thêm vào bài (ảnh vuông với mẫu cầm ngang, ghi bù trỏ lại ảnh cũ), lượt sau cả hai đều đỏ. Một chỗ là mã thừa, đã bỏ.
 
+### Soát chéo
+
+Một phiên khác soát bản `d029433`. Từng lỗi dưới đây có bài thử đỏ trước rồi mới sửa mã.
+
+- **Nặng: mất dấu và ảnh khi máy lưu chậm.** Bấm "Đạt rồi", lùi ngay rồi chạm "Ghế" trước khi lưu xong thì chỗ vừa chụp bị thay, ảnh nằm lại trong máy không ai trỏ tới, xóa cảnh cũng không mất. Nay dấu hiện ngay lúc bấm nên chỗ đó được giữ. Ghi cả bộ chỗ thì dấu và mã ảnh lấy của kho. Ảnh nào không còn chỗ trỏ tới thì bị xóa trong cùng lượt ghi. Nhận gợi ý của AI lúc đang cất cũng mắc lỗi này, nay hết.
+- **Vừa: "Đạt rồi" hỏng mãi.** Đổi món đồ lúc máy đầy, sau đó máy có chỗ lại mà bấm "Đạt rồi" vẫn báo hỏng. Nay app ghi bù bộ chỗ trước, cùng đường ghi cũ, rồi mới cất ảnh. Còn đầy thì báo như cũ, không cất lén về sau.
+- **Nhẹ, đã sửa cả:** lượt cất trước xong thì bỏ luôn ảnh mới đang so; ảnh đã cất không mở lại được mà màn im lặng (nay ghi "Không mở được ảnh đã chụp."); chạm đúp "Chọn ảnh vừa chụp" gọi bộ chọn hai lần; chữ to 130% thì dấu phẩy rớt xuống đầu dòng; cất lâu hơn một giây chỉ thấy nút mờ (nay ghi "Đang cất ảnh"); so xong rồi vuốt đi tới thì nút lùi còn ghi "Về So với mẫu".
+- **Tự tìm thêm lúc sửa:** cất hỏng khi đã lùi ra thì không thấy câu nào, nay câu "Chưa cất được ảnh…" hiện cả ở Cách chụp và Chọn chỗ. Hai lượt cất nối nhau mà lượt trước hỏng, lượt sau được thì câu đó nằm lại dù ảnh sau đã vào máy, nay hết.
+- **20 chỗ làm hỏng mà không bài nào thấy:** đã thêm bài cho cả 20. Làm hỏng lại 50 chỗ trong bản chép riêng, gồm 20 chỗ đó và mọi đoạn mã vừa thêm: lượt cuối bài nào cũng đỏ. Hai đoạn làm hỏng mà bài vẫn xanh hóa ra là mã thừa, đã bỏ.
+
+Chạy lại bốn script của người soát trên bản đóng gói mới, cả Chrome và WebKit: không còn mất dấu, không còn ảnh vô chủ. "Thêm chỗ" lúc máy bận trước đây hỏng 5 trên 5 lượt ở WebKit, nay 0 trên 5.
+
 ### Bài thử cũ phải đổi
 
 "Tôi chụp xong rồi" trong cảnh nay sang màn So chứ không đánh dấu ngay, nên 12 chỗ ở 7 file (`background`, `new-scene`, `new-version`, `scene`, `scene-mishaps`, `scene-review`, `whole-trip`) bấm thêm "Không so, đánh dấu đã chụp". Điều đòi hỏi giữ nguyên, không bỏ bài nào.
 
 ### Chỗ tự quyết
 
-Ghi đủ ở mục "Đợt 3, phiếu 3-1" trong `TASKS.md`. Bốn chỗ Long nên biết:
+Ghi đủ ở mục "Đợt 3, phiếu 3-1" trong `TASKS.md`. Năm chỗ Long nên biết:
 
 - Vừa chọn nhầm tấm lần đầu thì chưa có nút đổi ảnh ngay trên màn, phải lùi về bài rồi bấm lại "Tôi chụp xong rồi". Phiếu và mẫu chỉ cho "Chọn ảnh khác" ở chỗ đã cất ảnh. Đã ghi vào "Ý để sau".
 - Tắt app lúc đang so thì mất ảnh đang so, mở lại vẫn về màn này để chọn lại.
 - "Đạt rồi" xong mà vuốt lùi thì về Cách chụp, lùi thêm lần nữa mới ra trang Cảnh.
 - Máy đầy thì ở lại màn So, không tự đánh dấu.
+- Hai câu mới chưa có trong SPEC: "Không mở được ảnh đã chụp." và "Đang cất ảnh".
 
 ### So với mẫu
 
@@ -76,6 +89,9 @@ Con số dưới đây là của lượt chạy sau lần sửa cuối.
 
 ### Lỗi đã biết, chưa sửa
 
+- Cửa sổ thấp (390 × 664, Safari chưa cài lên màn hình chính) hoặc chữ to 130% thì câu "Lệch chỗ nào" nằm dưới hai nút, cuộn mới thấy. Muốn thấy ngay thì phải thu nhỏ hình so, khác mẫu, nên để Long quyết.
+- Bấm "Đạt rồi" rồi ra khỏi cảnh ngay, mà lần cất đó hỏng, thì chỉ có trong sổ lỗi, không có câu báo. Mở lại cảnh thì chỗ đó chưa có dấu.
+- Cất hai ảnh nối nhau cho cùng một chỗ mà cả hai đều hỏng thì dấu còn trên màn tới khi mở lại cảnh. Câu báo hỏng vẫn hiện.
 - Ảnh đã cất chỉ xem lại được bằng nút "Tôi chụp xong rồi" ở cuối bài Cách chụp của chỗ đó. SPEC chưa nói tới lối nào khác.
 - Đang kéo vạch từ sát mép màn hình thì app chặn vuốt lùi của iPhone. Mới thử được là app có chặn, chưa thử trên máy thật.
 

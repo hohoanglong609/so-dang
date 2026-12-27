@@ -26,4 +26,4 @@ Danh sách ở mục "Soát chéo" của `bao-cao/dot-3/bao-cao.md` (viết sau 
 
 ## Bước tiếp theo
 
-- Làm ô đầu tiên chưa đánh dấu ở trên.
+- Mã và bài thử đã xong, đang chạy lượt cuối. Còn: điền con số vào "Lệnh đã chạy" của báo cáo và dòng nhật ký trong `TASKS.md`, đổi phiếu thành `xong`.

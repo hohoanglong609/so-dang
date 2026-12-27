@@ -255,6 +255,9 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Mở một bước từ "Lệch chỗ nào" thì nút lùi trên hình đưa về màn So, không về trang Cảnh.
 - Sang chỗ khác hoặc ra khỏi cảnh thì ảnh đang so dở bị bỏ. Tắt app cũng vậy: ảnh có mặt người nên chỉ vào máy khi bấm "Đạt rồi".
 - Máy đầy lúc cất thì đứng lại ở màn So, ảnh còn đó để bấm lại, và hiện thêm nút "Không so, đánh dấu đã chụp".
+- Bấm "Đạt rồi" thì dấu đã chụp hiện ngay, cất hỏng thì trả lại như trước. Lùi ra rồi mới hỏng thì câu "Chưa cất được ảnh. Máy có thể đã hết chỗ trống." hiện ở Cách chụp và Chọn chỗ của cảnh đó.
+- Ghi cả bộ chỗ thì dấu và mã ảnh lấy của kho, không lấy của màn. Ảnh không còn chỗ nào trỏ tới bị xóa ngay trong lượt ghi đó.
+- Hai câu mới, SPEC chưa có: "Không mở được ảnh đã chụp." khi ảnh đã cất đọc hỏng, "Đang cất ảnh" khi cất lâu hơn một giây.
 - Xem lại ảnh đã cất rồi bấm "Đạt rồi" thì chỉ về Chọn chỗ, không ghi thêm gì.
 - Vạch giữa mở ở chính giữa, mẫu vẽ ở 52%. Liên kết trong câu "Lệch chỗ nào" cao đúng một dòng chữ như mẫu, thấp hơn mức 44 điểm của nút.
 - Ảnh vuông thì phủ kín khung, không coi là cầm khác chiều.
