@@ -28,8 +28,8 @@ const slider = (page: Page) => page.getByRole('slider'),
   },
   /** Bấm nút, và nhận bộ chọn ảnh mở ra từ chính cú bấm đó */
   choosing = async (page: Page, name = 'Tôi chụp xong rồi'): Promise<FileChooser> => {
-    // Nút này nằm gần nút vừa bấm ở màn trước: bấm liền trong 0,4 giây là app coi như chạm đúp và bỏ qua
-    if (name === PICK) await page.waitForTimeout(400)
+    // Hai nút của màn So nằm gần nút vừa bấm, có khi chính là nút vừa bấm: bấm liền trong 0,4 giây là app coi như chạm đúp và bỏ qua
+    if (name !== 'Tôi chụp xong rồi') await page.waitForTimeout(400)
     return (await Promise.all([page.waitForEvent('filechooser'), button(page, name).click()]))[0]
   },
   /** Chụp xong, chọn ảnh, tới lúc hai hình đã chồng lên nhau */
