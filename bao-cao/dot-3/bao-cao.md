@@ -45,6 +45,8 @@ Một phiên khác soát bản `d029433`. Từng lỗi dưới đây có bài th
 
 Chạy lại bốn script của người soát trên bản đóng gói mới, cả Chrome và WebKit: không còn mất dấu, không còn ảnh vô chủ. "Thêm chỗ" lúc máy bận trước đây hỏng 5 trên 5 lượt ở WebKit, nay 0 trên 5.
 
+Ảnh của ba trạng thái mới: `man/3-1-dang-cat-anh.jpg`, `man/3-1-anh-da-cat-khong-mo-duoc.jpg`, `man/3-1-may-day-ve-bai.jpg`.
+
 ### Bài thử cũ phải đổi
 
 "Tôi chụp xong rồi" trong cảnh nay sang màn So chứ không đánh dấu ngay, nên 12 chỗ ở 7 file (`background`, `new-scene`, `new-version`, `scene`, `scene-mishaps`, `scene-review`, `whole-trip`) bấm thêm "Không so, đánh dấu đã chụp". Điều đòi hỏi giữ nguyên, không bỏ bài nào.
@@ -72,15 +74,14 @@ Ba ảnh nên xem trước: `man/3-1-so-voi-mau.jpg`, `man/3-1-mo-buoc-lech.jpg`
 
 ### Lệnh đã chạy
 
-Con số dưới đây là của lượt chạy sau lần sửa cuối.
+Con số dưới đây là của lượt chạy sau lần sửa cuối, sau soát chéo.
 
-- `npm run check`: kiểu, 1042 bài thử trong 45 file, build, đều xanh.
-- `npm run e2e -- --trace off --workers 3` trên Chrome: 367 bài xanh, không bài nào phải chạy lại, 9,6 phút.
-- Trọn bộ trên WebKit của máy cloud, 3 luồng: 367 bài xanh, không bài nào phải chạy lại, 13,6 phút.
-- Bài mới lặp 6 lượt trên WebKit: `e2e/match.spec.ts` 138 trên 138, ba bài kho đứt trong `background` 30 trên 30.
-- Chrome chạy mã chậm hẳn: 23 trên 23. Kiểu vẽ chữ của GitHub, hai bài đo khung: 2 trên 2.
-- Mỗi thao tác chậm thêm 1,1 giây trên Chrome: 22 trên 23, bài đỏ sửa xong thì xanh.
-- Hai bài mới từng đỏ, đều do bài thử chứ app không sai. "Chạm đúp Tôi chụp xong rồi" đỏ ở lượt trọn bộ WebKit trước đó: WebKit mải tải mã của màn So nên giao cú chạm sau trễ 0,75 giây, không còn là chạm đúp. Chạy 6 luồng cho nặng máy thì bài cũ đỏ 6 trên 6, mở sẵn màn So rồi mới chạm thì xanh 6 trên 6. "Ảnh mở chậm" đỏ ở lượt chậm tay vì nhìn từ ngoài thì lỡ mốc 1 giây, nay ghi diễn biến ngay trong trang.
+- `npm run check`: kiểu, 1046 bài thử trong 45 file, build, đều xanh.
+- `npm run e2e -- --trace off --workers 3` trên Chrome: 386 bài xanh, không bài nào phải chạy lại, 10,1 phút.
+- Trọn bộ trên WebKit của máy cloud, 3 luồng: 386 bài xanh, không bài nào phải chạy lại, 14,3 phút.
+- Lặp 6 lượt trên WebKit: `e2e/match.spec.ts` 252 trên 252, các bài kho đứt trong `background` 90 trên 90.
+- Mỗi thao tác chậm thêm 1,1 giây trên Chrome, trọn `e2e/match.spec.ts`: 42 trên 42. Kiểu vẽ chữ của GitHub, trọn file đó: 42 trên 42.
+- Năm bài từng đỏ, đều do bài thử chứ app không sai. Hai bài chạm đúp: WebKit của máy cloud vẽ bằng CPU nên giao cú chạm sau trễ quá 0,4 giây, không còn là chạm đúp. Nay dựng sẵn màn, vẽ thưa điểm rồi mới chạm, chạy 4 luồng cho nặng máy thì 8 trên 8. Bài "ảnh mở chậm" nhìn từ ngoài thì lỡ mốc 1 giây, nay ghi diễn biến ngay trong trang. Bài "ngón thứ hai" đọc số trước khi màn kịp vẽ lại, nay đợi hai khung hình. Bài kéo vạch quá dài so với hạn 90 giây lúc chậm tay, đã tách đôi.
 
 ### Chưa thử được
 

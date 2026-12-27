@@ -22,8 +22,8 @@ Danh sách ở mục "Soát chéo" của `bao-cao/dot-3/bao-cao.md` (viết sau 
 - [x] Lượt cất trước xong thì không bỏ ảnh mới đang so.
 - [x] Ảnh đã cất đọc hỏng, chạm đúp "Chọn ảnh vừa chụp", dấu phẩy rớt dòng, "Đang cất ảnh", vuốt đi tới sau "Đạt rồi".
 - [x] 20 chỗ làm hỏng mà không bài nào thấy.
-- [ ] Chạy cuối: `match.spec.ts` 6 lượt WebKit, chậm tay trọn file, bài đo dòng chữ, `npm run check`, trọn bộ Chrome, trọn bộ WebKit. Báo cáo, `TASKS.md`.
+- [x] Chạy cuối: `match.spec.ts` 6 lượt WebKit, chậm tay trọn file, bài đo dòng chữ, `npm run check`, trọn bộ Chrome, trọn bộ WebKit. Báo cáo, `TASKS.md`.
 
 ## Bước tiếp theo
 
-- Mã và bài thử đã xong, đang chạy lượt cuối. Còn: điền con số vào "Lệnh đã chạy" của báo cáo và dòng nhật ký trong `TASKS.md`, đổi phiếu thành `xong`.
+- Phiên chính mở yêu cầu gộp, đợi GitHub xanh rồi gộp. Con số lượt chạy cuối ở mục "Lệnh đã chạy" của `bao-cao/dot-3/bao-cao.md`.
