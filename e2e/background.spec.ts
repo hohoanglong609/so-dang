@@ -465,6 +465,23 @@ test.describe('mở lại kho cũng không được', () => {
     expect(times.loads).toBe(0)
   })
 
+  test('ảnh vừa chụp tới muộn, lúc đã ra khỏi cảnh: không giữ lại gì, app vẫn tự tải lại được', async ({ page }) => {
+    await open(page)
+    await button(page, 'Cách chụp').click()
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), button(page, 'Tôi chụp xong rồi').click()])
+    await button(page, 'Chỗ 1').click()
+    await page.waitForTimeout(400)
+    await button(page, 'Về trang Cảnh').click()
+    await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+    await chooser.setFiles(PHOTOS[0]!)
+    await page.waitForTimeout(500)
+    const times = counting(page)
+    await hide(page, true)
+    await cut(page, 'tới lúc tải lại trang')
+    await hide(page, false)
+    await expect.poll(() => times.loads).toBe(1)
+  })
+
   test('tải lại rồi mà kho vẫn hỏng: nói ra, không tải đi tải lại', async ({ page }) => {
     await open(page)
     const times = counting(page)

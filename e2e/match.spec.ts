@@ -14,7 +14,7 @@ const jpeg = (name: string) => ({ name: `${name}.jpg`, mimeType: 'image/jpeg', b
 const slider = (page: Page) => page.getByRole('slider'),
   taken = (page: Page) => page.locator('.compare img'),
   model = (page: Page) => page.locator('.compare canvas[data-ready]'),
-  links = (page: Page) => page.locator('.off button'),
+  links = (page: Page) => page.locator('.off .link'),
   /** Vạch đang ở đâu. Đợi hai khung hình đã: React vẽ lại sau cú kéo một nhịp, đọc ngay thì có khi đọc trúng số cũ */
   cut = (page: Page) =>
     slider(page).evaluate(async (s) => {
@@ -498,6 +498,32 @@ test('so xong rồi thì vuốt lùi, vuốt đi tới không gặp lại màn S
   await page.waitForTimeout(400)
   await button(page, 'Về trang Cảnh').click()
   await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+})
+
+test('so xong rồi lùi hẳn ra trang Cảnh, vuốt đi tới lại: bài ở bước lệch vẫn chỉ là bài thường', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Xem thử với cảnh mẫu' }).click()
+  await ready(page)
+  await button(page, 'Cách chụp').click()
+  await (await choosing(page)).setFiles(UPRIGHT)
+  await expect(taken(page)).toBeVisible()
+  await links(page).first().click()
+  await button(page, 'Về So với mẫu').click()
+  await expect(taken(page)).toBeVisible()
+  await page.waitForTimeout(400)
+  await button(page, 'Đạt rồi').click()
+  await expect(cards(page).first()).toHaveClass('shot')
+  await page.goBack()
+  await atStep(page, 'shoot-0')
+  await page.goBack()
+  await expect(button(page, 'Chụp cảnh mới')).toBeVisible()
+  await page.goForward()
+  await atStep(page, 'shoot-0')
+  await page.goForward()
+  await expect(page).toHaveURL(/hinh=canh$/)
+  await page.goForward()
+  await expect(page).toHaveURL(/hinh=chup$/)
+  await expect(button(page, 'Về trang Cảnh')).toBeVisible()
 })
 
 test('sang chỗ khác hay ra khỏi cảnh thì ảnh so dở bị bỏ, không hiện nhầm ở chỗ nào', async ({ page }) => {
@@ -1018,6 +1044,31 @@ test('ảnh hỏng: nói ra và chọn lại được. Đang có ảnh mà chọ
   for (const where of ['Đọc ảnh vừa chụp', 'Cất ảnh vừa chụp']) expect(await log(page), where).toContain(where)
 })
 
+test('chọn ảnh khác mà máy đưa ảnh tới chậm, trong lúc đó đã bấm Đạt rồi cho ảnh cũ: ảnh cũ vào máy, ảnh mới còn đó để so', async ({ page }) => {
+  await compare(page)
+  await button(page, 'Đạt rồi').click()
+  await expect(cards(page).nth(2)).toHaveClass('shot')
+  await button(page, 'Cách chụp').click()
+  await button(page, 'Tôi chụp xong rồi').click()
+  await (await choosing(page, 'Chọn ảnh khác')).setFiles(UPRIGHT)
+  await expect(button(page, 'Đạt rồi')).toBeEnabled()
+  const [old] = await images(page),
+    late = await choosing(page, 'Chọn ảnh khác'),
+    release = await holdStore(page)
+  await button(page, 'Đạt rồi').click()
+  await late.setFiles(SIDEWAYS)
+  await expect(page.getByText('Mẫu cầm máy dọc')).toBeVisible()
+  await release()
+  await expect(cards(page).nth(2)).toHaveClass('shot')
+  await expect.poll(async () => (await images(page))[0]!.id).not.toBe(old!.id)
+  expect((await images(page)).map((i) => i.said)).toEqual([[1200, 1600]])
+  await button(page, 'Cách chụp').click()
+  await button(page, 'Tôi chụp xong rồi').click()
+  await expect(page.getByText('Mẫu cầm máy dọc')).toBeVisible()
+  await button(page, 'Đạt rồi').click()
+  await expect.poll(async () => (await images(page)).map((i) => i.said)).toEqual([[1600, 1200]])
+})
+
 test('ảnh đã cất mà không mở lại được: nói ra, vẫn chọn được ảnh khác thay vào', async ({ page }) => {
   await compare(page)
   await button(page, 'Đạt rồi').click()
@@ -1217,26 +1268,32 @@ test('màn vừa với máy 360, 390, 430 và cửa sổ thấp: không tràn ng
   }
 })
 
-test('chữ to cỡ nào, máy rộng cỡ nào thì dấu phẩy cũng đi liền sau chữ, không rớt xuống đầu dòng', async ({ page }) => {
+test('chữ to cỡ nào, máy rộng cỡ nào thì dấu phẩy cũng đi liền sau chữ, không rớt xuống đầu dòng, không trôi ra lề', async ({ page }) => {
   await compare(page)
+  // Theo mẫu: liên kết nào vừa một dòng thì nằm trọn một dòng
+  expect(await links(page).evaluateAll((all) => all.map((a) => a.getClientRects().length))).toEqual([1, 1])
   const strays = await page.locator('.off').evaluate((p) => {
-    const found: string[] = []
+    const found: string[] = [],
+      letter = (text: Node, at: number) => {
+        const r = document.createRange()
+        r.setStart(text, at)
+        r.setEnd(text, at + 1)
+        return r.getBoundingClientRect()
+      }
     for (let width = 280; width <= 400; width += 4)
       for (const size of [16, 18, 21, 24]) {
         Object.assign(p.style, { width: `${width}px`, fontSize: `${size}px` })
-        for (const b of p.querySelectorAll('button')) {
-          const after = document.createRange(),
-            words = document.createTreeWalker(p, NodeFilter.SHOW_TEXT)
-          words.currentNode = b.lastChild!
-          const mark = words.nextNode()!
-          after.setStart(mark, 0)
-          after.setEnd(mark, 1)
-          const at = after.getBoundingClientRect(),
-            box = b.getBoundingClientRect()
-          if (!/^[,.]/.test(mark.textContent!) || at.left < box.right - 1 || at.bottom < box.bottom - 8) found.push(`${width}, chữ ${size}: ${b.textContent}`)
+        for (const link of p.querySelectorAll('.link')) {
+          const words = document.createTreeWalker(p, NodeFilter.SHOW_TEXT)
+          words.currentNode = link.lastChild!
+          const { textContent: said } = link,
+            last = letter(link.lastChild!, link.lastChild!.textContent!.length - 1),
+            next = words.nextNode()!,
+            mark = letter(next, 0)
+          if (!/^[,.]/.test(next.textContent!) || Math.abs(mark.left - last.right) > 1 || Math.abs(mark.bottom - last.bottom) > 2) found.push(`${width}, chữ ${size}: ${said}`)
         }
-        // Chữ vẫn xuống dòng được. Dấu câu thò ra vài điểm thì nằm trong lề
-        if (p.scrollWidth > width + 8) found.push(`${width}, chữ ${size}: tràn ${p.scrollWidth}`)
+        // Chữ vẫn xuống dòng được
+        if (p.scrollWidth > width) found.push(`${width}, chữ ${size}: tràn ${p.scrollWidth}`)
       }
     return found
   })

@@ -34,7 +34,7 @@ import { from } from '../../ui/use-leave'
 import type { LessonStart } from '../../ui/use-lesson'
 import { addSpot, fromLibrary, isAnswered, measures, stopAsking, takeOffer } from '../analyze-scene'
 import { recordThrown } from '../errors'
-import { dropTaken, pickTaken } from '../taken-photo'
+import { forgetTaken, pickTaken } from '../taken-photo'
 import { useAsking } from '../use-asking'
 import { useLessonPlace } from '../use-lesson-place'
 import type { Matching } from './MatchScreen'
@@ -66,6 +66,8 @@ const rememberDrag = () => {
 /** Nằm ngay trong khung ảnh đang trống, vừa mở là thấy. Khung của Tạo dáng là người mẫu chứ không phải tấm ảnh, nên ở đó câu này nằm dưới bài */
 export const PHOTO_LOST = 'Không mở được tấm ảnh này.\nChọn chỗ ở tấm khác.'
 export const PHOTO_UNKEPT = 'Chưa cất được ảnh. Máy có thể đã hết chỗ trống.'
+/** Các lần mở màn So với mẫu đã so xong. Vuốt đi tới thì gặp lại bài mở từ lần đó, mà sau lưng nó không còn màn So nữa. Nằm ngoài màn: ra trang Cảnh rồi vuốt đi tới vẫn phải nhớ */
+const ended = new Set<string>()
 /** Khung ảnh còn trống. Quá một giây mà không có chữ nào thì tưởng app hỏng */
 export function Opening() {
   const late = useLate()
@@ -229,12 +231,10 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
       scrollTo({ top: 0 })
     }
   }
-  // Mở từ "Lệch chỗ nào" của màn So với mẫu: xem bước đó xong thì lùi về so tiếp. so: lần mở màn So nào.
-  // Lần đó so xong rồi mà vuốt đi tới thì gặp lại bài này, nhưng sau lưng nó không còn màn So nữa
+  // Mở từ "Lệch chỗ nào" của màn So với mẫu: xem bước đó xong thì lùi về so tiếp. so: lần mở màn So nào
   const { key, state } = useLocation(),
-    ended = useRef(new Set<string>()),
     { step, so = '' } = (state ?? {}) as { step?: number; so?: string },
-    seeing = step !== undefined && !ended.current.has(so),
+    seeing = step !== undefined && !ended.has(so),
     leave = () => {
       if (!seeing) return navigate('/')
       screenChanged()
@@ -284,7 +284,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
     },
     toSpots = () => {
       screenChanged()
-      ended.current.add(key)
+      ended.add(key)
       navigate(`${here}?cho=${index + 1}&hinh=canh`, { replace: true })
     },
     /** Chỉ đổi trên màn. Vào kho là việc của markDone và saveResult */
@@ -326,7 +326,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
   // Sang chỗ khác, ra khỏi cảnh thì thôi giữ ảnh đang so dở
   useEffect(
     () => () => {
-      dropTaken()
+      forgetTaken()
       setUnkept(false)
     },
     [shot.id],

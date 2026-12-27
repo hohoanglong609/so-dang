@@ -28,6 +28,11 @@ function keep(next: Taken | null): Taken | null {
 export function dropTaken(only = taken): void {
   if (taken === only) keep(null)
 }
+/** Sang chỗ khác, ra khỏi cảnh: ảnh đang so thì bỏ, bộ chọn còn mở mà ảnh tới sau cũng thôi. Giữ lại thì không màn nào hiện nó, mà app cũng không dám tự tải lại */
+export function forgetTaken(): void {
+  if (box) box.onchange = null
+  keep(null)
+}
 /** Đang có màn So với mẫu nào mở */
 export const isComparing = (): boolean => watchers.size > 0
 export function useTaken(of: string): Taken | null {

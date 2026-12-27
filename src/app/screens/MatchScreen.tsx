@@ -1,6 +1,6 @@
 // So ảnh vừa chụp với mẫu (mẫu 10). Nằm trong màn cảnh, nên mẫu vẽ đúng bản đang thấy, kể cả chỗ vừa chỉnh mà máy đầy chưa lưu được.
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
-import { useLocation, useNavigate, useOutletContext } from 'react-router-dom'
+import { Link, useLocation, useOutletContext } from 'react-router-dom'
 import { offSteps } from '../../core/off-steps'
 import { isLandscape } from '../../core/scene-text'
 import { getImage } from '../../data/db'
@@ -42,7 +42,6 @@ export interface Matching {
 export function MatchScreen() {
   const { sceneId, number, shot, spot, photo, lost, onDone, onKeep, onSpots } = useOutletContext<Matching>(),
     lessonAt = `/canh/${sceneId}?cho=${number}&hinh=chup`,
-    navigate = useNavigate(),
     { key } = useLocation(),
     { onLeave } = useLeave(lessonAt, ''),
     taken = useTaken(shot.id),
@@ -152,9 +151,9 @@ export function MatchScreen() {
           {off.map(({ step, text }, i) => (
             <Fragment key={step}>
               <span>
-                <button className="link" onClick={() => navigate(lessonAt, { state: { step, so: key } })}>
+                <Link className="link" to={lessonAt} state={{ step, so: key }}>
                   {text}
-                </button>
+                </Link>
                 {i < off.length - 1 ? ',' : '.'}
               </span>{' '}
             </Fragment>

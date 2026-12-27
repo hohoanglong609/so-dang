@@ -804,13 +804,12 @@ button {
 .compare .tag.right {
   inset: 12px 12px auto auto;
 }
-/* Liên kết nằm trong câu, theo mẫu. Dấu phẩy dính liền chữ đứng trước: chữ to, máy hẹp cũng không rớt xuống đầu dòng */
+/* Liên kết nằm trong câu, theo mẫu: còn vừa một dòng thì không ngắt giữa chừng. Khối là cả liên kết lẫn dấu câu: chỉ liên kết thôi thì chữ to, máy hẹp là dấu phẩy rớt xuống đầu dòng hay trôi ra lề */
 .off span {
-  white-space: nowrap;
+  display: inline-block;
 }
 .off .link {
-  min-height: 0;
-  white-space: normal;
+  display: inline;
 }
 
 /* ---------- Thư viện dáng ---------- */
