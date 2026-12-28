@@ -6,9 +6,14 @@
 
 ## 3 chỗ đặt người
 
-- Gần (~3–4 m): chân `(810, 1060)`, cao ước chừng `400 px` — Mặt cầu bê tông phẳng ngay sát lan can phải và chân cột đèn tròn đầu tiên, đủ sáng nhờ ánh đèn tròn chiếu trực tiếp xuống nền và tạo điểm tựa rõ ở tiền cảnh.
-- Vừa (~7 m): chân `(540, 910)`, cao ước chừng `225 px` — Khoảng giữa mặt cầu xám rộng thoáng (lệch nhẹ sang trái để tách rõ khỏi chỗ gần bên phải và chỗ xa), đủ chỗ cho ba người đi hàng ngang và được chiếu sáng đều bởi cả hai hàng đèn cầu.
-- Xa (cuối cầu): chân `(605, 768)`, cao ước chừng `78 px` — Nền bê tông phẳng ngay trước dãy sạp thấp sáng đèn vàng ở cuối cầu, ánh sáng ấm rất rõ giúp tách chủ thể khỏi mái chợ và dãy nhà phía sau.
+- Gần (~3 m): chân `(900, 1420)`, cao khoảng `420 px` — Mặt cầu bê tông phẳng lệch phải phía lan can phải và gần cột đèn tròn đầu tiên, đủ sáng và tạo điểm tựa rõ ở tiền cảnh.
+- Vừa (~7 m): chân `(520, 1060)`, cao khoảng `240 px` — Khoảng giữa mặt cầu xám rộng thoáng (lệch nhẹ sang trái để tách rõ khỏi chỗ gần bên phải và chỗ xa), đủ chỗ cho ba người đi hàng ngang và được chiếu sáng đều bởi cả hai hàng đèn cầu.
+- Xa (cuối cầu): chân `(605, 768)`, cao khoảng `55 px` — Nền bê tông phẳng ngay trước dãy sạp thấp sáng đèn vàng ở cuối cầu, ánh sáng ấm rất rõ giúp tách chủ thể khỏi mái chợ và dãy nhà phía sau.
+
+Kiểm tra theo bề rộng mặt cầu (từ mép trong chân lan can trái đến phải; mục tiêu ≈ `0,35 × bề rộng`):
+- Hàng `y = 1420`: bề rộng kéo dài theo phối cảnh ≈ `1239 px` (`x ≈ -15` đến `1225`), `0,35 × 1239 ≈ 434 px` → `420 px` lệch `-3,2%` (đạt).
+- Hàng `y = 1060`: bề rộng đo được ≈ `629 px` (`x ≈ 288` đến `917`), `0,35 × 629 ≈ 220 px` → `240 px` lệch `+9,0%` (đạt).
+- Hàng `y = 768`: bề rộng đo được ≈ `134 px` (`x ≈ 533` đến `667`), `0,35 × 134 ≈ 47 px` → `55 px` lệch `+17,3%` (đạt, trong ngưỡng 20%).
 
 ## Ghi chú kiểm tra
 
