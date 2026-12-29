@@ -212,3 +212,99 @@ test('bấm Gửi hai lần cách 50 ms khi chưa xong: chỉ gọi share 1 lầ
   expect(count).toBe(1)
 })
 
+test('thư viện ba-nguoi-ngoi-so-le: không có tấm tổng quát, 1080 px, cao 2000..3100', async ({ page }, testInfo) => {
+  await page.goto('/#/dang/ba-nguoi-ngoi-so-le?hinh=chup')
+  await atStep(page, 'shoot-0')
+
+  const start = Date.now()
+  await button(page, 'Gửi bài này cho người chụp').click()
+
+  const sheet = page.getByRole('dialog', { name: 'Tờ hướng dẫn' })
+  await expect(sheet).toBeVisible()
+
+  const send = sheet.getByRole('button', { name: /^(Gửi|Lưu ảnh)$/ })
+  await expect(send).toBeEnabled({ timeout: 60_000 })
+  const elapsedMs = Date.now() - start
+
+  const img = sheet.getByAltText('Tờ hướng dẫn')
+  await expect(img).toBeVisible()
+  const size = await img.evaluate(async (el: HTMLImageElement) => {
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+    return { width: el.naturalWidth, height: el.naturalHeight }
+  })
+  expect(size.width).toBe(1080)
+  expect(size.height).toBeGreaterThan(2000)
+  expect(size.height).toBeLessThan(3100)
+
+  console.log(`[guide-sheet] ba-nguoi-ngoi-so-le ${testInfo.project.name}: ${size.width}x${size.height} px, ${elapsedMs} ms`)
+
+  if (process.env.CHUP_MAN === '1' && testInfo.project.name === 'chromium') {
+    mkdirSync('bao-cao/dot-3/man', { recursive: true })
+    const base64 = await img.evaluate(async (el: HTMLImageElement) => {
+      const buf = new Uint8Array(await (await fetch(el.src)).arrayBuffer())
+      let s = ''
+      for (let i = 0; i < buf.length; i += 0x8000) {
+        s += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+      }
+      return btoa(s)
+    })
+    writeFileSync('bao-cao/dot-3/man/3-2-to-ba-nguoi.jpg', Buffer.from(base64, 'base64'))
+  }
+
+  await sheet.getByRole('button', { name: 'Đóng', exact: true }).click()
+  await expect(sheet).toHaveCount(0)
+})
+
+test('thư viện ba-nguoi-ngoi-so-le: canShare trả false thì tải xuống đúng tên file', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', {
+      configurable: true,
+      value: () => false,
+    })
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: () => Promise.resolve(),
+    })
+  })
+
+  await page.goto('/#/dang/ba-nguoi-ngoi-so-le?hinh=chup')
+  await atStep(page, 'shoot-0')
+  await button(page, 'Gửi bài này cho người chụp').click()
+
+  const sheet = page.getByRole('dialog', { name: 'Tờ hướng dẫn' })
+  await expect(sheet).toBeVisible()
+  const action = sheet.locator('.sheet-foot button')
+  await expect(action).toBeEnabled({ timeout: 60_000 })
+  await expect(action).toHaveText('Lưu ảnh')
+
+  const downloadPromise = page.waitForEvent('download')
+  await action.click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toBe('so-dang-ba-nguoi-ngoi-so-le.jpg')
+})
+
+test('mở từ Chọn nhanh vào một dáng, sang Cách chụp: mở được tờ hướng dẫn', async ({ page }) => {
+  await page.goto('/#/chon-nhanh?noi=bien&dua=khong&nguoi=1')
+  const picked = page.locator('.picked li')
+  await expect(picked.locator('img')).toHaveCount(3)
+  await picked.first().getByRole('link').click()
+  await button(page, 'Cách chụp').click()
+  await atStep(page, 'shoot-0')
+
+  await button(page, 'Gửi bài này cho người chụp').click()
+  const sheet = page.getByRole('dialog', { name: 'Tờ hướng dẫn' })
+  await expect(sheet).toBeVisible()
+  const send = sheet.getByRole('button', { name: /^(Gửi|Lưu ảnh)$/ })
+  await expect(send).toBeEnabled({ timeout: 60_000 })
+
+  const img = sheet.getByAltText('Tờ hướng dẫn')
+  await expect(img).toBeVisible()
+  const width = await img.evaluate(async (el: HTMLImageElement) => {
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+    return el.naturalWidth
+  })
+  expect(width).toBe(1080)
+
+  await sheet.getByRole('button', { name: 'Đóng', exact: true }).click()
+  await expect(sheet).toHaveCount(0)
+})
