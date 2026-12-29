@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto'
 import JSZip from 'jszip'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { APP, backupName, backupSchema, exportBackup, groupBySize, NOT_BACKUP, PART_LIMIT, pickNewer, VERSION } from '../src/data/backup'
+import { APP, backupName, backupSchema, exportBackup, groupBySize, NOT_BACKUP, PART_LIMIT, pickNewer, readBackup, VERSION } from '../src/data/backup'
 import { createScene, db, deleteScene, SAMPLE_ID, saveImage, setFavorite, setShots } from '../src/data/db'
 import type { NewPhoto } from '../src/data/images'
 import { saveSettings } from '../src/data/settings'
@@ -621,3 +621,237 @@ describe('exportBackup', () => {
     expect(files[0]!.name).toMatch(/^so-dang-\d{4}-\d{2}-\d{2}\.zip$/)
   })
 })
+
+describe('readBackup', () => {
+  beforeEach(async () => {
+    await Promise.all(db.tables.map((t) => t.clear()))
+  })
+
+  const makeZipBlob = async (build: (zip: JSZip) => void): Promise<Blob> => {
+    const zip = new JSZip()
+    build(zip)
+    const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'STORE' })
+    return new Blob([new Uint8Array(bytes)], { type: 'application/zip' })
+  }
+
+  const blobBytes = async (blob: Blob): Promise<Uint8Array> => new Uint8Array(await blob.arrayBuffer())
+
+  const makeBackupZip = async (mutate: (data: Record<string, unknown>, zip: JSZip) => void): Promise<Blob> => {
+    const [file] = await exportBackup()
+    const zip = await JSZip.loadAsync(new Uint8Array(await file!.arrayBuffer()))
+    const data = JSON.parse(await zip.file('data.json')!.async('string')) as Record<string, unknown>
+    mutate(data, zip)
+    zip.file('data.json', JSON.stringify(data), { compression: 'STORE' })
+    const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'STORE' })
+    return new Blob([new Uint8Array(bytes)], { type: 'application/zip' })
+  }
+
+  it('file không phải zip trả NOT_BACKUP', async () => {
+    const result = await readBackup(new Blob(['xin chao'], { type: 'text/plain' }))
+    expect(result).toEqual({ ok: false, reason: NOT_BACKUP })
+  })
+
+  it('zip thiếu data.json, hỏng JSON, sai app hoặc version khác 1 đều trả NOT_BACKUP', async () => {
+    const noData = await makeZipBlob((zip) => {
+      zip.file('khac.txt', 'xin chao')
+    })
+    expect(await readBackup(noData)).toEqual({ ok: false, reason: NOT_BACKUP })
+
+    const badJson = await makeZipBlob((zip) => {
+      zip.file('data.json', '{khong-phai-json')
+    })
+    expect(await readBackup(badJson)).toEqual({ ok: false, reason: NOT_BACKUP })
+
+    const wrongApp = await makeZipBlob((zip) => {
+      zip.file('data.json', JSON.stringify({ ...sampleBackup(), app: 'app-khac' }))
+    })
+    expect(await readBackup(wrongApp)).toEqual({ ok: false, reason: NOT_BACKUP })
+
+    const wrongVersion = await makeZipBlob((zip) => {
+      zip.file('data.json', JSON.stringify({ ...sampleBackup(), version: 2 }))
+    })
+    expect(await readBackup(wrongVersion)).toEqual({ ok: false, reason: NOT_BACKUP })
+  })
+
+  it('file do exportBackup tạo ra đọc lại ok, đủ cảnh và ảnh thành Blob đúng byte', async () => {
+    const seeded = await seedStore()
+    const [file] = await exportBackup()
+
+    const result = await readBackup(file!)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+
+    const ids = result.data.scenes.map((s) => s.id).sort()
+    expect(ids).toEqual([seeded.s1.id, seeded.s2.id, seeded.s3.id].sort())
+
+    const s1 = result.data.scenes.find((s) => s.id === seeded.s1.id)!
+    const s2 = result.data.scenes.find((s) => s.id === seeded.s2.id)!
+    const s3 = result.data.scenes.find((s) => s.id === seeded.s3.id)!
+    expect(s3.deletedAt).toBeTruthy()
+
+    const expectedByScenePhoto = new Map<string, Uint8Array>()
+    for (const [path, bytes] of seeded.bytesByScenePhoto) {
+      const fileName = path.split('/').pop()!
+      const photoId = fileName.slice(0, fileName.lastIndexOf('.'))
+      expectedByScenePhoto.set(photoId, bytes)
+    }
+
+    for (const photo of [...s1.photos, ...s2.photos]) {
+      expect(photo.blob).toBeInstanceOf(Blob)
+      expect(await blobBytes(photo.blob)).toEqual(expectedByScenePhoto.get(photo.id))
+    }
+
+    expect(result.data.images).toHaveLength(2)
+    const resImg = result.data.images.find((i) => i.id === seeded.storedImages.resultImageId)!
+    expect(resImg.blob).toBeInstanceOf(Blob)
+    expect(resImg.thumb).toBeInstanceOf(Blob)
+    expect(await blobBytes(resImg.blob)).toEqual(seeded.storedImages.resultBytes)
+    expect(await blobBytes(resImg.thumb)).toEqual(seeded.storedImages.resultThumbBytes)
+
+    const coverImg = result.data.images.find((i) => i.id === seeded.storedImages.coverImageId)!
+    expect(coverImg.blob).toBeInstanceOf(Blob)
+    expect(coverImg.thumb).toBeInstanceOf(Blob)
+    expect(await blobBytes(coverImg.blob)).toEqual(seeded.storedImages.coverBytes)
+    expect(await blobBytes(coverImg.thumb)).toEqual(seeded.storedImages.coverThumbBytes)
+  })
+
+  it('xóa một ảnh trong zip thì cảnh vẫn có, ảnh thiếu thành Blob rỗng image/jpeg, ảnh khác còn nguyên', async () => {
+    const seeded = await seedStore()
+    const missingPath = `images/${seeded.s1.id}/${seeded.s1.photos[0]!.id}.jpg`
+    const brokenZip = await makeBackupZip((_data, zip) => {
+      zip.remove(missingPath)
+    })
+
+    const result = await readBackup(brokenZip)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+
+    const s1 = result.data.scenes.find((s) => s.id === seeded.s1.id)
+    expect(s1).toBeDefined()
+    expect(s1!.photos).toHaveLength(2)
+
+    const missingPhoto = s1!.photos.find((p) => p.id === seeded.s1.photos[0]!.id)!
+    expect(missingPhoto.blob).toBeInstanceOf(Blob)
+    expect(missingPhoto.blob.size).toBe(0)
+    expect(missingPhoto.blob.type).toBe('image/jpeg')
+
+    const intactPhoto = s1!.photos.find((p) => p.id === seeded.s1.photos[1]!.id)!
+    const intactPath = `images/${seeded.s1.id}/${seeded.s1.photos[1]!.id}.png`
+    expect(await blobBytes(intactPhoto.blob)).toEqual(seeded.bytesByScenePhoto.get(intactPath))
+  })
+
+  it('chỗ có edit.figure hỏng thì bỏ edit, giữ trường khác, giữ edit null và chỗ khác không đổi', async () => {
+    const seeded = await seedStore()
+    const badShot = makeShot('shot-bad-edit', 0, {
+      x: 0.33,
+      y: 0.77,
+      stand: 'Cạnh cột',
+      edit: {
+        basePoseId: 'dung-tay-dut-tui',
+        figure: { nguoi: 'hong' },
+        model: [],
+      },
+    })
+    const nullShot = makeShot('shot-null-edit', 0, { edit: null })
+    const cleanShot = makeShot('shot-clean', 1, { stand: 'Giữa sân' })
+    await setShots(seeded.s1.id, { shots: [badShot, nullShot, cleanShot] })
+
+    const [file] = await exportBackup()
+    const result = await readBackup(file!)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+
+    const s1 = result.data.scenes.find((s) => s.id === seeded.s1.id)!
+    const shots = s1.shots as Record<string, unknown>[]
+    const readBad = shots.find((s) => s.id === 'shot-bad-edit')!
+    expect(readBad.edit).toBeUndefined()
+    expect('edit' in readBad).toBe(false)
+    const { edit: _dropped, ...expectedBadRest } = badShot
+    expect(readBad).toEqual(expectedBadRest)
+
+    const readNull = shots.find((s) => s.id === 'shot-null-edit')!
+    expect(readNull.edit).toBeNull()
+    expect(readNull).toEqual(nullShot)
+
+    const readClean = shots.find((s) => s.id === 'shot-clean')!
+    expect(readClean).toEqual(cleanShot)
+  })
+
+  it('dáng riêng có figure hỏng thì giữ dáng, bỏ figure', async () => {
+    await seedStore()
+    const modified = await makeBackupZip((data) => {
+      const poses = data.customPoses as Record<string, unknown>[]
+      poses[0] = { ...poses[0]!, figure: { nguoi: 'hong' } }
+    })
+
+    const result = await readBackup(modified)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+
+    expect(result.data.customPoses).toHaveLength(1)
+    const pose = result.data.customPoses[0] as Record<string, unknown>
+    expect(pose.id).toBe('pose-custom-1')
+    expect(pose.basePoseId).toBe('dung-tay-dut-tui')
+    expect(pose.title).toBe('Dáng tự thêm')
+    expect(pose.figure).toBeUndefined()
+    expect('figure' in pose).toBe(false)
+  })
+
+  it('cảnh mẫu trong file (mã mau) bị bỏ', async () => {
+    const seeded = await seedStore()
+    const withSample = await makeBackupZip((data, zip) => {
+      const sampleBytes = new Uint8Array([99, 98, 97])
+      zip.file('images/mau/mau-p1.jpg', sampleBytes, { compression: 'STORE' })
+      const scenes = data.scenes as Record<string, unknown>[]
+      scenes.push({
+        id: SAMPLE_ID,
+        title: 'Phố tường vàng',
+        people: 1,
+        source: 'mau',
+        photos: [
+          {
+            id: 'mau-p1',
+            width: 100,
+            height: 100,
+            focal35: 26,
+            horizon: 0.5,
+            file: 'images/mau/mau-p1.jpg',
+            type: 'image/jpeg',
+          },
+        ],
+        shots: [],
+        createdAt: '2026-12-20T00:00:00.000Z',
+        updatedAt: '2026-12-20T00:00:00.000Z',
+      })
+    })
+
+    const result = await readBackup(withSample)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+
+    expect(result.data.scenes.some((s) => s.id === SAMPLE_ID)).toBe(false)
+    expect(result.data.scenes.map((s) => s.id).sort()).toEqual([seeded.s1.id, seeded.s2.id, seeded.s3.id].sort())
+  })
+
+  it('đọc file sao lưu không ghi gì vào kho db', async () => {
+    await seedStore()
+    const [validFile] = await exportBackup()
+    const missingImgZip = await makeBackupZip((_data, zip) => {
+      const path = Object.keys(zip.files).find((k) => k.startsWith('images/') && !zip.files[k]!.dir)!
+      zip.remove(path)
+    })
+
+    await db.scenes.clear()
+    await db.images.clear()
+    const beforeScenes = await db.scenes.count()
+    const beforeImages = await db.images.count()
+
+    expect((await readBackup(new Blob(['xin chao']))).ok).toBe(false)
+    expect((await readBackup(validFile!)).ok).toBe(true)
+    expect((await readBackup(missingImgZip)).ok).toBe(true)
+
+    expect(await db.scenes.count()).toBe(beforeScenes)
+    expect(await db.images.count()).toBe(beforeImages)
+  })
+})
+

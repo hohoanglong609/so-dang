@@ -25,6 +25,12 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
   - 1 nhóm thì đặt tên `backupName(now)` (không có `-1`), nhiều nhóm thì đặt `backupName(now, số thứ tự từ 1)`; `part`/`parts` trong `data.json` khớp thứ tự và tổng số file.
   - `onProgress` vẫn gọi theo số cảnh đã ghi vào zip, tổng là số cảnh.
   - Thêm 6 bài thử chia phần trong `tests/backup.test.ts` (viết trước, giữ nguyên 18 bài cũ).
+- Việc 4: `readBackup(file: Blob)` và kiểu `ReadData` (`ReadPhoto`, `ReadScene`, `ReadImage`) trong `src/data/backup.ts` (chỉ đọc và kiểm, không ghi vào kho):
+  - `JSZip.loadAsync(await file.arrayBuffer())`; lỗi zip, thiếu `data.json` (hoặc là thư mục), JSON hỏng, `backupSchema` không qua, `app !== APP` hoặc `version !== VERSION` đều trả `{ ok: false, reason: NOT_BACKUP }`.
+  - Đổi ảnh cảnh (`photos[].blob`) và ảnh lưu riêng (`blob`, `thumb`) thành `Blob` đúng byte và `type`; mục ảnh thiếu trong zip trả `new Blob([], { type: 'image/jpeg' })`.
+  - Trong `scene.shots`, chỗ có `edit` là object (khác `null`/`undefined`) mà `!isFigure(edit.figure, scene.people)` thì bỏ `edit`; `edit: null` giữ nguyên `null`. Dáng riêng có `figure` mà `!isFigure(figure)` thì bỏ `figure`.
+  - Bỏ cảnh có `isSample(scene.id)`.
+  - Thêm 8 bài thử `readBackup` trong `tests/backup.test.ts` (viết trước, giữ nguyên 24 bài cũ).
 
 ## Đang dở
 
@@ -32,16 +38,17 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
 
 ## Bước tiếp theo
 
-- Việc 4 của phiếu 3-3.
+- Việc 5a của phiếu 3-3.
 
 ## Kết quả lệnh gần nhất
 
 Chạy trên máy Linux (bash), chưa chạy trên Windows PowerShell (`npx.cmd`/`npm.cmd`):
 
 - `npm ci`: cài lại gói từ `package-lock.json` thành công (434 gói).
-- `npx vitest run tests/backup.test.ts` (lượt đỏ trước khi sửa `exportBackup`): `5 failed | 19 passed (24)` — 4 bài chia nhiều phần đỏ đúng lý do `expected 1 to be greater than or equal to 2`; bài thứ 5 đỏ do regex cũ `/-\d+\.zip$/` khớp ngày `-29.zip` (đã sửa sang `/^so-dang-\d{4}-\d{2}-\d{2}\.zip$/`).
-- `npx vitest run tests/backup.test.ts` (sau khi sửa `exportBackup`): `1 passed (1)`, `24 passed (24)`.
-- `npm run check` (`tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1070 passed (1070)`, `built in 750ms`.
+- `npx vitest run tests/backup.test.ts` (lượt đỏ trước khi viết `readBackup`): `8 failed | 24 passed (32)` — cả 8 bài mới đỏ đúng lý do `TypeError: readBackup is not a function`.
+- `npm run check` (lần đầu sau khi viết `readBackup`): lỗi kiểu TS2345 ở `tests/backup.test.ts(701,76)` do `Omit` trên `z.looseObject` làm mất kiểu của các trường tường minh; đã sửa bằng cách khai báo tường minh `ReadPhoto`, `ReadScene`, `ReadImage` kèm `[x: string]: unknown`.
+- `npx vitest run tests/backup.test.ts` (sau khi sửa kiểu): `1 passed (1)`, `32 passed (32)`.
+- `npm run check` (`tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1078 passed (1078)`, `built in 784ms`.
 
 ## Ghi chú
 
@@ -54,3 +61,6 @@ Chạy trên máy Linux (bash), chưa chạy trên Windows PowerShell (`npx.cmd`
 - `data.json` không gán kiểu `: BackupData` trực tiếp vì `z.looseObject` đòi chữ ký chỉ số `[x: string]: unknown` mà `CustomPose`/`PoseState` không có; định dạng vẫn được kiểm qua `backupSchema.safeParse` trong bài thử.
 - `onProgress` gọi `(0, total)` trước vòng lặp rồi `(done, total)` sau mỗi cảnh ghi ở lượt hai, nên luôn tăng dần và kết thúc ở `(total, total)` kể cả khi `total === 0`.
 - Ảnh lưu riêng có `deletedAt` hiện bị bỏ qua khi xuất để khớp với `getImage` trong `src/data/db.ts`.
+- `readBackup`: chưa lọc `edit.figure` bên trong `scene.offer.shots` (phiếu việc 4 chỉ yêu cầu `shots`); chưa bọc `try/catch` riêng quanh `entry.async('uint8array')` khi một mục ảnh có trong zip nhưng bị hỏng nội dung nén.
+- `readBackup`: `ReadPhoto`, `ReadScene`, `ReadImage` khai báo tường minh từng trường kèm `[x: string]: unknown` thay vì dùng `Omit` trên `BackupData`, vì `Omit` trên kiểu có index signature của `z.looseObject` làm mọi trường bị mở rộng thành `unknown`.
+- `readBackup`: `customPoses` kiểm `!isFigure(pose.figure)` không truyền `people` (theo yêu cầu việc 4) và bỏ cả `figure: null` nếu gặp.

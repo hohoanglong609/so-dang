@@ -1,6 +1,7 @@
-// Khuôn file sao lưu, các hàm thuần và xuất file zip sao lưu.
+// Khuôn file sao lưu, các hàm thuần, xuất và đọc kiểm file zip sao lưu.
 import JSZip from 'jszip'
 import { z } from 'zod'
+import { isFigure } from '../ve'
 import { db } from './db'
 import { withRevive } from './revive'
 import { isSample } from './sample-scene'
@@ -229,4 +230,130 @@ export async function exportBackup(onProgress?: (done: number, total: number) =>
 
     return files
   })
+}
+
+export interface ReadPhoto {
+  id: string
+  width: number
+  height: number
+  focal35: number
+  horizon: number
+  blob: Blob
+  [x: string]: unknown
+}
+
+export interface ReadScene {
+  id: string
+  title: string
+  people: 1 | 2 | 3
+  photos: ReadPhoto[]
+  shots: unknown[]
+  createdAt: string
+  updatedAt: string
+  deletedAt?: string
+  [x: string]: unknown
+}
+
+export interface ReadImage {
+  id: string
+  kind: 'dang_mau' | 'da_chup'
+  width: number
+  height: number
+  createdAt: string
+  updatedAt: string
+  blob: Blob
+  thumb: Blob
+  [x: string]: unknown
+}
+
+export interface ReadData {
+  app: typeof APP
+  version: number
+  exportedAt: string
+  part: number
+  parts: number
+  scenes: ReadScene[]
+  customPoses: BackupData['customPoses']
+  poseStates: BackupData['poseStates']
+  images: ReadImage[]
+}
+
+const missingBlob = () => new Blob([], { type: 'image/jpeg' })
+
+const readBlob = async (zip: JSZip, path: string, type: string): Promise<Blob> => {
+  const entry = zip.file(path)
+  if (!entry || entry.dir) return missingBlob()
+  const bytes = await entry.async('uint8array')
+  return new Blob([new Uint8Array(bytes)], { type })
+}
+
+const cleanShot = (shot: unknown, people: number): unknown => {
+  if (!shot || typeof shot !== 'object') return shot
+  const s = shot as Record<string, unknown>
+  if (s.edit !== null && s.edit !== undefined && typeof s.edit === 'object' && !isFigure((s.edit as Record<string, unknown>).figure, people)) {
+    const { edit: _dropped, ...rest } = s
+    return rest
+  }
+  return shot
+}
+
+const cleanPose = (pose: BackupData['customPoses'][number]): BackupData['customPoses'][number] => {
+  if ('figure' in pose && pose.figure !== undefined && !isFigure(pose.figure)) {
+    const { figure: _dropped, ...rest } = pose
+    return rest as BackupData['customPoses'][number]
+  }
+  return pose
+}
+
+/** Đọc và kiểm tra file sao lưu zip, dựng lại Blob ảnh và lọc khung xương hỏng / cảnh mẫu; không ghi vào kho. */
+export async function readBackup(file: Blob): Promise<{ ok: true; data: ReadData } | { ok: false; reason: string }> {
+  let zip: JSZip
+  try {
+    zip = await JSZip.loadAsync(await file.arrayBuffer())
+  } catch {
+    return { ok: false, reason: NOT_BACKUP }
+  }
+
+  const dataEntry = zip.file('data.json')
+  if (!dataEntry || dataEntry.dir) return { ok: false, reason: NOT_BACKUP }
+
+  let raw: unknown
+  try {
+    raw = JSON.parse(await dataEntry.async('string'))
+  } catch {
+    return { ok: false, reason: NOT_BACKUP }
+  }
+
+  const parsed = backupSchema.safeParse(raw)
+  if (!parsed.success || parsed.data.app !== APP || parsed.data.version !== VERSION) {
+    return { ok: false, reason: NOT_BACKUP }
+  }
+
+  const { app, version, exportedAt, part, parts } = parsed.data
+  const scenes: ReadScene[] = []
+  for (const scene of parsed.data.scenes) {
+    if (isSample(scene.id)) continue
+    const photos: ReadPhoto[] = []
+    for (const p of scene.photos) {
+      const { file: path, type, ...rest } = p
+      photos.push({ ...rest, blob: await readBlob(zip, path, type) })
+    }
+    const shots = scene.shots.map((shot) => cleanShot(shot, scene.people))
+    scenes.push({ ...scene, photos, shots })
+  }
+
+  const customPoses = parsed.data.customPoses.map(cleanPose)
+  const poseStates = parsed.data.poseStates
+  const images: ReadImage[] = []
+  for (const img of parsed.data.images) {
+    const { file: path, type, thumbFile, thumbType, ...rest } = img
+    const blob = await readBlob(zip, path, type)
+    const thumb = await readBlob(zip, thumbFile, thumbType)
+    images.push({ ...rest, blob, thumb })
+  }
+
+  return {
+    ok: true,
+    data: { app, version, exportedAt, part, parts, scenes, customPoses, poseStates, images },
+  }
 }
