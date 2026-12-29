@@ -13,14 +13,15 @@ Nhánh `phieu/3-2`, tách từ nhánh chính (`a5ae5b0`).
 - Chiều cao bài dài nhất (`ba-nguoi-buoc-toi`) khi có `top` 1650×2200: `4035` (không `facts`), `4167` (với `shootFacts`), `4449` (với 3 dòng `facts` dài 120 ký tự, `4.804.920` điểm ảnh < `16.777.216`).
 - Việc 4: thêm `src/ui/draw-sheet.ts` gồm kiểu `SheetInput` và hàm `buildSheet(input, signal?)`. Đợi `fontsSoon()`, đo bằng canvas nháp `1 × 1` rồi trả bộ nhớ ngay, gọi `planSheet`, tô nền `#fff8f5`, vẽ tấm tổng quát (nếu có `top`) qua `drawSpots` trên canvas nháp kèm dòng `topLine`, vẽ từng ô bước trên canvas nháp `488 × 570` (mỗi ô kiểm `signal?.aborted` và nhường `setTimeout(0)`), vòng số bán kính `26` (bước 0 tô `#ff3b30` dấu X trắng nét `4`, bước khác tô `#a63d60`), chữ `TITLE` `#2b2328` và `NOTE` `#6b5f66`, bảng cuối có kẻ mảnh `#e9cfd7`, xuất JPEG `0.85` rồi trả bộ nhớ canvas chính. Không dùng `ctx.filter`.
 - Việc 5: thêm `src/ui/GuideSheet.tsx` (màn phủ kín `role="dialog"`, `aria-label="Tờ hướng dẫn"`, chừa `var(--top)` / `var(--bottom)`, gọi `buildSheet` trong `useEffect`, hủy bằng `AbortController` và `URL.revokeObjectURL` khi đóng, tạo sẵn `File` JPEG trong state, nút `Gửi` mờ tới khi vẽ xong, nút `Đóng`, báo lỗi khi không phải `AbortError`); thêm khối `.sheet-` ở cuối `src/ui/app.css`; nối nút phụ `"Gửi bài này cho người chụp"` và `<GuideSheet>` trong `LessonView` của `src/app/screens/SceneScreen.tsx` (thêm prop `cho`, đưa `sending` vào `covered`); thêm `e2e/guide-sheet.spec.ts` (có nhánh `CHUP_MAN=1` trên chromium); xuất và xem `bao-cao/dot-3/man/3-2-to-cho-thuong.jpg` và `bao-cao/dot-3/man/3-2-xem-truoc.jpg` (chữ không tràn ô, hình đủ ở mọi ô).
+- Việc 6: cập nhật `src/ui/GuideSheet.tsx` tính `canSend` một lần khi vẽ xong (bọc trong `try`), gọi thẳng `navigator.share({ files: [result.file] })` ngay trong `onClick` (không có `await` trước), giữ cờ `sending` chặn bấm đôi khi lần trước chưa xong, bỏ qua `AbortError`, lỗi khác thì đổi sang nút `"Lưu ảnh"` kèm `<p className="warn" style={{ marginBottom: 8 }}>Không mở được bảng chia sẻ. Lưu ảnh rồi gửi từ thư viện ảnh.</p>`, không gửi được thì tạo thẻ `a` có `href` object URL và `download = fileName` (không có `target`), bấm rồi bỏ thẻ. Thêm 6 bài e2e vào `e2e/guide-sheet.spec.ts` (đã xem 5/6 đỏ trước khi sửa `GuideSheet.tsx`, riêng bài `AbortError` qua do nút chưa có `onClick`), sửa bài e2e đầu tiên nhận nút `Gửi` hoặc `Lưu ảnh` vì trình duyệt thử không có chia sẻ file.
 
 ## Đang dở
 
-- Không có phần dở trong việc 5.
+- Không có phần dở trong việc 6.
 
 ## Bước tiếp theo
 
-- Việc 6: nối nút `"Gửi"` (`navigator.share` / tải ảnh về máy khi không hỗ trợ) và các màn còn lại của phiếu 3-2.
+- Việc 7: nối các màn còn lại của phiếu 3-2.
 
 ## Kết quả lệnh gần nhất
 
@@ -31,3 +32,5 @@ Chạy trên Linux bash (dùng `npm` / `npx` thay cho `npm.cmd` / `npx.cmd` trê
 - `npx playwright test e2e/guide-sheet.spec.ts`: xanh, 4/4 bài đạt (10.2s); kích thước `1080×4107` px, vẽ mất `2119 ms` trên Chromium và `1680 ms` trên WebKit.
 - `CHUP_MAN=1 npx playwright test e2e/guide-sheet.spec.ts --project=chromium`: xanh, 2/2 bài đạt (6.7s); `1080×4107` px, `1745 ms`; đã lưu `bao-cao/dot-3/man/3-2-to-cho-thuong.jpg` và `bao-cao/dot-3/man/3-2-xem-truoc.jpg`.
 - `npx playwright test e2e/scene.spec.ts e2e/match.spec.ts`: xanh, 134/134 bài đạt trên cả Chromium và WebKit (7.3m).
+- `npm run check` (việc 6): xanh, `tsc --noEmit` sạch, 46 file / 1066 bài thử đạt (49.82s), build xong trong 484ms.
+- `npx playwright test e2e/guide-sheet.spec.ts` (việc 6): xanh, 16/16 bài đạt trên cả Chromium và WebKit (28.7s); kích thước `1080×4107` px, vẽ mất `1950 ms` trên Chromium và `926 ms` trên WebKit.

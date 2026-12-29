@@ -13,7 +13,7 @@ test('mở tờ hướng dẫn từ bài Cách chụp, vẽ xong 1080 px, đóng
   const sheet = page.getByRole('dialog', { name: 'Tờ hướng dẫn' })
   await expect(sheet).toBeVisible()
 
-  const send = sheet.getByRole('button', { name: 'Gửi', exact: true })
+  const send = sheet.getByRole('button', { name: /^(Gửi|Lưu ảnh)$/ })
   await expect(send).toBeEnabled({ timeout: 60_000 })
   const elapsedMs = Date.now() - start
 
@@ -58,3 +58,157 @@ test('mở rồi đóng ngay khi chưa vẽ xong ba lần liền: không lỗi b
     await expect(sheet).toHaveCount(0)
   }
 })
+
+type ShareRecord = {
+  files: { name: string; type: string }[]
+}
+
+async function openReadySheet(page: import('@playwright/test').Page) {
+  await page.goto('/#/canh/mau?cho=3&hinh=chup')
+  await atStep(page, 'shoot-0')
+  await button(page, 'Gửi bài này cho người chụp').click()
+  const sheet = page.getByRole('dialog', { name: 'Tờ hướng dẫn' })
+  await expect(sheet).toBeVisible()
+  const action = sheet.locator('.sheet-foot button')
+  await expect(action).toBeEnabled({ timeout: 60_000 })
+  return { sheet, action }
+}
+
+test('có navigator.share và canShare true: bấm Gửi gọi share đúng 1 lần với file JPEG', async ({ page }) => {
+  await page.addInitScript(() => {
+    const calls: { files: { name: string; type: string }[] }[] = []
+    ;(window as unknown as { __shareCalls: typeof calls }).__shareCalls = calls
+    Object.defineProperty(navigator, 'canShare', {
+      configurable: true,
+      value: () => true,
+    })
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: (data: ShareData) => {
+        calls.push({
+          files: (data.files ?? []).map((f) => ({ name: f.name, type: f.type })),
+        })
+        return Promise.resolve()
+      },
+    })
+  })
+
+  const { action } = await openReadySheet(page)
+  await expect(action).toHaveText('Gửi')
+  await action.click()
+
+  const calls = await page.evaluate(
+    () => (window as unknown as { __shareCalls: ShareRecord[] }).__shareCalls,
+  )
+  expect(calls).toHaveLength(1)
+  expect(calls[0]?.files).toHaveLength(1)
+  expect(calls[0]?.files[0]).toEqual({ type: 'image/jpeg', name: 'so-dang-cho-3.jpg' })
+})
+
+test('share trả AbortError: không hiện cảnh báo và nút vẫn là Gửi', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', {
+      configurable: true,
+      value: () => true,
+    })
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: () => Promise.reject(new DOMException('', 'AbortError')),
+    })
+  })
+
+  const { sheet, action } = await openReadySheet(page)
+  await expect(action).toHaveText('Gửi')
+  await action.click()
+  await page.waitForTimeout(100)
+
+  await expect(sheet.locator('.warn')).toHaveCount(0)
+  await expect(action).toHaveText('Gửi')
+})
+
+test('share trả lỗi khác: chuyển sang Lưu ảnh và hiện câu báo', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', {
+      configurable: true,
+      value: () => true,
+    })
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: () => Promise.reject(new Error('share failed')),
+    })
+  })
+
+  const { sheet, action } = await openReadySheet(page)
+  await expect(action).toHaveText('Gửi')
+  await action.click()
+
+  await expect(action).toHaveText('Lưu ảnh')
+  await expect(sheet.locator('.warn')).toContainText('Không mở được bảng chia sẻ')
+})
+
+test('canShare trả false: nút là Lưu ảnh và bấm tải xuống đúng tên file', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', {
+      configurable: true,
+      value: () => false,
+    })
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: () => Promise.resolve(),
+    })
+  })
+
+  const { action } = await openReadySheet(page)
+  await expect(action).toHaveText('Lưu ảnh')
+
+  const downloadPromise = page.waitForEvent('download')
+  await action.click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toBe('so-dang-cho-3.jpg')
+})
+
+test('không có navigator.share: nút là Lưu ảnh', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', {
+      configurable: true,
+      value: () => true,
+    })
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: undefined,
+    })
+  })
+
+  const { action } = await openReadySheet(page)
+  await expect(action).toHaveText('Lưu ảnh')
+})
+
+test('bấm Gửi hai lần cách 50 ms khi chưa xong: chỉ gọi share 1 lần', async ({ page }) => {
+  await page.addInitScript(() => {
+    let count = 0
+    ;(window as unknown as { __shareCount: () => number }).__shareCount = () => count
+    Object.defineProperty(navigator, 'canShare', {
+      configurable: true,
+      value: () => true,
+    })
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: () => {
+        count += 1
+        return new Promise<void>((done) => setTimeout(done, 400))
+      },
+    })
+  })
+
+  const { action } = await openReadySheet(page)
+  await expect(action).toHaveText('Gửi')
+  await action.click()
+  await page.waitForTimeout(50)
+  await action.click()
+
+  const count = await page.evaluate(() =>
+    (window as unknown as { __shareCount: () => number }).__shareCount(),
+  )
+  expect(count).toBe(1)
+})
+

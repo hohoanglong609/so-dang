@@ -12,16 +12,31 @@ interface GuideSheetProps {
 interface ReadySheet {
   url: string
   file: File
+  canSend: boolean
 }
 
 const isAbortError = (e: unknown): boolean =>
   (e instanceof DOMException || e instanceof Error) && e.name === 'AbortError'
+
+const canShareFile = (file: File): boolean => {
+  try {
+    return (
+      typeof navigator.share === 'function' &&
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [file] })
+    )
+  } catch {
+    return false
+  }
+}
 
 export function GuideSheet({ input, fileName, onClose }: GuideSheetProps) {
   // Giữ bản chụp lúc mở để màn cha vẽ lại không làm vẽ lại tờ đang xem
   const [snapshot] = useState(() => ({ input, fileName })),
     [result, setResult] = useState<ReadySheet | null>(null),
     [failed, setFailed] = useState(false),
+    [shareFailed, setShareFailed] = useState(false),
+    sending = useRef(false),
     dialog = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
@@ -43,12 +58,14 @@ export function GuideSheet({ input, fileName, onClose }: GuideSheetProps) {
     let objectUrl: string | null = null
     setResult(null)
     setFailed(false)
+    setShareFailed(false)
+    sending.current = false
     void buildSheet(snapshot.input, controller.signal).then(
       (blob) => {
         if (controller.signal.aborted) return
         objectUrl = URL.createObjectURL(blob)
         const file = new File([blob], snapshot.fileName, { type: 'image/jpeg' })
-        setResult({ url: objectUrl, file })
+        setResult({ url: objectUrl, file, canSend: canShareFile(file) })
       },
       (e: unknown) => {
         if (controller.signal.aborted || isAbortError(e)) return
@@ -60,6 +77,36 @@ export function GuideSheet({ input, fileName, onClose }: GuideSheetProps) {
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
   }, [snapshot])
+
+  const canSend = result !== null && result.canSend && !shareFailed
+
+  const handleAction = () => {
+    if (!result) return
+    if (canSend) {
+      if (sending.current) return
+      sending.current = true
+      const finish = () => {
+        sending.current = false
+      }
+      const fail = (e: unknown) => {
+        sending.current = false
+        if (!isAbortError(e)) setShareFailed(true)
+      }
+      // Gọi thẳng trong cú chạm, không await trước navigator.share (iPhone bắt buộc)
+      try {
+        void navigator.share({ files: [result.file] }).then(finish, fail)
+      } catch (e) {
+        fail(e)
+      }
+      return
+    }
+    const a = document.createElement('a')
+    a.href = result.url
+    a.download = snapshot.fileName
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+  }
 
   return createPortal(
     <div
@@ -94,8 +141,13 @@ export function GuideSheet({ input, fileName, onClose }: GuideSheetProps) {
         )}
       </div>
       <div className="sheet-foot">
-        <button className="btn main big" disabled={!result}>
-          Gửi
+        {shareFailed && (
+          <p className="warn" style={{ marginBottom: 8 }}>
+            Không mở được bảng chia sẻ. Lưu ảnh rồi gửi từ thư viện ảnh.
+          </p>
+        )}
+        <button className="btn main big" disabled={!result} onClick={handleAction}>
+          {result && !canSend ? 'Lưu ảnh' : 'Gửi'}
         </button>
       </div>
     </div>,
