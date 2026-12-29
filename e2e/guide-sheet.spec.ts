@@ -1,7 +1,7 @@
 // Thử màn xem trước tờ hướng dẫn gửi người chụp (phiếu 3-2).
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { expect } from '@playwright/test'
-import { atStep, button, test } from './scene-page'
+import { expect, type Page } from '@playwright/test'
+import { atStep, button, dialog, steps, still, test } from './scene-page'
 
 test('mở tờ hướng dẫn từ bài Cách chụp, vẽ xong 1080 px, đóng lại không còn dialog', async ({ page }, testInfo) => {
   await page.goto('/#/canh/mau?cho=3&hinh=chup')
@@ -307,4 +307,129 @@ test('mở từ Chọn nhanh vào một dáng, sang Cách chụp: mở được 
 
   await sheet.getByRole('button', { name: 'Đóng', exact: true }).click()
   await expect(sheet).toHaveCount(0)
+})
+
+async function openAndCheckSheet(page: Page, savePath?: string) {
+  const stepCount = await steps(page).count()
+  const start = Date.now()
+  await button(page, 'Gửi bài này cho người chụp').click()
+
+  const sheet = page.getByRole('dialog', { name: 'Tờ hướng dẫn' })
+  await expect(sheet).toBeVisible()
+  const send = sheet.getByRole('button', { name: /^(Gửi|Lưu ảnh)$/ })
+  await expect(send).toBeEnabled({ timeout: 60_000 })
+  const elapsedMs = Date.now() - start
+
+  const img = sheet.getByAltText('Tờ hướng dẫn')
+  await expect(img).toBeVisible()
+  const size = await img.evaluate(async (el: HTMLImageElement) => {
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+    return { width: el.naturalWidth, height: el.naturalHeight }
+  })
+  expect(size.width).toBe(1080)
+  expect(size.height).toBeGreaterThan(2000)
+
+  const dataCells = await img.getAttribute('data-cells')
+  expect(Number(dataCells)).toBe(stepCount)
+
+  if (savePath) {
+    mkdirSync('bao-cao/dot-3/man', { recursive: true })
+    const base64 = await img.evaluate(async (el: HTMLImageElement) => {
+      const buf = new Uint8Array(await (await fetch(el.src)).arrayBuffer())
+      let s = ''
+      for (let i = 0; i < buf.length; i += 0x8000) {
+        s += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+      }
+      return btoa(s)
+    })
+    writeFileSync(savePath, Buffer.from(base64, 'base64'))
+  }
+
+  return { sheet, size, stepCount, elapsedMs }
+}
+
+test('cảnh có chiều sâu: data-cells bằng số bước của bài đang chạy', async ({ page }, testInfo) => {
+  await page.goto('/#/canh/mau-sau?cho=1&hinh=chup')
+  await atStep(page, 'shoot-0')
+
+  const savePath =
+    process.env.CHUP_MAN === '1' && testInfo.project.name === 'chromium'
+      ? 'bao-cao/dot-3/man/3-2-to-chieu-sau.jpg'
+      : undefined
+  const { sheet, size, stepCount, elapsedMs } = await openAndCheckSheet(page, savePath)
+  console.log(`[guide-sheet] mau-sau cho=1 ${testInfo.project.name}: ${size.width}x${size.height} px, ${stepCount} ô, ${elapsedMs} ms`)
+
+  await sheet.getByRole('button', { name: 'Đóng', exact: true }).click()
+  await expect(sheet).toHaveCount(0)
+})
+
+test('cảnh có chiều sâu, chọn Chụp thường rồi mở tờ: data-cells bằng số bước bài Chụp thường', async ({ page }) => {
+  await page.goto('/#/canh/mau-sau?cho=1&hinh=chup')
+  await atStep(page, 'shoot-0')
+  const heading = page.getByRole('heading', { name: /^Bố cục: / })
+  const deepTitle = await heading.innerText()
+  const deepTexts = await steps(page).allInnerTexts()
+
+  await button(page, 'Chụp thường').click()
+  await expect(button(page, 'Chụp thường')).toHaveAttribute('aria-pressed', 'true')
+  await atStep(page, 'shoot-0')
+  await expect(heading).not.toHaveText(deepTitle)
+  expect(await steps(page).allInnerTexts()).not.toEqual(deepTexts)
+
+  const { sheet } = await openAndCheckSheet(page)
+  await sheet.getByRole('button', { name: 'Đóng', exact: true }).click()
+  await expect(sheet).toHaveCount(0)
+})
+
+test('chỉnh cách chụp (đổi zoom), lưu rồi mở tờ: data-cells bằng số bước mới', async ({ page }) => {
+  await page.goto('/#/canh/mau-sau?cho=1&hinh=chup')
+  await atStep(page, 'shoot-0')
+  const heading = page.getByRole('heading', { name: /^Bố cục: / })
+  const beforeTitle = await heading.innerText()
+  const beforeTexts = await steps(page).allInnerTexts()
+
+  await button(page, 'Chỉnh cách chụp').click()
+  await still(page)
+  await button(page, '1x').click()
+  await expect(button(page, '1x')).toHaveAttribute('aria-pressed', 'true')
+  await button(page, 'Xong').click()
+  await expect(dialog(page)).toHaveCount(0)
+  await atStep(page, 'shoot-0')
+
+  await expect(heading).not.toHaveText(beforeTitle)
+  expect(await steps(page).allInnerTexts()).not.toEqual(beforeTexts)
+
+  const { sheet } = await openAndCheckSheet(page)
+  await sheet.getByRole('button', { name: 'Đóng', exact: true }).click()
+  await expect(sheet).toHaveCount(0)
+})
+
+test('đổi Trái sang Phải ở hàng Đặt người ở rồi mở tờ: tờ mở được và data-cells bằng số bước', async ({ page }) => {
+  await page.goto('/#/canh/mau?cho=1&hinh=chup')
+  await atStep(page, 'shoot-0')
+
+  const sides = page.getByRole('group', { name: 'Đặt người ở' })
+  await sides.getByRole('button', { name: 'Trái' }).click()
+  await expect(sides.getByRole('button', { name: 'Trái' })).toHaveAttribute('aria-pressed', 'true')
+  await sides.getByRole('button', { name: 'Phải' }).click()
+  await expect(sides.getByRole('button', { name: 'Phải' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.steps button[aria-current]')).toContainText('vạch dọc bên phải')
+
+  const { sheet } = await openAndCheckSheet(page)
+  await sheet.getByRole('button', { name: 'Đóng', exact: true }).click()
+  await expect(sheet).toHaveCount(0)
+})
+
+test('mở tờ ở hai chỗ liền nhau (cho=1 rồi cho=2, đóng giữa hai lần): không lỗi', async ({ page }) => {
+  await page.goto('/#/canh/mau-sau?cho=1&hinh=chup')
+  await atStep(page, 'shoot-0')
+  const first = await openAndCheckSheet(page)
+  await first.sheet.getByRole('button', { name: 'Đóng', exact: true }).click()
+  await expect(first.sheet).toHaveCount(0)
+
+  await page.goto('/#/canh/mau-sau?cho=2&hinh=chup')
+  await atStep(page, 'shoot-0')
+  const second = await openAndCheckSheet(page)
+  await second.sheet.getByRole('button', { name: 'Đóng', exact: true }).click()
+  await expect(second.sheet).toHaveCount(0)
 })
