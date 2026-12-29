@@ -1,5 +1,9 @@
-// Khuôn file sao lưu và các hàm thuần. Chưa đụng kho dữ liệu và chưa đóng/mở zip.
+// Khuôn file sao lưu, các hàm thuần và xuất file zip sao lưu.
+import JSZip from 'jszip'
 import { z } from 'zod'
+import { db } from './db'
+import { withRevive } from './revive'
+import { isSample } from './sample-scene'
 
 export const APP = 'so-dang'
 export const VERSION = 1
@@ -108,4 +112,78 @@ export function pickNewer(local: { updatedAt: string } | undefined, incoming: { 
   const next = Date.parse(incoming.updatedAt)
   if (Number.isNaN(next)) return 'keep'
   return next > Date.parse(local.updatedAt) ? 'update' : 'keep'
+}
+
+const extOf = (type: string): string => {
+  if (type === 'image/jpeg') return 'jpg'
+  if (type === 'image/png') return 'png'
+  if (type === 'image/webp') return 'webp'
+  return 'bin'
+}
+
+/** Xuất toàn bộ cảnh thật, cảnh đã xóa, dáng riêng, trạng thái dáng và ảnh liên quan thành file zip STORE. */
+export async function exportBackup(onProgress?: (done: number, total: number) => void, partLimit = PART_LIMIT): Promise<File[]> {
+  // Việc 3 mới chia nhiều phần theo partLimit
+  void partLimit
+  return withRevive(async () => {
+    const zip = new JSZip()
+    const now = new Date()
+    const sceneIds = (await db.scenes.toCollection().primaryKeys()).filter((id) => !isSample(id))
+    const total = sceneIds.length
+    const [customPoses, poseStates] = await Promise.all([db.customPoses.toArray(), db.poseStates.toArray()])
+    const usedImageIds = new Set<string>()
+    for (const pose of customPoses) {
+      if (pose.coverImageId) usedImageIds.add(pose.coverImageId)
+    }
+
+    const scenes: BackupData['scenes'] = []
+    onProgress?.(0, total)
+    for (let i = 0; i < sceneIds.length; i++) {
+      // Đọc từng cảnh một để không kéo hết ảnh gốc lên bộ nhớ cùng lúc
+      const rawScene = await db.scenes.get(sceneIds[i]!)
+      if (!rawScene) {
+        onProgress?.(i + 1, total)
+        continue
+      }
+      const photos: BackupData['scenes'][number]['photos'] = []
+      for (const p of rawScene.photos) {
+        const { blob, ...rest } = p
+        const file = `images/${rawScene.id}/${rest.id}.${extOf(blob.type)}`
+        zip.file(file, blob.bytes, { compression: 'STORE' })
+        photos.push({ ...rest, file, type: blob.type })
+      }
+      for (const shot of rawScene.shots) {
+        if (shot.resultImageId) usedImageIds.add(shot.resultImageId)
+      }
+      scenes.push({ ...rawScene, photos })
+      onProgress?.(i + 1, total)
+    }
+
+    const images: BackupData['images'] = []
+    for (const imageId of usedImageIds) {
+      const rawImage = await db.images.get(imageId)
+      if (!rawImage || rawImage.deletedAt) continue
+      const { blob, thumb, ...rest } = rawImage
+      const file = `images/luu/${rest.id}.${extOf(blob.type)}`
+      const thumbFile = `images/luu/${rest.id}-nho.${extOf(thumb.type)}`
+      zip.file(file, blob.bytes, { compression: 'STORE' })
+      zip.file(thumbFile, thumb.bytes, { compression: 'STORE' })
+      images.push({ ...rest, file, type: blob.type, thumbFile, thumbType: thumb.type })
+    }
+
+    const data = {
+      app: APP,
+      version: VERSION,
+      exportedAt: now.toISOString(),
+      part: 1,
+      parts: 1,
+      scenes,
+      customPoses,
+      poseStates,
+      images,
+    }
+    zip.file('data.json', JSON.stringify(data), { compression: 'STORE' })
+    const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'STORE' })
+    return [new File([new Uint8Array(bytes)], backupName(now), { type: 'application/zip' })]
+  })
 }
