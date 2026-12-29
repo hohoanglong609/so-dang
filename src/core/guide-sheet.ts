@@ -113,3 +113,67 @@ export function layoutSheet(steps: readonly LessonStep[], measure: Measure): { w
     cells,
   }
 }
+
+export interface SheetPlan {
+  width: 1080
+  height: number
+  /** Chỗ vẽ tấm tổng quát. null: bài trên ảnh minh họa, không có tấm tổng quát */
+  top: { x: number; y: number; width: number; height: number } | null
+  /** Dòng "Đứng lại chỗ đã chụp tấm N" */
+  topLine: { y: number; lines: string[] } | null
+  /** Các ô của layoutSheet, y đã cộng phần đầu tờ */
+  cells: SheetCell[]
+  /** Bảng cuối tờ */
+  facts: { y: number; label: string; lines: string[] }[]
+}
+
+/** Tính bố cục cả tờ hướng dẫn: đầu tờ (tùy chọn), các ô bước, bảng cuối tờ */
+export function planSheet(
+  steps: readonly LessonStep[],
+  facts: readonly [string, string][],
+  top: { width: number; height: number; number: number } | null,
+  measure: Measure,
+): SheetPlan {
+  const innerWidth = SHEET_WIDTH - 2 * PAD
+  let topRect: SheetPlan['top'] = null
+  let topLine: SheetPlan['topLine'] = null
+  let cellsY = PAD
+
+  if (top) {
+    const topHeight = Math.min(1333, Math.round((innerWidth * top.height) / top.width))
+    topRect = { x: PAD, y: PAD, width: innerWidth, height: topHeight }
+    const lines = wrapText(`Đứng lại chỗ đã chụp tấm ${top.number}`, TITLE.size, true, innerWidth, measure)
+    topLine = { y: topRect.y + topRect.height + 24, lines }
+    cellsY = topLine.y + lines.length * TITLE.line + 32
+  }
+
+  const layout = layoutSheet(steps, measure)
+  const cells = layout.cells.map((cell) => ({ ...cell, y: cell.y + cellsY }))
+
+  let bottom = cells.length > 0 ? cellsY + layout.height : topLine ? topLine.y + topLine.lines.length * TITLE.line : 0
+  const factRows: SheetPlan['facts'] = []
+  if (facts.length > 0) {
+    let factY = bottom + 40
+    for (const [label, text] of facts) {
+      const lines = wrapText(text, NOTE.size, false, innerWidth - 120, measure)
+      factRows.push({ y: factY, label, lines })
+      bottom = factY + lines.length * NOTE.line
+      factY = bottom + 16
+    }
+  }
+
+  const height = bottom + PAD
+  if (SHEET_WIDTH * height >= MAX_PIXELS) {
+    throw new Error('Tờ hướng dẫn quá dài')
+  }
+
+  return {
+    width: SHEET_WIDTH as 1080,
+    height,
+    top: topRect,
+    topLine,
+    cells,
+    facts: factRows,
+  }
+}
+

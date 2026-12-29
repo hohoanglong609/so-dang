@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { GAP, NOTE, PAD, PICTURE, TEXT_WIDTH, TITLE, layoutSheet, wrapText, type Measure, type SheetCell } from '../src/core/guide-sheet'
+import { GAP, MAX_PIXELS, NOTE, PAD, PICTURE, SHEET_WIDTH, TEXT_WIDTH, TITLE, layoutSheet, planSheet, wrapText, type Measure, type SheetCell } from '../src/core/guide-sheet'
+import { shootFacts } from '../src/core/scene-text'
 import { depthScene } from '../src/data/sample-scene'
 import { poses, shootLesson, type LessonStep, type OverviewPhoto, type Spot } from '../src/ve'
 
@@ -182,6 +183,116 @@ describe('bố cục ô các bước trên tờ hướng dẫn', () => {
       const countLines = (c: SheetCell[]) => c.reduce((sum, cell) => sum + cell.title.length + cell.note.length, 0)
       expect(countLines(wider.cells)).toBeGreaterThan(countLines(normal.cells))
     }
+  })
+})
+
+describe('kế hoạch cả tờ hướng dẫn', () => {
+  const longest = findLongestPose()
+  const longestSpot = own(longest.pose.id)
+  const deepSpot = depthScene.shots.find((s) => s.spot.depth)!.spot
+  const deepSteps = shootLesson(depthPhoto, deepSpot).steps
+  const threeSpot = own('ba-nguoi-ngoi-so-le')
+  const threeSteps = shootLesson(sheetPhoto, threeSpot).steps
+
+  const topPortrait = { width: 1650, height: 2200, number: 2 }
+  const topLandscape = { width: 2200, height: 1650, number: 1 }
+
+  it('có top 1650 x 2200 ra ô ảnh { x: 40, y: 40, width: 1000, height: 1333 }; 2200 x 1650 ra height 750', () => {
+    const portrait = planSheet(longest.steps, shootFacts(longestSpot, longest.steps), topPortrait, measure)
+    expect(portrait.width).toBe(SHEET_WIDTH)
+    expect(portrait.top).toEqual({ x: 40, y: 40, width: 1000, height: 1333 })
+
+    const landscape = planSheet(longest.steps, shootFacts(longestSpot, longest.steps), topLandscape, measure)
+    expect(landscape.width).toBe(SHEET_WIDTH)
+    expect(landscape.top).toEqual({ x: 40, y: 40, width: 1000, height: 750 })
+  })
+
+  it('không có top thì top và topLine là null, ô đầu có y = 40', () => {
+    const plan = planSheet(longest.steps, shootFacts(longestSpot, longest.steps), null, measure)
+    expect(plan.top).toBeNull()
+    expect(plan.topLine).toBeNull()
+    expect(plan.cells[0]!.y).toBe(40)
+    const raw = layoutSheet(longest.steps, measure)
+    expect(plan.cells.map((c) => c.y)).toEqual(raw.cells.map((c) => c.y + PAD))
+  })
+
+  it('mọi ô nằm dưới topLine, ô không chồng nhau, facts nằm dưới ô cuối và height lớn hơn đáy dòng facts cuối', () => {
+    const cases = [
+      ['dài nhất', longest.steps, shootFacts(longestSpot, longest.steps)],
+      ['chiều sâu', deepSteps, shootFacts(deepSpot, deepSteps)],
+      ['3 người', threeSteps, shootFacts(threeSpot, threeSteps)],
+    ] as const
+
+    for (const [name, steps, facts] of cases) {
+      const plan = planSheet(steps, facts, topPortrait, measure)
+      expect(plan.topLine, name).not.toBeNull()
+      const topLineBottom = plan.topLine!.y + plan.topLine!.lines.length * TITLE.line
+      expect(plan.topLine!.y, name).toBe(plan.top!.y + plan.top!.height + 24)
+      expect(plan.cells[0]!.y, name).toBe(topLineBottom + 32)
+
+      for (let i = 0; i < plan.cells.length; i++) {
+        const a = plan.cells[i]!
+        expect(a.y, `${name} ô ${i}`).toBeGreaterThan(topLineBottom)
+        for (let j = i + 1; j < plan.cells.length; j++) {
+          const b = plan.cells[j]!
+          const separated = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
+          expect(separated, `${name} ô ${i} và ${j}`).toBe(true)
+        }
+      }
+
+      const lastCellBottom = Math.max(...plan.cells.map((c) => c.y + c.height))
+      expect(plan.facts.length, name).toBe(facts.length)
+      expect(plan.facts[0]!.y, name).toBe(lastCellBottom + 40)
+
+      for (let i = 0; i < plan.facts.length; i++) {
+        const row = plan.facts[i]!
+        expect(row.label, name).toBe(facts[i]![0])
+        expect(stripSpaces(row.lines.join('')), name).toBe(stripSpaces(facts[i]![1]))
+        for (const line of row.lines) {
+          expect(measure(line, NOTE.size, false), `${name} dòng facts ${i}`).toBeLessThanOrEqual(1000 - 120)
+        }
+        if (i + 1 < plan.facts.length) {
+          expect(plan.facts[i + 1]!.y, name).toBe(row.y + row.lines.length * NOTE.line + 16)
+        }
+      }
+
+      const lastFact = plan.facts[plan.facts.length - 1]!
+      const lastFactBottom = lastFact.y + lastFact.lines.length * NOTE.line
+      expect(plan.height, name).toBeGreaterThan(lastFactBottom)
+      expect(plan.height, name).toBe(lastFactBottom + PAD)
+    }
+  })
+
+  it('cả 32 dáng có top 1650 x 2200 kèm 3 dòng facts dài 120 ký tự đều dưới MAX_PIXELS', () => {
+    const longText = 'A'.repeat(120)
+    const facts: [string, string][] = [
+      ['Đứng', longText],
+      ['Sáng', longText],
+      ['Dọn', longText],
+    ]
+    for (const p of poses) {
+      const steps = shootLesson(sheetPhoto, own(p.id)).steps
+      const plan = planSheet(steps, facts, topPortrait, measure)
+      expect(1080 * plan.height, p.id).toBeLessThan(MAX_PIXELS)
+    }
+  })
+
+  it('facts rỗng vẫn chạy và height bằng đáy ô cuối cộng PAD', () => {
+    const plan = planSheet(longest.steps, [], topPortrait, measure)
+    expect(plan.facts).toEqual([])
+    const lastCellBottom = Math.max(...plan.cells.map((c) => c.y + c.height))
+    expect(plan.height).toBe(lastCellBottom + PAD)
+  })
+
+  it('topLine với number 2 có chữ "Đứng lại chỗ đã chụp tấm 2"', () => {
+    const plan = planSheet(longest.steps, [], topPortrait, measure)
+    expect(plan.topLine).not.toBeNull()
+    expect(plan.topLine!.lines.join(' ')).toBe('Đứng lại chỗ đã chụp tấm 2')
+  })
+
+  it('tờ dài chạm hoặc vượt MAX_PIXELS thì báo lỗi "Tờ hướng dẫn quá dài"', () => {
+    const hugeFacts: [string, string][] = Array.from({ length: 300 }, (_, i) => ['Dọn', `Ghi chú số ${i}: ${'x'.repeat(100)}`])
+    expect(() => planSheet(longest.steps, hugeFacts, topPortrait, measure)).toThrow('Tờ hướng dẫn quá dài')
   })
 })
 
