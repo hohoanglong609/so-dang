@@ -19,11 +19,11 @@ Nhánh `phieu/3-2`, tách từ nhánh chính (`a5ae5b0`).
 
 ## Đang dở
 
-- Không có phần dở trong việc 8.
+- Không còn phần dở. Đã hoàn tất cả 9 việc nhỏ của phiếu 3-2.
 
 ## Bước tiếp theo
 
-- Việc 9: hoàn tất các bước còn lại của phiếu 3-2.
+- Chờ soát phiếu 3-2 (báo cáo ở `bao-cao/dot-3/bao-cao.md`, mục "Phiếu 3-2").
 
 ## Kết quả lệnh gần nhất
 
@@ -43,3 +43,18 @@ Chạy trên Linux bash (dùng `npm` / `npx` thay cho `npm.cmd` / `npx.cmd` trê
 - `npx playwright test e2e/guide-sheet.spec.ts e2e/depth-screens.spec.ts e2e/edit.spec.ts` (lượt đầu việc 8): 103 bài đã chạy xanh (`depth-screens.spec.ts` 66/66, `edit.spec.ts` 10/10 trên cả Chromium và WebKit); riêng bài 2 và 3 mới đỏ do giả định sai rằng số nút `.steps` đổi (cả hai đều 6 bước) và lệnh bị dừng ở mốc 10 phút trước bài cuối trên WebKit.
 - `npx playwright test e2e/guide-sheet.spec.ts` (việc 8, sau khi sửa bài 2 và 3): xanh, 32/32 bài đạt trên cả Chromium và WebKit (1.5m); `mau-sau cho=1` kích thước `1080×4183` px, 6 ô (`3055 ms` trên Chromium, `2417 ms` trên WebKit).
 - `CHUP_MAN=1 npx playwright test e2e/guide-sheet.spec.ts --project=chromium` (việc 8): xanh, 16/16 bài đạt (1.4m); `mau-sau cho=1` `1080×4183` px, 6 ô (`2874 ms`), đã lưu `bao-cao/dot-3/man/3-2-to-chieu-sau.jpg` (đã khôi phục `3-2-xem-truoc.jpg` để không sửa ngoài phạm vi).
+- Việc 9 (đã xong): bỏ vòng dấu X đỏ của tờ ở bước 0 trong `src/ui/draw-sheet.ts` (xóa luôn `DONT_RED`, `CROSS_ARM` không còn dùng); thêm bài chụp màn `CHUP_MAN=1` ở 390, 360, 430 trong `e2e/guide-sheet.spec.ts`; cập nhật `bao-cao/dot-3/bao-cao.md`, `TASKS.md`, `viec/3-2.md`.
+  - `npm run check`: xanh, `tsc --noEmit` sạch, 46 file / 1066 bài thử đạt (102.45s), build xong trong 814ms.
+  - `CHUP_MAN=1 npx playwright test e2e/guide-sheet.spec.ts --project=chromium`: xanh, 17/17 bài đạt (1.6m). Đã xem lại 3 tờ (`3-2-to-cho-thuong.jpg`, `3-2-to-chieu-sau.jpg`, `3-2-to-ba-nguoi.jpg`) và ảnh trạng thái (`3-2-nut-gui*`, `3-2-dang-ve*`, `3-2-gui*`, `3-2-luu-anh*`, `3-2-loi-chia-se*`, `3-2-xem-truoc.jpg`): bước 0 chỉ còn 1 dấu X đỏ ở góc phải.
+  - Nhóm 1 (`guide-sheet`, `ai-lab`, `depth`, 3 luồng): xanh, 86 đạt, 2 bỏ qua (`CHUP_MAN=1`, 4.7m).
+  - Nhóm 2 (`edit-depth`, `edit`, `engine-lab`, `no-ai`, `whole-trip`, 3 luồng): xanh, 46 đạt (4.0m).
+  - Nhóm 3 (`depth-screens`, `new-version`, 3 luồng): 91/92 đạt (7.2m); bài tốc độ `new-version.spec.ts:257` trên Chromium là `5107 ms` (> `5000 ms`) do tải CPU, chạy lại 1 luồng xanh (17.5s).
+  - Nhóm 4 (`library`, 3 luồng): 94/96 đạt (5.4m); 2 bài WebKit `library.spec.ts:242` ("máy hết chỗ, thả tim") quá hạn do tải CPU, chạy lại 1 luồng xanh 3/3 (16.9s).
+  - `e2e/background.spec.ts` (3 luồng): xanh, 52 đạt (3.6m).
+  - `e2e/match.spec.ts` (3 luồng): Chromium xanh 44/44 (5.4m), WebKit xanh 44/44 (6.7m).
+  - `e2e/new-scene.spec.ts` (3 luồng): Chromium xanh 67/67 (7.7m); WebKit 66 bài đầu xanh (dừng ở trần 10 phút) + bài 67 `"bề rộng 430"` chạy riêng 1 luồng xanh (12.3s) = 67/67.
+  - `e2e/scene-mishaps.spec.ts`, `e2e/scene-review.spec.ts` (3 luồng): xanh, 96 đạt (6.8m).
+  - `e2e/scene.spec.ts`, `e2e/settings.spec.ts` (3 luồng): xanh, 120 đạt (5.9m).
+  - Tổng: Chromium 405/405 đạt (1 bỏ qua `CHUP_MAN=1`), WebKit 405/405 đạt (1 bỏ qua `CHUP_MAN=1`).
+
+

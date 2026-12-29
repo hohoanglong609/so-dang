@@ -433,3 +433,105 @@ test('mở tờ ở hai chỗ liền nhau (cho=1 rồi cho=2, đóng giữa hai 
   await second.sheet.getByRole('button', { name: 'Đóng', exact: true }).click()
   await expect(second.sheet).toHaveCount(0)
 })
+
+test('chụp màn các trạng thái phiếu 3-2 ở 390, 360, 430 (CHUP_MAN=1)', async ({ page }, testInfo) => {
+  test.skip(
+    process.env.CHUP_MAN !== '1' || testInfo.project.name !== 'chromium',
+    'Chỉ chụp ảnh màn hình khi đặt CHUP_MAN=1 trên chromium',
+  )
+
+  const sizes = [
+    { width: 390, height: 844, suffix: '' },
+    { width: 360, height: 780, suffix: '-360' },
+    { width: 430, height: 932, suffix: '-430' },
+  ]
+  mkdirSync('bao-cao/dot-3/man', { recursive: true })
+
+  // Giả lập chia sẻ được nhưng bị lỗi khi bấm Gửi, đồng thời tạm giữ toBlob để chụp ổn định màn "Đang vẽ"
+  await page.addInitScript(() => {
+    const origToBlob = HTMLCanvasElement.prototype.toBlob
+    let hold = true
+    const pending: (() => void)[] = []
+    ;(window as unknown as { __releaseToBlob: () => void }).__releaseToBlob = () => {
+      hold = false
+      while (pending.length) pending.shift()?.()
+    }
+    HTMLCanvasElement.prototype.toBlob = function (callback, type, quality) {
+      if (!hold) return origToBlob.call(this, callback, type, quality)
+      pending.push(() => origToBlob.call(this, callback, type, quality))
+    }
+    Object.defineProperty(navigator, 'canShare', {
+      configurable: true,
+      value: () => true,
+    })
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: () => Promise.reject(new Error('share failed')),
+    })
+  })
+
+  await page.goto('/#/canh/mau?cho=3&hinh=chup')
+  await atStep(page, 'shoot-0')
+
+  const sendTrigger = button(page, 'Gửi bài này cho người chụp')
+  for (const s of sizes) {
+    await page.setViewportSize({ width: s.width, height: s.height })
+    await sendTrigger.scrollIntoViewIfNeeded()
+    await page.waitForTimeout(150)
+    await page.screenshot({ path: `bao-cao/dot-3/man/3-2-nut-gui${s.suffix}.jpg`, type: 'jpeg' })
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await sendTrigger.click()
+
+  const sheet = page.getByRole('dialog', { name: 'Tờ hướng dẫn' })
+  await expect(sheet.getByText('Đang vẽ tờ hướng dẫn')).toBeVisible()
+  for (const s of sizes) {
+    await page.setViewportSize({ width: s.width, height: s.height })
+    await page.waitForTimeout(100)
+    await page.screenshot({ path: `bao-cao/dot-3/man/3-2-dang-ve${s.suffix}.jpg`, type: 'jpeg' })
+  }
+
+  await page.evaluate(() => (window as unknown as { __releaseToBlob: () => void }).__releaseToBlob())
+  const action = sheet.locator('.sheet-foot button')
+  await expect(action).toBeEnabled({ timeout: 60_000 })
+  await expect(action).toHaveText('Gửi')
+  for (const s of sizes) {
+    await page.setViewportSize({ width: s.width, height: s.height })
+    await page.waitForTimeout(100)
+    await page.screenshot({ path: `bao-cao/dot-3/man/3-2-gui${s.suffix}.jpg`, type: 'jpeg' })
+  }
+
+  await action.click()
+  await expect(action).toHaveText('Lưu ảnh')
+  await expect(sheet.locator('.warn')).toContainText('Không mở được bảng chia sẻ')
+  for (const s of sizes) {
+    await page.setViewportSize({ width: s.width, height: s.height })
+    await page.waitForTimeout(100)
+    await page.screenshot({ path: `bao-cao/dot-3/man/3-2-loi-chia-se${s.suffix}.jpg`, type: 'jpeg' })
+  }
+
+  // Trạng thái không có chia sẻ file: chỉ có nút "Lưu ảnh"
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'canShare', {
+      configurable: true,
+      value: () => false,
+    })
+  })
+  await sheet.getByRole('button', { name: 'Đóng', exact: true }).click()
+  await expect(sheet).toHaveCount(0)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await sendTrigger.click()
+  await expect(sheet).toBeVisible()
+  const saveAction = sheet.locator('.sheet-foot button')
+  await expect(saveAction).toBeEnabled({ timeout: 60_000 })
+  await expect(saveAction).toHaveText('Lưu ảnh')
+  await expect(sheet.locator('.warn')).toHaveCount(0)
+  for (const s of sizes) {
+    await page.setViewportSize({ width: s.width, height: s.height })
+    await page.waitForTimeout(100)
+    await page.screenshot({ path: `bao-cao/dot-3/man/3-2-luu-anh${s.suffix}.jpg`, type: 'jpeg' })
+  }
+})
+

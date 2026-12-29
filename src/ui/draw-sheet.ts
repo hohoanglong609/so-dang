@@ -10,14 +10,12 @@ const MUTED = '#6b5f66' // --muted
 const ACCENT = '#a63d60' // --accent
 const LINE = '#e9cfd7' // --line
 const WHITE = '#fff' // --card
-const DONT_RED = '#ff3b30' // .steps .dont b
 
 const ERROR_DRAW = 'Không vẽ được tờ hướng dẫn'
 const JPEG_QUALITY = 0.85
 const FACT_GAP = 120 // khớp bề rộng nhãn khi tính ở planSheet (innerWidth - 120)
 const BADGE_RADIUS = 26
 const BADGE_INSET = 16
-const CROSS_ARM = 10
 
 export interface SheetInput {
   /** Đúng bài Cách chụp đang chạy trên màn, không dựng lại */
@@ -57,33 +55,21 @@ function drawLines(ctx: CanvasRenderingContext2D, lines: readonly string[], x: n
   }
 }
 
-/** Vòng tròn đánh số ở góc trên trái mỗi hình bước; bước 0 là vòng đỏ dấu X */
+/** Vòng tròn đánh số ở góc trên trái mỗi hình bước (bước 1 trở đi) */
 function drawBadge(ctx: CanvasRenderingContext2D, cellX: number, cellY: number, step: number): void {
   const cx = cellX + BADGE_INSET + BADGE_RADIUS
   const cy = cellY + BADGE_INSET + BADGE_RADIUS
   ctx.save()
   ctx.beginPath()
   ctx.arc(cx, cy, BADGE_RADIUS, 0, Math.PI * 2)
-  ctx.fillStyle = step === 0 ? DONT_RED : ACCENT
+  ctx.fillStyle = ACCENT
   ctx.fill()
 
-  if (step === 0) {
-    ctx.strokeStyle = WHITE
-    ctx.lineWidth = 4
-    ctx.lineCap = 'round'
-    ctx.beginPath()
-    ctx.moveTo(cx - CROSS_ARM, cy - CROSS_ARM)
-    ctx.lineTo(cx + CROSS_ARM, cy + CROSS_ARM)
-    ctx.moveTo(cx + CROSS_ARM, cy - CROSS_ARM)
-    ctx.lineTo(cx - CROSS_ARM, cy + CROSS_ARM)
-    ctx.stroke()
-  } else {
-    ctx.font = font(NOTE.size, true)
-    ctx.fillStyle = WHITE
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(String(step), cx, cy)
-  }
+  ctx.font = font(NOTE.size, true)
+  ctx.fillStyle = WHITE
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(String(step), cx, cy)
   ctx.restore()
 }
 
@@ -154,7 +140,7 @@ export async function buildSheet(input: SheetInput, signal?: AbortSignal): Promi
         releaseCanvas(cellCanvas.canvas)
       }
 
-      drawBadge(ctx, cell.x, cell.y, cell.step)
+      if (cell.step > 0) drawBadge(ctx, cell.x, cell.y, cell.step)
 
       const titleY = cell.y + PICTURE.height + 16
       ctx.font = font(TITLE.size, TITLE.bold)
