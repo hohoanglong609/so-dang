@@ -19,6 +19,7 @@ import { EditShot } from '../../ui/edit/EditShot'
 import { screenChanged } from '../../ui/edit/second-tap'
 import { SpotBoard } from '../../ui/edit/SpotBoard'
 import { useEditing } from '../../ui/edit/use-editing'
+import { GuideSheet } from '../../ui/GuideSheet'
 import { fontsSoon } from '../../ui/late-fonts'
 import { LessonPlayer } from '../../ui/LessonPlayer'
 import { paramsNow } from '../../ui/params-now'
@@ -442,6 +443,7 @@ function SceneView({ scene, onChange, states }: SceneViewProps) {
         <LessonView
           key={`${shot.id} ${view}`}
           kind={view}
+          cho={index + 1}
           shot={shot}
           spot={spot}
           photo={onStage}
@@ -623,6 +625,8 @@ function SpotView({ scene, index, photo, tabs, trouble, lost, hint, changingPose
 /* ---------- Tạo dáng và Cách chụp ---------- */
 interface LessonViewProps {
   kind: 'dang' | 'chup'
+  /** Số thứ tự chỗ đang mở, bắt đầu từ 1 */
+  cho: number
   shot: SceneShot
   /** Chỗ này đúng như đang chụp: đã bỏ chiều sâu nếu người dùng tắt */
   spot: Spot
@@ -651,7 +655,7 @@ const WAYS = [
   [0, 'Có chiều sâu'],
   [1, 'Chụp thường'],
 ] as const satisfies readonly (readonly [0 | 1, string])[]
-function LessonView({ kind, shot, spot, photo, lost, start, covered, prop, lightKnown, tabs, trouble, link, children, onSide, onDepth, onLeave, leaveName }: LessonViewProps) {
+function LessonView({ kind, cho, shot, spot, photo, lost, start, covered, prop, lightKnown, tabs, trouble, link, children, onSide, onDepth, onLeave, leaveName }: LessonViewProps) {
   const ready = useBuilt(spot) && (kind === 'dang' || photo !== null),
     { onStep, resume } = useLessonPlace(),
     pose = poseById(shot.poseId)!,
@@ -661,6 +665,7 @@ function LessonView({ kind, shot, spot, photo, lost, start, covered, prop, light
     deep = useMemo(() => (shoot ? spotInUse(photo!, { ...shot, depthOff: undefined }) : shot), [shoot, photo, shot]),
     deepens = useMemo(() => !!shoot && shootLesson(photo!, deep).facts.depth !== null, [shoot, photo, deep]),
     { comparing, open: compare, close: endCompare } = useComparing(),
+    [sending, setSending] = useState(false),
     column = lesson?.steps.findIndex((s) => s.kind === 'cot' || s.kind === 'lech') ?? -1,
     from: LessonStart | null = start && column >= 0 ? { step: column, autoPlay: false } : resume(lesson)
   // Mở lại app đúng lúc đang so mà chỗ này không còn hai cách
@@ -686,7 +691,7 @@ function LessonView({ kind, shot, spot, photo, lost, start, covered, prop, light
       lesson={lesson}
       start={from}
       onStep={onStep}
-      covered={covered || comparing}
+      covered={covered || comparing || sending}
       heading={shoot ? `Bố cục: ${shoot.title.toLowerCase()}` : lesson.title}
       link={link}
       choice={
@@ -714,6 +719,24 @@ function LessonView({ kind, shot, spot, photo, lost, start, covered, prop, light
       )}
       {trouble}
       {children}
+      {shoot && (
+        <>
+          <button className="btn" style={{ marginTop: 10 }} onClick={() => setSending(true)}>
+            Gửi bài này cho người chụp
+          </button>
+          {sending && (
+            <GuideSheet
+              input={{
+                lesson: shoot,
+                facts: shootFacts(shot, shoot.steps, lightKnown, isPlain(shot, spot)),
+                top: photo ? { photo, spot, cho, photoNumber: photo.number ?? 1 } : null,
+              }}
+              fileName={`so-dang-cho-${cho}.jpg`}
+              onClose={() => setSending(false)}
+            />
+          )}
+        </>
+      )}
       {comparing && deepens && <Compare photo={photo!} plain={{ ...shot, depth: null }} deep={deep} off={!!shot.depthOff} onPick={onDepth} onClose={endCompare} />}
     </LessonPlayer>
   )

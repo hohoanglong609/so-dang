@@ -12,20 +12,22 @@ Nhánh `phieu/3-2`, tách từ nhánh chính (`a5ae5b0`).
 - Thêm 7 bài thử `planSheet` vào `tests/guide-sheet.test.ts`: `top` 1650×2200 và 2200×1650, không có `top`, 3 bài khó (dài nhất, chiều sâu, 3 người) không chồng ô / nằm đúng dưới `topLine` / `facts` dưới ô cuối / `height` lớn hơn đáy dòng `facts` cuối, cả 32 dáng có `top` + 3 dòng `facts` 120 ký tự đều dưới `MAX_PIXELS`, `facts` rỗng, chữ `topLine` với `number = 2`, và ném lỗi khi vượt `MAX_PIXELS`. Đã xem đỏ trước khi viết mã rồi xanh sau khi viết mã.
 - Chiều cao bài dài nhất (`ba-nguoi-buoc-toi`) khi có `top` 1650×2200: `4035` (không `facts`), `4167` (với `shootFacts`), `4449` (với 3 dòng `facts` dài 120 ký tự, `4.804.920` điểm ảnh < `16.777.216`).
 - Việc 4: thêm `src/ui/draw-sheet.ts` gồm kiểu `SheetInput` và hàm `buildSheet(input, signal?)`. Đợi `fontsSoon()`, đo bằng canvas nháp `1 × 1` rồi trả bộ nhớ ngay, gọi `planSheet`, tô nền `#fff8f5`, vẽ tấm tổng quát (nếu có `top`) qua `drawSpots` trên canvas nháp kèm dòng `topLine`, vẽ từng ô bước trên canvas nháp `488 × 570` (mỗi ô kiểm `signal?.aborted` và nhường `setTimeout(0)`), vòng số bán kính `26` (bước 0 tô `#ff3b30` dấu X trắng nét `4`, bước khác tô `#a63d60`), chữ `TITLE` `#2b2328` và `NOTE` `#6b5f66`, bảng cuối có kẻ mảnh `#e9cfd7`, xuất JPEG `0.85` rồi trả bộ nhớ canvas chính. Không dùng `ctx.filter`.
+- Việc 5: thêm `src/ui/GuideSheet.tsx` (màn phủ kín `role="dialog"`, `aria-label="Tờ hướng dẫn"`, chừa `var(--top)` / `var(--bottom)`, gọi `buildSheet` trong `useEffect`, hủy bằng `AbortController` và `URL.revokeObjectURL` khi đóng, tạo sẵn `File` JPEG trong state, nút `Gửi` mờ tới khi vẽ xong, nút `Đóng`, báo lỗi khi không phải `AbortError`); thêm khối `.sheet-` ở cuối `src/ui/app.css`; nối nút phụ `"Gửi bài này cho người chụp"` và `<GuideSheet>` trong `LessonView` của `src/app/screens/SceneScreen.tsx` (thêm prop `cho`, đưa `sending` vào `covered`); thêm `e2e/guide-sheet.spec.ts` (có nhánh `CHUP_MAN=1` trên chromium); xuất và xem `bao-cao/dot-3/man/3-2-to-cho-thuong.jpg` và `bao-cao/dot-3/man/3-2-xem-truoc.jpg` (chữ không tràn ô, hình đủ ở mọi ô).
 
 ## Đang dở
 
-- Không có phần dở trong việc 4.
+- Không có phần dở trong việc 5.
 
 ## Bước tiếp theo
 
-- Việc 5: giao diện xem trước / gửi (`GuideSheet.tsx`) và nối nút.
+- Việc 6: nối nút `"Gửi"` (`navigator.share` / tải ảnh về máy khi không hỗ trợ) và các màn còn lại của phiếu 3-2.
 
 ## Kết quả lệnh gần nhất
 
-Chạy trên Linux bash (dùng `npm` thay cho `npm.cmd` trên PowerShell):
+Chạy trên Linux bash (dùng `npm` / `npx` thay cho `npm.cmd` / `npx.cmd` trên PowerShell):
 
-- `npx vitest run tests/guide-sheet.test.ts` (việc 3, lượt đỏ trước khi có mã): 7 bài mới lỗi đúng vì `planSheet is not a function`, 13 bài cũ xanh.
-- `npx vitest run tests/guide-sheet.test.ts` (việc 3, lượt xanh): 1 file / 20 bài thử đạt.
-- `npm ci && npm run check` (việc 4, `tsc --noEmit && vitest run && vite build`): xanh, 46 file / 1066 bài thử đạt (57.19s), build xong trong 591ms.
-- Chưa chạy `npm run e2e` và chưa thử vẽ ảnh thật trên trình duyệt (chưa làm giao diện ở việc 5).
+- `npm ci && npm run check` (việc 5): xanh, 46 file / 1066 bài thử đạt (48.44s), build xong trong 486ms.
+- `npx playwright install chromium webkit`: đã tải Chromium v1260 và WebKit 27.2 v2413.
+- `npx playwright test e2e/guide-sheet.spec.ts`: xanh, 4/4 bài đạt (10.2s); kích thước `1080×4107` px, vẽ mất `2119 ms` trên Chromium và `1680 ms` trên WebKit.
+- `CHUP_MAN=1 npx playwright test e2e/guide-sheet.spec.ts --project=chromium`: xanh, 2/2 bài đạt (6.7s); `1080×4107` px, `1745 ms`; đã lưu `bao-cao/dot-3/man/3-2-to-cho-thuong.jpg` và `bao-cao/dot-3/man/3-2-xem-truoc.jpg`.
+- `npx playwright test e2e/scene.spec.ts e2e/match.spec.ts`: xanh, 134/134 bài đạt trên cả Chromium và WebKit (7.3m).
