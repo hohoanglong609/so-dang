@@ -3,6 +3,7 @@ import JSZip from 'jszip'
 import { z } from 'zod'
 import { isFigure } from '../ve'
 import { db } from './db'
+import { toBytes } from './images'
 import { withRevive } from './revive'
 import { isSample } from './sample-scene'
 
@@ -357,3 +358,74 @@ export async function readBackup(file: Blob): Promise<{ ok: true; data: ReadData
     data: { app, version, exportedAt, part, parts, scenes, customPoses, poseStates, images },
   }
 }
+
+// Phải giữ giống hệt interface Packed trong src/data/db.ts
+export type Packed = { bytes: ArrayBuffer; type: string }
+
+export interface StoredPhoto {
+  id: string
+  width: number
+  height: number
+  focal35: number
+  horizon: number
+  blob: Packed
+  [x: string]: unknown
+}
+
+export interface StoredScene {
+  id: string
+  title: string
+  people: 1 | 2 | 3
+  photos: StoredPhoto[]
+  shots: unknown[]
+  createdAt: string
+  updatedAt: string
+  deletedAt?: string
+  [x: string]: unknown
+}
+
+export interface StoredImageRow {
+  id: string
+  kind: 'dang_mau' | 'da_chup'
+  width: number
+  height: number
+  createdAt: string
+  updatedAt: string
+  blob: Packed
+  thumb: Packed
+  [x: string]: unknown
+}
+
+export interface StoredBackup {
+  app: typeof APP
+  version: number
+  exportedAt: string
+  part: number
+  parts: number
+  scenes: StoredScene[]
+  customPoses: BackupData['customPoses']
+  poseStates: BackupData['poseStates']
+  images: StoredImageRow[]
+}
+
+const pack = async (blob: Blob): Promise<Packed> => ({ bytes: await toBytes(blob), type: blob.type })
+
+/** Đổi toàn bộ Blob trong ReadData sang { bytes, type } trước khi mở phiên ghi IndexedDB; không ghi vào kho. */
+export async function toStored(data: ReadData): Promise<StoredBackup> {
+  const scenes: StoredScene[] = []
+  for (const scene of data.scenes) {
+    const photos: StoredPhoto[] = []
+    for (const photo of scene.photos) {
+      photos.push({ ...photo, blob: await pack(photo.blob) })
+    }
+    scenes.push({ ...scene, photos })
+  }
+
+  const images: StoredImageRow[] = []
+  for (const img of data.images) {
+    images.push({ ...img, blob: await pack(img.blob), thumb: await pack(img.thumb) })
+  }
+
+  return { ...data, scenes, images }
+}
+

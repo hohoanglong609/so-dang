@@ -31,6 +31,11 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
   - Trong `scene.shots`, chỗ có `edit` là object (khác `null`/`undefined`) mà `!isFigure(edit.figure, scene.people)` thì bỏ `edit`; `edit: null` giữ nguyên `null`. Dáng riêng có `figure` mà `!isFigure(figure)` thì bỏ `figure`.
   - Bỏ cảnh có `isSample(scene.id)`.
   - Thêm 8 bài thử `readBackup` trong `tests/backup.test.ts` (viết trước, giữ nguyên 24 bài cũ).
+- Việc 5a: `toStored(data: ReadData): Promise<StoredBackup>` và các kiểu `Packed`, `StoredPhoto`, `StoredScene`, `StoredImageRow`, `StoredBackup` trong `src/data/backup.ts` (chỉ đổi `Blob` sang `{ bytes, type }` bằng `toBytes`, chưa ghi vào kho):
+  - Khai báo `Packed = { bytes: ArrayBuffer; type: string }` giống hệt `src/data/db.ts` (có ghi chú giữ đồng bộ, không sửa `db.ts`).
+  - Khai báo tường minh `StoredPhoto`, `StoredScene`, `StoredImageRow`, `StoredBackup` kèm `[x: string]: unknown` (theo quy ước việc 4 để tránh `Omit` trên `z.looseObject`).
+  - Đổi lần lượt từng ảnh gốc (`photos[].blob`) và từng ảnh lưu riêng (`blob`, `thumb`) bằng `toBytes` từ `src/data/images.ts`, lấy `type` từ `blob.type`; giữ nguyên mọi trường khác và không sửa dữ liệu gốc hay kho.
+  - Thêm 5 bài thử `toStored` trong `tests/backup.test.ts` (viết trước, giữ nguyên 32 bài cũ).
 
 ## Đang dở
 
@@ -38,17 +43,16 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
 
 ## Bước tiếp theo
 
-- Việc 5a của phiếu 3-3.
+- Việc 5b của phiếu 3-3.
 
 ## Kết quả lệnh gần nhất
 
 Chạy trên máy Linux (bash), chưa chạy trên Windows PowerShell (`npx.cmd`/`npm.cmd`):
 
 - `npm ci`: cài lại gói từ `package-lock.json` thành công (434 gói).
-- `npx vitest run tests/backup.test.ts` (lượt đỏ trước khi viết `readBackup`): `8 failed | 24 passed (32)` — cả 8 bài mới đỏ đúng lý do `TypeError: readBackup is not a function`.
-- `npm run check` (lần đầu sau khi viết `readBackup`): lỗi kiểu TS2345 ở `tests/backup.test.ts(701,76)` do `Omit` trên `z.looseObject` làm mất kiểu của các trường tường minh; đã sửa bằng cách khai báo tường minh `ReadPhoto`, `ReadScene`, `ReadImage` kèm `[x: string]: unknown`.
-- `npx vitest run tests/backup.test.ts` (sau khi sửa kiểu): `1 passed (1)`, `32 passed (32)`.
-- `npm run check` (`tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1078 passed (1078)`, `built in 784ms`.
+- `npx vitest run tests/backup.test.ts` (việc 5a, lượt đỏ trước khi viết `toStored`): `5 failed | 32 passed (37)` — cả 5 bài mới đỏ đúng lý do `TypeError: toStored is not a function`.
+- `npx vitest run tests/backup.test.ts` (việc 5a, sau khi viết mã): `1 passed (1)`, `37 passed (37)`.
+- `npm run check` (`tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1083 passed (1083)`, `built in 403ms`.
 
 ## Ghi chú
 
@@ -64,3 +68,6 @@ Chạy trên máy Linux (bash), chưa chạy trên Windows PowerShell (`npx.cmd`
 - `readBackup`: chưa lọc `edit.figure` bên trong `scene.offer.shots` (phiếu việc 4 chỉ yêu cầu `shots`); chưa bọc `try/catch` riêng quanh `entry.async('uint8array')` khi một mục ảnh có trong zip nhưng bị hỏng nội dung nén.
 - `readBackup`: `ReadPhoto`, `ReadScene`, `ReadImage` khai báo tường minh từng trường kèm `[x: string]: unknown` thay vì dùng `Omit` trên `BackupData`, vì `Omit` trên kiểu có index signature của `z.looseObject` làm mọi trường bị mở rộng thành `unknown`.
 - `readBackup`: `customPoses` kiểm `!isFigure(pose.figure)` không truyền `people` (theo yêu cầu việc 4) và bỏ cả `figure: null` nếu gặp.
+- `toStored`: `Packed` hiện chép trùng từ `src/data/db.ts` (không sửa `db.ts` theo phạm vi việc 5a). `customPoses`, `poseStates` và `shots` giữ nguyên tham chiếu từ `data` vì `toStored` không sửa chúng.
+- `toStored`: đổi tuần tự từng ảnh bằng `for ... await` thay vì `Promise.all` để tránh giữ quá nhiều bản byte trung gian cùng lúc và khớp cách viết của `readBackup`/`exportBackup`; toàn bộ `toBytes` hoàn tất trước khi hàm trả về.
+- `toStored`: chưa thử riêng trường hợp `Blob` được tạo qua `fromBytes` (nhánh cache `WeakMap` trong `toBytes`) và chưa chạy trên Windows PowerShell / Safari iPhone thật.
