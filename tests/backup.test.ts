@@ -434,4 +434,190 @@ describe('exportBackup', () => {
     }
     expect(calls[calls.length - 1]).toEqual([3, 3])
   })
+
+  async function seedFiveScenes(options: { withPoses?: boolean; withResults?: boolean } = {}) {
+    const size = 30 * 1024
+    const scenes = []
+    const resultByScene = new Map<string, { id: string; bytes: Uint8Array; thumbBytes: Uint8Array }>()
+
+    for (let i = 0; i < 5; i++) {
+      const photoBytes = new Uint8Array(size)
+      photoBytes.fill(i + 1)
+      const scene = await createScene({
+        title: `Cảnh ${i + 1}`,
+        people: 1,
+        photos: [makePhoto(photoBytes, 'image/jpeg')],
+      })
+      if (options.withResults) {
+        const resultId = `img-split-result-${i + 1}`
+        const bytes = new Uint8Array(1024)
+        bytes.fill(100 + i)
+        const thumbBytes = new Uint8Array(256)
+        thumbBytes.fill(200 + i)
+        await saveImage({
+          id: resultId,
+          kind: 'da_chup',
+          blob: new Blob([bytes], { type: 'image/jpeg' }),
+          thumb: new Blob([thumbBytes], { type: 'image/jpeg' }),
+          width: 1200,
+          height: 1600,
+          createdAt: '2026-12-25T06:00:00.000Z',
+          updatedAt: '2026-12-25T06:00:00.000Z',
+        })
+        await setShots(scene.id, { shots: [makeShot(`shot-split-${i + 1}`, 0, { resultImageId: resultId })] })
+        resultByScene.set(scene.id, { id: resultId, bytes, thumbBytes })
+      }
+      scenes.push(scene)
+    }
+
+    let coverImageId: string | undefined
+    if (options.withPoses) {
+      coverImageId = 'img-split-cover-1'
+      const coverBytes = new Uint8Array(1024)
+      coverBytes.fill(55)
+      const coverThumbBytes = new Uint8Array(256)
+      coverThumbBytes.fill(66)
+      await saveImage({
+        id: coverImageId,
+        kind: 'dang_mau',
+        blob: new Blob([coverBytes], { type: 'image/png' }),
+        thumb: new Blob([coverThumbBytes], { type: 'image/jpeg' }),
+        width: 800,
+        height: 1000,
+        createdAt: '2026-12-24T08:00:00.000Z',
+        updatedAt: '2026-12-24T08:00:00.000Z',
+      })
+      await db.customPoses.put(makeCustomPose('pose-split-1', coverImageId))
+      await setFavorite('dung-tay-dut-tui', true)
+    }
+
+    return { scenes, resultByScene, coverImageId }
+  }
+
+  async function readParts(files: File[]) {
+    const parts = []
+    for (const file of files) {
+      const zip = await JSZip.loadAsync(new Uint8Array(await file.arrayBuffer()))
+      const data = backupSchema.parse(JSON.parse(await zip.file('data.json')!.async('string')))
+      parts.push({ file, zip, data })
+    }
+    return parts
+  }
+
+  it('chia kho 5 cảnh (~30 KB/cảnh) theo giới hạn 70_000 thành nhiều file đánh số đúng thứ tự', async () => {
+    await seedFiveScenes()
+    const today = new Date()
+
+    const files = await exportBackup(undefined, 70_000)
+
+    expect(files.length).toBeGreaterThanOrEqual(2)
+    expect(files.map((f) => f.name)).toEqual(files.map((_, i) => backupName(today, i + 1)))
+
+    const parts = await readParts(files)
+    parts.forEach((p, i) => {
+      expect(p.data.part).toBe(i + 1)
+      expect(p.data.parts).toBe(files.length)
+    })
+  })
+
+  it('gộp mọi file lại: mỗi cảnh xuất hiện đúng một lần và đủ ảnh gốc cùng file với cảnh', async () => {
+    const { scenes } = await seedFiveScenes()
+
+    const files = await exportBackup(undefined, 70_000)
+    expect(files.length).toBeGreaterThanOrEqual(2)
+
+    const parts = await readParts(files)
+    const seenIds: string[] = []
+    for (const { zip, data } of parts) {
+      for (const scene of data.scenes) {
+        seenIds.push(scene.id)
+        for (const photo of scene.photos) {
+          expect(zip.file(photo.file), `ảnh ${photo.file} phải nằm cùng file với cảnh ${scene.id}`).not.toBeNull()
+        }
+      }
+    }
+
+    expect(seenIds.sort()).toEqual(scenes.map((s) => s.id).sort())
+    expect(new Set(seenIds).size).toBe(scenes.length)
+  })
+
+  it('dáng riêng, trạng thái dáng và ảnh bìa dáng chỉ nằm ở file 1', async () => {
+    const { coverImageId } = await seedFiveScenes({ withPoses: true })
+
+    const files = await exportBackup(undefined, 70_000)
+    expect(files.length).toBeGreaterThanOrEqual(2)
+
+    const parts = await readParts(files)
+    const first = parts[0]!
+    expect(first.data.customPoses).toHaveLength(1)
+    expect(first.data.poseStates).toHaveLength(1)
+    expect(first.data.images.some((img) => img.id === coverImageId)).toBe(true)
+    const coverEntry = first.data.images.find((img) => img.id === coverImageId)!
+    expect(first.zip.file(coverEntry.file)).not.toBeNull()
+    expect(first.zip.file(coverEntry.thumbFile)).not.toBeNull()
+
+    for (const rest of parts.slice(1)) {
+      expect(rest.data.customPoses).toEqual([])
+      expect(rest.data.poseStates).toEqual([])
+      expect(rest.data.images.some((img) => img.id === coverImageId)).toBe(false)
+      expect(rest.zip.file(`images/luu/${coverImageId}.png`)).toBeNull()
+      expect(rest.zip.file(`images/luu/${coverImageId}-nho.jpg`)).toBeNull()
+    }
+  })
+
+  it('ảnh đã chụp của một cảnh nằm cùng file với cảnh đó', async () => {
+    const { resultByScene } = await seedFiveScenes({ withResults: true })
+
+    const files = await exportBackup(undefined, 70_000)
+    expect(files.length).toBeGreaterThanOrEqual(2)
+
+    const parts = await readParts(files)
+    const seenResultIds = new Set<string>()
+    for (const { zip, data } of parts) {
+      for (const scene of data.scenes) {
+        const expected = resultByScene.get(scene.id)!
+        seenResultIds.add(expected.id)
+        const meta = data.images.find((img) => img.id === expected.id)
+        expect(meta, `thiếu metadata ảnh đã chụp ${expected.id} trong file chứa cảnh ${scene.id}`).toBeDefined()
+        expect(await zip.file(meta!.file)!.async('uint8array')).toEqual(expected.bytes)
+        expect(await zip.file(meta!.thumbFile)!.async('uint8array')).toEqual(expected.thumbBytes)
+      }
+      for (const other of parts) {
+        if (other === parts[data.part - 1]) continue
+        for (const scene of data.scenes) {
+          const expected = resultByScene.get(scene.id)!
+          expect(other.data.images.some((img) => img.id === expected.id)).toBe(false)
+        }
+      }
+    }
+
+    expect(seenResultIds.size).toBe(resultByScene.size)
+  })
+
+  it('kho chỉ có một cảnh lớn hơn giới hạn vẫn ra 1 file và tên không có -1', async () => {
+    const bigBytes = new Uint8Array(100 * 1024)
+    bigBytes.fill(9)
+    await createScene({ title: 'Cảnh lớn', people: 1, photos: [makePhoto(bigBytes, 'image/jpeg')] })
+    const today = new Date()
+
+    const files = await exportBackup(undefined, 70_000)
+
+    expect(files).toHaveLength(1)
+    expect(files[0]!.name).toBe(backupName(today))
+    expect(files[0]!.name).not.toContain('-1.zip')
+    const [part] = await readParts(files)
+    expect(part!.data.part).toBe(1)
+    expect(part!.data.parts).toBe(1)
+  })
+
+  it('chỉ một file thì tên không có số phần', async () => {
+    await seedStore()
+    const today = new Date()
+
+    const files = await exportBackup(undefined, 1024 * 1024)
+
+    expect(files).toHaveLength(1)
+    expect(files[0]!.name).toBe(backupName(today))
+    expect(files[0]!.name).toMatch(/^so-dang-\d{4}-\d{2}-\d{2}\.zip$/)
+  })
 })

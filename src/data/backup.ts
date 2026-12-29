@@ -121,69 +121,112 @@ const extOf = (type: string): string => {
   return 'bin'
 }
 
-/** Xuất toàn bộ cảnh thật, cảnh đã xóa, dáng riêng, trạng thái dáng và ảnh liên quan thành file zip STORE. */
+const imageBytes = async (id: string): Promise<number> => {
+  const rawImage = await db.images.get(id)
+  if (!rawImage || rawImage.deletedAt) return 0
+  return rawImage.blob.bytes.byteLength + rawImage.thumb.bytes.byteLength
+}
+
+/** Xuất toàn bộ cảnh thật, cảnh đã xóa, dáng riêng, trạng thái dáng và ảnh liên quan thành các file zip STORE theo nhóm cảnh trọn vẹn. */
 export async function exportBackup(onProgress?: (done: number, total: number) => void, partLimit = PART_LIMIT): Promise<File[]> {
-  // Việc 3 mới chia nhiều phần theo partLimit
-  void partLimit
   return withRevive(async () => {
-    const zip = new JSZip()
     const now = new Date()
+    const encoder = new TextEncoder()
     const sceneIds = (await db.scenes.toCollection().primaryKeys()).filter((id) => !isSample(id))
-    const total = sceneIds.length
     const [customPoses, poseStates] = await Promise.all([db.customPoses.toArray(), db.poseStates.toArray()])
-    const usedImageIds = new Set<string>()
+    const coverImageIds = new Set<string>()
     for (const pose of customPoses) {
-      if (pose.coverImageId) usedImageIds.add(pose.coverImageId)
+      if (pose.coverImageId) coverImageIds.add(pose.coverImageId)
     }
 
-    const scenes: BackupData['scenes'] = []
-    onProgress?.(0, total)
-    for (let i = 0; i < sceneIds.length; i++) {
-      // Đọc từng cảnh một để không kéo hết ảnh gốc lên bộ nhớ cùng lúc
-      const rawScene = await db.scenes.get(sceneIds[i]!)
-      if (!rawScene) {
-        onProgress?.(i + 1, total)
-        continue
-      }
-      const photos: BackupData['scenes'][number]['photos'] = []
-      for (const p of rawScene.photos) {
-        const { blob, ...rest } = p
-        const file = `images/${rawScene.id}/${rest.id}.${extOf(blob.type)}`
-        zip.file(file, blob.bytes, { compression: 'STORE' })
-        photos.push({ ...rest, file, type: blob.type })
-      }
+    // Lượt một: chỉ giữ { id, bytes } để không kéo hết ảnh lên bộ nhớ cùng lúc
+    let poseBytes = 0
+    if (customPoses.length > 0) poseBytes += encoder.encode(JSON.stringify(customPoses)).byteLength
+    if (poseStates.length > 0) poseBytes += encoder.encode(JSON.stringify(poseStates)).byteLength
+    for (const imageId of coverImageIds) {
+      poseBytes += await imageBytes(imageId)
+    }
+
+    const sceneSizes: { id: string; bytes: number }[] = []
+    for (const id of sceneIds) {
+      const rawScene = await db.scenes.get(id)
+      if (!rawScene) continue
+      let bytes = 0
+      for (const p of rawScene.photos) bytes += p.blob.bytes.byteLength
+      const resultImageIds = new Set<string>()
       for (const shot of rawScene.shots) {
-        if (shot.resultImageId) usedImageIds.add(shot.resultImageId)
+        if (shot.resultImageId) resultImageIds.add(shot.resultImageId)
       }
-      scenes.push({ ...rawScene, photos })
-      onProgress?.(i + 1, total)
+      for (const imageId of resultImageIds) {
+        bytes += await imageBytes(imageId)
+      }
+      sceneSizes.push({ id, bytes })
     }
 
-    const images: BackupData['images'] = []
-    for (const imageId of usedImageIds) {
-      const rawImage = await db.images.get(imageId)
-      if (!rawImage || rawImage.deletedAt) continue
-      const { blob, thumb, ...rest } = rawImage
-      const file = `images/luu/${rest.id}.${extOf(blob.type)}`
-      const thumbFile = `images/luu/${rest.id}-nho.${extOf(thumb.type)}`
-      zip.file(file, blob.bytes, { compression: 'STORE' })
-      zip.file(thumbFile, thumb.bytes, { compression: 'STORE' })
-      images.push({ ...rest, file, type: blob.type, thumbFile, thumbType: thumb.type })
+    const groups = groupBySize(sceneSizes, partLimit, poseBytes)
+    const total = sceneSizes.length
+    const parts = groups.length
+    const files: File[] = []
+    let done = 0
+
+    // Lượt hai: dựng xong zip từng nhóm mới sang nhóm sau; phần dáng chỉ vào zip đầu
+    onProgress?.(0, total)
+    for (let g = 0; g < groups.length; g++) {
+      const zip = new JSZip()
+      const scenes: BackupData['scenes'] = []
+      const groupImageIds = new Set<string>(g === 0 ? coverImageIds : [])
+
+      for (const { id } of groups[g]!) {
+        const rawScene = await db.scenes.get(id)
+        if (!rawScene) {
+          done++
+          onProgress?.(done, total)
+          continue
+        }
+        const photos: BackupData['scenes'][number]['photos'] = []
+        for (const p of rawScene.photos) {
+          const { blob, ...rest } = p
+          const file = `images/${rawScene.id}/${rest.id}.${extOf(blob.type)}`
+          zip.file(file, blob.bytes, { compression: 'STORE' })
+          photos.push({ ...rest, file, type: blob.type })
+        }
+        for (const shot of rawScene.shots) {
+          if (shot.resultImageId) groupImageIds.add(shot.resultImageId)
+        }
+        scenes.push({ ...rawScene, photos })
+        done++
+        onProgress?.(done, total)
+      }
+
+      const images: BackupData['images'] = []
+      for (const imageId of groupImageIds) {
+        const rawImage = await db.images.get(imageId)
+        if (!rawImage || rawImage.deletedAt) continue
+        const { blob, thumb, ...rest } = rawImage
+        const file = `images/luu/${rest.id}.${extOf(blob.type)}`
+        const thumbFile = `images/luu/${rest.id}-nho.${extOf(thumb.type)}`
+        zip.file(file, blob.bytes, { compression: 'STORE' })
+        zip.file(thumbFile, thumb.bytes, { compression: 'STORE' })
+        images.push({ ...rest, file, type: blob.type, thumbFile, thumbType: thumb.type })
+      }
+
+      const data = {
+        app: APP,
+        version: VERSION,
+        exportedAt: now.toISOString(),
+        part: g + 1,
+        parts,
+        scenes,
+        customPoses: g === 0 ? customPoses : [],
+        poseStates: g === 0 ? poseStates : [],
+        images,
+      }
+      zip.file('data.json', JSON.stringify(data), { compression: 'STORE' })
+      const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'STORE' })
+      const name = parts === 1 ? backupName(now) : backupName(now, g + 1)
+      files.push(new File([new Uint8Array(bytes)], name, { type: 'application/zip' }))
     }
 
-    const data = {
-      app: APP,
-      version: VERSION,
-      exportedAt: now.toISOString(),
-      part: 1,
-      parts: 1,
-      scenes,
-      customPoses,
-      poseStates,
-      images,
-    }
-    zip.file('data.json', JSON.stringify(data), { compression: 'STORE' })
-    const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'STORE' })
-    return [new File([new Uint8Array(bytes)], backupName(now), { type: 'application/zip' })]
+    return files
   })
 }
