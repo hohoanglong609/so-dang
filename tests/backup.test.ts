@@ -1703,4 +1703,229 @@ describe('writeScene', () => {
     expect(usedImageIds.size).toBe(4)
     expect(await db.images.count()).toBe(usedImageIds.size)
   })
+
+  it('deletedAt: máy có A còn sống lúc 10:00, file có A đã xóa lúc 11:00 thì giống deleteScene để lại, mất khỏi getScene/recentScenes và mất ảnh đã chụp', async () => {
+    const id = 'deleted-update-id'
+    const deletedAt = '2026-12-30T11:00:00.000Z'
+    const sampleOffer = { title: 'Gợi ý', horizons: [0.5], shots: [makeShot('shot-offer', 0)] }
+
+    const incoming = await makeStored({
+      id,
+      title: 'Cảnh A',
+      people: 1,
+      shots: [makeShot('shot-file', 0)],
+      result: {
+        shotId: 'shot-file',
+        bytes: new Uint8Array([201, 202, 203]),
+        thumbBytes: new Uint8Array([204, 205]),
+      },
+      updatedAt: deletedAt,
+    })
+    const incomingDeleted = {
+      ...incoming.scene,
+      offer: sampleOffer,
+      deletedAt,
+      updatedAt: deletedAt,
+    }
+
+    // Lấy đúng dòng mẫu do chính deleteScene để lại
+    const refScene = await createScene({
+      id,
+      title: 'Cảnh A',
+      people: 1,
+      photos: [makePhoto(new Uint8Array([1, 2, 3]), 'image/jpeg')],
+    })
+    await setShots(refScene.id, { shots: [makeShot('shot-ref', 0)], offer: sampleOffer })
+    await db.scenes.update(refScene.id, { createdAt: incoming.scene.createdAt, updatedAt: '2026-12-30T10:00:00.000Z' })
+    const isoSpy = vi.spyOn(Date.prototype, 'toISOString').mockReturnValue(deletedAt)
+    try {
+      await deleteScene(refScene.id)
+    } finally {
+      isoSpy.mockRestore()
+    }
+    const expectedRow = await db.scenes.get(id)
+    expect(expectedRow).toBeDefined()
+
+    // Dựng lại máy có A còn sống lúc 10:00, kèm ảnh đã chụp và gợi ý đang chờ
+    await Promise.all(db.tables.map((t) => t.clear()))
+    const localScene = await createScene({
+      id,
+      title: 'Cảnh A',
+      people: 1,
+      photos: [makePhoto(new Uint8Array([1, 2, 3]), 'image/jpeg')],
+    })
+    await setShots(localScene.id, { shots: [makeShot('shot-local', 0)], offer: sampleOffer })
+    const localResultId = await saveResult(localScene.id, 'shot-local', {
+      blob: new Blob([new Uint8Array([11, 12, 13])], { type: 'image/jpeg' }),
+      thumb: new Blob([new Uint8Array([14, 15])], { type: 'image/jpeg' }),
+      width: 900,
+      height: 1200,
+    })
+    await db.scenes.update(localScene.id, { createdAt: incoming.scene.createdAt, updatedAt: '2026-12-30T10:00:00.000Z' })
+
+    const choice = await writeScene(incomingDeleted, incoming.results)
+    expect(choice).toBe('update')
+
+    const raw = await db.scenes.get(id)
+    expect(raw).toEqual(expectedRow)
+    expect('offer' in raw!).toBe(false)
+    expect(await getScene(id)).toBeUndefined()
+    expect(await recentScenes()).toEqual([])
+    expect(await db.images.get(localResultId)).toBeUndefined()
+    expect(await db.images.get(incoming.resultImageId!)).toBeUndefined()
+    expect(await db.images.count()).toBe(0)
+  })
+
+  it('deletedAt: máy có A đã xóa lúc 12:00, file có A còn sống lúc 11:00 thì A vẫn là đã xóa và getScene ra undefined', async () => {
+    const id = 'deleted-local-wins-id'
+    const incoming = await makeStored({
+      id,
+      title: 'Cảnh A còn sống cũ hơn',
+      shots: [makeShot('shot-file', 0)],
+      result: {
+        shotId: 'shot-file',
+        bytes: new Uint8Array([201, 202]),
+        thumbBytes: new Uint8Array([203, 204]),
+      },
+      updatedAt: '2026-12-30T11:00:00.000Z',
+    })
+
+    const localScene = await createScene({
+      id,
+      title: 'Cảnh A',
+      people: 1,
+      photos: [makePhoto(new Uint8Array([1, 2, 3]), 'image/jpeg')],
+    })
+    const isoSpy = vi.spyOn(Date.prototype, 'toISOString').mockReturnValue('2026-12-30T12:00:00.000Z')
+    try {
+      await deleteScene(localScene.id)
+    } finally {
+      isoSpy.mockRestore()
+    }
+    const beforeRow = await db.scenes.get(id)
+    expect(beforeRow?.deletedAt).toBe('2026-12-30T12:00:00.000Z')
+
+    const choice = await writeScene(incoming.scene, incoming.results)
+    expect(choice).toBe('keep')
+
+    expect(await db.scenes.get(id)).toStrictEqual(beforeRow)
+    expect(await getScene(id)).toBeUndefined()
+    expect(await recentScenes()).toEqual([])
+    expect(await db.images.get(incoming.resultImageId!)).toBeUndefined()
+  })
+
+  it('deletedAt: máy có A còn sống lúc 12:00, file có A đã xóa lúc 11:00 thì A vẫn sống và đủ ảnh', async () => {
+    const id = 'alive-local-wins-id'
+    const incoming = await makeStored({
+      id,
+      title: 'Cảnh A đã xóa cũ hơn',
+      shots: [makeShot('shot-file', 0)],
+      result: {
+        shotId: 'shot-file',
+        bytes: new Uint8Array([201, 202]),
+        thumbBytes: new Uint8Array([203, 204]),
+      },
+      updatedAt: '2026-12-30T11:00:00.000Z',
+    })
+    const incomingDeleted = {
+      ...incoming.scene,
+      deletedAt: '2026-12-30T11:00:00.000Z',
+      updatedAt: '2026-12-30T11:00:00.000Z',
+    }
+
+    const localPhoto0 = new Uint8Array([11, 12, 13])
+    const localPhoto1 = new Uint8Array([14, 15, 16])
+    const localResultBytes = new Uint8Array([21, 22, 23])
+    const localThumbBytes = new Uint8Array([24, 25])
+    const localScene = await createScene({
+      id,
+      title: 'Cảnh A vẫn sống',
+      people: 1,
+      photos: [makePhoto(localPhoto0, 'image/jpeg'), makePhoto(localPhoto1, 'image/png')],
+    })
+    await setShots(localScene.id, { shots: [makeShot('shot-local', 0)] })
+    const localResultId = await saveResult(localScene.id, 'shot-local', {
+      blob: new Blob([localResultBytes], { type: 'image/jpeg' }),
+      thumb: new Blob([localThumbBytes], { type: 'image/jpeg' }),
+      width: 900,
+      height: 1200,
+    })
+    await db.scenes.update(localScene.id, { updatedAt: '2026-12-30T12:00:00.000Z' })
+    const beforeScene = (await getScene(id))!
+
+    const choice = await writeScene(incomingDeleted, incoming.results)
+    expect(choice).toBe('keep')
+
+    const afterScene = (await getScene(id))!
+    expect(afterScene).toBeDefined()
+    expect(afterScene.deletedAt).toBeUndefined()
+    expect(afterScene.title).toBe('Cảnh A vẫn sống')
+    expect(afterScene.shots).toEqual(beforeScene.shots)
+    expect(afterScene.photos).toHaveLength(2)
+    expect(new Uint8Array(await toBytes(afterScene.photos[0]!.blob))).toEqual(localPhoto0)
+    expect(new Uint8Array(await toBytes(afterScene.photos[1]!.blob))).toEqual(localPhoto1)
+
+    const afterImg = (await getImage(localResultId))!
+    expect(afterImg).toBeDefined()
+    expect(new Uint8Array(await toBytes(afterImg.blob))).toEqual(localResultBytes)
+    expect(new Uint8Array(await toBytes(afterImg.thumb))).toEqual(localThumbBytes)
+    expect(await db.images.get(incoming.resultImageId!)).toBeUndefined()
+  })
+
+  it('deletedAt: máy chưa có A, file có A đã xóa thì chỉ ghi dòng đã xóa và không có ảnh nào của A', async () => {
+    const id = 'deleted-new-id'
+    const deletedAt = '2026-12-30T11:00:00.000Z'
+    const sampleOffer = { title: 'Gợi ý', horizons: [0.5], shots: [makeShot('shot-offer', 0)] }
+
+    const incoming = await makeStored({
+      id,
+      title: 'Cảnh A mới nhưng đã xóa',
+      people: 1,
+      shots: [makeShot('shot-file', 0)],
+      result: {
+        shotId: 'shot-file',
+        bytes: new Uint8Array([201, 202, 203]),
+        thumbBytes: new Uint8Array([204, 205]),
+      },
+      updatedAt: deletedAt,
+    })
+    const incomingDeleted = {
+      ...incoming.scene,
+      offer: sampleOffer,
+      deletedAt,
+      updatedAt: deletedAt,
+    }
+
+    const refScene = await createScene({
+      id,
+      title: 'Cảnh A mới nhưng đã xóa',
+      people: 1,
+      photos: [makePhoto(new Uint8Array([1, 2, 3]), 'image/jpeg')],
+    })
+    await setShots(refScene.id, { shots: [makeShot('shot-ref', 0)], offer: sampleOffer })
+    await db.scenes.update(refScene.id, { createdAt: incoming.scene.createdAt, updatedAt: '2026-12-30T10:00:00.000Z' })
+    const isoSpy = vi.spyOn(Date.prototype, 'toISOString').mockReturnValue(deletedAt)
+    try {
+      await deleteScene(refScene.id)
+    } finally {
+      isoSpy.mockRestore()
+    }
+    const expectedRow = await db.scenes.get(id)
+    expect(expectedRow).toBeDefined()
+
+    await Promise.all(db.tables.map((t) => t.clear()))
+
+    const choice = await writeScene(incomingDeleted, incoming.results)
+    expect(choice).toBe('add')
+
+    const raw = await db.scenes.get(id)
+    expect(raw).toEqual(expectedRow)
+    expect(raw?.deletedAt).toBe(deletedAt)
+    expect(raw?.photos).toEqual([])
+    expect(raw?.shots).toEqual([])
+    expect('offer' in raw!).toBe(false)
+    expect(await getScene(id)).toBeUndefined()
+    expect(await recentScenes()).toEqual([])
+    expect(await db.images.count()).toBe(0)
+  })
 })

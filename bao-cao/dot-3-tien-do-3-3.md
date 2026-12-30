@@ -56,11 +56,11 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
 
 ## Đang dở
 
-- Chưa đẩy được lên `origin/phieu/3-3` do HTTP 403 (`Permission to hohoanglong609/so-dang.git denied to hohoanglong609`, kho chưa gắn vào project/quyền đẩy của phiên từ xa). Mã đã commit cục bộ trên nhánh `phieu/3-3`.
+- 5e: đã viết bài thử, đang đỏ (`2 failed | 54 passed (56)`). Chưa sửa `src/data/backup.ts`.
 
 ## Bước tiếp theo
 
-- Việc 5e của phiếu 3-3 (và đẩy 2 commit của việc 5d lên `origin/phieu/3-3`).
+- Viết mã xử lý cảnh đã xóa trong `writeScene` (`src/data/backup.ts`) để việc 5e xanh.
 
 ## Kết quả lệnh gần nhất
 
@@ -72,6 +72,7 @@ Chạy trên máy Linux (bash), dùng `npx`/`npm` thay cho `npx.cmd`/`npm.cmd` (
 - `npx vitest run tests/backup.test.ts` (việc 5d, lượt đỏ trước khi sửa `writeScene`): `2 failed | 50 passed (52)` — bài xóa ảnh X mồ côi và bài đếm số dòng bảng `images` (nhận 5, mong đợi 4) đỏ đúng lý do.
 - `npx vitest run tests/backup.test.ts` (việc 5d, sau khi sửa `writeScene`): `1 passed (1)`, `52 passed (52)`.
 - `npm run check` (việc 5d, `tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1098 passed (1098)`, `built in 710ms`.
+- `npx vitest run tests/backup.test.ts` (việc 5e, lượt đỏ trước khi sửa `writeScene`): `2 failed | 54 passed (56)` — hai bài `deletedAt` (máy có A còn sống 10:00 + file đã xóa 11:00; máy chưa có A + file đã xóa) đỏ đúng lý do vì `writeScene` chưa bỏ `photos`, `shots`, `offer` và chưa bỏ ghi `results`.
 
 ## Ghi chú
 
