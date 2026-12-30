@@ -110,3 +110,39 @@ Con số dưới đây là của lượt chạy sau lần sửa cuối, sau soá
 
 1. Chụp một chỗ theo app, quay lại bấm "Tôi chụp xong rồi", chọn tấm vừa chụp.
 2. Kéo vạch giữa. Thấy lệch ở đâu không? Bấm vào liên kết lệch có đúng bước cần xem lại không, lùi lại có còn đúng ảnh không?
+
+## Phiếu 3-3 — Sao lưu
+
+### Đã làm
+
+Codex thêm mục Sao lưu trong Cài đặt. Có thể xuất ZIP, chia kho lớn thành nhiều phần, tải file hoặc gửi qua bảng chia sẻ. Khi nhập, app giữ bản mới hơn, kể cả bản đã xóa. Trang Cảnh nhắc sau hơn 30 ngày nếu có ít nhất ba cảnh thật. Có thể hoãn 30 ngày.
+
+### Đã thử trên Cloud
+
+- `npx vitest run tests/backup.test.ts` đạt 87/87. Việc 9 chạy `npm run check` đạt 1.133/1.133 sau một lượt quá giờ ở bài đổi dáng sát mép (tests/dat-cho.test.ts). Chạy riêng bài này một lần cũng quá 60 giây. Không tăng giới hạn.
+- Kho giả ở việc 7 dùng IndexedDB giả với 60 cảnh × 4 ảnh ngẫu nhiên 1 MiB. Xuất 2.309 ms, nhập 1.170 ms, hai file 155.270.436 và 96.519.594 byte. Phục hồi đủ 240 ảnh.
+- `npx playwright test e2e/backup.spec.ts --project=chromium` đạt 3/3 ngay lần đầu. Tải file, xóa kho thử, nhập lại, mở đủ ba ảnh, nhập trùng, giữ cảnh đã xóa, từ chối file giả và thử hai nút nhắc.
+- `CHUP_MAN=1 npx playwright test e2e/backup.spec.ts --project=chromium` đạt 4/4 sau khi khởi động lại Vite do khóa cũ. Giữ lần đọc kho đầu tiên để kịp chụp lúc chuẩn bị. Có 18 JPEG trong `man/3-3-*.jpg`, sáu trạng thái ở 390 × 844, 360 × 844 và 430 × 844. Chỉ dùng ảnh cảnh mẫu. Không có mẫu tương ứng để ghép.
+
+### Chưa thử được
+
+WebKit bị chặn tải (HTTP 403), chờ GitHub chạy khi mở yêu cầu gộp. Cần thử trên iPhone thật bảng chia sẻ, bộ nhớ khi xuất kho lớn và xóa app, cài lại rồi nhập. Xóa kho trong trình duyệt chỉ mô phỏng phần mất dữ liệu.
+
+### Đã tự quyết
+
+1. Không sửa db.ts. backup.ts tự đổi ảnh sang dạng byte của kho bằng toBytes, fromBytes. Claude Code xem lại lúc gộp.
+2. Phần thuần để chung trong backup.ts.
+3. exportBackup có thêm tham số partLimit không bắt buộc.
+4. Cách đặt tên ảnh trong zip là `images/<mã cảnh>/<mã ảnh>`, `images/luu/<mã>`, `images/luu/<mã>-nho`.
+5. Cảnh đã xóa vẫn xuất. Cảnh mẫu không xuất, không nhập.
+6. Dáng riêng nằm ở file đầu. Ảnh đã chụp nằm cùng file với cảnh.
+7. version lớn hơn 1 báo cùng câu "File này không phải bản sao lưu của app."
+8. Khi hết chỗ báo "Máy hết chỗ. Đã nhập N cảnh, phần còn lại chưa nhập."
+9. Câu nhập xong và câu tiến độ do Duet đặt.
+10. Mục Sao lưu đặt sau "Tự chạy bài".
+11. "Để sau" ghi vào khóa riêng so-dang.nhac-sao-luu.
+12. Chưa sao lưu lần nào thì đếm từ ngày tạo cảnh cũ nhất.
+13. App chưa nạp dáng riêng lúc mở nên nhập xong không nạp lại dáng.
+14. Bảng cards không xuất. Nhập cảnh nào xóa dòng cards của cảnh đó.
+15. Cảnh đã xóa trong file vẫn ghi nhưng không đếm vào số thêm, cập nhật, giữ nguyên.
+16. Lỗi lạ khi nhập báo "Không nhập được file này."

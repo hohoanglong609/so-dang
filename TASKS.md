@@ -35,7 +35,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | [2-6](viec/2-6.md) | Không mất gì khi ra ngoài, không AI vẫn có chiều sâu. Làm trước 2-4 | xong |
 | [3-1](viec/3-1.md) | So ảnh vừa chụp với mẫu | xong |
 | [3-2](viec/3-2.md) | Gửi bài chụp cho người khác | chưa |
-| [3-3](viec/3-3.md) | Sao lưu | chưa |
+| [3-3](viec/3-3.md) | Sao lưu | chờ soát. Codex viết, chưa gộp, gộp sau 3-2 |
 | [3-4](viec/3-4.md) | Lưu dáng của mình, nhập dáng bằng chữ | chưa |
 | [3-5](viec/3-5.md) | Tự viết và sửa dáng | chưa |
 
@@ -265,6 +265,25 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Đang so ảnh mà iPhone ngắt kho dữ liệu, mở lại không được thì app không tự tải lại trang như ở màn khác, vì tải lại là mất ảnh.
 - Từ đây "Tôi chụp xong rồi" trong một cảnh không đánh dấu ngay nữa. Ở Dáng và Chọn nhanh, nơi không có cảnh, nút này vẫn như cũ.
 
+**Đợt 3, phiếu 3-3**
+
+1. Không sửa db.ts. backup.ts tự đổi ảnh sang dạng byte của kho bằng toBytes, fromBytes. Claude Code xem lại lúc gộp.
+2. Phần thuần để chung trong backup.ts.
+3. exportBackup có thêm tham số partLimit không bắt buộc.
+4. Cách đặt tên ảnh trong zip là `images/<mã cảnh>/<mã ảnh>`, `images/luu/<mã>`, `images/luu/<mã>-nho`.
+5. Cảnh đã xóa vẫn xuất. Cảnh mẫu không xuất, không nhập.
+6. Dáng riêng nằm ở file đầu. Ảnh đã chụp nằm cùng file với cảnh.
+7. version lớn hơn 1 báo cùng câu "File này không phải bản sao lưu của app."
+8. Khi hết chỗ báo "Máy hết chỗ. Đã nhập N cảnh, phần còn lại chưa nhập."
+9. Câu nhập xong và câu tiến độ do Duet đặt.
+10. Mục Sao lưu đặt sau "Tự chạy bài".
+11. "Để sau" ghi vào khóa riêng so-dang.nhac-sao-luu.
+12. Chưa sao lưu lần nào thì đếm từ ngày tạo cảnh cũ nhất.
+13. App chưa nạp dáng riêng lúc mở nên nhập xong không nạp lại dáng.
+14. Bảng cards không xuất. Nhập cảnh nào xóa dòng cards của cảnh đó.
+15. Cảnh đã xóa trong file vẫn ghi nhưng không đếm vào số thêm, cập nhật, giữ nguyên.
+16. Lỗi lạ khi nhập báo "Không nhập được file này."
+
 ## Ý để sau
 
 - Màn So với mẫu: cho "Chọn ảnh khác" hiện cả khi vừa chọn xong lần đầu. Hiện chọn nhầm tấm thì phải lùi về bài rồi bấm lại "Tôi chụp xong rồi".
@@ -275,6 +294,8 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Chỗ thêm bằng thẻ "Thêm chỗ" chưa bỏ đi riêng được, muốn bỏ thì phải xóa cả cảnh. Nên có nút bỏ một chỗ do chính tay mình thêm.
 
 ## Nhật ký
+
+- 30/12/2026, Codex hoàn thành phiếu 3-3 trên Cloud, đã thử xuất, nhập và nhắc sao lưu. Chờ soát, gộp sau 3-2.
 
 - 27/12/2026, 08:09: Claude Code làm phiếu 3-1 trên cloud. "Tôi chụp xong rồi" mở màn So với mẫu và bộ chọn ảnh trong cùng một cú chạm (`src/app/screens/MatchScreen.tsx`, `src/app/taken-photo.ts`), kéo vạch để so, chạm chỗ lệch là mở đúng bước (`src/core/off-steps.ts`), "Đạt rồi" cất ảnh và đánh dấu trong một lượt ghi (`saveResult` trong `src/data/db.ts`). Ảnh không rời máy. Đã soát chéo và sửa: máy lưu chậm không còn làm mất dấu và ảnh vừa cất, máy có chỗ lại thì "Đạt rồi" cất được ngay. `npm run check` xanh (1046 bài), trọn bộ trên trình duyệt 389 bài: Chrome xanh hết, WebKit đỏ một bài thử bấm nhanh quá, sửa bài rồi chạy lại xanh. Chưa thử trên iPhone thật. Báo cáo ở `bao-cao/dot-3/bao-cao.md`.
 - 26/12/2026, 23:57: Claude Code sửa các chỗ một agent khác soát ra ở phiếu 2-4: không có lỗi nặng, sửa 5 lỗi vừa, 5 lỗi nhẹ, thêm 5 bài thử, để lại 3 lỗi nhẹ. Người ở mép hình mà đổi dáng, lật, chụm thì chân vẫn trong hình (`src/ve/index.ts`, `src/ve/footing.ts`), bấm 1x ở bài "Lấy trọn phía sau" không mất bài (`src/core/depth-off.ts`), câu nói đúng món vừa chọn, chạm đúp nút lùi chỉ lùi một màn (`src/ui/use-leave.ts`). `npm run check` xanh (1029 bài), trọn bộ trên trình duyệt xanh 341 bài trên Chrome và trên WebKit của máy cloud. Chưa thử: iPhone thật, khóa AI thật.
