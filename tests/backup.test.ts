@@ -1,4 +1,5 @@
 // Khung file sao lưu, các hàm thuần và xuất file zip sao lưu.
+import { shouldRemind } from '../src/app/backup-reminder'
 import 'fake-indexeddb/auto'
 import { readFile } from 'node:fs/promises'
 import { randomBytes } from 'node:crypto'
@@ -2604,4 +2605,32 @@ describe('khôi phục kho từ file xuất', () => {
     await db.scenes.each(scene => { count += scene.photos.filter(p => p.blob.bytes.byteLength === 1024 * 1024).length })
     expect(count).toBe(240)
   }, 180_000)
+})
+
+describe('shouldRemind', () => {
+  const now = new Date('2026-11-01T00:00:00Z')
+  const ago = (days: number) => new Date(now.getTime() - days * 86400000).toISOString()
+  const base = { now, scenes: 3, oldestAt: ago(40) }
+
+  it('chưa đủ ba cảnh', () => {
+    expect(shouldRemind({ ...base, scenes: 2 })).toBe(false)
+  })
+  it('quá ba mươi ngày kể từ lần xuất', () => {
+    for (const days of [29, 30, 31]) {
+      expect(shouldRemind({ ...base, lastExportAt: ago(days) })).toBe(days === 31)
+    }
+  })
+  it('chưa xuất thì tính từ cảnh đầu tiên', () => {
+    expect(shouldRemind({ ...base, oldestAt: ago(0) })).toBe(false)
+    expect(shouldRemind(base)).toBe(true)
+    expect(shouldRemind({ now, scenes: 3 })).toBe(false)
+  })
+  it('để sau ba mươi ngày', () => {
+    expect(shouldRemind({ ...base, snoozedAt: ago(10) })).toBe(false)
+    expect(shouldRemind({ ...base, snoozedAt: ago(31) })).toBe(true)
+  })
+  it('không nhắc khi ngày hỏng', () => {
+    expect(shouldRemind({ ...base, lastExportAt: 'hỏng' })).toBe(false)
+    expect(shouldRemind({ ...base, snoozedAt: 'hỏng' })).toBe(false)
+  })
 })

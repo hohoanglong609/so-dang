@@ -91,7 +91,7 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
 
 ## Bước tiếp theo
 
-- Việc 9 của phiếu 3-3. Người làm tiếp là Antigravity.
+- Codex, việc 9 đỏ vì thiếu backup-reminder. Tiếp theo viết hàm và dòng nhắc. 3-2 PR #21 Chromium đạt, WebKit đang chạy.
 
 ## Kết quả lệnh gần nhất
 
