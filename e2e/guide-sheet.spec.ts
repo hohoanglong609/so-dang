@@ -535,3 +535,89 @@ test('chụp màn các trạng thái phiếu 3-2 ở 390, 360, 430 (CHUP_MAN=1)'
   }
 })
 
+
+test('tờ vẽ đúng tay Chống hông và lời hướng dẫn khi chuyển sang Chụp thường', async ({ page }) => {
+  await page.addInitScript(() => {
+    const words: string[] = []
+    Object.assign(window, { takeSheetWords: () => words.splice(0).join(' ') })
+    const draw = CanvasRenderingContext2D.prototype.fillText
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y, maxWidth) {
+      if (this.canvas.width === 1080 && this.canvas.height > 2000) words.push(text)
+      draw.call(this, text, x, y, maxWidth)
+    }
+  })
+  await page.goto('/#/canh/mau-sau?cho=1&hinh=chup')
+  await atStep(page, 'shoot-0')
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+
+  const readSheet = async () => {
+    const count = await steps(page).count()
+    await button(page, 'Gửi bài này cho người chụp').click()
+    const sheet = page.getByRole('dialog', { name: 'Tờ hướng dẫn' })
+    await expect(sheet.locator('.sheet-foot button')).toBeEnabled({ timeout: 60_000 })
+    // Chỉ so vùng người mẫu trên tấm tổng quát trong JPEG, bỏ toàn bộ chữ và số bước.
+    const pose = await sheet.getByAltText('Tờ hướng dẫn').evaluate(async (img: HTMLImageElement) => {
+      await img.decode()
+      const crop = document.createElement('canvas')
+      crop.width = 300
+      crop.height = 450
+      crop.getContext('2d')!.drawImage(img, -250, -680)
+      return crop.toDataURL()
+    })
+    const words = await page.evaluate(() => (window as unknown as { takeSheetWords(): string }).takeSheetWords())
+    await sheet.getByRole('button', { name: 'Đóng', exact: true }).click()
+    await expect(sheet).toHaveCount(0)
+    return { count, pose, words }
+  }
+
+  const original = await readSheet()
+  await button(page, 'Chọn chỗ').click()
+  await expect(page.locator('.stage canvas')).toHaveAttribute('data-ready', '2')
+  await button(page, 'Chỉnh dáng').click()
+  await still(page)
+  await button(page, 'Tay').click()
+  await button(page, 'Chống hông').click()
+  await expect(button(page, 'Chống hông')).toHaveAttribute('aria-pressed', 'true')
+  await button(page, 'Xong').click()
+  await expect(page.locator('h2')).toContainText(', đã chỉnh')
+  await button(page, 'Cách chụp').click()
+  await atStep(page, 'shoot-0')
+  const edited = await readSheet()
+  expect(edited.count).toBe(original.count)
+  expect(edited.pose === original.pose, 'Ảnh người mẫu phải đổi sau khi chỉnh tay').toBe(false)
+  expect(edited.words).toContain('Bấm 3x')
+  expect(edited.words).toContain('Đứng Giữa phố, quay về tòa tháp')
+
+  await button(page, 'Chụp thường').click()
+  await expect(button(page, 'Chụp thường')).toHaveAttribute('aria-pressed', 'true')
+  await atStep(page, 'shoot-0')
+  const plain = await readSheet()
+  expect(plain.count).toBe(edited.count)
+  expect(plain.words).toContain('1x')
+  expect(plain.words).not.toContain('3x')
+  expect(plain.words).not.toContain('Đứng Giữa phố, quay về tòa tháp')
+})
+
+test('có share nhưng thiếu canShare thì Lưu ảnh tải đúng JPEG của chỗ 1', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: undefined })
+    Object.defineProperty(navigator, 'share', { configurable: true, value: () => Promise.resolve() })
+  })
+  await page.goto('/#/canh/mau?cho=1&hinh=chup')
+  await atStep(page, 'shoot-0')
+  await button(page, 'Gửi bài này cho người chụp').click()
+  const sheet = page.getByRole('dialog', { name: 'Tờ hướng dẫn' })
+  const save = sheet.getByRole('button', { name: 'Lưu ảnh', exact: true })
+  await expect(save).toBeEnabled({ timeout: 60_000 })
+  const [download] = await Promise.all([page.waitForEvent('download'), save.click()])
+  expect(download.suggestedFilename()).toBe('so-dang-cho-1.jpg')
+  expect(await download.failure()).toBeNull()
+  const preview = await sheet.getByAltText('Tờ hướng dẫn').evaluate(async (img: HTMLImageElement) => {
+    const blob = await (await fetch(img.src)).blob()
+    return { type: blob.type, size: blob.size }
+  })
+  const { readFile } = await import('node:fs/promises')
+  const bytes = await readFile(await download.path())
+  expect(bytes.subarray(0, 3).toString('hex')).toBe('ffd8ff')
+  expect(preview).toEqual({ type: 'image/jpeg', size: bytes.length })
+})
