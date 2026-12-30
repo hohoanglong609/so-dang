@@ -1216,7 +1216,7 @@ describe('writeScene', () => {
       width: 900,
       height: 1200,
     })
-    await db.scenes.update(localCreated.id, { updatedAt: '2025-05-01T00:00:00.000Z' })
+    await db.scenes.update(localCreated.id, { updatedAt: '2026-12-30T12:00:00.000Z' })
 
     const beforeScene = (await getScene(localCreated.id))!
     const beforeImage = (await getImage(localResultId))!
@@ -1244,6 +1244,197 @@ describe('writeScene', () => {
     expect(new Uint8Array(await toBytes(afterImage.blob))).toEqual(localResultBytes)
     expect(new Uint8Array(await toBytes(afterImage.thumb))).toEqual(localThumbBytes)
   })
+
+  it('máy có A lúc 10:00, file có A lúc 11:00 (đổi tên khác): trả update, getScene ra tên và ảnh trong file', async () => {
+    const incomingPhoto0 = new Uint8Array([201, 202, 203])
+    const incomingPhoto1 = new Uint8Array([204, 205])
+    const incomingResultBytes = new Uint8Array([211, 212, 213])
+    const incomingThumbBytes = new Uint8Array([214, 215])
+    const incoming = await makeStored({
+      id: 'merge-update-id',
+      title: 'Tên mới trong file',
+      photos: [
+        { bytes: incomingPhoto0, type: 'image/jpeg' },
+        { bytes: incomingPhoto1, type: 'image/png' },
+      ],
+      shots: [makeShot('shot-new', 0, { stand: 'Chỗ mới' })],
+      result: {
+        shotId: 'shot-new',
+        bytes: incomingResultBytes,
+        thumbBytes: incomingThumbBytes,
+        type: 'image/webp',
+        thumbType: 'image/jpeg',
+      },
+      updatedAt: '2026-12-30T11:00:00.000Z',
+    })
+
+    const localCreated = await createScene({
+      id: 'merge-update-id',
+      title: 'Tên cũ trong máy',
+      people: 1,
+      photos: [makePhoto(new Uint8Array([11, 12, 13]), 'image/jpeg')],
+    })
+    await setShots(localCreated.id, { shots: [makeShot('shot-old', 0, { stand: 'Chỗ cũ' })] })
+    await db.scenes.update(localCreated.id, { updatedAt: '2026-12-30T10:00:00.000Z' })
+
+    const choice = await writeScene(incoming.scene, incoming.results)
+    expect(choice).toBe('update')
+
+    const actual = await getScene('merge-update-id')
+    expect(actual).toBeDefined()
+    expect(actual!.title).toBe('Tên mới trong file')
+    expect(actual!.updatedAt).toBe('2026-12-30T11:00:00.000Z')
+    expect(actual!.shots).toEqual(incoming.originalScene.shots)
+    expect(actual!.photos).toHaveLength(2)
+    expect(new Uint8Array(await toBytes(actual!.photos[0]!.blob))).toEqual(incomingPhoto0)
+    expect(actual!.photos[0]!.blob.type).toBe('image/jpeg')
+    expect(new Uint8Array(await toBytes(actual!.photos[1]!.blob))).toEqual(incomingPhoto1)
+    expect(actual!.photos[1]!.blob.type).toBe('image/png')
+
+    const actualImg = await getImage(incoming.resultImageId!)
+    expect(actualImg).toBeDefined()
+    expect(new Uint8Array(await toBytes(actualImg!.blob))).toEqual(incomingResultBytes)
+    expect(actualImg!.blob.type).toBe('image/webp')
+    expect(new Uint8Array(await toBytes(actualImg!.thumb))).toEqual(incomingThumbBytes)
+    expect(actualImg!.thumb.type).toBe('image/jpeg')
+  })
+
+  it('máy có A lúc 12:00, file có A lúc 11:00: trả keep, tên, chỗ, byte ảnh trong máy không đổi', async () => {
+    const incoming = await makeStored({
+      id: 'merge-older-id',
+      title: 'Tên cũ hơn trong file',
+      photos: [{ bytes: new Uint8Array([201, 202]), type: 'image/jpeg' }],
+      shots: [makeShot('shot-file', 0, { stand: 'Chỗ trong file' })],
+      result: {
+        shotId: 'shot-file',
+        bytes: new Uint8Array([211, 212]),
+        thumbBytes: new Uint8Array([213, 214]),
+      },
+      updatedAt: '2026-12-30T11:00:00.000Z',
+    })
+
+    const localPhoto0 = new Uint8Array([11, 12, 13])
+    const localPhoto1 = new Uint8Array([14, 15])
+    const localResultBytes = new Uint8Array([21, 22, 23])
+    const localThumbBytes = new Uint8Array([24, 25])
+    const localCreated = await createScene({
+      id: 'merge-older-id',
+      title: 'Tên mới trong máy',
+      people: 1,
+      photos: [makePhoto(localPhoto0, 'image/jpeg'), makePhoto(localPhoto1, 'image/png')],
+    })
+    const localShots = [makeShot('shot-local', 0, { stand: 'Bậc thềm' })]
+    await setShots(localCreated.id, { shots: localShots })
+    const localResultId = await saveResult(localCreated.id, 'shot-local', {
+      blob: new Blob([localResultBytes], { type: 'image/jpeg' }),
+      thumb: new Blob([localThumbBytes], { type: 'image/jpeg' }),
+      width: 900,
+      height: 1200,
+    })
+    await db.scenes.update(localCreated.id, { updatedAt: '2026-12-30T12:00:00.000Z' })
+
+    const beforeScene = (await getScene(localCreated.id))!
+    const beforeCard = await db.cards.get(localCreated.id)
+
+    const choice = await writeScene(incoming.scene, incoming.results)
+    expect(choice).toBe('keep')
+
+    expect(await db.cards.get(localCreated.id)).toEqual(beforeCard)
+    expect(await db.images.get(incoming.resultImageId!)).toBeUndefined()
+
+    const afterScene = (await getScene(localCreated.id))!
+    expect(afterScene.title).toBe('Tên mới trong máy')
+    expect(afterScene.updatedAt).toBe('2026-12-30T12:00:00.000Z')
+    expect(afterScene.shots).toEqual(beforeScene.shots)
+    expect(afterScene.photos).toHaveLength(2)
+    expect(new Uint8Array(await toBytes(afterScene.photos[0]!.blob))).toEqual(localPhoto0)
+    expect(new Uint8Array(await toBytes(afterScene.photos[1]!.blob))).toEqual(localPhoto1)
+
+    const afterImage = (await getImage(localResultId))!
+    expect(new Uint8Array(await toBytes(afterImage.blob))).toEqual(localResultBytes)
+    expect(new Uint8Array(await toBytes(afterImage.thumb))).toEqual(localThumbBytes)
+  })
+
+  it('cùng giờ updatedAt: trả keep và không ghi đè', async () => {
+    const sameTime = '2026-12-30T11:00:00.000Z'
+    const incoming = await makeStored({
+      id: 'merge-same-time-id',
+      title: 'Tên trong file',
+      photos: [{ bytes: new Uint8Array([91, 92, 93]), type: 'image/jpeg' }],
+      updatedAt: sameTime,
+    })
+
+    const localPhoto = new Uint8Array([31, 32, 33])
+    const localCreated = await createScene({
+      id: 'merge-same-time-id',
+      title: 'Tên trong máy',
+      people: 1,
+      photos: [makePhoto(localPhoto, 'image/jpeg')],
+    })
+    await db.scenes.update(localCreated.id, { updatedAt: sameTime })
+
+    const choice = await writeScene(incoming.scene, incoming.results)
+    expect(choice).toBe('keep')
+
+    const afterScene = (await getScene(localCreated.id))!
+    expect(afterScene.title).toBe('Tên trong máy')
+    expect(afterScene.updatedAt).toBe(sameTime)
+    expect(new Uint8Array(await toBytes(afterScene.photos[0]!.blob))).toEqual(localPhoto)
+  })
+
+  it('sau update, recentScenes() ra tên mới', async () => {
+    const incoming = await makeStored({
+      id: 'merge-recent-id',
+      title: 'Tên sau cập nhật',
+      photos: [
+        { bytes: new Uint8Array([1, 2, 3]), type: 'image/jpeg' },
+        { bytes: new Uint8Array([4, 5, 6]), type: 'image/jpeg' },
+      ],
+      shots: [makeShot('shot-1', 0), makeShot('shot-2', 1)],
+      result: {
+        shotId: 'shot-1',
+        bytes: new Uint8Array([7, 8, 9]),
+        thumbBytes: new Uint8Array([10, 11]),
+      },
+      updatedAt: '2026-12-30T11:00:00.000Z',
+    })
+
+    const localCreated = await createScene({
+      id: 'merge-recent-id',
+      title: 'Tên cũ trước cập nhật',
+      people: 1,
+      photos: [makePhoto(new Uint8Array([20, 21]), 'image/jpeg')],
+    })
+    await setShots(localCreated.id, { shots: [makeShot('shot-old', 0)] })
+    await db.scenes.update(localCreated.id, { updatedAt: '2026-12-30T10:00:00.000Z' })
+    expect((await recentScenes())[0]?.title).toBe('Tên cũ trước cập nhật')
+
+    expect(await writeScene(incoming.scene, incoming.results)).toBe('update')
+    expect(await db.cards.get(incoming.scene.id)).toBeUndefined()
+
+    const list = await recentScenes()
+    expect(list).toHaveLength(1)
+    expect(list[0]).toMatchObject({
+      id: incoming.scene.id,
+      title: 'Tên sau cập nhật',
+      photos: 2,
+      total: 2,
+      done: 1,
+    })
+  })
+
+  it('writeScene hai lần liền với cùng scene: lần hai trả keep', async () => {
+    const made = await makeStored({
+      id: 'merge-twice-id',
+      title: 'Ghi hai lần',
+      updatedAt: '2026-12-30T11:00:00.000Z',
+    })
+
+    expect(await writeScene(made.scene, made.results)).toBe('add')
+    expect(await writeScene(made.scene, made.results)).toBe('keep')
+
+    const actual = await getScene(made.scene.id)
+    expect(actual?.title).toBe('Ghi hai lần')
+    expect(actual?.updatedAt).toBe('2026-12-30T11:00:00.000Z')
+  })
 })
-
-

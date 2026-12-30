@@ -42,21 +42,27 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
   - Nếu đã có bản trong máy thì chưa làm, trả `'keep'`, không ghi gì (việc 5c làm tiếp).
   - Thêm hàm dùng chung `makeStored()` và 5 bài thử `writeScene` trong `tests/backup.test.ts` (viết trước, giữ nguyên 37 bài cũ).
 
+- Việc 5c: cập nhật `writeScene(scene, results)` trong `src/data/backup.ts` để gộp cảnh đã có trong máy theo `updatedAt`:
+  - Khi đã có `local`, gọi `pickNewer(local, scene)`; `'keep'` thì không ghi gì và trả `'keep'`, `'update'` thì `db.scenes.put(scene)`, `db.images.bulkPut(results)`, `db.cards.delete(scene.id)` và trả `'update'`.
+  - Chưa xóa ảnh cũ không còn dùng (việc 5d). Chưa xử lý riêng cảnh đã xóa (việc 5e): bản có `deletedAt` vẫn đi theo đúng luật `updatedAt` như bản thường.
+  - Thêm 5 bài thử trong `tests/backup.test.ts` (viết trước, đỏ 2 bài cần `'update'`, viết mã xong thì xanh cả 47 bài).
+  - Đã sửa riêng bài 5b `'cảnh đã có trong máy trả keep và giữ nguyên kho (cả byte ảnh)'` (chỉ đổi `updatedAt` trong máy từ `2025-05-01T00:00:00.000Z` thành `2026-12-30T12:00:00.000Z`): bài cũ kiểm hành vi tạm của 5b, việc 5c thay hành vi đó nên được Long cho phép sửa riêng bài này.
+
 ## Đang dở
 
 - Chưa có.
 
 ## Bước tiếp theo
 
-- Việc 5c của phiếu 3-3.
+- Việc 5d của phiếu 3-3.
 
 ## Kết quả lệnh gần nhất
 
 Chạy trên máy Linux (bash), dùng `npx`/`npm` thay cho `npx.cmd`/`npm.cmd` (chưa chạy trên Windows PowerShell):
 
-- `npx vitest run tests/backup.test.ts` (việc 5b, lượt đỏ trước khi viết `writeScene`): `5 failed | 37 passed (42)` — cả 5 bài mới đỏ đúng lý do `TypeError: writeScene is not a function`.
-- `npx vitest run tests/backup.test.ts` (việc 5b, sau khi viết mã): `1 passed (1)`, `42 passed (42)`.
-- `npm run check` (`tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1088 passed (1088)`, `built in 513ms`.
+- `npx vitest run tests/backup.test.ts` (việc 5c, lượt đỏ trước khi sửa `writeScene`): `2 failed | 45 passed (47)` — hai bài mới mong đợi `'update'` nhận `'keep'`.
+- `npx vitest run tests/backup.test.ts` (việc 5c, sau khi sửa `writeScene`): `1 passed (1)`, `47 passed (47)`.
+- `npm run check` (`tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1093 passed (1093)`, `built in 745ms`.
 
 ## Ghi chú
 
@@ -75,5 +81,4 @@ Chạy trên máy Linux (bash), dùng `npx`/`npm` thay cho `npx.cmd`/`npm.cmd` (
 - `toStored`: `Packed` hiện chép trùng từ `src/data/db.ts` (không sửa `db.ts` theo phạm vi việc 5a). `customPoses`, `poseStates` và `shots` giữ nguyên tham chiếu từ `data` vì `toStored` không sửa chúng.
 - `toStored`: đổi tuần tự từng ảnh bằng `for ... await` thay vì `Promise.all` để tránh giữ quá nhiều bản byte trung gian cùng lúc và khớp cách viết của `readBackup`/`exportBackup`; toàn bộ `toBytes` hoàn tất trước khi hàm trả về.
 - `toStored`: chưa thử riêng trường hợp `Blob` được tạo qua `fromBytes` (nhánh cache `WeakMap` trong `toBytes`) và chưa chạy trên Windows PowerShell / Safari iPhone thật.
-- `writeScene`: ép kiểu `scene` và `results` sang `Parameters<typeof db.scenes.put>[0]` và `Parameters<typeof db.images.bulkPut>[0]` vì `RawScene`/`RawImage` không export từ `src/data/db.ts` (không sửa `db.ts`). Chưa kiểm tra trên Safari/iPhone thật và chưa thử nhánh ghi khi `results` có nhiều ảnh hơn 1.
-
+- `writeScene`: ép kiểu `scene` và `results` sang `Parameters<typeof db.scenes.put>[0]` và `Parameters<typeof db.images.bulkPut>[0]` vì `RawScene`/`RawImage` không export từ `src/data/db.ts` (không sửa `db.ts`). Chưa xóa ảnh cũ không còn dùng khi `'update'` (việc 5d), chưa xử lý riêng cảnh đã xóa (việc 5e), và chưa kiểm tra trên Windows PowerShell / Safari iPhone thật.

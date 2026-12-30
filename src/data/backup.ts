@@ -429,14 +429,15 @@ export async function toStored(data: ReadData): Promise<StoredBackup> {
   return { ...data, scenes, images }
 }
 
-/** Ghi một cảnh mới kèm ảnh đã chụp trong một phiên ghi; cảnh đã có trong máy thì tạm giữ nguyên (việc 5c làm tiếp). */
+/** Ghi một cảnh kèm ảnh đã chụp trong một phiên ghi; cảnh đã có trong máy thì so updatedAt bằng pickNewer (chưa xóa ảnh cũ ở việc 5d, chưa xử lý riêng cảnh đã xóa ở việc 5e). */
 export function writeScene(scene: StoredScene, results: StoredImageRow[]): Promise<MergeChoice> {
   return db.transaction('rw', db.scenes, db.cards, db.images, async () => {
     const local = await db.scenes.get(scene.id)
-    if (local) return 'keep'
+    const choice = pickNewer(local, scene)
+    if (choice === 'keep') return 'keep'
     await db.scenes.put(scene as unknown as Parameters<typeof db.scenes.put>[0])
     await db.images.bulkPut(results as unknown as Parameters<typeof db.images.bulkPut>[0])
     await db.cards.delete(scene.id)
-    return 'add'
+    return choice
   })
 }
