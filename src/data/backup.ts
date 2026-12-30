@@ -429,7 +429,14 @@ export async function toStored(data: ReadData): Promise<StoredBackup> {
   return { ...data, scenes, images }
 }
 
-/** Ghi một cảnh kèm ảnh đã chụp trong một phiên ghi; cảnh đã có trong máy thì so updatedAt bằng pickNewer (chưa xóa ảnh cũ ở việc 5d, chưa xử lý riêng cảnh đã xóa ở việc 5e). */
+const resultIdsOf = (shots: unknown[]): string[] =>
+  shots.flatMap((shot) => {
+    if (!shot || typeof shot !== 'object') return []
+    const id = (shot as { resultImageId?: unknown }).resultImageId
+    return typeof id === 'string' && id ? [id] : []
+  })
+
+/** Ghi một cảnh kèm ảnh đã chụp trong một phiên ghi; cảnh đã có trong máy thì so updatedAt bằng pickNewer, khi update thì xóa ảnh đã chụp cũ không còn dùng (chưa xử lý riêng cảnh đã xóa ở việc 5e). */
 export function writeScene(scene: StoredScene, results: StoredImageRow[]): Promise<MergeChoice> {
   return db.transaction('rw', db.scenes, db.cards, db.images, async () => {
     const local = await db.scenes.get(scene.id)
@@ -438,6 +445,17 @@ export function writeScene(scene: StoredScene, results: StoredImageRow[]): Promi
     await db.scenes.put(scene as unknown as Parameters<typeof db.scenes.put>[0])
     await db.images.bulkPut(results as unknown as Parameters<typeof db.images.bulkPut>[0])
     await db.cards.delete(scene.id)
+    if (choice === 'update' && local) {
+      const left = new Set(resultIdsOf(scene.shots))
+      const dropped = resultIdsOf(local.shots).filter((id) => !left.has(id))
+      if (dropped.length > 0) {
+        await db.images
+          .where('id')
+          .anyOf(dropped)
+          .filter((i) => i.kind === 'da_chup')
+          .delete()
+      }
+    }
     return choice
   })
 }

@@ -48,13 +48,19 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
   - Thêm 5 bài thử trong `tests/backup.test.ts` (viết trước, đỏ 2 bài cần `'update'`, viết mã xong thì xanh cả 47 bài).
   - Đã sửa riêng bài 5b `'cảnh đã có trong máy trả keep và giữ nguyên kho (cả byte ảnh)'` (chỉ đổi `updatedAt` trong máy từ `2025-05-01T00:00:00.000Z` thành `2026-12-30T12:00:00.000Z`): bài cũ kiểm hành vi tạm của 5b, việc 5c thay hành vi đó nên được Long cho phép sửa riêng bài này.
 
+- Việc 5d: cập nhật `writeScene(scene, results)` trong `src/data/backup.ts` để xóa ảnh đã chụp cũ không còn dùng khi `'update'`:
+  - Thêm hàm phụ `resultIdsOf(shots)` lọc các chuỗi `resultImageId` khác rỗng từ `shots` (kiểu `unknown[]`).
+  - Trong cùng phiên ghi `db.transaction('rw', db.scenes, db.cards, db.images, ...)`, ngay sau `put` cảnh, `bulkPut(results)` và `cards.delete(scene.id)`: chỉ khi `choice === 'update' && local`, tìm các `resultImageId` có ở `local.shots` mà không còn ở `scene.shots`, rồi xóa qua `db.images.where('id').anyOf(dropped).filter((i) => i.kind === 'da_chup').delete()`. Không xóa gì khi `'keep'` hoặc `'add'`.
+  - Không `await` việc gì ngoài kho trong transaction. Không sửa `src/data/db.ts`.
+  - Thêm 5 bài thử trong `tests/backup.test.ts` (viết trước, commit riêng ở `88594cb`, thấy 2 bài đỏ đúng lý do rồi mới viết mã; xong thì xanh cả 52 bài).
+
 ## Đang dở
 
-- 5d: đã viết bài thử, đang đỏ.
+- Chưa đẩy được lên `origin/phieu/3-3` do HTTP 403 (`Permission to hohoanglong609/so-dang.git denied to hohoanglong609`, kho chưa gắn vào project/quyền đẩy của phiên từ xa). Mã đã commit cục bộ trên nhánh `phieu/3-3`.
 
 ## Bước tiếp theo
 
-- Sửa `writeScene` trong `src/data/backup.ts` để xóa ảnh đã chụp cũ không còn dùng khi `'update'` (việc 5d).
+- Việc 5e của phiếu 3-3 (và đẩy 2 commit của việc 5d lên `origin/phieu/3-3`).
 
 ## Kết quả lệnh gần nhất
 
@@ -64,6 +70,8 @@ Chạy trên máy Linux (bash), dùng `npx`/`npm` thay cho `npx.cmd`/`npm.cmd` (
 - `npx vitest run tests/backup.test.ts` (việc 5c, sau khi sửa `writeScene`): `1 passed (1)`, `47 passed (47)`.
 - `npm run check` (`tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1093 passed (1093)`, `built in 745ms`.
 - `npx vitest run tests/backup.test.ts` (việc 5d, lượt đỏ trước khi sửa `writeScene`): `2 failed | 50 passed (52)` — bài xóa ảnh X mồ côi và bài đếm số dòng bảng `images` (nhận 5, mong đợi 4) đỏ đúng lý do.
+- `npx vitest run tests/backup.test.ts` (việc 5d, sau khi sửa `writeScene`): `1 passed (1)`, `52 passed (52)`.
+- `npm run check` (việc 5d, `tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1098 passed (1098)`, `built in 710ms`.
 
 ## Ghi chú
 
@@ -82,4 +90,4 @@ Chạy trên máy Linux (bash), dùng `npx`/`npm` thay cho `npx.cmd`/`npm.cmd` (
 - `toStored`: `Packed` hiện chép trùng từ `src/data/db.ts` (không sửa `db.ts` theo phạm vi việc 5a). `customPoses`, `poseStates` và `shots` giữ nguyên tham chiếu từ `data` vì `toStored` không sửa chúng.
 - `toStored`: đổi tuần tự từng ảnh bằng `for ... await` thay vì `Promise.all` để tránh giữ quá nhiều bản byte trung gian cùng lúc và khớp cách viết của `readBackup`/`exportBackup`; toàn bộ `toBytes` hoàn tất trước khi hàm trả về.
 - `toStored`: chưa thử riêng trường hợp `Blob` được tạo qua `fromBytes` (nhánh cache `WeakMap` trong `toBytes`) và chưa chạy trên Windows PowerShell / Safari iPhone thật.
-- `writeScene`: ép kiểu `scene` và `results` sang `Parameters<typeof db.scenes.put>[0]` và `Parameters<typeof db.images.bulkPut>[0]` vì `RawScene`/`RawImage` không export từ `src/data/db.ts` (không sửa `db.ts`). Chưa xóa ảnh cũ không còn dùng khi `'update'` (việc 5d), chưa xử lý riêng cảnh đã xóa (việc 5e), và chưa kiểm tra trên Windows PowerShell / Safari iPhone thật.
+- `writeScene`: ép kiểu `scene` và `results` sang `Parameters<typeof db.scenes.put>[0]` và `Parameters<typeof db.images.bulkPut>[0]` vì `RawScene`/`RawImage` không export từ `src/data/db.ts` (không sửa `db.ts`). Đã xóa ảnh `kind === 'da_chup'` cũ không còn dùng khi `'update'` (việc 5d), nhưng chưa kiểm tra trường hợp hai cảnh khác nhau trong máy cùng trỏ chung một `resultImageId` (theo đúng cách `editScene` trong `db.ts` chỉ xét cảnh đang sửa). Chưa xử lý riêng cảnh đã xóa (việc 5e), và chưa kiểm tra trên Windows PowerShell / Safari iPhone thật.
