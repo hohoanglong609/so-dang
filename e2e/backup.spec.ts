@@ -166,4 +166,3 @@ if (process.env.CHUP_MAN) {
     await capture('nhap-loi')
   })
 }
-
