@@ -1437,4 +1437,270 @@ describe('writeScene', () => {
     expect(actual?.title).toBe('Ghi hai lần')
     expect(actual?.updatedAt).toBe('2026-12-30T11:00:00.000Z')
   })
+
+  it('update: bản trong máy dùng ảnh đã chụp X, bản mới hơn không còn dùng X thì X bị xóa khỏi bảng images', async () => {
+    const incoming = await makeStored({
+      id: 'drop-orphan-id',
+      title: 'Bản mới không còn ảnh X',
+      shots: [makeShot('shot-new', 0)],
+      result: {
+        shotId: 'shot-new',
+        bytes: new Uint8Array([201, 202, 203]),
+        thumbBytes: new Uint8Array([204, 205]),
+      },
+      updatedAt: '2026-12-30T11:00:00.000Z',
+    })
+
+    const localCreated = await createScene({
+      id: 'drop-orphan-id',
+      title: 'Bản cũ có ảnh X',
+      people: 1,
+      photos: [makePhoto(new Uint8Array([1, 2, 3]), 'image/jpeg')],
+    })
+    await setShots(localCreated.id, { shots: [makeShot('shot-old', 0)] })
+    const oldResultId = await saveResult(localCreated.id, 'shot-old', {
+      blob: new Blob([new Uint8Array([11, 12, 13])], { type: 'image/jpeg' }),
+      thumb: new Blob([new Uint8Array([14, 15])], { type: 'image/jpeg' }),
+      width: 900,
+      height: 1200,
+    })
+    await db.scenes.update(localCreated.id, { updatedAt: '2026-12-30T10:00:00.000Z' })
+
+    expect(await db.images.get(oldResultId)).toBeDefined()
+
+    const choice = await writeScene(incoming.scene, incoming.results)
+    expect(choice).toBe('update')
+
+    expect(await db.images.get(oldResultId)).toBeUndefined()
+    expect(await getImage(oldResultId)).toBeUndefined()
+    expect(await db.images.get(incoming.resultImageId!)).toBeDefined()
+  })
+
+  it('update: bản cũ và bản mới cùng dùng X thì X vẫn còn với byte của file', async () => {
+    const fileBytes = new Uint8Array([221, 222, 223, 224])
+    const fileThumbBytes = new Uint8Array([225, 226])
+    const incoming = await makeStored({
+      id: 'keep-shared-id',
+      title: 'Bản mới dùng lại X',
+      shots: [makeShot('shot-shared', 0)],
+      result: {
+        shotId: 'shot-shared',
+        bytes: fileBytes,
+        thumbBytes: fileThumbBytes,
+        type: 'image/webp',
+        thumbType: 'image/jpeg',
+      },
+      updatedAt: '2026-12-30T11:00:00.000Z',
+    })
+    const sharedId = incoming.resultImageId!
+
+    const localCreated = await createScene({
+      id: 'keep-shared-id',
+      title: 'Bản cũ dùng X',
+      people: 1,
+      photos: [makePhoto(new Uint8Array([1, 2, 3]), 'image/jpeg')],
+    })
+    await saveImage({
+      id: sharedId,
+      kind: 'da_chup',
+      blob: new Blob([new Uint8Array([10, 11, 12])], { type: 'image/jpeg' }),
+      thumb: new Blob([new Uint8Array([13, 14])], { type: 'image/jpeg' }),
+      width: 900,
+      height: 1200,
+      createdAt: '2026-12-30T09:00:00.000Z',
+      updatedAt: '2026-12-30T09:00:00.000Z',
+    })
+    await setShots(localCreated.id, { shots: [makeShot('shot-old', 0, { resultImageId: sharedId })] })
+    await db.scenes.update(localCreated.id, { updatedAt: '2026-12-30T10:00:00.000Z' })
+
+    const choice = await writeScene(incoming.scene, incoming.results)
+    expect(choice).toBe('update')
+
+    const actualImg = await getImage(sharedId)
+    expect(actualImg).toBeDefined()
+    expect(new Uint8Array(await toBytes(actualImg!.blob))).toEqual(fileBytes)
+    expect(actualImg!.blob.type).toBe('image/webp')
+    expect(new Uint8Array(await toBytes(actualImg!.thumb))).toEqual(fileThumbBytes)
+    expect(actualImg!.thumb.type).toBe('image/jpeg')
+  })
+
+  it('keep: X trong máy còn nguyên không bị xóa hay ghi đè', async () => {
+    const incoming = await makeStored({
+      id: 'keep-no-delete-id',
+      title: 'Bản cũ hơn trong file',
+      shots: [makeShot('shot-file', 0)],
+      updatedAt: '2026-12-30T10:00:00.000Z',
+    })
+
+    const localBytes = new Uint8Array([31, 32, 33, 34])
+    const localThumbBytes = new Uint8Array([35, 36])
+    const localCreated = await createScene({
+      id: 'keep-no-delete-id',
+      title: 'Bản mới hơn trong máy',
+      people: 1,
+      photos: [makePhoto(new Uint8Array([1, 2, 3]), 'image/jpeg')],
+    })
+    await setShots(localCreated.id, { shots: [makeShot('shot-local', 0)] })
+    const localResultId = await saveResult(localCreated.id, 'shot-local', {
+      blob: new Blob([localBytes], { type: 'image/jpeg' }),
+      thumb: new Blob([localThumbBytes], { type: 'image/jpeg' }),
+      width: 900,
+      height: 1200,
+    })
+    await db.scenes.update(localCreated.id, { updatedAt: '2026-12-30T12:00:00.000Z' })
+
+    const choice = await writeScene(incoming.scene, incoming.results)
+    expect(choice).toBe('keep')
+
+    const actualImg = await getImage(localResultId)
+    expect(actualImg).toBeDefined()
+    expect(new Uint8Array(await toBytes(actualImg!.blob))).toEqual(localBytes)
+    expect(new Uint8Array(await toBytes(actualImg!.thumb))).toEqual(localThumbBytes)
+  })
+
+  it('update: ảnh bìa dáng (kind dang_mau) trùng mã với resultImageId cũ không bị xóa', async () => {
+    const incoming = await makeStored({
+      id: 'protect-cover-id',
+      title: 'Bản mới không còn mã trùng',
+      shots: [makeShot('shot-new', 0)],
+      updatedAt: '2026-12-30T11:00:00.000Z',
+    })
+
+    const coverId = 'colliding-cover-id'
+    const coverBytes = new Uint8Array([70, 71, 72, 73])
+    const coverThumbBytes = new Uint8Array([74, 75])
+    await saveImage({
+      id: coverId,
+      kind: 'dang_mau',
+      blob: new Blob([coverBytes], { type: 'image/png' }),
+      thumb: new Blob([coverThumbBytes], { type: 'image/jpeg' }),
+      width: 800,
+      height: 1000,
+      createdAt: '2026-12-24T08:00:00.000Z',
+      updatedAt: '2026-12-24T08:00:00.000Z',
+    })
+    await db.customPoses.put(makeCustomPose('pose-using-cover', coverId))
+
+    const localCreated = await createScene({
+      id: 'protect-cover-id',
+      title: 'Bản cũ giả lập trỏ vào mã bìa dáng',
+      people: 1,
+      photos: [makePhoto(new Uint8Array([1, 2, 3]), 'image/jpeg')],
+    })
+    await setShots(localCreated.id, { shots: [makeShot('shot-old', 0, { resultImageId: coverId })] })
+    await db.scenes.update(localCreated.id, { updatedAt: '2026-12-30T10:00:00.000Z' })
+
+    const choice = await writeScene(incoming.scene, incoming.results)
+    expect(choice).toBe('update')
+
+    const actualCover = await getImage(coverId)
+    expect(actualCover).toBeDefined()
+    expect(actualCover!.kind).toBe('dang_mau')
+    expect(new Uint8Array(await toBytes(actualCover!.blob))).toEqual(coverBytes)
+    expect(new Uint8Array(await toBytes(actualCover!.thumb))).toEqual(coverThumbBytes)
+  })
+
+  it('update: số dòng bảng images sau khi nhập bằng đúng số ảnh các cảnh và dáng đang dùng', async () => {
+    const incoming = await makeStored({
+      id: 'count-scene-id',
+      title: 'Cảnh sau cập nhật',
+      shots: [makeShot('shot-new', 0)],
+      result: {
+        shotId: 'shot-new',
+        bytes: new Uint8Array([91, 92, 93]),
+        thumbBytes: new Uint8Array([94, 95]),
+      },
+      updatedAt: '2026-12-30T11:00:00.000Z',
+    })
+
+    // Thêm một ảnh dùng chung vào cảnh incoming
+    const sharedId = 'shared-result-id'
+    const sharedImgRow = {
+      id: sharedId,
+      kind: 'da_chup' as const,
+      width: 900,
+      height: 1200,
+      createdAt: '2026-12-30T09:00:00.000Z',
+      updatedAt: '2026-12-30T11:00:00.000Z',
+      blob: { bytes: new Uint8Array([81, 82, 83]).buffer, type: 'image/jpeg' },
+      thumb: { bytes: new Uint8Array([84, 85]).buffer, type: 'image/jpeg' },
+    }
+    const incomingScene = {
+      ...incoming.scene,
+      shots: [
+        ...(incoming.scene.shots as SceneShot[]),
+        makeShot('shot-shared', 1, { resultImageId: sharedId }),
+      ],
+    }
+    const incomingResults = [...incoming.results, sharedImgRow]
+
+    // Cảnh local cũ có sharedId và một ảnh cũ sẽ bị bỏ
+    const localScene = await createScene({
+      id: 'count-scene-id',
+      title: 'Cảnh trước cập nhật',
+      people: 1,
+      photos: [makePhoto(new Uint8Array([1, 2]), 'image/jpeg')],
+    })
+    await setShots(localScene.id, { shots: [makeShot('shot-old-drop', 0), makeShot('shot-old-shared', 0, { resultImageId: sharedId })] })
+    await saveResult(localScene.id, 'shot-old-drop', {
+      blob: new Blob([new Uint8Array([11, 12])], { type: 'image/jpeg' }),
+      thumb: new Blob([new Uint8Array([13, 14])], { type: 'image/jpeg' }),
+      width: 900,
+      height: 1200,
+    })
+    await saveImage({
+      id: sharedId,
+      kind: 'da_chup',
+      blob: new Blob([new Uint8Array([21, 22])], { type: 'image/jpeg' }),
+      thumb: new Blob([new Uint8Array([23, 24])], { type: 'image/jpeg' }),
+      width: 900,
+      height: 1200,
+      createdAt: '2026-12-30T09:00:00.000Z',
+      updatedAt: '2026-12-30T09:00:00.000Z',
+    })
+    await db.scenes.update(localScene.id, { updatedAt: '2026-12-30T10:00:00.000Z' })
+
+    // Một cảnh khác không đụng đến
+    const otherScene = await createScene({
+      title: 'Cảnh khác',
+      people: 1,
+      photos: [makePhoto(new Uint8Array([3, 4]), 'image/jpeg')],
+    })
+    await setShots(otherScene.id, { shots: [makeShot('shot-other', 0)] })
+    await saveResult(otherScene.id, 'shot-other', {
+      blob: new Blob([new Uint8Array([31, 32])], { type: 'image/jpeg' }),
+      thumb: new Blob([new Uint8Array([33, 34])], { type: 'image/jpeg' }),
+      width: 900,
+      height: 1200,
+    })
+
+    // Một dáng riêng dùng ảnh bìa
+    const coverId = 'pose-cover-count-id'
+    await saveImage({
+      id: coverId,
+      kind: 'dang_mau',
+      blob: new Blob([new Uint8Array([41, 42])], { type: 'image/png' }),
+      thumb: new Blob([new Uint8Array([43, 44])], { type: 'image/jpeg' }),
+      width: 800,
+      height: 1000,
+      createdAt: '2026-12-24T08:00:00.000Z',
+      updatedAt: '2026-12-24T08:00:00.000Z',
+    })
+    await db.customPoses.put(makeCustomPose('pose-count-1', coverId))
+
+    expect(await writeScene(incomingScene, incomingResults)).toBe('update')
+
+    const usedImageIds = new Set<string>()
+    for (const s of await db.scenes.toArray()) {
+      for (const shot of s.shots) {
+        if (shot.resultImageId) usedImageIds.add(shot.resultImageId)
+      }
+    }
+    for (const p of await db.customPoses.toArray()) {
+      if (p.coverImageId) usedImageIds.add(p.coverImageId)
+    }
+
+    expect(usedImageIds.size).toBe(4)
+    expect(await db.images.count()).toBe(usedImageIds.size)
+  })
 })

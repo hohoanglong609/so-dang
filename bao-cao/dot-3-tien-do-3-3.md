@@ -50,11 +50,11 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
 
 ## Đang dở
 
-- Chưa có.
+- 5d: đã viết bài thử, đang đỏ.
 
 ## Bước tiếp theo
 
-- Việc 5d của phiếu 3-3.
+- Sửa `writeScene` trong `src/data/backup.ts` để xóa ảnh đã chụp cũ không còn dùng khi `'update'` (việc 5d).
 
 ## Kết quả lệnh gần nhất
 
@@ -63,6 +63,7 @@ Chạy trên máy Linux (bash), dùng `npx`/`npm` thay cho `npx.cmd`/`npm.cmd` (
 - `npx vitest run tests/backup.test.ts` (việc 5c, lượt đỏ trước khi sửa `writeScene`): `2 failed | 45 passed (47)` — hai bài mới mong đợi `'update'` nhận `'keep'`.
 - `npx vitest run tests/backup.test.ts` (việc 5c, sau khi sửa `writeScene`): `1 passed (1)`, `47 passed (47)`.
 - `npm run check` (`tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1093 passed (1093)`, `built in 745ms`.
+- `npx vitest run tests/backup.test.ts` (việc 5d, lượt đỏ trước khi sửa `writeScene`): `2 failed | 50 passed (52)` — bài xóa ảnh X mồ côi và bài đếm số dòng bảng `images` (nhận 5, mong đợi 4) đỏ đúng lý do.
 
 ## Ghi chú
 
