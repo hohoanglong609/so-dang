@@ -524,7 +524,13 @@ export function importBackup(
     for (const scene of stored.scenes) {
       const ids = new Set(resultIdsOf(scene.shots))
       const results = stored.images.filter((img) => img.kind === 'da_chup' && ids.has(img.id))
-      const choice = await writeScene(scene, results)
+      let choice: MergeChoice
+      try {
+        choice = await writeScene(scene, results)
+      } catch (error) {
+        if (isQuotaError(error)) return { ok: false, reason: fullMessage(added + updated) }
+        throw error
+      }
       if (!scene.deletedAt) {
         if (choice === 'add') added++
         else if (choice === 'update') updated++
