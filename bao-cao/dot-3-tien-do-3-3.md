@@ -36,6 +36,11 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
   - Khai báo tường minh `StoredPhoto`, `StoredScene`, `StoredImageRow`, `StoredBackup` kèm `[x: string]: unknown` (theo quy ước việc 4 để tránh `Omit` trên `z.looseObject`).
   - Đổi lần lượt từng ảnh gốc (`photos[].blob`) và từng ảnh lưu riêng (`blob`, `thumb`) bằng `toBytes` từ `src/data/images.ts`, lấy `type` từ `blob.type`; giữ nguyên mọi trường khác và không sửa dữ liệu gốc hay kho.
   - Thêm 5 bài thử `toStored` trong `tests/backup.test.ts` (viết trước, giữ nguyên 32 bài cũ).
+- Việc 5b: `writeScene(scene: StoredScene, results: StoredImageRow[]): Promise<MergeChoice>` trong `src/data/backup.ts` (mới làm trường hợp cảnh chưa có trong máy, chưa bọc `withRevive`):
+  - Chạy trong một phiên ghi `db.transaction('rw', db.scenes, db.cards, db.images, ...)`, không `await` việc gì ngoài kho bên trong.
+  - Đọc `db.scenes.get(scene.id)`: nếu chưa có thì `db.scenes.put(scene)`, `db.images.bulkPut(results)`, `db.cards.delete(scene.id)` và trả `'add'`; không đổi `updatedAt`, không gọi `now()`.
+  - Nếu đã có bản trong máy thì chưa làm, trả `'keep'`, không ghi gì (việc 5c làm tiếp).
+  - Thêm hàm dùng chung `makeStored()` và 5 bài thử `writeScene` trong `tests/backup.test.ts` (viết trước, giữ nguyên 37 bài cũ).
 
 ## Đang dở
 
@@ -43,16 +48,15 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
 
 ## Bước tiếp theo
 
-- Việc 5b của phiếu 3-3.
+- Việc 5c của phiếu 3-3.
 
 ## Kết quả lệnh gần nhất
 
-Chạy trên máy Linux (bash), chưa chạy trên Windows PowerShell (`npx.cmd`/`npm.cmd`):
+Chạy trên máy Linux (bash), dùng `npx`/`npm` thay cho `npx.cmd`/`npm.cmd` (chưa chạy trên Windows PowerShell):
 
-- `npm ci`: cài lại gói từ `package-lock.json` thành công (434 gói).
-- `npx vitest run tests/backup.test.ts` (việc 5a, lượt đỏ trước khi viết `toStored`): `5 failed | 32 passed (37)` — cả 5 bài mới đỏ đúng lý do `TypeError: toStored is not a function`.
-- `npx vitest run tests/backup.test.ts` (việc 5a, sau khi viết mã): `1 passed (1)`, `37 passed (37)`.
-- `npm run check` (`tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1083 passed (1083)`, `built in 403ms`.
+- `npx vitest run tests/backup.test.ts` (việc 5b, lượt đỏ trước khi viết `writeScene`): `5 failed | 37 passed (42)` — cả 5 bài mới đỏ đúng lý do `TypeError: writeScene is not a function`.
+- `npx vitest run tests/backup.test.ts` (việc 5b, sau khi viết mã): `1 passed (1)`, `42 passed (42)`.
+- `npm run check` (`tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1088 passed (1088)`, `built in 513ms`.
 
 ## Ghi chú
 
@@ -71,3 +75,5 @@ Chạy trên máy Linux (bash), chưa chạy trên Windows PowerShell (`npx.cmd`
 - `toStored`: `Packed` hiện chép trùng từ `src/data/db.ts` (không sửa `db.ts` theo phạm vi việc 5a). `customPoses`, `poseStates` và `shots` giữ nguyên tham chiếu từ `data` vì `toStored` không sửa chúng.
 - `toStored`: đổi tuần tự từng ảnh bằng `for ... await` thay vì `Promise.all` để tránh giữ quá nhiều bản byte trung gian cùng lúc và khớp cách viết của `readBackup`/`exportBackup`; toàn bộ `toBytes` hoàn tất trước khi hàm trả về.
 - `toStored`: chưa thử riêng trường hợp `Blob` được tạo qua `fromBytes` (nhánh cache `WeakMap` trong `toBytes`) và chưa chạy trên Windows PowerShell / Safari iPhone thật.
+- `writeScene`: ép kiểu `scene` và `results` sang `Parameters<typeof db.scenes.put>[0]` và `Parameters<typeof db.images.bulkPut>[0]` vì `RawScene`/`RawImage` không export từ `src/data/db.ts` (không sửa `db.ts`). Chưa kiểm tra trên Safari/iPhone thật và chưa thử nhánh ghi khi `results` có nhiều ảnh hơn 1.
+

@@ -2,9 +2,9 @@
 import 'fake-indexeddb/auto'
 import JSZip from 'jszip'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { APP, backupName, backupSchema, exportBackup, groupBySize, NOT_BACKUP, PART_LIMIT, pickNewer, readBackup, toStored, VERSION } from '../src/data/backup'
-import { createScene, db, deleteScene, SAMPLE_ID, saveImage, setFavorite, setShots } from '../src/data/db'
-import type { NewPhoto } from '../src/data/images'
+import { APP, backupName, backupSchema, exportBackup, groupBySize, NOT_BACKUP, PART_LIMIT, pickNewer, readBackup, toStored, VERSION, writeScene } from '../src/data/backup'
+import { createScene, db, deleteScene, getImage, getScene, recentScenes, SAMPLE_ID, saveImage, saveResult, setFavorite, setShots } from '../src/data/db'
+import { toBytes, type NewPhoto } from '../src/data/images'
 import { saveSettings } from '../src/data/settings'
 import type { CustomPose, SceneShot } from '../src/data/types'
 
@@ -1009,4 +1009,241 @@ describe('toStored', () => {
     expect(after).toEqual(before)
   })
 })
+
+interface MakeStoredOptions {
+  id?: string
+  title?: string
+  people?: 1 | 2 | 3
+  note?: string
+  photos?: { bytes: Uint8Array; type?: string; focal35?: number }[]
+  shots?: SceneShot[]
+  result?: { shotId: string; bytes: Uint8Array; thumbBytes: Uint8Array; type?: string; thumbType?: string; width?: number; height?: number }
+  updatedAt?: string
+}
+
+async function makeStored(options: MakeStoredOptions = {}) {
+  const photos = options.photos ?? [
+    { bytes: new Uint8Array([1, 2, 3, 4]), type: 'image/jpeg' },
+    { bytes: new Uint8Array([5, 6, 7, 8, 9]), type: 'image/png' },
+  ]
+  const created = await createScene({
+    ...(options.id ? { id: options.id } : {}),
+    title: options.title ?? 'Cảnh sao lưu',
+    people: options.people ?? 1,
+    ...(options.note ? { note: options.note } : {}),
+    photos: photos.map((p) => ({ ...makePhoto(p.bytes, p.type ?? 'image/jpeg'), ...(p.focal35 ? { focal35: p.focal35 } : {}) })),
+  })
+  if (options.shots) {
+    await setShots(created.id, { shots: options.shots })
+  }
+  let resultImageId: string | undefined
+  if (options.result) {
+    resultImageId = await saveResult(created.id, options.result.shotId, {
+      blob: new Blob([options.result.bytes.slice()], { type: options.result.type ?? 'image/jpeg' }),
+      thumb: new Blob([options.result.thumbBytes.slice()], { type: options.result.thumbType ?? 'image/jpeg' }),
+      width: options.result.width ?? 1200,
+      height: options.result.height ?? 1600,
+    })
+  }
+  if (options.updatedAt) {
+    await db.scenes.update(created.id, { updatedAt: options.updatedAt })
+  }
+
+  const originalScene = (await getScene(created.id))!
+  const originalImage = resultImageId ? (await getImage(resultImageId))! : undefined
+
+  const [file] = await exportBackup()
+  const read = await readBackup(file!)
+  expect(read.ok).toBe(true)
+  if (!read.ok) throw new Error(read.reason)
+  const stored = await toStored(read.data)
+
+  await Promise.all(db.tables.map((t) => t.clear()))
+
+  const scene = stored.scenes.find((s) => s.id === created.id)!
+  const results = stored.images.filter((img) => img.id === resultImageId)
+  return {
+    stored,
+    scene,
+    results,
+    originalScene,
+    originalImage,
+    photoBytes: photos.map((p) => p.bytes),
+    resultImageId,
+  }
+}
+
+describe('writeScene', () => {
+  beforeEach(async () => {
+    await Promise.all(db.tables.map((t) => t.clear()))
+  })
+
+  it('kho rỗng, ghi một cảnh 2 ảnh trả add; getScene đúng mọi trường và toBytes y hệt bản gốc', async () => {
+    const made = await makeStored({
+      title: 'Sân thượng chiều',
+      people: 2,
+      note: 'Gió nhẹ',
+      photos: [
+        { bytes: new Uint8Array([10, 20, 30, 40]), type: 'image/jpeg', focal35: 26 },
+        { bytes: new Uint8Array([50, 60, 70, 80, 90]), type: 'image/png', focal35: 24 },
+      ],
+      shots: [makeShot('shot-1', 0, { stand: 'Gần lan can' })],
+    })
+
+    const choice = await writeScene(made.scene, made.results)
+    expect(choice).toBe('add')
+
+    const actual = await getScene(made.scene.id)
+    expect(actual).toBeDefined()
+    const withoutBlobs = (s: NonNullable<typeof actual>) => ({
+      ...s,
+      photos: s.photos.map(({ blob: _blob, ...rest }) => rest),
+    })
+    expect(withoutBlobs(actual!)).toEqual(withoutBlobs(made.originalScene))
+    expect(actual!.photos).toHaveLength(2)
+    for (let i = 0; i < 2; i++) {
+      expect(new Uint8Array(await toBytes(actual!.photos[i]!.blob))).toEqual(made.photoBytes[i])
+      expect(actual!.photos[i]!.blob.type).toBe(made.originalScene.photos[i]!.blob.type)
+    }
+  })
+
+  it('cảnh có ảnh đã chụp: getImage(mã ảnh) ra đúng byte và kind da_chup', async () => {
+    const resultBytes = new Uint8Array([11, 22, 33, 44, 55])
+    const thumbBytes = new Uint8Array([66, 77, 88])
+    const made = await makeStored({
+      shots: [makeShot('shot-res', 0)],
+      result: {
+        shotId: 'shot-res',
+        bytes: resultBytes,
+        thumbBytes,
+        type: 'image/webp',
+        thumbType: 'image/jpeg',
+        width: 1080,
+        height: 1440,
+      },
+    })
+
+    expect(await writeScene(made.scene, made.results)).toBe('add')
+
+    const img = await getImage(made.resultImageId!)
+    expect(img).toBeDefined()
+    expect(img!.kind).toBe('da_chup')
+    expect(img!.width).toBe(1080)
+    expect(img!.height).toBe(1440)
+    expect(img!.createdAt).toBe(made.originalImage!.createdAt)
+    expect(img!.updatedAt).toBe(made.originalImage!.updatedAt)
+    expect(new Uint8Array(await toBytes(img!.blob))).toEqual(resultBytes)
+    expect(img!.blob.type).toBe('image/webp')
+    expect(new Uint8Array(await toBytes(img!.thumb))).toEqual(thumbBytes)
+    expect(img!.thumb.type).toBe('image/jpeg')
+  })
+
+  it('recentScenes() có cảnh đó với đúng tên, số ảnh, số chỗ, số chỗ đã chụp vì dòng cards đã bị xóa', async () => {
+    const made = await makeStored({
+      title: 'Hẻm hoa giấy',
+      photos: [
+        { bytes: new Uint8Array([1, 3, 5]), type: 'image/jpeg' },
+        { bytes: new Uint8Array([2, 4, 6]), type: 'image/jpeg' },
+      ],
+      shots: [makeShot('shot-1', 0), makeShot('shot-2', 1)],
+      result: {
+        shotId: 'shot-1',
+        bytes: new Uint8Array([9, 8, 7]),
+        thumbBytes: new Uint8Array([6, 5]),
+      },
+    })
+    // Dòng cũ lệch để chắc chắn writeScene có xóa dòng cards thay vì bỏ qua
+    await db.cards.put({ id: made.scene.id, title: 'Cũ', photos: 99, total: 99, done: 99, deleted: false })
+
+    expect(await writeScene(made.scene, made.results)).toBe('add')
+    expect(await db.cards.get(made.scene.id)).toBeUndefined()
+
+    const list = await recentScenes()
+    expect(list).toHaveLength(1)
+    expect(list[0]).toMatchObject({
+      id: made.scene.id,
+      title: 'Hẻm hoa giấy',
+      photos: 2,
+      total: 2,
+      done: 1,
+      createdAt: made.scene.createdAt,
+    })
+  })
+
+  it('updatedAt trong kho bằng đúng updatedAt trong file', async () => {
+    const oldTime = '2025-01-02T03:04:05.678Z'
+    const made = await makeStored({ updatedAt: oldTime })
+    expect(made.scene.updatedAt).toBe(oldTime)
+
+    expect(await writeScene(made.scene, made.results)).toBe('add')
+
+    const actual = await getScene(made.scene.id)
+    expect(actual?.updatedAt).toBe(oldTime)
+  })
+
+  it('cảnh đã có trong máy trả keep và giữ nguyên kho (cả byte ảnh)', async () => {
+    const incomingResultBytes = new Uint8Array([201, 202, 203])
+    const incoming = await makeStored({
+      id: 'same-scene-id',
+      title: 'Bản từ file mới hơn',
+      photos: [
+        { bytes: new Uint8Array([101, 102, 103]), type: 'image/jpeg' },
+        { bytes: new Uint8Array([104, 105, 106]), type: 'image/png' },
+      ],
+      shots: [makeShot('shot-incoming', 0)],
+      result: {
+        shotId: 'shot-incoming',
+        bytes: incomingResultBytes,
+        thumbBytes: new Uint8Array([204, 205]),
+      },
+      updatedAt: '2026-12-30T10:00:00.000Z',
+    })
+
+    const localPhoto0 = new Uint8Array([11, 12, 13, 14])
+    const localPhoto1 = new Uint8Array([15, 16, 17, 18])
+    const localResultBytes = new Uint8Array([21, 22, 23, 24])
+    const localThumbBytes = new Uint8Array([25, 26])
+    const localCreated = await createScene({
+      id: 'same-scene-id',
+      title: 'Bản trong máy',
+      people: 1,
+      photos: [makePhoto(localPhoto0, 'image/jpeg'), makePhoto(localPhoto1, 'image/webp')],
+    })
+    await setShots(localCreated.id, { shots: [makeShot('shot-local', 0)] })
+    const localResultId = await saveResult(localCreated.id, 'shot-local', {
+      blob: new Blob([localResultBytes], { type: 'image/jpeg' }),
+      thumb: new Blob([localThumbBytes], { type: 'image/jpeg' }),
+      width: 900,
+      height: 1200,
+    })
+    await db.scenes.update(localCreated.id, { updatedAt: '2025-05-01T00:00:00.000Z' })
+
+    const beforeScene = (await getScene(localCreated.id))!
+    const beforeImage = (await getImage(localResultId))!
+    const beforeCard = await db.cards.get(localCreated.id)
+
+    const choice = await writeScene(incoming.scene, incoming.results)
+    expect(choice).toBe('keep')
+
+    expect(await db.scenes.count()).toBe(1)
+    expect(await db.images.count()).toBe(1)
+    expect(await db.images.get(incoming.resultImageId!)).toBeUndefined()
+    expect(await db.cards.get(localCreated.id)).toEqual(beforeCard)
+
+    const afterScene = (await getScene(localCreated.id))!
+    const withoutBlobs = (s: NonNullable<typeof afterScene>) => ({
+      ...s,
+      photos: s.photos.map(({ blob: _blob, ...rest }) => rest),
+    })
+    expect(withoutBlobs(afterScene)).toEqual(withoutBlobs(beforeScene))
+    expect(new Uint8Array(await toBytes(afterScene.photos[0]!.blob))).toEqual(localPhoto0)
+    expect(new Uint8Array(await toBytes(afterScene.photos[1]!.blob))).toEqual(localPhoto1)
+
+    const afterImage = (await getImage(localResultId))!
+    expect(afterImage.updatedAt).toBe(beforeImage.updatedAt)
+    expect(new Uint8Array(await toBytes(afterImage.blob))).toEqual(localResultBytes)
+    expect(new Uint8Array(await toBytes(afterImage.thumb))).toEqual(localThumbBytes)
+  })
+})
+
 
