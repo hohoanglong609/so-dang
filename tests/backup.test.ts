@@ -2244,6 +2244,48 @@ describe('importBackup', () => {
     })
   })
 
+  describe('lỗi khi ghi dáng riêng', () => {
+    const full = { ok: false, reason: 'Máy hết chỗ. Đã nhập 0 cảnh, phần còn lại chưa nhập.' }
+    const quota = () => new DOMException('Hết chỗ', 'QuotaExceededError')
+
+    async function prepare(error: unknown) {
+      const { s1, s2 } = await seedTwoLiveScenes()
+      const file = (await exportBackup())[0]!
+      await Promise.all(db.tables.map(t => t.clear()))
+      await createScene({ title: 'Có sẵn', people: 1, photos: [makePhoto(new Uint8Array([9]))] })
+      const before = await snapshotStore()
+      const counts = await tableCounts()
+      const spy = vi.spyOn(db.customPoses, 'put').mockImplementationOnce(() => { throw error })
+      return { file, before, counts, spy, ids: [s1.id, s2.id] }
+    }
+
+    it('hết chỗ ngay lần ghi dáng đầu báo đã nhập 0 cảnh', async () => {
+      const { file, spy } = await prepare(quota())
+      expect(await importBackup(file)).toEqual(full)
+      expect(spy).toHaveBeenCalledTimes(1)
+    })
+
+    it('mọi bảng không đổi, không có cảnh nào của file', async () => {
+      const { file, before, counts, ids } = await prepare(quota())
+      await importBackup(file)
+      expect(await tableCounts()).toEqual(counts)
+      expect(await snapshotStore()).toEqual(before)
+      expect(await db.scenes.bulkGet(ids)).toEqual([undefined, undefined])
+    })
+
+    it('nhận lỗi hết chỗ bên trong inner', async () => {
+      const { file } = await prepare(Object.assign(new Error('Dexie'), { inner: quota() }))
+      expect(await importBackup(file)).toEqual(full)
+    })
+
+    it('ném tiếp lỗi khác và giữ nguyên kho', async () => {
+      const error = new Error('khác')
+      const { file, before } = await prepare(error)
+      await expect(importBackup(file)).rejects.toBe(error)
+      expect(await snapshotStore()).toEqual(before)
+    })
+  })
+
   async function seedTwoLiveScenes() {
     const p1 = new Uint8Array([10, 11, 12, 13])
     const p2 = new Uint8Array([20, 21, 22])
