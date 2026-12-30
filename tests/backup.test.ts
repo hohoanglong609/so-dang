@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto'
 import JSZip from 'jszip'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { APP, backupName, backupSchema, exportBackup, groupBySize, NOT_BACKUP, PART_LIMIT, pickNewer, readBackup, toStored, VERSION, writePoses, writeScene, type StoredImageRow } from '../src/data/backup'
+import { APP, backupName, backupSchema, exportBackup, groupBySize, importBackup, NOT_BACKUP, PART_LIMIT, pickNewer, readBackup, toStored, VERSION, writePoses, writeScene, type StoredImageRow } from '../src/data/backup'
 import { createScene, db, deleteScene, getImage, getScene, poseStates, recentScenes, SAMPLE_ID, saveImage, saveResult, setFavorite, setShots } from '../src/data/db'
 import { toBytes, type NewPhoto } from '../src/data/images'
 import { saveSettings } from '../src/data/settings'
@@ -2098,3 +2098,246 @@ describe('writePoses', () => {
     expect(afterSecond).toEqual(afterFirst)
   })
 })
+
+describe('importBackup', () => {
+  let kept: Map<string, string>
+
+  beforeEach(async () => {
+    kept = new Map()
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => kept.get(k) ?? null,
+      setItem: (k: string, v: string) => void kept.set(k, v),
+      removeItem: (k: string) => void kept.delete(k),
+    })
+    await Promise.all(db.tables.map((t) => t.clear()))
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  const tableCounts = async () =>
+    Object.fromEntries(await Promise.all(db.tables.map(async (t) => [t.name, await t.count()])))
+
+  const byKey = <T>(rows: T[], key: (row: T) => string): T[] =>
+    [...rows].sort((a, b) => key(a).localeCompare(key(b)))
+
+  const snapshotStore = async () => ({
+    scenes: byKey(await db.scenes.toArray(), (r) => r.id).map((s) => ({
+      ...s,
+      photos: s.photos.map((p) => ({
+        ...p,
+        blob: { bytes: new Uint8Array(p.blob.bytes), type: p.blob.type },
+      })),
+    })),
+    customPoses: byKey(await db.customPoses.toArray(), (r) => r.id),
+    poseStates: byKey(await db.poseStates.toArray(), (r) => r.poseId),
+    images: byKey(await db.images.toArray(), (r) => r.id).map((img) => ({
+      ...img,
+      blob: { bytes: new Uint8Array(img.blob.bytes), type: img.blob.type },
+      thumb: { bytes: new Uint8Array(img.thumb.bytes), type: img.thumb.type },
+    })),
+    cards: byKey(await db.cards.toArray(), (r) => r.id).map((c) => ({
+      ...c,
+      ...(c.thumb ? { thumb: { bytes: new Uint8Array(c.thumb.bytes), type: c.thumb.type } } : {}),
+    })),
+  })
+
+  async function seedTwoLiveScenes() {
+    const p1 = new Uint8Array([10, 11, 12, 13])
+    const p2 = new Uint8Array([20, 21, 22])
+    const resultBytes = new Uint8Array([60, 61, 62, 63])
+    const resultThumbBytes = new Uint8Array([64, 65])
+    const coverBytes = new Uint8Array([70, 71, 72])
+    const coverThumbBytes = new Uint8Array([73, 74])
+
+    const s1 = await createScene({ title: 'Cảnh sống 1', people: 1, photos: [makePhoto(p1, 'image/jpeg')] })
+    const s2 = await createScene({ title: 'Cảnh sống 2', people: 2, photos: [makePhoto(p2, 'image/png')] })
+
+    const resultImageId = 'img-import-result-1'
+    await saveImage({
+      id: resultImageId,
+      kind: 'da_chup',
+      blob: new Blob([resultBytes], { type: 'image/webp' }),
+      thumb: new Blob([resultThumbBytes], { type: 'image/jpeg' }),
+      width: 1200,
+      height: 1600,
+      createdAt: '2026-12-25T06:00:00.000Z',
+      updatedAt: '2026-12-25T06:00:00.000Z',
+    })
+    await setShots(s1.id, { shots: [makeShot('shot-import-1', 0, { resultImageId })] })
+
+    const coverImageId = 'img-import-cover-1'
+    await saveImage({
+      id: coverImageId,
+      kind: 'dang_mau',
+      blob: new Blob([coverBytes], { type: 'image/png' }),
+      thumb: new Blob([coverThumbBytes], { type: 'image/jpeg' }),
+      width: 800,
+      height: 1000,
+      createdAt: '2026-12-24T08:00:00.000Z',
+      updatedAt: '2026-12-24T08:00:00.000Z',
+    })
+    await db.customPoses.put(makeCustomPose('pose-import-1', coverImageId))
+    await setFavorite('dung-tay-dut-tui', true)
+
+    return { s1, s2, p1, p2, resultImageId, resultBytes, resultThumbBytes, coverImageId, coverBytes, coverThumbBytes }
+  }
+
+  async function seedTwoPartScenes() {
+    const size = 30 * 1024
+    const scenes = []
+    for (let i = 0; i < 3; i++) {
+      const photoBytes = new Uint8Array(size)
+      photoBytes.fill(i + 1)
+      const scene = await createScene({
+        title: `Cảnh phần ${i + 1}`,
+        people: 1,
+        photos: [makePhoto(photoBytes, 'image/jpeg')],
+      })
+      const resultId = `img-part-result-${i + 1}`
+      const bytes = new Uint8Array(1024)
+      bytes.fill(100 + i)
+      const thumbBytes = new Uint8Array(256)
+      thumbBytes.fill(200 + i)
+      await saveImage({
+        id: resultId,
+        kind: 'da_chup',
+        blob: new Blob([bytes], { type: 'image/jpeg' }),
+        thumb: new Blob([thumbBytes], { type: 'image/jpeg' }),
+        width: 1200,
+        height: 1600,
+        createdAt: '2026-12-25T06:00:00.000Z',
+        updatedAt: '2026-12-25T06:00:00.000Z',
+      })
+      await setShots(scene.id, { shots: [makeShot(`shot-part-${i + 1}`, 0, { resultImageId: resultId })] })
+      scenes.push(scene)
+    }
+
+    const coverImageId = 'img-part-cover-1'
+    const coverBytes = new Uint8Array(1024)
+    coverBytes.fill(55)
+    const coverThumbBytes = new Uint8Array(256)
+    coverThumbBytes.fill(66)
+    await saveImage({
+      id: coverImageId,
+      kind: 'dang_mau',
+      blob: new Blob([coverBytes], { type: 'image/png' }),
+      thumb: new Blob([coverThumbBytes], { type: 'image/jpeg' }),
+      width: 800,
+      height: 1000,
+      createdAt: '2026-12-24T08:00:00.000Z',
+      updatedAt: '2026-12-24T08:00:00.000Z',
+    })
+    await db.customPoses.put(makeCustomPose('pose-part-1', coverImageId))
+    await setFavorite('dung-tay-dut-tui', true)
+    return scenes
+  }
+
+  it('kho rỗng, nhập file 2 cảnh: { ok: true, added: 2, updated: 0, kept: 0 } và không ghi localStorage', async () => {
+    const seeded = await seedTwoLiveScenes()
+    const [file] = await exportBackup()
+    await Promise.all(db.tables.map((t) => t.clear()))
+    kept.clear()
+
+    const result = await importBackup(file!)
+    expect(result).toEqual({ ok: true, added: 2, updated: 0, kept: 0 })
+    expect(kept.size).toBe(0)
+
+    const s1 = (await getScene(seeded.s1.id))!
+    const s2 = (await getScene(seeded.s2.id))!
+    expect(new Uint8Array(await toBytes(s1.photos[0]!.blob))).toEqual(seeded.p1)
+    expect(new Uint8Array(await toBytes(s2.photos[0]!.blob))).toEqual(seeded.p2)
+    expect(new Uint8Array(await toBytes((await getImage(seeded.resultImageId))!.blob))).toEqual(seeded.resultBytes)
+    expect(new Uint8Array(await toBytes((await getImage(seeded.coverImageId))!.blob))).toEqual(seeded.coverBytes)
+    expect(await db.customPoses.count()).toBe(1)
+    expect(await poseStates()).toHaveLength(1)
+  })
+
+  it('nhập cùng file lần hai: added 0, updated 0, kept 2; số dòng từng bảng y như sau lần một', async () => {
+    await seedTwoLiveScenes()
+    const [file] = await exportBackup()
+    await Promise.all(db.tables.map((t) => t.clear()))
+
+    expect(await importBackup(file!)).toEqual({ ok: true, added: 2, updated: 0, kept: 0 })
+    const countsAfterFirst = await tableCounts()
+
+    expect(await importBackup(file!)).toEqual({ ok: true, added: 0, updated: 0, kept: 2 })
+    expect(await tableCounts()).toEqual(countsAfterFirst)
+  })
+
+  it('file có 3 cảnh, trong đó 1 cảnh đã xóa: added 2 và vẫn ghi dòng đã xóa', async () => {
+    const seeded = await seedStore()
+    const [file] = await exportBackup()
+    await Promise.all(db.tables.map((t) => t.clear()))
+
+    const result = await importBackup(file!)
+    expect(result).toEqual({ ok: true, added: 2, updated: 0, kept: 0 })
+
+    const deletedRaw = await db.scenes.get(seeded.s3.id)
+    expect(deletedRaw?.deletedAt).toBeTruthy()
+    expect(deletedRaw?.photos).toEqual([])
+    expect(deletedRaw?.shots).toEqual([])
+    expect(await getScene(seeded.s3.id)).toBeUndefined()
+  })
+
+  it('nhập file -2 trước rồi file -1: kho y như nhập -1 trước -2', async () => {
+    await seedTwoPartScenes()
+    const files = await exportBackup(undefined, 70_000)
+    expect(files).toHaveLength(2)
+    expect(files[0]!.name).toMatch(/-1\.zip$/)
+    expect(files[1]!.name).toMatch(/-2\.zip$/)
+
+    await Promise.all(db.tables.map((t) => t.clear()))
+    const fwd1 = await importBackup(files[0]!)
+    const fwd2 = await importBackup(files[1]!)
+    expect(fwd1.ok && fwd2.ok).toBe(true)
+    const afterForward = await snapshotStore()
+
+    await Promise.all(db.tables.map((t) => t.clear()))
+    const rev2 = await importBackup(files[1]!)
+    const rev1 = await importBackup(files[0]!)
+    expect(rev2.ok && rev1.ok).toBe(true)
+    const afterReverse = await snapshotStore()
+
+    expect(afterReverse).toEqual(afterForward)
+  })
+
+  it('file lạ: { ok: false, reason: NOT_BACKUP }, kho không đổi', async () => {
+    await seedTwoLiveScenes()
+    const before = await snapshotStore()
+
+    const result = await importBackup(new Blob(['khong-phai-zip'], { type: 'text/plain' }))
+    expect(result).toEqual({ ok: false, reason: NOT_BACKUP })
+    expect(await snapshotStore()).toEqual(before)
+  })
+
+  it('file có ảnh thiếu: cảnh vẫn vào, ảnh đó 0 byte', async () => {
+    const p0 = new Uint8Array([1, 2, 3, 4])
+    const p1 = new Uint8Array([5, 6, 7, 8])
+    const scene = await createScene({
+      title: 'Cảnh thiếu ảnh',
+      people: 1,
+      photos: [makePhoto(p0, 'image/jpeg'), makePhoto(p1, 'image/png')],
+    })
+    const [file] = await exportBackup()
+    const zip = await JSZip.loadAsync(new Uint8Array(await file!.arrayBuffer()))
+    zip.remove(`images/${scene.id}/${scene.photos[0]!.id}.jpg`)
+    const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'STORE' })
+    const brokenZip = new Blob([new Uint8Array(bytes)], { type: 'application/zip' })
+
+    await Promise.all(db.tables.map((t) => t.clear()))
+
+    const result = await importBackup(brokenZip)
+    expect(result).toEqual({ ok: true, added: 1, updated: 0, kept: 0 })
+
+    const imported = (await getScene(scene.id))!
+    expect(imported).toBeDefined()
+    expect(imported.photos).toHaveLength(2)
+    expect(imported.photos[0]!.blob.size).toBe(0)
+    expect(imported.photos[0]!.blob.type).toBe('image/jpeg')
+    expect(new Uint8Array(await toBytes(imported.photos[1]!.blob))).toEqual(p1)
+  })
+})
+

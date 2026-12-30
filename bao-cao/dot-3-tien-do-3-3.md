@@ -68,11 +68,11 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
 
 ## Đang dở
 
-- Không có.
+- 5g: đã viết bài thử, đang đỏ.
 
 ## Bước tiếp theo
 
-- Việc 5g của phiếu 3-3.
+- Viết `importBackup` trong `src/data/backup.ts` để 6 bài thử mới xanh.
 
 ## Kết quả lệnh gần nhất
 
