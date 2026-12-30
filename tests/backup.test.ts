@@ -1,5 +1,9 @@
 // Khung file sao lưu, các hàm thuần và xuất file zip sao lưu.
 import 'fake-indexeddb/auto'
+import { readFile } from 'node:fs/promises'
+import { randomBytes } from 'node:crypto'
+import { markPoseShot, updateShot } from '../src/data/db'
+import { applyPoseEdit, applyShotEdit, editPose, editShot, moveSpot, type OverviewPhoto } from '../src/ve'
 import JSZip from 'jszip'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { APP, backupName, backupSchema, exportBackup, fullMessage, groupBySize, importBackup, isQuotaError, NOT_BACKUP, PART_LIMIT, pickNewer, readBackup, toStored, VERSION, writePoses, writeScene, type StoredImageRow } from '../src/data/backup'
@@ -2502,4 +2506,101 @@ describe('isQuotaError', () => {
 
 it('fullMessage báo đúng số cảnh đã nhập khi máy hết chỗ', () => {
   expect(fullMessage(2)).toBe('Máy hết chỗ. Đã nhập 2 cảnh, phần còn lại chưa nhập.')
+})
+
+describe('khôi phục kho từ file xuất', () => {
+  const clearStore = () => Promise.all(db.tables.map(t => t.clear()))
+  beforeEach(async () => { await clearStore() })
+  afterEach(async () => { await clearStore() })
+
+  it('xuất rồi nhập ra y như cũ', async () => {
+    const sample = async (path: string, type = 'image/jpeg') =>
+      makePhoto(await readFile(new URL('../public/' + path, import.meta.url)), type)
+    const a = await createScene({ title: 'Phố', people: 1, photos: [await sample('canh-mau/pho-1.jpg')] })
+    const b = await createScene({ title: 'Đèn', people: 1, photos: [await sample('canh-mau/den-1.jpg')] })
+    const c = await createScene({ title: 'Nhóm', people: 3, photos: [await sample('bieu-tuong-180.png', 'image/png')] })
+
+    const photo: OverviewPhoto = { id: 'doc', image: null as never, width: 1650, height: 2200, focal35: 24, horizon: 0.5, number: 1 }
+    const moved = makeShot('move', 0), posed = makeShot('pose', 0), framed = makeShot('frame', 0)
+    await setShots(a.id, { shots: [moved, posed, framed] })
+    await updateShot(a.id, moved.id, moveSpot(photo, moved, 0.08, -0.02))
+    const pose = editPose(photo, posed)
+    pose.resize(390, 590)
+    pose.pick('tay')
+    pose.applyPreset(pose.presets.find(p => !p.active)!.id)
+    pose.turnStart()
+    pose.turn(25)
+    pose.turnEnd()
+    await updateShot(a.id, posed.id, applyPoseEdit(posed, pose))
+    const frame = editShot(photo, framed)
+    frame.resize(390, 580)
+    frame.setFraming('can_mat')
+    frame.setSide('trai')
+    frame.setCameraHeight('ngang_mat')
+    await updateShot(a.id, framed.id, applyShotEdit(framed, frame))
+
+    const depth: SceneShot['depth'] = { kind: 'tien_canh', label: 'cành lá', box: [0, 600, 300, 1000] }
+    await setShots(b.id, { shots: [
+      makeShot('mine', 0, { mine: true, depth, depthOff: true }),
+      makeShot('done', 0),
+      makeShot('plain', 0, { depth, depthOff: true }),
+    ] })
+    const result = await sample('canh-mau/den-2.jpg')
+    const resultId = await saveResult(b.id, 'done', { ...result, thumb: new Blob(['thumb'], { type: 'image/jpeg' }) })
+    await db.customPoses.put(makeCustomPose('my-pose'))
+    await setFavorite('my-pose', true)
+    await markPoseShot('dung-tay-dut-tui')
+
+    const capture = async () => {
+      const scenes = []
+      const images = []
+      const pack = async (blob: Blob) => ({ type: blob.type, bytes: await toBytes(blob) })
+      for (const id of [a.id, b.id, c.id]) {
+        const scene = (await getScene(id))!
+        const photos = await Promise.all(scene.photos.map(async p => ({ ...p, blob: await pack(p.blob) })))
+        scenes.push({ ...scene, photos })
+        for (const shot of scene.shots) {
+          if (!shot.resultImageId) continue
+          const image = (await getImage(shot.resultImageId))!
+          images.push({ ...image, blob: await pack(image.blob), thumb: await pack(image.thumb) })
+        }
+      }
+      return { scenes, images, states: await poseStates(), poses: await db.customPoses.toArray() }
+    }
+    const before = await capture()
+    const shots = before.scenes[0]!.shots
+    expect(shots[0]!.x).not.toBe(moved.x)
+    expect(shots[1]!.edit).toBeTruthy()
+    expect(shots[2]!.shot).toBeTruthy()
+    expect(before.scenes[1]!.shots).toMatchObject([
+      { mine: true }, { doneAt: expect.any(String), resultImageId: resultId }, { depthOff: true },
+    ])
+    expect(before.states).toEqual(expect.arrayContaining([
+      expect.objectContaining({ favorite: true }), expect.objectContaining({ shotAt: expect.any(String) }),
+    ]))
+    const files = await exportBackup()
+    await clearStore()
+    for (const file of files) expect((await importBackup(file)).ok).toBe(true)
+    expect(await capture()).toEqual(before)
+  })
+
+  it('kho 60 cảnh × 4 ảnh', async () => {
+    for (let i = 0; i < 60; i++) {
+      const photos = Array.from({ length: 4 }, () => makePhoto(randomBytes(1024 * 1024)))
+      await createScene({ title: String(i), people: 1, photos })
+    }
+    const start = performance.now()
+    const files = await exportBackup()
+    const elapsed = performance.now() - start
+    expect(files).toHaveLength(2)
+    await clearStore()
+    const restart = performance.now()
+    for (const file of files) expect((await importBackup(file)).ok).toBe(true)
+    const imported = performance.now() - restart
+    console.log(`kho 60 cảnh × 4 ảnh, xuất ${elapsed.toFixed(0)} ms, nhập ${imported.toFixed(0)} ms, ${files.map(f => f.size).join(' + ')} byte`)
+    expect(await db.scenes.count()).toBe(60)
+    let count = 0
+    await db.scenes.each(scene => { count += scene.photos.filter(p => p.blob.bytes.byteLength === 1024 * 1024).length })
+    expect(count).toBe(240)
+  }, 180_000)
 })
