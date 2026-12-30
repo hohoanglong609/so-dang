@@ -85,13 +85,15 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
 
 - Việc 8 (Codex) — Đã thêm Sao lưu vào src/app/screens/SettingsScreen.tsx theo đường dẫn Anh Long xác nhận. Dùng lại kiểu nút có sẵn. npm run check đạt 1128/1128. Đã chụp màn hình Chromium ở 360, 390 × 844 và 430 px ngoài kho, không tràn chữ. Không có ảnh mẫu riêng cho Cài đặt. Soát 2 vòng, khóa nút trong lúc chia sẻ, bỏ bản xuất cũ khi nhập để tránh lưu nhầm. Thử bỏ dòng xóa giá trị ô chọn file thì kiểm tra báo lỗi. Nhập hai ZIP, nhập lại giữ nguyên, thử tải xuống và mô phỏng chia sẻ, hủy, lỗi. Chưa thử iPhone thật.
 
+- Việc 9 (Codex) — 87/87 bài sao lưu, npm run check 1133/1133 sau một lần dat-cho quá giờ khi máy bận. Soát 2 vòng, chặn ngày hỏng, tìm cả cảnh ngoài 10 dòng gần đây. Thử Chromium 360, 390 × 844, 430 với 3 cảnh thật dùng ảnh mẫu, hai nút hoạt động, không đè danh sách.
+- 3-2 — PR #21 vào main, GitHub Chromium và WebKit đều đạt. Chưa gộp.
 ## Đang dở
 
 - Không có.
 
 ## Bước tiếp theo
 
-- Codex, việc 9 đỏ vì thiếu backup-reminder. Tiếp theo viết hàm và dòng nhắc. 3-2 PR #21 Chromium đạt, WebKit đang chạy.
+- Việc 10, Codex.
 
 ## Kết quả lệnh gần nhất
 

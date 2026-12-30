@@ -1748,3 +1748,12 @@ a.btn {
     letter-spacing: -0.01em;
   }
 }
+
+.backup-reminder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.backup-reminder span { flex: 1; }
+.backup-reminder .btn { width: auto; padding-inline: 10px; }

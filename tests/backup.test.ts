@@ -2631,6 +2631,7 @@ describe('shouldRemind', () => {
   })
   it('không nhắc khi ngày hỏng', () => {
     expect(shouldRemind({ ...base, lastExportAt: 'hỏng' })).toBe(false)
+    expect(shouldRemind({ ...base, lastExportAt: '2024-02-31T00:00:00.000Z' })).toBe(false)
     expect(shouldRemind({ ...base, snoozedAt: 'hỏng' })).toBe(false)
   })
 })
