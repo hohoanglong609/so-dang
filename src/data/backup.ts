@@ -12,6 +12,14 @@ export const VERSION = 1
 export const PART_LIMIT = 150 * 1024 * 1024
 export const NOT_BACKUP = 'File này không phải bản sao lưu của app.'
 
+export function isQuotaError(e: unknown): boolean {
+  if (typeof e !== 'object' || e === null) return false
+  const error = e as { name?: unknown; inner?: { name?: unknown } | null }
+  return error.name === 'QuotaExceededError' || error.inner?.name === 'QuotaExceededError'
+}
+
+export const fullMessage = (n: number): string => `Máy hết chỗ. Đã nhập ${n} cảnh, phần còn lại chưa nhập.`
+
 /** Đường dẫn và kiểu ảnh trong file zip */
 export interface FileRef {
   file: string

@@ -75,13 +75,15 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
   - Không ghi gì vào `localStorage`.
   - Thêm 6 bài thử `importBackup` trong `tests/backup.test.ts` (viết trước, commit riêng ở `1891acf` và đẩy lên `origin/phieu/3-3`, thấy 6 bài đỏ đúng lý do `TypeError: importBackup is not a function`; viết mã xong xanh cả 67 bài).
 
+- Việc 6a (Codex) thêm hai hàm thuần trong `src/data/backup.ts`. `isQuotaError` nhận ra `QuotaExceededError` qua `name` hoặc `inner.name` khi Dexie bọc lỗi. `fullMessage(n)` báo số cảnh đã nhập. Giữ nguyên `importBackup` và `db.ts`.
+
 ## Đang dở
 
-- DỞ: 6a: đã viết bài thử, đang đỏ (Codex).
+- Không có.
 
 ## Bước tiếp theo
 
-- Việc 6a của phiếu 3-3.
+- Việc 6b của phiếu 3-3.
 
 ## Kết quả lệnh gần nhất
 
@@ -102,6 +104,8 @@ Chạy trên máy Linux (bash), dùng `npx`/`npm` thay cho `npx.cmd`/`npm.cmd` (
 - `npx vitest run tests/backup.test.ts` (việc 5g, lượt đỏ trước khi viết `importBackup`): `6 failed | 61 passed (67)` — cả 6 bài mới trong `importBackup` đỏ đúng lý do (`TypeError: importBackup is not a function`).
 - `npx vitest run tests/backup.test.ts` (việc 5g, sau khi viết `importBackup`): `1 passed (1)`, `67 passed (67)`.
 - `npm run check` (việc 5g, `tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1113 passed (1113)`, `built in 452ms`.
+- `npx vitest run tests/backup.test.ts` (6a, commit `4826178`) có 4 bài mới đỏ vì chưa có hai hàm, 67 bài cũ xanh.
+- Sau khi viết mã 6a, `npx vitest run tests/backup.test.ts` xanh 71/71 bài. `npm run check` xanh 1117/1117 bài trong 46 file, kiểm kiểu và dựng app đều đạt.
 
 ## Ghi chú
 
