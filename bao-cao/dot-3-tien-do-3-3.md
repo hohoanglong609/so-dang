@@ -79,13 +79,15 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
 
 - Việc 6b (Codex) — Dừng khi hết chỗ giữa các cảnh, tính cả cảnh cập nhật. Bài thử b79a8b9 có 4 bài đỏ trước khi sửa. Sau sửa đạt 76/76 bài sao lưu và npm run check đạt 1122/1122. Soát 1 vòng, thử bỏ số cảnh cập nhật thì bài thử báo sai.
 
+- Việc 6c (Codex) — Hết chỗ khi ghi dáng thì báo 0 cảnh và giữ nguyên kho. Bài thử b0db60f có 3 bài đỏ trước khi sửa. Sau sửa đạt 80/80 bài sao lưu và npm run check đạt 1126/1126. Soát 1 vòng, đổi số 0 thành 1 làm 2 bài đỏ.
+
 ## Đang dở
 
 - Không có.
 
 ## Bước tiếp theo
 
-- Việc 6c của phiếu 3-3.
+- Việc 7 của phiếu 3-3.
 
 ## Kết quả lệnh gần nhất
 

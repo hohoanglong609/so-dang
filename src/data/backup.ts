@@ -516,7 +516,12 @@ export function importBackup(
 
     const stored = await toStored(read.data)
     const covers = stored.images.filter((img) => img.kind === 'dang_mau')
-    await writePoses(stored.customPoses, stored.poseStates, covers)
+    try {
+      await writePoses(stored.customPoses, stored.poseStates, covers)
+    } catch (error) {
+      if (isQuotaError(error)) return { ok: false, reason: fullMessage(0) }
+      throw error
+    }
 
     let added = 0
     let updated = 0
