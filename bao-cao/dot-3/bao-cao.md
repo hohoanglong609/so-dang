@@ -124,6 +124,20 @@ Codex thêm mục Sao lưu trong Cài đặt. Có thể xuất ZIP, chia kho l�
 - `npx playwright test e2e/backup.spec.ts --project=chromium` đạt 3/3 ngay lần đầu. Tải file, xóa kho thử, nhập lại, mở đủ ba ảnh, nhập trùng, giữ cảnh đã xóa, từ chối file giả và thử hai nút nhắc.
 - `CHUP_MAN=1 npx playwright test e2e/backup.spec.ts --project=chromium` đạt 4/4 sau khi khởi động lại Vite do khóa cũ. Giữ lần đọc kho đầu tiên để kịp chụp lúc chuẩn bị. Có 18 JPEG trong `man/3-3-*.jpg`, sáu trạng thái ở 390 × 844, 360 × 844 và 430 × 844. Chỉ dùng ảnh cảnh mẫu. Không có mẫu tương ứng để ghép.
 
+- Việc 10 chạy `npm run check` đạt 1.133/1.133, kiểm kiểu và dựng ứng dụng thành công.
+- `npm run e2e` dùng Chromium hệ thống (`CLAUDE_CODE_REMOTE=true`, `CHROME_PATH=/usr/bin/chromium`). Lệnh vượt 10 phút nên dừng sau bốn file đầu. Bài đầu của depth vừa bắt đầu khi dừng, đã chạy lại cả file trong nhóm 2. Các nhóm còn lại chạy bằng `npm run e2e --` kèm đường dẫn file. Đạt đủ 392/392 bài, không bài trình duyệt nào quá giờ.
+
+| Nhóm file trong e2e (đuôi .spec.ts) | Đạt |
+| --- | ---: |
+| ai-lab, background, backup, depth-screens | 79/79 |
+| depth, edit-depth, edit, engine-lab | 26/26 |
+| library | 48/48 |
+| match | 44/44 |
+| new-scene | 67/67 |
+| new-version, no-ai, scene-mishaps | 46/46 |
+| scene-review, scene | 44/44 |
+| settings, whole-trip | 38/38 |
+
 ### Chưa thử được
 
 WebKit bị chặn tải (HTTP 403), chờ GitHub chạy khi mở yêu cầu gộp. Cần thử trên iPhone thật bảng chia sẻ, bộ nhớ khi xuất kho lớn và xóa app, cài lại rồi nhập. Xóa kho trong trình duyệt chỉ mô phỏng phần mất dữ liệu.

@@ -87,20 +87,19 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
 
 - Việc 9 (Codex) — 87/87 bài sao lưu, npm run check 1133/1133 sau một lần dat-cho quá giờ khi máy bận. Soát 2 vòng, chặn ngày hỏng, tìm cả cảnh ngoài 10 dòng gần đây. Thử Chromium 360, 390 × 844, 430 với 3 cảnh thật dùng ảnh mẫu, hai nút hoạt động, không đè danh sách.
 - 3-2 — PR #21 vào main, GitHub Chromium và WebKit đều đạt. Chưa gộp.
+- Việc 10 (Codex) — 3 bài sao lưu Chromium đạt ngay lần đầu, 4/4 khi chụp 18 JPEG. Soát 2 vòng, bỏ dòng trắng cuối file. Đã ghi đủ báo cáo và 16 quyết định. WebKit trên Cloud bị chặn tải 403.
+
 ## Đang dở
 
 - Không có.
 
 ## Bước tiếp theo
-- Codex — Đã đạt thêm depth, edit-depth, edit, engine-lab 26 bài, library 48, match 44. Tổng 197 bài đã chốt. Tiếp theo new-scene, new-version, no-ai, scene-mishaps, scene-review, scene, settings, whole-trip.
-- Codex — Việc 10 soát vòng 2 đạt, check 1133 bài đạt. npm run e2e quá 10 phút, dừng sau 79 bài xanh (ai-lab, background, backup, depth-screens). Đang chạy 14 file còn lại theo 7 nhóm, bắt đầu từ depth. Cần ghi kết quả vào báo cáo rồi chốt.
 
-- Việc 10 (Codex) — 3/3 bài Chromium xanh ngay do việc 1–9 đã có mã. Tiếp theo chụp màn, check, e2e và báo cáo. Bài dat-cho sát mép chạy riêng lần 1 vẫn quá 60 giây.
-- Codex đã chụp và xem 18 JPEG. CHUP_MAN đạt 4/4 trên Chromium. Tiếp theo kiểm tra toàn bộ, soát và báo cáo.
-- Codex đã ghi báo cáo và 16 quyết định, đang chờ soát và kết quả npm run check, npm run e2e để chốt việc 10.
-- Việc 10 (Codex), soát vòng 1 đạt chức năng, đã bỏ dòng trắng cuối bài thử. Tiếp theo chốt kết quả toàn bộ.
+- Phiếu 3-3 đã xong việc 10, chờ soát. Codex dừng, không mở yêu cầu gộp 3-3. Gộp sau 3-2. Còn thử iPhone thật và WebKit trên GitHub.
 
 ## Kết quả lệnh gần nhất
+
+- Việc 10 đạt npm run check 1.133/1.133 và 392/392 bài Chromium theo tám nhóm trong báo cáo. Bài đổi dáng sát mép từng quá giờ ở việc 9, đã đạt trong cả hai lượt check cuối của việc 9 và 10.
 
 Chạy trên máy Linux (bash), dùng `npx`/`npm` thay cho `npx.cmd`/`npm.cmd` (chưa chạy trên Windows PowerShell):
 
