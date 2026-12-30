@@ -467,3 +467,33 @@ export function writeScene(scene: StoredScene, results: StoredImageRow[]): Promi
     return choice
   })
 }
+
+/** Ghi dáng riêng, trạng thái dáng và ảnh bìa dáng trong một phiên ghi; mỗi dòng so updatedAt bằng pickNewer. Chỉ ghi ảnh kind 'dang_mau' và không bao giờ ghi đè dòng kind 'da_chup'. */
+export function writePoses(
+  customPoses: StoredBackup['customPoses'],
+  poseStates: StoredBackup['poseStates'],
+  covers: StoredImageRow[],
+): Promise<void> {
+  return db.transaction('rw', db.customPoses, db.poseStates, db.images, async () => {
+    for (const pose of customPoses) {
+      const local = await db.customPoses.get(pose.id)
+      if (pickNewer(local, pose) !== 'keep') {
+        await db.customPoses.put(pose as unknown as Parameters<typeof db.customPoses.put>[0])
+      }
+    }
+    for (const state of poseStates) {
+      const local = await db.poseStates.get(state.poseId)
+      if (pickNewer(local, state) !== 'keep') {
+        await db.poseStates.put(state as unknown as Parameters<typeof db.poseStates.put>[0])
+      }
+    }
+    for (const cover of covers) {
+      if (cover.kind !== 'dang_mau') continue
+      const local = await db.images.get(cover.id)
+      if (local?.kind === 'da_chup') continue
+      if (pickNewer(local, cover) !== 'keep') {
+        await db.images.put(cover as unknown as Parameters<typeof db.images.put>[0])
+      }
+    }
+  })
+}
