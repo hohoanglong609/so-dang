@@ -2554,7 +2554,8 @@ describe('khôi phục kho từ file xuất', () => {
     const capture = async () => {
       const scenes = []
       const images = []
-      const pack = async (blob: Blob) => ({ type: blob.type, bytes: await toBytes(blob) })
+      // So chuỗi mã hóa đủ từng byte vì toEqual trên ArrayBuffer có thể bỏ lọt ảnh khác nội dung.
+      const pack = async (blob: Blob) => ({ type: blob.type, bytes: Buffer.from(await toBytes(blob)).toString('base64') })
       for (const id of [a.id, b.id, c.id]) {
         const scene = (await getScene(id))!
         const photos = await Promise.all(scene.photos.map(async p => ({ ...p, blob: await pack(p.blob) })))

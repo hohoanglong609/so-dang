@@ -81,13 +81,15 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
 
 - Việc 6c (Codex) — Hết chỗ khi ghi dáng thì báo 0 cảnh và giữ nguyên kho. Bài thử b0db60f có 3 bài đỏ trước khi sửa. Sau sửa đạt 80/80 bài sao lưu và npm run check đạt 1126/1126. Soát 1 vòng, đổi số 0 thành 1 làm 2 bài đỏ.
 
+- Việc 7 (Codex) — Bài thử 829f4b5 xanh ngay. Không sửa backup.ts. Soát 2 vòng, đổi so ArrayBuffer trực tiếp thành so chuỗi base64 đầy đủ, thử đổi 1 bit ảnh đã chụp thì bài đỏ. Đạt 82/82 bài sao lưu và npm run check đạt 1128/1128. Trên Cloud với IndexedDB giả, 60 cảnh × 4 ảnh ngẫu nhiên 1 MiB xuất 2309 ms, nhập 1170 ms, hai file 155270436 và 96519594 byte, phục hồi đủ 240 ảnh.
+
 ## Đang dở
 
 - Không có.
 
 ## Bước tiếp theo
 
-- Việc 7 của phiếu 3-3.
+- Việc 8 của phiếu 3-3.
 
 ## Kết quả lệnh gần nhất
 
