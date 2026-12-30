@@ -497,3 +497,34 @@ export function writePoses(
     }
   })
 }
+
+/** Nhập một file sao lưu zip vào kho: đọc kiểm, đổi hết ảnh trước, ghi phần dáng rồi ghi từng cảnh theo đúng thứ tự trong file; cảnh đã xóa vẫn ghi nhưng không đếm. */
+export function importBackup(
+  file: Blob,
+): Promise<{ ok: true; added: number; updated: number; kept: number } | { ok: false; reason: string }> {
+  return withRevive(async () => {
+    const read = await readBackup(file)
+    if (!read.ok) return read
+
+    const stored = await toStored(read.data)
+    const covers = stored.images.filter((img) => img.kind === 'dang_mau')
+    await writePoses(stored.customPoses, stored.poseStates, covers)
+
+    let added = 0
+    let updated = 0
+    let kept = 0
+    for (const scene of stored.scenes) {
+      const ids = new Set(resultIdsOf(scene.shots))
+      const results = stored.images.filter((img) => img.kind === 'da_chup' && ids.has(img.id))
+      const choice = await writeScene(scene, results)
+      if (!scene.deletedAt) {
+        if (choice === 'add') added++
+        else if (choice === 'update') updated++
+        else kept++
+      }
+    }
+
+    return { ok: true, added, updated, kept }
+  })
+}
+

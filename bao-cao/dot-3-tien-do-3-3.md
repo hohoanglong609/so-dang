@@ -66,13 +66,22 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
   - `covers`: chỉ xử lý dòng có `kind === 'dang_mau'`; nếu dòng trong máy cùng `id` có `kind === 'da_chup'` thì bỏ qua (không bao giờ ghi đè ảnh đã chụp bằng ảnh bìa); còn lại áp dụng `pickNewer` và `put` khi khác `'keep'`.
   - Thêm 5 bài thử `writePoses` trong `tests/backup.test.ts` (viết trước, commit riêng ở `acf46f5` và đẩy lên `origin/phieu/3-3`, thấy 5 bài đỏ đúng lý do `TypeError: writePoses is not a function`; viết mã xong xanh cả 61 bài).
 
+- Việc 5g: thêm `importBackup(file: Blob): Promise<{ ok: true; added: number; updated: number; kept: number } | { ok: false; reason: string }>` trong `src/data/backup.ts`:
+  - Bọc ngoài cùng bằng `withRevive`.
+  - Gọi `readBackup(file)`; nếu `!read.ok` thì trả luôn, không ghi gì.
+  - Gọi `toStored(read.data)` để đổi hết ảnh sang `{ bytes, type }` trước khi ghi kho.
+  - Lọc ảnh `kind === 'dang_mau'` rồi gọi `writePoses(stored.customPoses, stored.poseStates, covers)`.
+  - Duyệt từng cảnh đúng thứ tự trong file, lọc ảnh `kind === 'da_chup'` khớp `resultIdsOf(scene.shots)` rồi `await writeScene(scene, results)`. Cảnh có `deletedAt` vẫn ghi nhưng không cộng vào `added`/`updated`/`kept`.
+  - Không ghi gì vào `localStorage`.
+  - Thêm 6 bài thử `importBackup` trong `tests/backup.test.ts` (viết trước, commit riêng ở `1891acf` và đẩy lên `origin/phieu/3-3`, thấy 6 bài đỏ đúng lý do `TypeError: importBackup is not a function`; viết mã xong xanh cả 67 bài).
+
 ## Đang dở
 
-- 5g: đã viết bài thử, đang đỏ.
+- Không có.
 
 ## Bước tiếp theo
 
-- Viết `importBackup` trong `src/data/backup.ts` để 6 bài thử mới xanh.
+- Việc 6a của phiếu 3-3.
 
 ## Kết quả lệnh gần nhất
 
@@ -90,6 +99,9 @@ Chạy trên máy Linux (bash), dùng `npx`/`npm` thay cho `npx.cmd`/`npm.cmd` (
 - `npx vitest run tests/backup.test.ts` (việc 5f, lượt đỏ trước khi viết `writePoses`): `5 failed | 56 passed (61)` — cả 5 bài mới trong `writePoses` đỏ đúng lý do (`TypeError: writePoses is not a function`).
 - `npx vitest run tests/backup.test.ts` (việc 5f, sau khi viết `writePoses`): `1 passed (1)`, `61 passed (61)`.
 - `npm run check` (việc 5f, `tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1107 passed (1107)`, `built in 498ms`.
+- `npx vitest run tests/backup.test.ts` (việc 5g, lượt đỏ trước khi viết `importBackup`): `6 failed | 61 passed (67)` — cả 6 bài mới trong `importBackup` đỏ đúng lý do (`TypeError: importBackup is not a function`).
+- `npx vitest run tests/backup.test.ts` (việc 5g, sau khi viết `importBackup`): `1 passed (1)`, `67 passed (67)`.
+- `npm run check` (việc 5g, `tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1113 passed (1113)`, `built in 452ms`.
 
 ## Ghi chú
 
@@ -111,3 +123,4 @@ Chạy trên máy Linux (bash), dùng `npx`/`npm` thay cho `npx.cmd`/`npm.cmd` (
 - `writeScene`: ép kiểu `scene`/`next` và `results` sang `Parameters<typeof db.scenes.put>[0]` và `Parameters<typeof db.images.bulkPut>[0]` vì `RawScene`/`RawImage` không export từ `src/data/db.ts` (không sửa `db.ts`). Đã xóa ảnh `kind === 'da_chup'` cũ không còn dùng khi `'update'` (việc 5d) và xử lý cảnh có `deletedAt` (việc 5e: bỏ `offer`, `photos: []`, `shots: []`, không ghi `results`, xóa hết ảnh `'da_chup'` cũ khi `'update'`). Chưa kiểm tra trường hợp hai cảnh khác nhau trong máy cùng trỏ chung một `resultImageId` (theo đúng cách `editScene`/`empty` trong `db.ts` chỉ xét cảnh đang sửa), chưa kiểm thử riêng nhánh `local` đã xóa + file còn sống mới hơn (theo `pickNewer` như thường), và chưa kiểm tra trên Windows PowerShell / Safari iPhone thật.
 - Hai bài thử `deletedAt` so với dòng `deleteScene` để lại dùng `toEqual` thay vì `toStrictEqual` vì `withPatch` trong `db.ts` gán các khóa tùy chọn (`offerHidden`, `place`, `prop`, `reason`, `summary`, `warning`) mang giá trị `undefined` mà `JSON.stringify` bỏ đi khi xuất sao lưu; riêng `'offer' in raw!` được kiểm `false`.
 - `writePoses`: ép kiểu `pose`, `state`, `cover` sang `Parameters<typeof db.<table>.put>[0]` tương tự `writeScene` do `z.looseObject` có index signature. Chưa có bài thử riêng cho nhánh chặn ghi đè `kind: 'da_chup'` và nhánh bỏ qua ảnh `covers` có `kind !== 'dang_mau'` (vì việc 5f yêu cầu đúng 5 bài thử). Chưa chạy trên Windows PowerShell / Safari iPhone thật.
+- `importBackup`: lọc `covers` theo `kind === 'dang_mau'` và lọc `results` của từng cảnh theo `kind === 'da_chup'` và `resultIdsOf(scene.shots)` (để ảnh bìa không lọt vào `results` và ngược lại). Chưa thử riêng nhánh khôi phục kết nối kho (`withRevive` chạy lại sau khi kho đứt giữa chừng), chưa thử nhập file nhiều hơn 2 phần, chưa chạy trên Windows PowerShell / Safari iPhone thật.
