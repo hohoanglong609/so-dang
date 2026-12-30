@@ -2144,6 +2144,106 @@ describe('importBackup', () => {
     })),
   })
 
+  describe('ghi cảnh bị gián đoạn', () => {
+    async function fourScenes() {
+      for (let i = 1; i <= 4; i++) {
+        const photo = makePhoto(new Uint8Array([i]))
+        const scene = await createScene({ title: String(i), people: 1, photos: [photo] })
+        await setShots(scene.id, { shots: [makeShot('shot', 0)] })
+        await saveResult(scene.id, 'shot', { ...photo, thumb: photo.blob })
+      }
+      const file = (await exportBackup())[0]!
+      const read = await readBackup(file)
+      if (!read.ok) throw new Error(read.reason)
+      const scenes = read.data.scenes
+      expect(scenes).toHaveLength(4)
+      await Promise.all(db.tables.map(t => t.clear()))
+      return { file, scenes }
+    }
+
+    function failThird() {
+      const put = db.scenes.put.bind(db.scenes)
+      return vi.spyOn(db.scenes, 'put')
+        .mockImplementationOnce(put)
+        .mockImplementationOnce(put)
+        .mockImplementationOnce(() => { throw new DOMException('Hết chỗ', 'QuotaExceededError') })
+    }
+
+    it('hết chỗ ở cảnh 3 thì dừng ngay và báo số cảnh đã ghi, kể cả cập nhật', async () => {
+      const { file, scenes } = await fourScenes()
+      const first = (await importSceneRows(file))[0]!
+      await db.scenes.put({ ...first, updatedAt: '2000-01-01T00:00:00.000Z' })
+      const spy = failThird()
+      expect(await importBackup(file)).toEqual({
+        ok: false, reason: 'Máy hết chỗ. Đã nhập 2 cảnh, phần còn lại chưa nhập.',
+      })
+      expect(spy).toHaveBeenCalledTimes(3)
+      expect((await getScene(first.id))?.updatedAt).toBe(scenes[0]!.updatedAt)
+    })
+
+    async function importSceneRows(file: File) {
+      const read = await readBackup(file)
+      if (!read.ok) throw new Error(read.reason)
+      return (await toStored(read.data)).scenes as unknown as Parameters<typeof db.scenes.put>[0][]
+    }
+
+    it('chỉ có hai cảnh đầu với đủ ảnh và không sót ảnh cảnh 3', async () => {
+      const { file, scenes } = await fourScenes()
+      failThird()
+      await importBackup(file)
+      expect(await db.scenes.count()).toBe(2)
+      expect(await db.images.count()).toBe(2)
+      for (const [i, scene] of scenes.entries()) {
+        const resultId = (scene.shots[0] as SceneShot).resultImageId!
+        if (i >= 2) {
+          expect(await db.scenes.get(scene.id)).toBeUndefined()
+          expect(await db.images.get(resultId)).toBeUndefined()
+        } else {
+          const saved = await getScene(scene.id)
+          expect(saved?.photos).toHaveLength(1)
+          expect(saved?.shots[0]!.resultImageId).toBe(resultId)
+          const bytes = await toBytes(scene.photos[0]!.blob)
+          expect(await toBytes(saved!.photos[0]!.blob)).toEqual(bytes)
+          expect(await toBytes((await getImage(resultId))!.blob)).toEqual(bytes)
+        }
+      }
+    })
+
+    it('giữ nguyên cảnh 3 cũ và ảnh cũ', async () => {
+      const { file } = await fourScenes()
+      const third = (await importSceneRows(file))[2]!
+      await db.scenes.put({ ...third, title: 'Cũ', shots: [makeShot('old', 0)] })
+      const blob = new Blob(['old'])
+      const id = await saveResult(third.id, 'old', { blob, thumb: blob, width: 1, height: 1 })
+      await db.scenes.update(third.id, { updatedAt: '2000-01-01T00:00:00.000Z' })
+      const old = await db.scenes.get(third.id)
+      const image = await db.images.get(id)
+      failThird()
+      await importBackup(file)
+      expect(await db.scenes.get(third.id)).toEqual(old)
+      expect(await db.images.get(id)).toEqual(image)
+    })
+
+    it('nhập lại chỉ thêm hai cảnh thiếu', async () => {
+      const { file } = await fourScenes()
+      const spy = failThird()
+      await importBackup(file)
+      spy.mockRestore()
+      expect(await importBackup(file)).toEqual({ ok: true, added: 2, updated: 0, kept: 2 })
+      expect(await db.scenes.count()).toBe(4)
+      expect(await db.images.count()).toBe(4)
+    })
+
+    it('ném tiếp lỗi khác ở cảnh 2 và giữ cảnh đầu', async () => {
+      const { file, scenes } = await fourScenes()
+      const put = db.scenes.put.bind(db.scenes)
+      const error = new Error('khác')
+      vi.spyOn(db.scenes, 'put').mockImplementationOnce(put).mockImplementationOnce(() => { throw error })
+      await expect(importBackup(file)).rejects.toBe(error)
+      expect(await db.scenes.toCollection().primaryKeys()).toEqual([scenes[0]!.id])
+    })
+  })
+
   async function seedTwoLiveScenes() {
     const p1 = new Uint8Array([10, 11, 12, 13])
     const p2 = new Uint8Array([20, 21, 22])
