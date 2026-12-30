@@ -83,13 +83,15 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
 
 - Việc 7 (Codex) — Bài thử 829f4b5 xanh ngay. Không sửa backup.ts. Soát 2 vòng, đổi so ArrayBuffer trực tiếp thành so chuỗi base64 đầy đủ, thử đổi 1 bit ảnh đã chụp thì bài đỏ. Đạt 82/82 bài sao lưu và npm run check đạt 1128/1128. Trên Cloud với IndexedDB giả, 60 cảnh × 4 ảnh ngẫu nhiên 1 MiB xuất 2309 ms, nhập 1170 ms, hai file 155270436 và 96519594 byte, phục hồi đủ 240 ảnh.
 
+- Việc 8 (Codex) — Đã thêm Sao lưu vào src/app/screens/SettingsScreen.tsx theo đường dẫn Anh Long xác nhận. Dùng lại kiểu nút có sẵn. npm run check đạt 1128/1128. Đã chụp màn hình Chromium ở 360, 390 × 844 và 430 px ngoài kho, không tràn chữ. Không có ảnh mẫu riêng cho Cài đặt. Soát 2 vòng, khóa nút trong lúc chia sẻ, bỏ bản xuất cũ khi nhập để tránh lưu nhầm. Thử bỏ dòng xóa giá trị ô chọn file thì kiểm tra báo lỗi. Nhập hai ZIP, nhập lại giữ nguyên, thử tải xuống và mô phỏng chia sẻ, hủy, lỗi. Chưa thử iPhone thật.
+
 ## Đang dở
 
 - Không có.
 
 ## Bước tiếp theo
 
-- Việc 8 của phiếu 3-3.
+- Việc 9 của phiếu 3-3. Người làm tiếp là Antigravity.
 
 ## Kết quả lệnh gần nhất
 
