@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto'
 import JSZip from 'jszip'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { APP, backupName, backupSchema, exportBackup, groupBySize, importBackup, NOT_BACKUP, PART_LIMIT, pickNewer, readBackup, toStored, VERSION, writePoses, writeScene, type StoredImageRow } from '../src/data/backup'
+import { APP, backupName, backupSchema, exportBackup, fullMessage, groupBySize, importBackup, isQuotaError, NOT_BACKUP, PART_LIMIT, pickNewer, readBackup, toStored, VERSION, writePoses, writeScene, type StoredImageRow } from '../src/data/backup'
 import { createScene, db, deleteScene, getImage, getScene, poseStates, recentScenes, SAMPLE_ID, saveImage, saveResult, setFavorite, setShots } from '../src/data/db'
 import { toBytes, type NewPhoto } from '../src/data/images'
 import { saveSettings } from '../src/data/settings'
@@ -2341,3 +2341,23 @@ describe('importBackup', () => {
   })
 })
 
+
+describe('isQuotaError', () => {
+  it('nhận ra lỗi hết chỗ trực tiếp', () => {
+    expect(isQuotaError(new DOMException('Hết chỗ', 'QuotaExceededError'))).toBe(true)
+  })
+
+  it('nhận ra lỗi hết chỗ khi Dexie bọc trong inner', () => {
+    expect(isQuotaError({ name: 'AbortError', inner: new DOMException('x', 'QuotaExceededError') })).toBe(true)
+  })
+
+  it('bỏ qua lỗi khác và các giá trị không phải lỗi', () => {
+    for (const value of [new Error('Hết chỗ'), new DOMException('x', 'AbortError'), null, undefined, 'QuotaExceededError', 0]) {
+      expect(isQuotaError(value)).toBe(false)
+    }
+  })
+})
+
+it('fullMessage báo đúng số cảnh đã nhập khi máy hết chỗ', () => {
+  expect(fullMessage(2)).toBe('Máy hết chỗ. Đã nhập 2 cảnh, phần còn lại chưa nhập.')
+})

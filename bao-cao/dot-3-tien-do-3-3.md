@@ -77,7 +77,7 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
 
 ## Đang dở
 
-- Không có.
+- DỞ: 6a: đã viết bài thử, đang đỏ (Codex).
 
 ## Bước tiếp theo
 
