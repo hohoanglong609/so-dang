@@ -94,6 +94,7 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
 ## Bước tiếp theo
 
 - Việc 10 (Codex) — 3/3 bài Chromium xanh ngay do việc 1–9 đã có mã. Tiếp theo chụp màn, check, e2e và báo cáo. Bài dat-cho sát mép chạy riêng lần 1 vẫn quá 60 giây.
+- Codex đã chụp và xem 18 JPEG. CHUP_MAN đạt 4/4 trên Chromium. Tiếp theo kiểm tra toàn bộ, soát và báo cáo.
 
 ## Kết quả lệnh gần nhất
 
