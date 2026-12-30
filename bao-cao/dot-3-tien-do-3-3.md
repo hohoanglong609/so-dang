@@ -92,6 +92,7 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
 - Không có.
 
 ## Bước tiếp theo
+- Codex — Đã đạt thêm depth, edit-depth, edit, engine-lab 26 bài, library 48, match 44. Tổng 197 bài đã chốt. Tiếp theo new-scene, new-version, no-ai, scene-mishaps, scene-review, scene, settings, whole-trip.
 - Codex — Việc 10 soát vòng 2 đạt, check 1133 bài đạt. npm run e2e quá 10 phút, dừng sau 79 bài xanh (ai-lab, background, backup, depth-screens). Đang chạy 14 file còn lại theo 7 nhóm, bắt đầu từ depth. Cần ghi kết quả vào báo cáo rồi chốt.
 
 - Việc 10 (Codex) — 3/3 bài Chromium xanh ngay do việc 1–9 đã có mã. Tiếp theo chụp màn, check, e2e và báo cáo. Bài dat-cho sát mép chạy riêng lần 1 vẫn quá 60 giây.
