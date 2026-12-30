@@ -54,13 +54,19 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
   - Không `await` việc gì ngoài kho trong transaction. Không sửa `src/data/db.ts`.
   - Thêm 5 bài thử trong `tests/backup.test.ts` (viết trước, commit riêng ở `88594cb`, thấy 2 bài đỏ đúng lý do rồi mới viết mã; xong thì xanh cả 52 bài).
 
+- Việc 5e: cập nhật `writeScene(scene, results)` trong `src/data/backup.ts` để xử lý cảnh đã xóa (`deletedAt`):
+  - Thêm hàm phụ `toDeleted(scene)` bỏ `offer` và đặt `photos: []`, `shots: []`, giữ nguyên `deletedAt`, `updatedAt` và các trường còn lại (khớp dòng `deleteScene` để lại trong `src/data/db.ts`).
+  - Khi `scene.deletedAt` có giá trị và `choice !== 'keep'`: ghi `toDeleted(scene)` vào `db.scenes`, không gọi `db.images.bulkPut(results)`, xóa dòng `cards`; nếu `choice === 'update' && local` thì `resultIdsOf(next.shots)` rỗng nên xóa hết ảnh `'da_chup'` bản cũ dùng (giữ nguyên ảnh `'dang_mau'`).
+  - Cảnh trong máy đã xóa: bản trong file cũ hơn thì `pickNewer` trả `'keep'`, mới hơn thì theo `pickNewer` như thường.
+  - Thêm 4 bài thử `deletedAt` trong `tests/backup.test.ts` (viết trước, commit riêng ở `16b7236` và đẩy lên `origin/phieu/3-3`, thấy 2 bài đỏ đúng lý do rồi mới viết mã; xong thì xanh cả 56 bài).
+
 ## Đang dở
 
-- 5e: đã viết bài thử, đang đỏ (`2 failed | 54 passed (56)`). Chưa sửa `src/data/backup.ts`.
+- Không có.
 
 ## Bước tiếp theo
 
-- Viết mã xử lý cảnh đã xóa trong `writeScene` (`src/data/backup.ts`) để việc 5e xanh.
+- Việc 5f của phiếu 3-3.
 
 ## Kết quả lệnh gần nhất
 
@@ -73,6 +79,8 @@ Chạy trên máy Linux (bash), dùng `npx`/`npm` thay cho `npx.cmd`/`npm.cmd` (
 - `npx vitest run tests/backup.test.ts` (việc 5d, sau khi sửa `writeScene`): `1 passed (1)`, `52 passed (52)`.
 - `npm run check` (việc 5d, `tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1098 passed (1098)`, `built in 710ms`.
 - `npx vitest run tests/backup.test.ts` (việc 5e, lượt đỏ trước khi sửa `writeScene`): `2 failed | 54 passed (56)` — hai bài `deletedAt` (máy có A còn sống 10:00 + file đã xóa 11:00; máy chưa có A + file đã xóa) đỏ đúng lý do vì `writeScene` chưa bỏ `photos`, `shots`, `offer` và chưa bỏ ghi `results`.
+- `npx vitest run tests/backup.test.ts` (việc 5e, sau khi sửa `writeScene`): `1 passed (1)`, `56 passed (56)`.
+- `npm run check` (việc 5e, `tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1102 passed (1102)`, `built in 460ms`.
 
 ## Ghi chú
 
@@ -91,4 +99,5 @@ Chạy trên máy Linux (bash), dùng `npx`/`npm` thay cho `npx.cmd`/`npm.cmd` (
 - `toStored`: `Packed` hiện chép trùng từ `src/data/db.ts` (không sửa `db.ts` theo phạm vi việc 5a). `customPoses`, `poseStates` và `shots` giữ nguyên tham chiếu từ `data` vì `toStored` không sửa chúng.
 - `toStored`: đổi tuần tự từng ảnh bằng `for ... await` thay vì `Promise.all` để tránh giữ quá nhiều bản byte trung gian cùng lúc và khớp cách viết của `readBackup`/`exportBackup`; toàn bộ `toBytes` hoàn tất trước khi hàm trả về.
 - `toStored`: chưa thử riêng trường hợp `Blob` được tạo qua `fromBytes` (nhánh cache `WeakMap` trong `toBytes`) và chưa chạy trên Windows PowerShell / Safari iPhone thật.
-- `writeScene`: ép kiểu `scene` và `results` sang `Parameters<typeof db.scenes.put>[0]` và `Parameters<typeof db.images.bulkPut>[0]` vì `RawScene`/`RawImage` không export từ `src/data/db.ts` (không sửa `db.ts`). Đã xóa ảnh `kind === 'da_chup'` cũ không còn dùng khi `'update'` (việc 5d), nhưng chưa kiểm tra trường hợp hai cảnh khác nhau trong máy cùng trỏ chung một `resultImageId` (theo đúng cách `editScene` trong `db.ts` chỉ xét cảnh đang sửa). Chưa xử lý riêng cảnh đã xóa (việc 5e), và chưa kiểm tra trên Windows PowerShell / Safari iPhone thật.
+- `writeScene`: ép kiểu `scene`/`next` và `results` sang `Parameters<typeof db.scenes.put>[0]` và `Parameters<typeof db.images.bulkPut>[0]` vì `RawScene`/`RawImage` không export từ `src/data/db.ts` (không sửa `db.ts`). Đã xóa ảnh `kind === 'da_chup'` cũ không còn dùng khi `'update'` (việc 5d) và xử lý cảnh có `deletedAt` (việc 5e: bỏ `offer`, `photos: []`, `shots: []`, không ghi `results`, xóa hết ảnh `'da_chup'` cũ khi `'update'`). Chưa kiểm tra trường hợp hai cảnh khác nhau trong máy cùng trỏ chung một `resultImageId` (theo đúng cách `editScene`/`empty` trong `db.ts` chỉ xét cảnh đang sửa), chưa kiểm thử riêng nhánh `local` đã xóa + file còn sống mới hơn (theo `pickNewer` như thường), và chưa kiểm tra trên Windows PowerShell / Safari iPhone thật.
+- Hai bài thử `deletedAt` so với dòng `deleteScene` để lại dùng `toEqual` thay vì `toStrictEqual` vì `withPatch` trong `db.ts` gán các khóa tùy chọn (`offerHidden`, `place`, `prop`, `reason`, `summary`, `warning`) mang giá trị `undefined` mà `JSON.stringify` bỏ đi khi xuất sao lưu; riêng `'offer' in raw!` được kiểm `false`.
