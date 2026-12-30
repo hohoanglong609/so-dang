@@ -2,8 +2,8 @@
 import 'fake-indexeddb/auto'
 import JSZip from 'jszip'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { APP, backupName, backupSchema, exportBackup, groupBySize, NOT_BACKUP, PART_LIMIT, pickNewer, readBackup, toStored, VERSION, writeScene } from '../src/data/backup'
-import { createScene, db, deleteScene, getImage, getScene, recentScenes, SAMPLE_ID, saveImage, saveResult, setFavorite, setShots } from '../src/data/db'
+import { APP, backupName, backupSchema, exportBackup, groupBySize, NOT_BACKUP, PART_LIMIT, pickNewer, readBackup, toStored, VERSION, writePoses, writeScene, type StoredImageRow } from '../src/data/backup'
+import { createScene, db, deleteScene, getImage, getScene, poseStates, recentScenes, SAMPLE_ID, saveImage, saveResult, setFavorite, setShots } from '../src/data/db'
 import { toBytes, type NewPhoto } from '../src/data/images'
 import { saveSettings } from '../src/data/settings'
 import type { CustomPose, SceneShot } from '../src/data/types'
@@ -1927,5 +1927,174 @@ describe('writeScene', () => {
     expect(await getScene(id)).toBeUndefined()
     expect(await recentScenes()).toEqual([])
     expect(await db.images.count()).toBe(0)
+  })
+})
+
+describe('writePoses', () => {
+  beforeEach(async () => {
+    await Promise.all(db.tables.map((t) => t.clear()))
+  })
+
+  const makeCover = (
+    id: string,
+    bytes: Uint8Array,
+    thumbBytes: Uint8Array,
+    updatedAt = '2026-12-30T10:00:00.000Z',
+    extra: Partial<StoredImageRow> = {},
+  ): StoredImageRow => ({
+    id,
+    kind: 'dang_mau',
+    width: 800,
+    height: 1000,
+    createdAt: '2026-12-24T08:00:00.000Z',
+    updatedAt,
+    blob: { bytes: bytes.slice().buffer, type: 'image/png' },
+    thumb: { bytes: thumbBytes.slice().buffer, type: 'image/jpeg' },
+    ...extra,
+  })
+
+  const snapshotImages = async () =>
+    (await db.images.toArray()).map((img) => ({
+      ...img,
+      blob: { bytes: new Uint8Array(img.blob.bytes), type: img.blob.type },
+      thumb: { bytes: new Uint8Array(img.thumb.bytes), type: img.thumb.type },
+    }))
+
+  it('kho rỗng: đủ dáng, trạng thái, ảnh bìa, byte y hệt', async () => {
+    const coverBytes = new Uint8Array([70, 71, 72, 73, 74])
+    const coverThumbBytes = new Uint8Array([75, 76, 77])
+    const cover = makeCover('pose-cover-empty', coverBytes, coverThumbBytes, '2026-12-30T10:00:00.000Z')
+    const pose = {
+      ...makeCustomPose('pose-empty-1', cover.id),
+      updatedAt: '2026-12-30T10:00:00.000Z',
+    }
+    const state = {
+      poseId: pose.id,
+      favorite: true,
+      shotAt: '2026-12-30T09:30:00.000Z',
+      updatedAt: '2026-12-30T10:00:00.000Z',
+    }
+
+    await writePoses([pose], [state], [cover])
+
+    expect(await db.customPoses.toArray()).toEqual([pose])
+    expect(await poseStates()).toEqual([state])
+
+    const actualCover = await getImage(cover.id)
+    expect(actualCover).toBeDefined()
+    expect(actualCover!.kind).toBe('dang_mau')
+    expect(actualCover!.width).toBe(800)
+    expect(actualCover!.height).toBe(1000)
+    expect(actualCover!.createdAt).toBe(cover.createdAt)
+    expect(actualCover!.updatedAt).toBe(cover.updatedAt)
+    expect(new Uint8Array(await toBytes(actualCover!.blob))).toEqual(coverBytes)
+    expect(actualCover!.blob.type).toBe('image/png')
+    expect(new Uint8Array(await toBytes(actualCover!.thumb))).toEqual(coverThumbBytes)
+    expect(actualCover!.thumb.type).toBe('image/jpeg')
+  })
+
+  it('dáng trong máy cũ hơn thì bị thay, mới hơn thì giữ', async () => {
+    const localOlder = {
+      ...makeCustomPose('pose-older'),
+      title: 'Cũ trong máy',
+      updatedAt: '2026-12-30T10:00:00.000Z',
+    }
+    const localNewer = {
+      ...makeCustomPose('pose-newer'),
+      title: 'Mới trong máy',
+      updatedAt: '2026-12-30T12:00:00.000Z',
+    }
+    await db.customPoses.put(localOlder)
+    await db.customPoses.put(localNewer)
+
+    const incomingNewer = {
+      ...makeCustomPose('pose-older'),
+      title: 'Mới từ file',
+      updatedAt: '2026-12-30T11:00:00.000Z',
+    }
+    const incomingOlder = {
+      ...makeCustomPose('pose-newer'),
+      title: 'Cũ từ file',
+      updatedAt: '2026-12-30T11:00:00.000Z',
+    }
+
+    await writePoses([incomingNewer, incomingOlder], [], [])
+
+    expect(await db.customPoses.get('pose-older')).toEqual(incomingNewer)
+    expect(await db.customPoses.get('pose-newer')).toEqual(localNewer)
+  })
+
+  it('máy thả tim dáng X lúc 12:00, file bỏ tim X lúc 11:00: vẫn tim', async () => {
+    const localState = {
+      poseId: 'pose-x',
+      favorite: true,
+      shotAt: '2026-12-30T11:30:00.000Z',
+      updatedAt: '2026-12-30T12:00:00.000Z',
+    }
+    await db.poseStates.put(localState)
+
+    const incomingState = {
+      poseId: 'pose-x',
+      favorite: false,
+      updatedAt: '2026-12-30T11:00:00.000Z',
+    }
+
+    await writePoses([], [incomingState], [])
+
+    expect(await db.poseStates.get('pose-x')).toEqual(localState)
+  })
+
+  it('dáng đã xóa mềm (deletedAt) mới hơn trong file: dáng trong máy thành đã xóa', async () => {
+    const localPose = {
+      ...makeCustomPose('pose-soft-del'),
+      title: 'Dáng đang sống',
+      updatedAt: '2026-12-30T10:00:00.000Z',
+    }
+    await db.customPoses.put(localPose)
+
+    const incomingDeleted = {
+      ...makeCustomPose('pose-soft-del'),
+      title: 'Dáng đang sống',
+      updatedAt: '2026-12-30T11:00:00.000Z',
+      deletedAt: '2026-12-30T11:00:00.000Z',
+    }
+
+    await writePoses([incomingDeleted], [], [])
+
+    const actual = await db.customPoses.get('pose-soft-del')
+    expect(actual).toEqual(incomingDeleted)
+    expect(actual?.deletedAt).toBe('2026-12-30T11:00:00.000Z')
+  })
+
+  it('ghi hai lần liền: kho y như ghi một lần', async () => {
+    const coverBytes = new Uint8Array([81, 82, 83, 84])
+    const coverThumbBytes = new Uint8Array([85, 86])
+    const cover = makeCover('pose-cover-twice', coverBytes, coverThumbBytes, '2026-12-30T10:00:00.000Z')
+    const pose = {
+      ...makeCustomPose('pose-twice-1', cover.id),
+      updatedAt: '2026-12-30T10:00:00.000Z',
+    }
+    const state = {
+      poseId: pose.id,
+      favorite: true,
+      shotAt: '2026-12-30T09:45:00.000Z',
+      updatedAt: '2026-12-30T10:00:00.000Z',
+    }
+
+    await writePoses([pose], [state], [cover])
+    const afterFirst = {
+      customPoses: await db.customPoses.toArray(),
+      poseStates: await db.poseStates.toArray(),
+      images: await snapshotImages(),
+    }
+
+    await writePoses([pose], [state], [cover])
+    const afterSecond = {
+      customPoses: await db.customPoses.toArray(),
+      poseStates: await db.poseStates.toArray(),
+      images: await snapshotImages(),
+    }
+
+    expect(afterSecond).toEqual(afterFirst)
   })
 })

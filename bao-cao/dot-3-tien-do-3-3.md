@@ -62,11 +62,11 @@ Nhánh `phieu/3-3`, tách từ `origin/main` (`a5ae5b0` "Phiếu 3-1: so ảnh v
 
 ## Đang dở
 
-- Không có.
+- 5f: đã viết bài thử, đang đỏ (chưa viết `writePoses` trong `src/data/backup.ts`).
 
 ## Bước tiếp theo
 
-- Việc 5f của phiếu 3-3.
+- Viết `writePoses(customPoses, poseStates, covers)` trong `src/data/backup.ts` cho việc 5f.
 
 ## Kết quả lệnh gần nhất
 
@@ -81,6 +81,7 @@ Chạy trên máy Linux (bash), dùng `npx`/`npm` thay cho `npx.cmd`/`npm.cmd` (
 - `npx vitest run tests/backup.test.ts` (việc 5e, lượt đỏ trước khi sửa `writeScene`): `2 failed | 54 passed (56)` — hai bài `deletedAt` (máy có A còn sống 10:00 + file đã xóa 11:00; máy chưa có A + file đã xóa) đỏ đúng lý do vì `writeScene` chưa bỏ `photos`, `shots`, `offer` và chưa bỏ ghi `results`.
 - `npx vitest run tests/backup.test.ts` (việc 5e, sau khi sửa `writeScene`): `1 passed (1)`, `56 passed (56)`.
 - `npm run check` (việc 5e, `tsc --noEmit && vitest run && vite build`): xanh, `46 passed (46)`, `1102 passed (1102)`, `built in 460ms`.
+- `npx vitest run tests/backup.test.ts` (việc 5f, lượt đỏ trước khi viết `writePoses`): `5 failed | 56 passed (61)` — cả 5 bài mới trong `writePoses` đỏ đúng lý do (`TypeError: writePoses is not a function`).
 
 ## Ghi chú
 
