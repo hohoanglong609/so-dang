@@ -227,7 +227,7 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 | Mất mạng | Đang mất mạng. Đang gợi ý từ thư viện. |
 | Model nào trả lời cũng sai khuôn | AI trả lời chưa dùng được. Đang gợi ý từ thư viện. |
 
-**Riêng tư:** gói miễn phí cho Google dùng nội dung gửi lên để cải thiện sản phẩm. Lần đầu bấm "Gợi ý cho tôi", app hỏi: "Ảnh cảnh sẽ được gửi cho Google và có thể được dùng để cải thiện sản phẩm của họ. Chỉ gửi ảnh không có mặt người." Bấm đồng ý mới gửi, nhớ lựa chọn này.
+**Riêng tư:** gói miễn phí cho Google dùng nội dung gửi lên để cải thiện sản phẩm. Lần đầu bấm "Gợi ý cho tôi", app hỏi: "Ảnh cảnh sẽ được gửi cho Google. Với khóa miễn phí, Google có thể dùng ảnh để cải thiện sản phẩm và người của họ có thể xem ảnh. Chỉ gửi ảnh không có mặt người." Bấm đồng ý mới gửi, nhớ lựa chọn này.
 
 **Phần chưa đo xong:** AI đặt người đúng chỗ tới đâu trên ảnh thật. Long đã thử trên iPhone ngày 23/12/2026 và ưng, nên đợt 2 bắt đầu luôn; trang chấm `/thu/ai` vẫn để đó, chấm tiếp trong lúc dùng thật.
 

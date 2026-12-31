@@ -5,7 +5,7 @@ import { ANSWER, badKey, done, google, json, KEY, PHOTOS, quota, says } from './
 import { adders, atStep, button, cards, dialog, markShot, middle, onStage, slowReads, stage, steps, still, test } from './scene-page'
 import { MODELS } from '../src/ai/models'
 
-const QUESTION = 'Ảnh cảnh sẽ được gửi cho Google và có thể được dùng để cải thiện sản phẩm của họ. Chỉ gửi ảnh không có mặt người.',
+const QUESTION = 'Ảnh cảnh sẽ được gửi cho Google. Với khóa miễn phí, Google có thể dùng ảnh để cải thiện sản phẩm và người của họ có thể xem ảnh. Chỉ gửi ảnh không có mặt người.',
   OFFER = 'Có gợi ý từ AI, xem không?',
   BUSY = 'AI đang bận hoặc hết lượt miễn phí. Đang gợi ý từ thư viện.',
   LOST = 'Đang mất mạng. Đang gợi ý từ thư viện.',

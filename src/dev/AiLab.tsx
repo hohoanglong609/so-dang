@@ -457,7 +457,7 @@ export function AiLab() {
         </div>
       ) : confirming ? (
         <section style={{ marginTop: 16 }}>
-          <p>Ảnh cảnh sẽ được gửi cho Google và có thể được dùng để cải thiện sản phẩm của họ. Chỉ gửi ảnh không có mặt người.</p>
+          <p>Ảnh cảnh sẽ được gửi cho Google. Với khóa miễn phí, Google có thể dùng ảnh để cải thiện sản phẩm và người của họ có thể xem ảnh. Chỉ gửi ảnh không có mặt người.</p>
           <div className="row" style={{ marginTop: 8 }}>
             <button className="btn" onClick={() => setConfirming(false)}>
               Không gửi

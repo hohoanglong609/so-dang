@@ -81,7 +81,7 @@ test('gửi ảnh thật: nói trước một lần, gọi đúng một lần, k
   await expect(button(page, 'Chọn lại ảnh')).toBeEnabled()
   await page.getByLabel('Khóa AI').fill(KEY)
   await button(page, 'Hỏi AI').click()
-  await expect(page.getByText('Ảnh cảnh sẽ được gửi cho Google và có thể được dùng để cải thiện sản phẩm của họ. Chỉ gửi ảnh không có mặt người.')).toBeVisible()
+  await expect(page.getByText('Ảnh cảnh sẽ được gửi cho Google. Với khóa miễn phí, Google có thể dùng ảnh để cải thiện sản phẩm và người của họ có thể xem ảnh. Chỉ gửi ảnh không có mặt người.')).toBeVisible()
   expect(calls).toHaveLength(0)
   await button(page, 'Đồng ý, hỏi AI').click()
   await expect(page.getByRole('heading', { name: 'Phố tường vàng' })).toBeVisible({ timeout: 60_000 })
