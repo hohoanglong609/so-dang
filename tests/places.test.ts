@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { expect, it, vi } from 'vitest'
 import { DEPTH_CARDS } from '../src/core/depth-cards'
 import type { City } from '../src/data/types'
-import { compositions, poses } from '../src/ve'
+import { compositions, poseById, poses } from '../src/ve'
 
 const source = readFileSync('tai-lieu/cong-thuc-da-lat.md', 'utf8')
 const read = (name: string) => JSON.parse(readFileSync(`mau/dia-diem/${name}.json`, 'utf8'))
@@ -70,6 +70,21 @@ it('dáng đúng thứ tự trong dòng Dáng, bố cục và thẻ chiều sâu
   expect(empty).toEqual(['DL-20.1', 'DL-24.2'])
 })
 
+it('chữ hiển thị không lộ mã dáng', () => {
+  const text = JSON.stringify(dalat(), (key, value) =>
+    ['id', 'poses', 'url'].includes(key) ? undefined : value,
+  )
+  const leaked = poses.filter(p => text.includes(p.id)).map(p => p.id)
+  expect(leaked).toEqual([])
+})
+
+it('vé và lưu ý viết hoa chữ đầu, giữ nguyên địa chỉ mở đầu bằng số', () => {
+  for (const { name, ticket, note } of dalat().places) {
+    if (ticket) expect.soft(ticket, name).toMatch(/^[\p{Lu}0-9]/u)
+    if (note) expect.soft(note, name).toMatch(/^\p{Lu}/u)
+  }
+})
+
 it('giữ nguyên tên, hướng dẫn, trang dẫn và ngày bài', () => {
   for (const p of dalat().places) {
     const number = p.recipes[0]!.id.slice(3).split('.')[0]
@@ -77,6 +92,7 @@ it('giữ nguyên tên, hướng dẫn, trang dẫn và ngày bài', () => {
     for (const s of p.sources) expect(source).toContain(`| ${s.name} | ${s.url} | ${s.date} |`)
     for (const r of p.recipes) {
       const block = source.split(`### ${r.id} `)[1]!.split('\n\n')[0]!
+        .replace('(nhin-qua-vai)', `(${poseById('nhin-qua-vai')!.title})`)
       expect(block.startsWith(r.title + ' (')).toBe(true)
       for (const line of [`Chỗ đứng: ${r.stand}`, `Chỗ đặt máy: ${r.camera}`, `Hướng nhìn: ${r.look}`,
         `Chuyển động: ${r.move}`, `Lỗi hay gặp: ${r.mistakes}`]) {
