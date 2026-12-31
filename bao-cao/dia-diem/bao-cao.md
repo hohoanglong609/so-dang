@@ -49,3 +49,9 @@ Chưa thử WebKit hoặc iPhone thật. Anh cần mở từ màn hình chính, 
 - Đã so toàn bộ file với 32 mã trong thư viện. Thay hai mã trong chữ hiển thị bằng “Gió thổi tóc” ở đạo cụ Đồi chè Cầu Đất và “Nhìn qua vai” ở hướng nhìn DL-9.2. Giữ nguyên danh sách mã dùng để mở dáng. Bài đối chiếu với tài liệu gốc vẫn kiểm từng dòng, thay riêng mã trong ngoặc của tài liệu bằng tên trong thư viện khi so.
 - Viết hoa chữ đầu 9 ô vé và 26 ô lưu ý. Hai ô vé mở đầu bằng số nhà “109 Yersin” và “3-5-7 Mai Anh Đào” được giữ nguyên. So từng giá trị với `6fe03e1` xác nhận chỉ thay đúng 37 ô mỗi bản. `cmp` xác nhận hai file giống từng byte.
 - `npm test -- tests/places.test.ts` trước khi sửa dữ liệu có 10 bài đạt và cả hai bài mới đỏ, bắt đủ hai mã và 35 chữ thường. Sau khi sửa đạt 12/12. `npm run check` đạt kiểm kiểu, 1.166/1.166 bài trong 49 file và đóng gói.
+
+### Soát cả bộ
+
+- Chạy `npm run e2e -- --workers=2` trên Chromium với chế độ CI của kho. Bài Cảnh mới dòng 1293 và 7 bài Địa điểm đều qua lần đầu. Toàn bộ có 408 bài đạt ngay, 5 bài qua sau khi tự chạy lại, 4 bài còn đỏ và 1 bài chụp ảnh bỏ qua theo cấu hình.
+- Bốn bài còn đỏ gồm `library.spec.ts:242` (không còn thấy câu báo khi quay lại), `:938` (đã sang bước 4 hoặc 5 khi chờ bước 3), `new-version.spec.ts:257` (8.111–10.890 ms so với mốc 5.000 ms) và `scene.spec.ts:419` (đã sang bước 3 hoặc 4 khi chờ bước 2). Năm bài tự chạy lại gồm hai trường hợp ở `depth-screens.spec.ts:56` (qua bước 0), `library.spec.ts:766` (ảnh chưa hiện), `scene-review.spec.ts:13` (3.610 ms so với mốc 3.536 ms) và `scene.spec.ts:544` (vẽ thêm khi sang bước).
+- Tách cả 9 bài trên, kiểm danh sách bằng `--list` rồi chạy `npm run e2e -- --workers=1 --trace off --test-list <danh-sách-9-bài>`. **9/9 đạt** ngay, không sửa mã, bài e2e hay thời hạn. Đối chiếu tên từng bài trong hai nhật ký với `playwright test --list` có **417 bài khác nhau đạt**. Chỉ `guide-sheet.spec.ts:437` cần bật `CHUP_MAN=1` mới chạy. `git diff --check` sạch.

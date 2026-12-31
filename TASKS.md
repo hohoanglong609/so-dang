@@ -327,6 +327,8 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 
 ## Nhật ký
 
+- 31/12/2026, Codex soát PR #24, tái hiện cú bấm bị mất khi đổi màn trên cả main và nhánh phiếu, sửa 37 ô chữ Đà Lạt. [Lượt sửa trước khi gộp](bao-cao/dia-diem/bao-cao.md#lượt-sửa-trước-khi-gộp) chờ soát.
+
 - 31/12/2026, Codex nối ba màn Địa điểm Đà Lạt trên `phieu/dia-diem`, thử 29 điểm và mở khi mất mạng. [Báo cáo và ảnh](bao-cao/dia-diem/bao-cao.md) chờ soát.
 
 - 31/12/2026, Codex làm dữ liệu Địa điểm Đà Lạt trên `phieu/dia-diem`. Hai bản JSON khớp từng byte, 10 bài mới và cả bộ 1.164 bài đạt. Một agent khác đã soát. Chưa nối màn hình.

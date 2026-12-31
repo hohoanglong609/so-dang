@@ -51,3 +51,4 @@ Không còn phần dữ liệu đang dở. Bước tiếp là nối màn Địa 
 
 - PR #24, quay lại Cảnh đạt 20/20 trên Chromium. Thử riêng làm mất cú bấm khi đổi màn trên cả main và nhánh phiếu. Chưa có bằng chứng do Địa điểm. WebKit bị chặn tải. Bước tiếp là kiểm chữ Đà Lạt và chạy cả bộ.
 - Đã sửa 37 ô ở cả hai bản, hai bài mới đỏ rồi xanh. `npm run check` đạt 1.166 bài và đóng gói. Đang chạy toàn bộ e2e Chromium. Tiếp theo là soát kết quả và ghi báo cáo.
+- Đối chiếu 417 bài Chromium đạt sau khi chạy riêng 9 bài, một bài chụp ảnh bỏ qua theo cấu hình. Đã tự soát và ghi [báo cáo](dia-diem/bao-cao.md#lượt-sửa-trước-khi-gộp). PR #24 chờ soát, chưa gộp.
