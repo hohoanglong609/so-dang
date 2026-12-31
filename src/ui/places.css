@@ -1,0 +1,137 @@
+.screen.places {
+  padding-top: max(28px, var(--top));
+  padding-bottom: max(32px, var(--bottom));
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.places h1 {
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+.place-header,
+.place-row,
+.place-back,
+.place-icon,
+.city-empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.place-header {
+  margin-bottom: 6px;
+}
+.place-header .small {
+  margin-top: 2px;
+  font-size: 14px;
+}
+.place-back,
+.place-row,
+.city-empty {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--muted);
+}
+.place-back,
+.place-icon {
+  flex: none;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--accent);
+}
+.place-back .icon {
+  width: 22px;
+}
+.place-row:active,
+.place-back:active,
+.place-icon {
+  background: var(--accent-soft);
+}
+.place-icon {
+  border-radius: 12px;
+}
+.place-icon i {
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+}
+.place-list {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+}
+.place-row {
+  min-height: 76px;
+  padding: 14px 12px 14px 14px;
+  text-decoration: none;
+  font-size: 13.5px;
+  line-height: 1.38;
+}
+.place-row > .icon {
+  margin-left: auto;
+  flex: none;
+  width: 18px;
+}
+.place-row b {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  margin-bottom: 4px;
+}
+.city-row {
+  min-height: 120px;
+  padding: 24px 14px 24px 18px;
+  gap: 14px;
+  font-size: 14px;
+}
+.city-row .place-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius);
+}
+.city-row .place-icon svg {
+  width: 28px;
+}
+.city-row b {
+  font-size: 22px;
+}
+.city-empty {
+  min-height: 68px;
+  border-style: dashed;
+  padding: 16px 18px;
+  font-size: 15px;
+  opacity: 0.72;
+}
+.place-search {
+  position: relative;
+  margin-bottom: 6px;
+}
+.place-search .icon {
+  position: absolute;
+  width: 20px;
+  top: 13px;
+  left: 14px;
+  color: var(--muted);
+}
+.place-search input {
+  min-height: 46px;
+  padding: 8px 14px 8px 42px;
+  appearance: none;
+}
+.place-badge {
+  display: block;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}

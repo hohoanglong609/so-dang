@@ -31,3 +31,5 @@ Không còn phần dữ liệu đang dở. Bước tiếp là nối màn Địa 
 
 - Kho sạch. Đã lấy hai nhánh phiếu và thiết kế theo tên vì origin chỉ tự lấy main. `git merge --no-edit origin/main` báo đã cập nhật, `npm ci` thành công.
 - Đã viết 7 bài trong `e2e/places.spec.ts`. Chạy dừng ở lỗi đầu, chưa có liên kết từ Cảnh như dự kiến. Bước tiếp là thêm màn thành phố, danh sách và chi tiết.
+
+- Đã nối từ Cảnh tới thành phố và 29 điểm, dùng lại hàm tách chữ không dấu và 10 SVG của nhánh thiết kế. Kiểm kiểu và 10 bài dữ liệu đạt. Bấm trên Chromium 390 × 844 thấy 29 dòng, tìm “nguyet anh” ra đúng một điểm, tìm không có thì hiện câu báo. Thêm nút về Cảnh để thoát được trong app đã cài. Bước tiếp là màn chi tiết.

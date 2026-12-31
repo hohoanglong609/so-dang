@@ -19,6 +19,8 @@ const MatchScreen = lazy(() => import('./screens/MatchScreen').then((m) => ({ de
 const LibraryScreen = lazy(() => import('./screens/LibraryScreen').then((m) => ({ default: m.LibraryScreen })))
 const PoseScreen = lazy(() => import('./screens/PoseScreen').then((m) => ({ default: m.PoseScreen })))
 const QuickPickScreen = lazy(() => import('./screens/QuickPickScreen').then((m) => ({ default: m.QuickPickScreen })))
+const CityListScreen = lazy(() => import('./screens/CityListScreen').then((m) => ({ default: m.CityListScreen })))
+const PlaceListScreen = lazy(() => import('./screens/PlaceListScreen').then((m) => ({ default: m.PlaceListScreen })))
 const SettingsScreen = lazy(() => import('./screens/SettingsScreen').then((m) => ({ default: m.SettingsScreen })))
 const DiagnosticsScreen = lazy(() => import('./screens/DiagnosticsScreen').then((m) => ({ default: m.DiagnosticsScreen })))
 const AiLab = lazy(() => import('../dev/AiLab').then((m) => ({ default: m.AiLab })))
@@ -74,6 +76,8 @@ export function App() {
           <Route path="/dang" element={<LibraryScreen />} />
           <Route path="/dang/:poseId" element={<PoseScreen />} />
           <Route path="/chon-nhanh" element={<QuickPickScreen />} />
+          <Route path="/dia-diem" element={<CityListScreen />} />
+          <Route path="/dia-diem/:cityId" element={<PlaceListScreen />} />
           <Route path="/cai-dat" element={<SettingsScreen />} />
           <Route path="/cai-dat/may" element={<DiagnosticsScreen />} />
           <Route path="/cai-app" element={canInstall() ? <InstallScreen /> : <Navigate to="/" replace />} />

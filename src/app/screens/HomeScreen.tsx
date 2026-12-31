@@ -108,9 +108,14 @@ export function HomeScreen({ takeNew }: { takeNew: (() => void) | null }) {
       )}
       {/* Hiện sẵn thì danh sách vừa ra là đẩy nút này đi, ngón tay đang bấm rơi vào thứ khác. Kho mãi không trả lời thì vẫn phải có */}
       {(scenes || late) && (
-        <Link className="link" to="/chon-nhanh" state={from('Cảnh')}>
-          Không có mạng? Chọn nhanh một dáng
-        </Link>
+        <>
+          <Link className="link" to="/chon-nhanh" state={from('Cảnh')}>
+            Không có mạng? Chọn nhanh một dáng
+          </Link>
+          <Link className="link" to="/dia-diem" state={from('Cảnh')}>
+            Đi chụp ở đâu? Xem các điểm đẹp
+          </Link>
+        </>
       )}
       <div className="grow" />
       <TabBar current="/" />
