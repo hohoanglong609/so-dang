@@ -1,7 +1,9 @@
 // Khuôn dữ liệu lưu trong máy. Thời gian là chuỗi ISO 8601. id là UUID tạo ở máy.
 // 32 dáng gốc nằm sẵn trong bộ máy vẽ (src/ve), không chép vào cơ sở dữ liệu.
+import { z } from 'zod'
 import type { FailReason } from '../ai/analyze'
-import type { Figure, People, Place, Pose, Prop, Spot } from '../ve'
+import { compositions, poses } from '../ve'
+import type { CameraHeight, DepthKind, Figure, People, Place, Pose, Prop, Spot } from '../ve'
 
 export interface ScenePhoto {
   id: string
@@ -94,3 +96,60 @@ export interface StoredImage {
   updatedAt: string
   deletedAt?: string
 }
+
+// Địa điểm đi kèm app. Mã điểm dùng trên đường dẫn, mã công thức giữ số của bài gốc.
+const text = z.string().min(1)
+const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+const cityInfo = { id: slug, name: text, gatheredOn: z.iso.date() }
+const cityIndexItemSchema = z.strictObject({ ...cityInfo, placeCount: z.int().positive() })
+export const cityIndexSchema = z.array(cityIndexItemSchema)
+export type CityIndexItem = z.infer<typeof cityIndexItemSchema>
+
+const recipeSchema = z.strictObject({
+  id: z.string().regex(/^[A-Z]+-[1-9]\d*\.[1-9]\d*$/),
+  title: text,
+  level: z.enum(['moi', 'kho', 'thuong']),
+  poses: z.array(z.enum(poses.map(p => p.id))),
+  composition: z.enum(compositions.map(c => c.id)),
+  zoom: z.enum(['05x', '1x', '2x', '3x']),
+  height: z.enum(['ngang_goi', 'ngang_hong', 'ngang_nguc', 'ngang_mat', 'cao_hon_dau']) satisfies z.ZodType<CameraHeight | 'cao_hon_dau'>,
+  depth: z.enum(['tach_nen', 'nen_xa', 'tien_canh', 'duong_dan', 'khung_trong_khung', 'phan_chieu', 'nen_cao'])
+    .nullable() satisfies z.ZodType<DepthKind | 'nen_cao' | null>,
+  scene: z.enum(['quan', 'pho', 'den-1', 'den-2', 'den-3', 'den-4']),
+  stand: text,
+  camera: text,
+  look: text,
+  move: text.optional(),
+  mistakes: text,
+  reuse: text.optional(),
+})
+export type PlaceRecipe = z.infer<typeof recipeSchema>
+
+const placeSpotSchema = z.strictObject({
+  id: slug,
+  name: text,
+  order: z.int().positive(),
+  kind: z.enum(['doi', 'ho', 'rung', 'cong_trinh', 'pho', 'quan', 'vuon_hoa', 'thac', 'cho_dem', 'duong_ray']),
+  place: z.enum(['cafe', 'duong_pho', 'thien_nhien', 'bien', 'kien_truc', 'trong_nha']) satisfies z.ZodType<Place>,
+  when: text,
+  ticket: text.optional(),
+  note: text.optional(),
+  season: z.strictObject({ months: z.array(z.int().min(1).max(12)).min(1), text }).optional(),
+  outfit: z.strictObject({ style: text, good: text, avoid: text, props: text.optional() }),
+  recipes: z.array(recipeSchema).min(2).max(4).refine(recipes =>
+    recipes.filter(r => r.level === 'moi').length === 1 && recipes.filter(r => r.level === 'kho').length === 1,
+  ),
+  sources: z.array(z.strictObject({ name: text, url: z.httpUrl(), date: text })),
+  unverified: z.array(text).optional(),
+})
+export type PlaceSpot = z.infer<typeof placeSpotSchema>
+
+export const citySchema = z.strictObject({
+  ...cityInfo,
+  places: z.array(placeSpotSchema).min(1),
+  unverified: z.array(text),
+}).refine(({ places }) => {
+  const recipeIds = places.flatMap(p => p.recipes.map(r => r.id))
+  return new Set(places.map(p => p.id)).size === places.length && new Set(recipeIds).size === recipeIds.length
+})
+export type City = z.infer<typeof citySchema>

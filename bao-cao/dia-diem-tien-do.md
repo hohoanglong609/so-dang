@@ -1,0 +1,28 @@
+# Địa điểm Đà Lạt · 31/12/2026
+
+## Đã xong
+
+- Đọc nguồn trên nhánh Duet `d3556e6`. So với `origin/main` ở `9cc610a`, nhánh này chỉ thêm `tai-lieu/cong-thuc-da-lat.md`. Ba mẫu trên nhánh thiết kế chỉ dùng để đọc.
+- Chép 29 điểm, 74 công thức, nguồn và các ghi chú chưa xác minh. Hai bản ở `mau/dia-diem/` và `src/data/dia-diem/` khớp từng byte. Không thêm ảnh.
+- Thêm khuôn Zod, `cities()` và `loadCity(id)`. Thành phố được nạp riêng khi cần. Thiếu file, sai dữ liệu hoặc lệch danh sách thì trả `null`. Câu báo cho màn sau là “Chưa mở được dữ liệu Đà Lạt”.
+- Đối chiếu riêng DL-1.2, DL-17.2 và DL-24.2, khớp tên và từng dòng chỗ đứng, chỗ đặt máy, hướng nhìn, chuyển động, lỗi hay gặp. Bài thử so chữ cả 74 công thức.
+- Một vòng soát độc lập, không phát hiện lỗi. Agent soát đã kiểm lại 29 điểm, 74 công thức và chạy 10 bài mới.
+
+## Chỗ tự quyết
+
+- Giữ số thứ tự 30 theo bảng gốc. Tên theo tiêu đề mục. Giờ nên tới theo bảng, thông tin chi tiết để ở vé và lưu ý. Ngày gom là 25/12/2026.
+- DL-1.4 ghi “như trên”, theo cách một ở dòng Chỗ đặt máy nên dùng `3x`, `nen_xa`. DL-22.2 đặt sát mặt nước nên dùng `ngang_goi`. DL-20.1 và DL-24.2 để trống danh sách dáng theo phiếu.
+- Hồ Tuyền Lâm có mùa sương tháng 12, 1, 2 theo phần Giờ. Hai bài ở Trường Đại học Đà Lạt chụp dưới thông nên chọn `rung` và `thien_nhien`.
+
+## Kết quả lệnh
+
+- `npm ci` thành công, không đổi thư viện hay file khóa.
+- `npm test -- tests/places.test.ts` đỏ cả 10 bài khi chưa có mã và JSON (commit `7f413dc`), sau đó xanh cả 10.
+- `npm run check` đạt kiểm kiểu, 1.164/1.164 bài trong 49 file và đóng gói. Lần đầu bài kéo người ở `tests/dat-cho.test.ts:151` quá 60 giây khi chạy cùng Chromium. Chia CPU cho hai lệnh rồi chạy lại nguyên bộ, giữ nguyên mã, bài thử và thời hạn.
+- Đóng gói thử riêng `src/data/places.ts` bằng Vite trong bộ nhớ, xác nhận file Đà Lạt được tách riêng và nạp động.
+- `npm run e2e -- --workers=2` trên Chromium của máy cloud đạt 407 bài lần đầu. Ba bài cũ cần chạy lại với `--workers=1` đều đạt, tổng cộng 410 bài. Một bài chụp màn phiếu 3-2 chỉ chạy khi bật `CHUP_MAN=1` nên được bỏ qua.
+- Ba bài chạy lại là `library.spec.ts:242` (quay lại sau khi đã qua mốc đọc thông báo), `library.spec.ts:938` (thấy bước 4 thay vì 3) và `new-version.spec.ts:257` (6.352 ms so với mốc 5.000 ms). Vite còn giữ khóa của tiến trình đã kết thúc nên đã dọn khóa tạm rồi chạy đúng ba bài trên. Không sửa các màn hay bài thử cũ.
+
+## Đang dở và bước tiếp
+
+Không còn phần dữ liệu đang dở. Bước tiếp là nối màn Địa điểm với `cities()` và `loadCity(id)`, rồi thử trên iPhone thật. Chưa thử WebKit hoặc iPhone thật. Chưa gộp vào nhánh chính.

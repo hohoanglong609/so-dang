@@ -38,6 +38,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | [3-3](viec/3-3.md) | Sao lưu | chờ soát |
 | [3-4](viec/3-4.md) | Lưu dáng của mình, nhập dáng bằng chữ | chưa |
 | [3-5](viec/3-5.md) | Tự viết và sửa dáng | chưa |
+| [Địa điểm](bao-cao/dia-diem-tien-do.md) | Dữ liệu Đà Lạt, 29 điểm và 74 công thức | chờ soát |
 
 ## Một vòng cho mỗi đợt, khi ngồi laptop
 
@@ -295,6 +296,12 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 15. Cảnh đã xóa trong file vẫn ghi nhưng không đếm vào số thêm, cập nhật, giữ nguyên.
 16. Lỗi lạ khi nhập báo "Không nhập được file này."
 
+**Địa điểm, dữ liệu Đà Lạt**
+
+- `when` lấy cột giờ nên tới. Giữ số thứ tự 30 của vườn cẩm tú cầu và mã DL-30 dù bảng đã bỏ hàng 29.
+- DL-1.4 ghi "như trên" ở chiều sâu. Lấy cách một trong dòng Chỗ đặt máy, bấm 3x để Kéo nền lại gần. DL-22.2 ghi "sát mặt nước, thấp hơn gối", dùng ngang gối.
+- Hồ Tuyền Lâm có tháng 12, 1, 2 theo đoạn tả sương lúc bình minh. Trường Đại học Đà Lạt xếp vào rừng theo bảng cảnh và hai bài dưới thông.
+
 ## Ý để sau
 
 - Màn So với mẫu: cho "Chọn ảnh khác" hiện cả khi vừa chọn xong lần đầu. Hiện chọn nhầm tấm thì phải lùi về bài rồi bấm lại "Tôi chụp xong rồi".
@@ -305,6 +312,8 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Chỗ thêm bằng thẻ "Thêm chỗ" chưa bỏ đi riêng được, muốn bỏ thì phải xóa cả cảnh. Nên có nút bỏ một chỗ do chính tay mình thêm.
 
 ## Nhật ký
+
+- 31/12/2026, Codex làm dữ liệu Địa điểm Đà Lạt trên `phieu/dia-diem`. Hai bản JSON khớp từng byte, 10 bài mới và cả bộ 1.164 bài đạt. Một agent khác đã soát. Chưa nối màn hình.
 
 - 30/12/2026, Codex hoàn thành phiếu 3-3 trên Cloud, đã thử xuất, nhập và nhắc sao lưu. Chờ soát, gộp sau 3-2.
 
