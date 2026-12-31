@@ -57,6 +57,9 @@ Mẫu ở `mau/man-hinh/`, chụp ở 390 × 844. Mã của mẫu là `man-hinh.
 | `/dang/:poseId` | Một dáng: hình xoay được, bài tạo dáng, bài cách chụp | theo `06` |
 | `/dang/moi`, `/dang/:poseId/sua` | Thêm, sửa dáng | |
 | `/chon-nhanh` | Ba câu hỏi, không cần mạng | |
+| `/dia-diem` | Đi chụp ở đâu? | `03-thanh-pho.jpg` |
+| `/dia-diem/:cityId` | Các điểm của một thành phố, tìm không dấu | `01-danh-sach.jpg` |
+| `/dia-diem/:cityId/:placeId` | Một điểm, `?cong-thuc=` mở sẵn công thức | `02-mot-diem.jpg` |
 | `/cai-dat`, `/cai-dat/may`, `/cai-app` | Cài đặt, Kiểm tra máy, Cách cài app | |
 | `/thu/chinh`, `/thu/ve`, `/thu/ai` | Trang thử cho người làm | |
 
@@ -182,7 +185,9 @@ const { editing, open, close } = useEditing()   // đọc ?chinh= trên đườn
 
 **Bài Cách chụp khi không có ảnh chỗ thật** (chọn nhanh, thư viện, chín bố cục) chạy trên ảnh minh họa có `number: 0`. Dáng đứng tự do (`props` có `khong` hoặc `loi_di`) đứng ở chỗ của bố cục `toan_than`. Dáng cần đồ để dựa thì dùng người và chỗ của bố cục tương ứng trong `compositions`, để không có người ngồi hay tựa vào khoảng không.
 
-**Công thức theo địa điểm** dùng ngay khi chưa có ảnh. Mỗi điểm có 2 đến 4 công thức, đúng một "Cho người mới" và một "Khó hơn". Giữ thứ tự mã dáng trong bài, để trống danh sách nếu chưa có dáng gốc. Bố cục, zoom, độ cao máy và chiều sâu lấy cách đầu tiên. Không ghi zoom thì dùng 1x. Cảnh minh họa lấy theo bảng "Đi trước điểm nào" trong bài gốc, Quán dùng `quan`, Phố đèn lồng dùng `den-1`, còn lại dùng `pho`.
+**Công thức theo địa điểm** dùng ngay khi chưa có ảnh. Mỗi điểm có 2 đến 4 công thức, đúng một "Cho người mới" và một "Khó hơn". Giữ thứ tự mã dáng trong bài, để trống danh sách nếu chưa có dáng gốc. Bố cục, zoom, độ cao máy và chiều sâu lấy cách đầu tiên. Không ghi zoom thì dùng 1x. Trường `scene` để dành cho cảnh AI Đà Lạt, lấy theo bảng "Đi trước điểm nào" trong bài gốc, Quán dùng `quan`, Phố đèn lồng dùng `den-1`, còn lại dùng `pho`.
+
+Mục Địa điểm: công thức của mỗi điểm có sẵn trong app, không cần AI, không cần mạng. Xem cách chụp chạy bài trên ảnh minh họa như thư viện, dùng dáng đầu của công thức; công thức không có dáng thì không có nút.
 
 ## 8. Dữ liệu
 
@@ -198,7 +203,7 @@ Khuôn ở `src/data/types.ts`. Dexie, bốn bảng: `scenes`, `customPoses`, `p
 - Mọi thay đổi lưu ngay khi xảy ra. Xóa dáng là xóa mềm. Xóa cảnh thì bỏ hẳn ảnh và chỗ đứng để trả chỗ trống, kể cả các cảnh đã xóa từ trước, chỉ giữ một dòng có `deletedAt` để bản sao lưu cũ không làm cảnh sống lại. Ảnh gốc trong thư viện ảnh của iPhone không bị đụng tới. **[L]**
 - Có cảnh thật thì xin máy giữ dữ liệu lâu dài (`navigator.storage.persist()`), không hiện câu hỏi nào. Kiểm tra máy nói được hay chưa.
 
-**Dữ liệu Địa điểm** nằm trong `src/data/dia-diem/`, giống từng byte với `mau/dia-diem/`. `cities()` đọc `index.json`. `loadCity(id)` chỉ nạp file của thành phố được chọn, kiểm bằng Zod và trả `null` nếu thiếu, sai khuôn hoặc không khớp danh sách. Dữ liệu này không ghi vào Dexie.
+Dữ liệu địa điểm là file JSON đi kèm app (src/data/dia-diem/, bản gốc mau/dia-diem/), chỉ đọc, không lưu vào máy, không thêm bảng. Hai bản giống từng byte. `cities()` đọc `index.json`. `loadCity(id)` chỉ nạp file của thành phố được chọn, kiểm bằng Zod và trả `null` nếu thiếu, sai khuôn hoặc không khớp danh sách.
 
 Đà Lạt có 29 điểm, 74 công thức theo `tai-lieu/cong-thuc-da-lat.md`. Thứ tự đi theo bảng, mã công thức theo số mục gốc. Ngày gom dùng dạng `YYYY-MM-DD`, ngày của từng nguồn giữ nguyên chữ. `depth` dùng sáu mã ở mục 15, thêm `nen_cao` cho "Lấy trọn phía sau" và `null` khi chỉ tả nền hoặc không cần cách riêng.
 
