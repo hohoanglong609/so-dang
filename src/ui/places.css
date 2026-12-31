@@ -135,3 +135,176 @@
   font-weight: 600;
   line-height: 1.3;
 }
+
+/* Một điểm */
+.one-place h1 {
+  font-size: 26px;
+}
+.one-place h2 {
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+.one-place > h2 {
+  margin: 6px 2px 0;
+}
+.one-place section,
+.recipe {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 13.5px;
+  line-height: 1.46;
+}
+.one-place section {
+  padding: 13px 14px;
+}
+.one-place section h2 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 7px;
+}
+.one-place section .icon {
+  width: 26px;
+  padding: 5px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 8px;
+}
+.one-place p + p {
+  margin-top: 6px;
+}
+.one-place section b {
+  font-weight: 600;
+}
+.price-note,
+.one-place footer {
+  color: var(--muted);
+  font-size: 12px;
+}
+.one-place footer {
+  margin: 8px 2px;
+}
+.one-place footer h2 {
+  font-size: 13px;
+}
+.one-place footer a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+}
+.recipe {
+  scroll-margin-block: calc(var(--top) + 12px) calc(var(--bottom) + 12px);
+}
+.recipe.open {
+  border-color: var(--accent);
+}
+.recipe-summary {
+  position: relative;
+  padding: 13px;
+}
+.recipe-summary button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  text-align: start;
+  border: 0;
+  padding: 0;
+  background: none;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+}
+/* Chạm bất kỳ đâu trên đầu thẻ để mở, trừ liên kết bài chiều sâu. */
+.recipe-summary button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.recipe-summary .icon {
+  flex: none;
+  margin-left: auto;
+  width: 18px;
+  color: var(--muted);
+  transform: rotate(90deg);
+}
+.recipe.open .icon {
+  color: var(--accent);
+  transform: rotate(-90deg);
+}
+.recipe-pose {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  background: var(--bg);
+  border-radius: 10px;
+}
+.recipe-pose > * {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.recipe .place-badge {
+  font-size: 11.5px;
+  padding: 2px 8px;
+  margin: 0 0 5px;
+}
+.recipe:first-of-type .place-badge {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 12%, var(--card));
+  border-color: color-mix(in srgb, var(--ok) 28%, var(--card));
+}
+.recipe-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 11px;
+}
+.recipe-chips > * {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.recipe-chips a {
+  position: relative;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+.recipe-body {
+  border-top: 1px solid var(--line);
+  padding: 12px 13px 14px;
+  font-size: 14px;
+}
+.recipe-body p + p {
+  margin-top: 8px;
+}
+.recipe-warning {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--danger) 7%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--danger) 20%, var(--card));
+}
+.recipe-warning b {
+  color: var(--danger);
+}
+.recipe-body .row {
+  margin-top: 13px;
+}
+.recipe-body .btn {
+  font-size: 14.5px;
+  min-height: 44px;
+  text-align: center;
+}

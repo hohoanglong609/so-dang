@@ -21,6 +21,7 @@ const PoseScreen = lazy(() => import('./screens/PoseScreen').then((m) => ({ defa
 const QuickPickScreen = lazy(() => import('./screens/QuickPickScreen').then((m) => ({ default: m.QuickPickScreen })))
 const CityListScreen = lazy(() => import('./screens/CityListScreen').then((m) => ({ default: m.CityListScreen })))
 const PlaceListScreen = lazy(() => import('./screens/PlaceListScreen').then((m) => ({ default: m.PlaceListScreen })))
+const PlaceScreen = lazy(() => import('./screens/PlaceScreen').then((m) => ({ default: m.PlaceScreen })))
 const SettingsScreen = lazy(() => import('./screens/SettingsScreen').then((m) => ({ default: m.SettingsScreen })))
 const DiagnosticsScreen = lazy(() => import('./screens/DiagnosticsScreen').then((m) => ({ default: m.DiagnosticsScreen })))
 const AiLab = lazy(() => import('../dev/AiLab').then((m) => ({ default: m.AiLab })))
@@ -78,6 +79,7 @@ export function App() {
           <Route path="/chon-nhanh" element={<QuickPickScreen />} />
           <Route path="/dia-diem" element={<CityListScreen />} />
           <Route path="/dia-diem/:cityId" element={<PlaceListScreen />} />
+          <Route path="/dia-diem/:cityId/:placeId" element={<PlaceScreen />} />
           <Route path="/cai-dat" element={<SettingsScreen />} />
           <Route path="/cai-dat/may" element={<DiagnosticsScreen />} />
           <Route path="/cai-app" element={canInstall() ? <InstallScreen /> : <Navigate to="/" replace />} />

@@ -33,3 +33,5 @@ Không còn phần dữ liệu đang dở. Bước tiếp là nối màn Địa 
 - Đã viết 7 bài trong `e2e/places.spec.ts`. Chạy dừng ở lỗi đầu, chưa có liên kết từ Cảnh như dự kiến. Bước tiếp là thêm màn thành phố, danh sách và chi tiết.
 
 - Đã nối từ Cảnh tới thành phố và 29 điểm, dùng lại hàm tách chữ không dấu và 10 SVG của nhánh thiết kế. Kiểm kiểu và 10 bài dữ liệu đạt. Bấm trên Chromium 390 × 844 thấy 29 dòng, tìm “nguyet anh” ra đúng một điểm, tìm không có thì hiện câu báo. Thêm nút về Cảnh để thoát được trong app đã cài. Bước tiếp là màn chi tiết.
+
+- Đã nối màn một điểm, mở thẻ theo đường dẫn, xem dáng, cách chụp và chiều sâu qua các màn thư viện có sẵn. Kiểm kiểu và cả 7 bài Chromium của Địa điểm đạt, kể cả 29 điểm và mở ngoại tuyến từ bản đóng gói. Tiếp theo là ghi SPEC, kiểm toàn bộ và so ảnh.
