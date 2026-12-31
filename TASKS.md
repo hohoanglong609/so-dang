@@ -34,7 +34,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | [2-4](viec/2-4.md) | Nối và soát, làm sau cùng | xong |
 | [2-6](viec/2-6.md) | Không mất gì khi ra ngoài, không AI vẫn có chiều sâu. Làm trước 2-4 | xong |
 | [3-1](viec/3-1.md) | So ảnh vừa chụp với mẫu | xong |
-| [3-2](viec/3-2.md) | Gửi bài chụp cho người khác | chưa |
+| [3-2](viec/3-2.md) | Gửi bài chụp cho người khác | chờ soát |
 | [3-3](viec/3-3.md) | Sao lưu | chưa |
 | [3-4](viec/3-4.md) | Lưu dáng của mình, nhập dáng bằng chữ | chưa |
 | [3-5](viec/3-5.md) | Tự viết và sửa dáng | chưa |
@@ -265,6 +265,17 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Đang so ảnh mà iPhone ngắt kho dữ liệu, mở lại không được thì app không tự tải lại trang như ở màn khác, vì tải lại là mất ảnh.
 - Từ đây "Tôi chụp xong rồi" trong một cảnh không đánh dấu ngay nữa. Ở Dáng và Chọn nhanh, nơi không có cảnh, nút này vẫn như cũ.
 
+**Đợt 3, phiếu 3-2**
+
+- `layoutSheet` chỉ xếp ô, có thêm `planSheet` cho cả tờ.
+- Phần vẽ ở `src/ui/draw-sheet.ts`.
+- Nút ở thư viện đặt trong `IllustratedShoot.tsx` nên chín bố cục cũng gửi được.
+- Cảnh một tấm ghi "tấm 1".
+- Tên file `so-dang-cho-N.jpg` và `so-dang-<mã dáng>.jpg`.
+- Lỗi chia sẻ khác `AbortError` thì chuyển "Lưu ảnh" kèm câu "Không mở được bảng chia sẻ. Lưu ảnh rồi gửi từ thư viện ảnh."
+- Số trên ô theo danh sách bước, bước 0 không thêm vòng vì hình của bài đã có dấu X đỏ.
+- Cỡ cố định 488 × 570, chữ 34 và 28.
+
 ## Ý để sau
 
 - Màn So với mẫu: cho "Chọn ảnh khác" hiện cả khi vừa chọn xong lần đầu. Hiện chọn nhầm tấm thì phải lùi về bài rồi bấm lại "Tôi chụp xong rồi".
@@ -276,6 +287,7 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 
 ## Nhật ký
 
+- 29/12/2026: phiếu 3-2 do Antigravity viết theo 9 việc nhỏ (tờ hướng dẫn JPEG 1080 px, nút "Gửi bài này cho người chụp" ở cảnh và thư viện/Chọn nhanh/chín bố cục, chia sẻ bằng `navigator.share` hoặc chuyển sang "Lưu ảnh"). Ở việc 9 bỏ vòng dấu X đỏ trùng ở bước 0 (`src/ui/draw-sheet.ts`), thêm ảnh chụp màn 390/360/430 (`e2e/guide-sheet.spec.ts`), xuất lại ba tờ thật. `npm run check` xanh (46 file, 1066 bài), e2e sau khi chạy lại 3 bài quá hạn do tải CPU 3 luồng xanh 405/405 trên Chromium và 405/405 trên WebKit (1 bài `CHUP_MAN=1` chạy riêng xanh 17/17). Chưa thử: iPhone thật, Zalo nén ảnh, Lưu ảnh trong app đã cài, mở qua http. Báo cáo ở `bao-cao/dot-3/bao-cao.md`, mục "Phiếu 3-2".
 - 27/12/2026, 08:09: Claude Code làm phiếu 3-1 trên cloud. "Tôi chụp xong rồi" mở màn So với mẫu và bộ chọn ảnh trong cùng một cú chạm (`src/app/screens/MatchScreen.tsx`, `src/app/taken-photo.ts`), kéo vạch để so, chạm chỗ lệch là mở đúng bước (`src/core/off-steps.ts`), "Đạt rồi" cất ảnh và đánh dấu trong một lượt ghi (`saveResult` trong `src/data/db.ts`). Ảnh không rời máy. Đã soát chéo và sửa: máy lưu chậm không còn làm mất dấu và ảnh vừa cất, máy có chỗ lại thì "Đạt rồi" cất được ngay. `npm run check` xanh (1046 bài), trọn bộ trên trình duyệt 389 bài: Chrome xanh hết, WebKit đỏ một bài thử bấm nhanh quá, sửa bài rồi chạy lại xanh. Chưa thử trên iPhone thật. Báo cáo ở `bao-cao/dot-3/bao-cao.md`.
 - 26/12/2026, 23:57: Claude Code sửa các chỗ một agent khác soát ra ở phiếu 2-4: không có lỗi nặng, sửa 5 lỗi vừa, 5 lỗi nhẹ, thêm 5 bài thử, để lại 3 lỗi nhẹ. Người ở mép hình mà đổi dáng, lật, chụm thì chân vẫn trong hình (`src/ve/index.ts`, `src/ve/footing.ts`), bấm 1x ở bài "Lấy trọn phía sau" không mất bài (`src/core/depth-off.ts`), câu nói đúng món vừa chọn, chạm đúp nút lùi chỉ lùi một màn (`src/ui/use-leave.ts`). `npm run check` xanh (1029 bài), trọn bộ trên trình duyệt xanh 341 bài trên Chrome và trên WebKit của máy cloud. Chưa thử: iPhone thật, khóa AI thật.
 - 26/12/2026, 18:59: Claude Code làm phiếu 2-4 trên cloud, phiếu cuối của đợt 2. Sửa lỗi "ảnh đã đóng", các lỗi Duet thử trên bản web và ở phiếu 2-5 thuộc phần app, và lỗi nhỏ còn lại từ 2-1, 2-2, 2-6. Kéo người thì chân luôn nằm trong hình (`src/ve/index.ts`, `src/ui/edit/SpotBoard.tsx`), nút nào cũng áp lên thẻ đang chọn lúc bấm (`src/app/screens/SceneScreen.tsx`), màn hỏng có lối về trang Cảnh (`src/app/LoadGuard.tsx`). Đi hết mọi màn, tắt mạng ở từng bước, có một bài thử đi trọn một buổi chụp (`e2e/whole-trip.spec.ts`). `npm run check` xanh (1002 bài), `npm run e2e` 324 bài xanh trên Chrome và 324 bài xanh trên WebKit của máy cloud. Chưa thử: iPhone thật, khóa AI thật. Báo cáo ở `bao-cao/dot-2/bao-cao.md`, đầu file nói cho cả đợt, cuối file là phiếu 2-4.

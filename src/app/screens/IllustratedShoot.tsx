@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { borrowedNote, illustratedFacts, type Illustration } from '../../core/illustration'
 import { leansOnRailing, shootFacts } from '../../core/scene-text'
 import { setSide, shootLesson, type OverviewPhoto, type Pose, type Prop } from '../../ve'
+import { GuideSheet } from '../../ui/GuideSheet'
 import { fontsSoon } from '../../ui/late-fonts'
 import { LessonPlayer } from '../../ui/LessonPlayer'
 import { ShootDetails } from '../../ui/ShootDetails'
@@ -29,6 +30,7 @@ export function IllustratedShoot({ pose, at, prop, between, children, onLeave, l
     [first] = useState(at.spot),
     // Đổi Trái, Giữa, Phải chỉ để xem thử, rời màn là về như cũ
     [spot, setSpot] = useState(first),
+    [sending, setSending] = useState(false),
     built = useBuilt(spot),
     { onStep, resume } = useLessonPlace(),
     lesson = useMemo(() => (built && photo ? shootLesson(photo, spot) : null), [built, photo, spot])
@@ -52,12 +54,14 @@ export function IllustratedShoot({ pose, at, prop, between, children, onLeave, l
       </>
     )
   const column = lesson.steps.findIndex((s) => s.kind === 'cot' || s.kind === 'lech'),
-    warnings = [leansOnRailing(pose, prop) && pose.safety, lesson.facts.tooClose && 'Đứng quá gần, mặt dễ méo, tăng zoom lên.'].filter((w): w is string => !!w)
+    warnings = [leansOnRailing(pose, prop) && pose.safety, lesson.facts.tooClose && 'Đứng quá gần, mặt dễ méo, tăng zoom lên.'].filter((w): w is string => !!w),
+    facts = spot.camera ? shootFacts(spot, lesson.steps) : illustratedFacts(pose)
   return (
     <LessonPlayer
       lesson={lesson}
       start={spot !== first && column >= 0 ? { step: column, autoPlay: false } : resume(lesson)}
       onStep={onStep}
+      covered={sending}
       heading={`Bố cục: ${lesson.title.toLowerCase()}`}
       about={borrowedNote(pose, at) ?? undefined}
       warnings={warnings}
@@ -68,11 +72,15 @@ export function IllustratedShoot({ pose, at, prop, between, children, onLeave, l
     >
       <ShootDetails
         // Bài mẫu của Phố đèn lồng nói về đúng chỗ trong hình, bảng cũng vậy
-        facts={spot.camera ? shootFacts(spot, lesson.steps) : illustratedFacts(pose)}
+        facts={facts}
         side={pose.people === 1 && !lesson.facts.centered ? lesson.facts.side : null}
         onSide={(side) => setSpot(setSide(spot, side))}
       />
       {children}
+      <button className="btn" style={{ marginTop: 10 }} onClick={() => setSending(true)}>
+        Gửi bài này cho người chụp
+      </button>
+      {sending && <GuideSheet input={{ lesson, facts, top: null }} fileName={`so-dang-${pose.id}.jpg`} onClose={() => setSending(false)} />}
     </LessonPlayer>
   )
 }

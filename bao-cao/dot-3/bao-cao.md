@@ -110,3 +110,68 @@ Con số dưới đây là của lượt chạy sau lần sửa cuối, sau soá
 
 1. Chụp một chỗ theo app, quay lại bấm "Tôi chụp xong rồi", chọn tấm vừa chụp.
 2. Kéo vạch giữa. Thấy lệch ở đâu không? Bấm vào liên kết lệch có đúng bước cần xem lại không, lùi lại có còn đúng ảnh không?
+
+## Phiếu 3-2: gửi bài chụp cho người khác
+
+Phiếu: `viec/3-2.md`. Làm theo 9 việc nhỏ trên nhánh `phieu/3-2` (Antigravity viết việc 1 và việc 9). Hoàn tất ngày 29/12/2026.
+
+### Đã làm
+
+- **Xếp chữ và bố cục tờ (`src/core/guide-sheet.ts`, `tests/guide-sheet.test.ts`).** Không import React, không đụng `document` hay `canvas`. Hằng cỡ cố định: tờ rộng `1080`, ảnh mỗi bước `488 × 570`, câu chính `34` px, câu phụ `28` px, trần `16.777.216` điểm ảnh. Có `wrapText`, `layoutSheet` (chỉ xếp hai cột các ô bước) và `planSheet` (gồm tấm tổng quát trên cùng kèm dòng "Đứng lại chỗ đã chụp tấm N", các ô bước, bảng Đứng/Sáng/Dọn cuối tờ).
+- **Vẽ tờ (`src/ui/draw-sheet.ts`).** Hàm `buildSheet(input, signal?)` đợi `fontsSoon()`, đo chữ bằng canvas nháp `1 × 1` rồi trả bộ nhớ ngay, vẽ tấm tổng quát bằng `drawSpots` (khi có `top`), vẽ lần lượt từng ô bước trên canvas nháp `488 × 570` (mỗi ô kiểm `signal?.aborted` và nhường màn bằng `setTimeout(0)`), không dùng `ctx.filter`, xuất JPEG chất lượng `0,85` rồi trả bộ nhớ mọi canvas. Ở việc 9 đã bỏ vòng tròn dấu X đỏ của tờ ở bước 0 (và xóa `DONT_RED`, `CROSS_ARM` không còn dùng) vì hình của bài đã tự vẽ sẵn một dấu X đỏ ở góc phải; bước 1 trở đi giữ nguyên vòng số màu `#a63d60`.
+- **Xem trước và gửi (`src/ui/GuideSheet.tsx`, `src/ui/app.css`).** Màn phủ kín có `role="dialog"`, chừa vùng an toàn trên/dưới, giữ dòng "Đang vẽ tờ hướng dẫn" khi chưa xong, hủy bằng `AbortController` và thu hồi `URL.revokeObjectURL` khi đóng. Nút "Gửi" gọi thẳng `navigator.share({ files })` trong cú chạm (không `await` trước), bỏ qua `AbortError`; lỗi khác chuyển sang "Lưu ảnh" kèm câu "Không mở được bảng chia sẻ. Lưu ảnh rồi gửi từ thư viện ảnh.". Máy không hỗ trợ chia sẻ file thì nút là "Lưu ảnh", tải xuống đúng tên file.
+- **Nối nút gửi (`src/app/screens/SceneScreen.tsx`, `src/app/screens/IllustratedShoot.tsx`).** Thêm nút phụ "Gửi bài này cho người chụp" cuối bài Cách chụp trong cảnh (`so-dang-cho-N.jpg`) và trong bài minh họa của thư viện / Chọn nhanh / chín bố cục (`so-dang-<mã dáng>.jpg`, bỏ phần tấm tổng quát). Tờ luôn dùng đúng bài đang chạy trên màn (đã chỉnh cách chụp, đổi sang "Chụp thường" hoặc đổi Trái/Giữa/Phải).
+- **Bài thử (`tests/guide-sheet.test.ts`, `e2e/guide-sheet.spec.ts`).** 20 bài unit test cho `wrapText`, `layoutSheet`, `planSheet`. 17 bài e2e (16 bài chạy thường trên cả Chromium và WebKit, 1 bài chỉ chạy khi `CHUP_MAN=1` trên Chromium để chụp màn hình các trạng thái ở 390 × 844, 360 × 780, 430 × 932).
+
+### Ảnh đã xuất và kiểm tra
+
+- Ba tờ thật trong `bao-cao/dot-3/man/`:
+  - `3-2-to-cho-thuong.jpg` (`1080 × 4107` px, 6 ô, có tấm tổng quát kèm "Đứng lại chỗ đã chụp tấm 2").
+  - `3-2-to-chieu-sau.jpg` (`1080 × 4183` px, 6 ô, có tấm tổng quát kèm "Đứng lại chỗ đã chụp tấm 1").
+  - `3-2-to-ba-nguoi.jpg` (`1080 × 2582` px, 6 ô, bỏ tấm tổng quát vì là bài thư viện `ba-nguoi-ngoi-so-le`).
+  - Đã mở lại cả ba tờ sau khi sửa `src/ui/draw-sheet.ts`: ô bước 0 chỉ còn đúng một dấu X đỏ ở góc phải; bước 1–5 có vòng số ở góc trái; chữ rõ ràng, không tràn ô, bảng Đứng/Sáng/Dọn thẳng hàng.
+- Ảnh trạng thái (JPEG ở 390 × 844, 360 × 780, 430 × 932): `3-2-nut-gui*.jpg`, `3-2-dang-ve*.jpg`, `3-2-gui*.jpg`, `3-2-luu-anh*.jpg`, `3-2-loi-chia-se*.jpg`, cùng `3-2-xem-truoc.jpg`. Đã xem kiểm: gọn gàng, không tràn ngang, nút đủ cao.
+
+### Lệnh đã chạy
+
+Chạy trên Linux bash (dùng `npm` / `npx` thay cho `npm.cmd` / `npx.cmd` trên PowerShell):
+
+- `npm run check`: xanh — `tsc --noEmit` sạch, 46 file / 1066 bài thử đạt (102.45s), `vite build` xong trong 814ms.
+- `CHUP_MAN=1 npx playwright test e2e/guide-sheet.spec.ts --project=chromium`: xanh, 17/17 bài đạt (1.6m).
+- Toàn bộ e2e (406 bài / trình duyệt trong 18 file = 405 bài thường + 1 bài `CHUP_MAN=1` bỏ qua khi chạy thường), chạy theo nhóm do trần 10 phút mỗi lệnh:
+  - `guide-sheet`, `ai-lab`, `depth` (3 luồng): 86 đạt, 2 bỏ qua (`CHUP_MAN=1`), 4.7m — Chromium 43 đạt / 1 bỏ qua, WebKit 43 đạt / 1 bỏ qua.
+  - `edit-depth`, `edit`, `engine-lab`, `no-ai`, `whole-trip` (3 luồng): 46 đạt, 4.0m — Chromium 23, WebKit 23.
+  - `depth-screens`, `new-version` (3 luồng): 91/92 đạt, 7.2m — Chromium 45/46, WebKit 46/46. Bài đỏ là kiểm tra tốc độ `new-version.spec.ts:257` trên Chromium (`5107 ms` so với trần `5000 ms` do tải CPU 3 luồng); chạy lại riêng 1 luồng xanh (17.5s).
+  - `library` (3 luồng): 94/96 đạt, 5.4m — Chromium 48/48, WebKit 46/48. Hai bài đỏ là `library.spec.ts:242` ("máy hết chỗ, thả tim") trên WebKit quá hạn do tải CPU 3 luồng; chạy lại riêng 1 luồng xanh 3/3 (16.9s).
+  - `background` (3 luồng): 52 đạt, 3.6m — Chromium 26, WebKit 26.
+  - `match` (3 luồng): Chromium 44/44 (5.4m), WebKit 44/44 (6.7m).
+  - `new-scene` (3 luồng): Chromium 67/67 (7.7m); WebKit 66/67 xanh (chạm trần 10 phút trước bài cuối) + bài cuối `"bề rộng 430"` chạy riêng 1 luồng xanh (12.3s) = 67/67.
+  - `scene-mishaps`, `scene-review` (3 luồng): 96 đạt, 6.8m — Chromium 48, WebKit 48.
+  - `scene`, `settings` (3 luồng): 120 đạt, 5.9m — Chromium 60, WebKit 60.
+- Tổng sau khi chạy lại các bài bị quá hạn do tải CPU / trần lệnh: **Chromium 405/405 xanh (1 bỏ qua `CHUP_MAN=1`), WebKit 405/405 xanh (1 bỏ qua `CHUP_MAN=1`)**.
+
+### Chỗ tự quyết
+
+Ghi đủ ở mục "Đợt 3, phiếu 3-2" trong `TASKS.md`:
+
+1. `layoutSheet` chỉ xếp ô, có thêm `planSheet` cho cả tờ.
+2. Phần vẽ ở `src/ui/draw-sheet.ts`.
+3. Nút ở thư viện đặt trong `IllustratedShoot.tsx` nên chín bố cục cũng gửi được.
+4. Cảnh một tấm ghi "tấm 1".
+5. Tên file `so-dang-cho-N.jpg` và `so-dang-<mã dáng>.jpg`.
+6. Lỗi chia sẻ khác `AbortError` thì chuyển "Lưu ảnh" kèm câu "Không mở được bảng chia sẻ. Lưu ảnh rồi gửi từ thư viện ảnh."
+7. Số trên ô theo danh sách bước, bước 0 không thêm vòng vì hình của bài đã có dấu X đỏ.
+8. Cỡ cố định `488 × 570`, chữ `34` và `28`.
+
+### Chưa thử được
+
+- iPhone thật (bảng chia sẻ hệ thống từ cú chạm nút "Gửi", độ nét, tốc độ vẽ và bộ nhớ canvas).
+- Gửi tờ qua Zalo để kiểm tra chất lượng sau khi Zalo nén ảnh.
+- Nút "Lưu ảnh" trong app đã cài lên màn hình chính iPhone (thẻ `<a download>`).
+- Mở qua `http` (không có `navigator.share` / bối cảnh bảo mật trên điện thoại).
+- Ba bài e2e không thuộc phiếu 3-2 (`new-version.spec.ts:257`, 2 bài `library.spec.ts:242`) bị quá hạn khi chạy 3 luồng chung trên máy Linux 4 CPU nhưng xanh ngay khi chạy 1 luồng; cần xem lại trên CI GitHub.
+
+### Long thử trên iPhone
+
+1. Mở một chỗ, gửi bài qua Zalo cho một người bạn. Bạn đọc được hết chữ không?
+
