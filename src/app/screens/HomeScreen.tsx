@@ -2,7 +2,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { sceneName } from '../../core/names'
-import { SAMPLE_ID, recentScenes } from '../../data/db'
+import { db, SAMPLE_ID, recentScenes } from '../../data/db'
+import { isSample } from '../../data/sample-scene'
+import { withRevive } from '../../data/revive'
+import { loadSettings } from '../../data/settings'
+import { shouldRemind, snooze, snoozedAt } from '../backup-reminder'
 import type { SceneCard } from '../../data/types'
 import { TabBar } from '../../ui/TabBar'
 import { useBlobUrl } from '../../ui/use-blob-url'
@@ -17,6 +21,7 @@ const COVER = { backgroundImage: `url(${import.meta.env.BASE_URL}canh-mau/pho-3.
 
 export function HomeScreen({ takeNew }: { takeNew: (() => void) | null }) {
   const [scenes, setScenes] = useState<SceneCard[] | 'broken' | null>(null),
+    [remind, setRemind] = useState(false),
     asking = useAsking(),
     draft = useDraft(),
     drafting = isWorthKeeping(draft),
@@ -29,7 +34,21 @@ export function HomeScreen({ takeNew }: { takeNew: (() => void) | null }) {
     let on = true,
       again: ReturnType<typeof setTimeout> | undefined
     recentScenes().then(
-      (all) => on && setScenes(all),
+      async (all) => {
+        if (!on) return
+        setScenes(all)
+        const { lastExportAt } = loadSettings()
+        let oldestAt = all.at(-1)?.createdAt
+        // Danh sách chỉ hiện mười cảnh. Khi đầy, tìm từ đầu kho.
+        if (!lastExportAt && all.length === 10) {
+          try {
+            oldestAt = (await withRevive(() => db.scenes.orderBy('createdAt').filter((s) => !isSample(s.id) && !s.deletedAt).first()))?.createdAt
+          } catch {
+            return
+          }
+        }
+        if (on) setRemind(shouldRemind({ scenes: all.length, oldestAt, lastExportAt, snoozedAt: snoozedAt(), now: new Date() }))
+      },
       (e) => {
         if (!tries) recordThrown(e, 'Mở danh sách cảnh')
         if (!on) return
@@ -66,6 +85,13 @@ export function HomeScreen({ takeNew }: { takeNew: (() => void) | null }) {
         </p>
       ) : scenes?.length ? (
         <>
+          {remind && (
+            <div className="backup-reminder">
+              <span>Đã lâu chưa sao lưu.</span>
+              <button className="btn" onClick={() => navigate('/cai-dat')}>Sao lưu</button>
+              <button className="btn" onClick={() => { snooze(); setRemind(false) }}>Để sau</button>
+            </div>
+          )}
           <h2 style={{ marginTop: 20 }}>Cảnh gần đây</h2>
           <ul className="list" style={{ marginTop: 4 }}>
             {scenes.map((s) => (

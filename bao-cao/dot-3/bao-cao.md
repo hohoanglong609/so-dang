@@ -113,6 +113,8 @@ Con số dưới đây là của lượt chạy sau lần sửa cuối, sau soá
 
 ## Phiếu 3-2: gửi bài chụp cho người khác
 
+Trạng thái: đã gộp (`b58658c`).
+
 Phiếu: `viec/3-2.md`. Làm theo 9 việc nhỏ trên nhánh `phieu/3-2` (Antigravity viết việc 1 và việc 9). Hoàn tất ngày 29/12/2026.
 
 ### Đã làm
@@ -175,3 +177,54 @@ Ghi đủ ở mục "Đợt 3, phiếu 3-2" trong `TASKS.md`:
 
 1. Mở một chỗ, gửi bài qua Zalo cho một người bạn. Bạn đọc được hết chữ không?
 
+## Phiếu 3-3 — Sao lưu
+
+Trạng thái: chờ soát.
+
+### Đã làm
+
+Codex thêm mục Sao lưu trong Cài đặt. Có thể xuất ZIP, chia kho lớn thành nhiều phần, tải file hoặc gửi qua bảng chia sẻ. Khi nhập, app giữ bản mới hơn, kể cả bản đã xóa. Trang Cảnh nhắc sau hơn 30 ngày nếu có ít nhất ba cảnh thật. Có thể hoãn 30 ngày.
+
+### Đã thử trên Cloud
+
+- `npx vitest run tests/backup.test.ts` đạt 87/87. Việc 9 chạy `npm run check` đạt 1.133/1.133 sau một lượt quá giờ ở bài đổi dáng sát mép (tests/dat-cho.test.ts). Chạy riêng bài này một lần cũng quá 60 giây. Không tăng giới hạn.
+- Kho giả ở việc 7 dùng IndexedDB giả với 60 cảnh × 4 ảnh ngẫu nhiên 1 MiB. Xuất 2.309 ms, nhập 1.170 ms, hai file 155.270.436 và 96.519.594 byte. Phục hồi đủ 240 ảnh.
+- `npx playwright test e2e/backup.spec.ts --project=chromium` đạt 3/3 ngay lần đầu. Tải file, xóa kho thử, nhập lại, mở đủ ba ảnh, nhập trùng, giữ cảnh đã xóa, từ chối file giả và thử hai nút nhắc.
+- `CHUP_MAN=1 npx playwright test e2e/backup.spec.ts --project=chromium` đạt 4/4 sau khi khởi động lại Vite do khóa cũ. Giữ lần đọc kho đầu tiên để kịp chụp lúc chuẩn bị. Có 18 JPEG trong `man/3-3-*.jpg`, sáu trạng thái ở 390 × 844, 360 × 844 và 430 × 844. Chỉ dùng ảnh cảnh mẫu. Không có mẫu tương ứng để ghép.
+
+- Việc 10 chạy `npm run check` đạt 1.133/1.133, kiểm kiểu và dựng ứng dụng thành công.
+- `npm run e2e` dùng Chromium hệ thống (`CLAUDE_CODE_REMOTE=true`, `CHROME_PATH=/usr/bin/chromium`). Lệnh vượt 10 phút nên dừng sau bốn file đầu. Bài đầu của depth vừa bắt đầu khi dừng, đã chạy lại cả file trong nhóm 2. Các nhóm còn lại chạy bằng `npm run e2e --` kèm đường dẫn file. Đạt đủ 392/392 bài, không bài trình duyệt nào quá giờ.
+
+| Nhóm file trong e2e (đuôi .spec.ts) | Đạt |
+| --- | ---: |
+| ai-lab, background, backup, depth-screens | 79/79 |
+| depth, edit-depth, edit, engine-lab | 26/26 |
+| library | 48/48 |
+| match | 44/44 |
+| new-scene | 67/67 |
+| new-version, no-ai, scene-mishaps | 46/46 |
+| scene-review, scene | 44/44 |
+| settings, whole-trip | 38/38 |
+
+### Chưa thử được
+
+WebKit bị chặn tải (HTTP 403), chờ GitHub chạy khi mở yêu cầu gộp. Cần thử trên iPhone thật bảng chia sẻ, bộ nhớ khi xuất kho lớn và xóa app, cài lại rồi nhập. Xóa kho trong trình duyệt chỉ mô phỏng phần mất dữ liệu.
+
+### Đã tự quyết
+
+1. Không sửa db.ts. backup.ts tự đổi ảnh sang dạng byte của kho bằng toBytes, fromBytes. Claude Code xem lại lúc gộp.
+2. Phần thuần để chung trong backup.ts.
+3. exportBackup có thêm tham số partLimit không bắt buộc.
+4. Cách đặt tên ảnh trong zip là `images/<mã cảnh>/<mã ảnh>`, `images/luu/<mã>`, `images/luu/<mã>-nho`.
+5. Cảnh đã xóa vẫn xuất. Cảnh mẫu không xuất, không nhập.
+6. Dáng riêng nằm ở file đầu. Ảnh đã chụp nằm cùng file với cảnh.
+7. version lớn hơn 1 báo cùng câu "File này không phải bản sao lưu của app."
+8. Khi hết chỗ báo "Máy hết chỗ. Đã nhập N cảnh, phần còn lại chưa nhập."
+9. Câu nhập xong và câu tiến độ do Duet đặt.
+10. Mục Sao lưu đặt sau "Tự chạy bài".
+11. "Để sau" ghi vào khóa riêng so-dang.nhac-sao-luu.
+12. Chưa sao lưu lần nào thì đếm từ ngày tạo cảnh cũ nhất.
+13. App chưa nạp dáng riêng lúc mở nên nhập xong không nạp lại dáng.
+14. Bảng cards không xuất. Nhập cảnh nào xóa dòng cards của cảnh đó.
+15. Cảnh đã xóa trong file vẫn ghi nhưng không đếm vào số thêm, cập nhật, giữ nguyên.
+16. Lỗi lạ khi nhập báo "Không nhập được file này."

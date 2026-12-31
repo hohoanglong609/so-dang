@@ -1749,6 +1749,15 @@ a.btn {
   }
 }
 
+.backup-reminder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.backup-reminder span { flex: 1; }
+.backup-reminder .btn { width: auto; padding-inline: 10px; }
+
 /* ---------- Tờ hướng dẫn gửi người chụp ---------- */
 .sheet-page {
   position: fixed;
