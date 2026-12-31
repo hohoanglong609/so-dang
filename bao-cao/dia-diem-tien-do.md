@@ -41,3 +41,8 @@ Không còn phần dữ liệu đang dở. Bước tiếp là nối màn Địa 
 - `npm run check` đạt 1.164/1.164 bài trong 49 file, kiểm kiểu và đóng gói thành công. Đã thấy ba màn, CSS và file Đà Lạt trong 89 mục giữ sẵn của `dist/sw.js`. Đã nhìn ba ảnh ghép, ô tìm và thẻ ở ba cỡ. Nội dung bản thật dài hơn mẫu. Chụp 12 JPEG và ghép 3 cặp. Đang chạy cả bộ e2e và đo tràn chữ. Tiếp theo là soát độc lập.
 
 - Đã kiểm 74 thẻ × 3 cỡ, không thấy tràn ngang hay vùng bấm thấp hơn 44 px. Ghi TASKS và báo cáo. Cả bộ Chromium đang chạy với 2 luồng. Bài cũ “Soi bóng nước” qua bước 1 trước khi đo bước 0, cần chạy riêng với 1 luồng sau khi cả bộ kết thúc, rồi mới giao soát.
+
+## Hoàn thành ba màn
+
+- Đã đối chiếu tên từng bài với danh sách 418 bài Chromium. Phiên bị ngắt, chạy tiếp các bài còn lại bằng một luồng. Tổng 295 + 30 + 92 = 417 bài khác nhau đạt, một bài chụp ảnh của 3-2 bỏ qua theo cấu hình. Không còn bài đỏ. Chi tiết các lần chạy lại trong [báo cáo](dia-diem/bao-cao.md).
+- Agent mới tự bấm đủ H trên bản đóng gói khi ngắt mạng, kiểm lại 29 điểm ở ba cỡ. Đạt vòng 1. Đã ghi TASKS, trạng thái chờ soát. Chưa thử WebKit và iPhone thật. Chưa mở yêu cầu gộp, chưa gộp. Bước tiếp là Anh thử trên máy thật theo báo cáo.

@@ -21,6 +21,12 @@ Từ **Cảnh**, chạm **Đi chụp ở đâu? Xem các điểm đẹp** rồi 
 - Viết 7 bài trước mã ở `317ef19`. Khi chưa có màn, bài đầu dừng ở liên kết còn thiếu. Sau khi nối, `npm run e2e -- e2e/places.spec.ts --workers=1 --timeout=30000` đạt 7/7, kể cả mở lại app sau khi máy chủ ngắt mạng, vào điểm chưa từng xem và chạy bài chụp.
 - `npm run check` đạt kiểm kiểu, 1.164/1.164 bài trong 49 file và đóng gói. Kiểm tra `dist/sw.js` thấy cả ba màn, kiểu chữ và màu của mục, cùng `da-lat-CkKMRR-_.js` trong 89 file giữ sẵn.
 - Dùng Playwright trên bản đóng gói, bấm mở cả 74 công thức tại 29 điểm ở từng bề rộng 360, 390, 430 px, chừa 59 px trên và 34 px dưới. Không thấy tràn ngang hay nút và liên kết thấp hơn 44 px. Dùng `identify` kiểm kích thước 12 ảnh chụp và 3 ảnh ghép.
+- Đối chiếu tên bài với `playwright test --list` cho kết quả **417 bài Chromium đạt**, 1 bài chụp ảnh phiếu 3-2 chỉ bật bằng `CHUP_MAN=1` được bỏ qua. Lệnh đầu `npm run e2e -- --workers=2 --retries=1` bị ngắt sau 295 bài đạt. Dùng `npm run e2e -- --workers=1 --test-list <danh-sách-còn-lại> --trace off --retries=1` cho các bài chưa đạt. Thêm 30 bài trước khi máy chủ của phiên cũ ngừng trả lời, rồi 92 bài sau khi Playwright khởi động lại máy chủ. Không đổi mã, thời hạn hay bài thử giữa các lượt.
+- Các bài cũ phải thử lại khi chạy hai luồng gồm Đường dẫn vào người và Soi bóng nước (sang bước 1 khi chờ bước 0), hai trường hợp hết chỗ lưu tim (câu báo đã tắt), mở lại bài thư viện (bước 5 thay vì 3) và mở ba ảnh ngoại tuyến (10.285 ms so với mốc 5.000 ms). Đều đạt khi chạy lại. Bảy bài mới đạt cả lần chạy riêng và lần chạy cùng bộ.
+
+## Soát độc lập
+
+Một agent mới đọc mã, đối chiếu kết quả và tự bấm theo mục H bằng kịch bản Playwright riêng. Sau khi trang Cảnh được giữ sẵn, agent tắt mạng, tải lại app, gõ từng chữ tìm điểm, mở dáng rồi quay lại, xem bài minh họa và bài chiều sâu. Đã thử cả đường dẫn mở sẵn, công thức trống dáng, điểm và thành phố không có. Cả 29 điểm ở 360, 390, 430 px đều mở được, không thấy chữ tràn ngang hay nút thấp hơn 44 px. Vòng 1 đạt, không có lỗi cần sửa.
 
 ## Chưa thử
 
