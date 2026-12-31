@@ -4,7 +4,7 @@ import { saveSettings } from '../data/settings'
 export function Consent({ onAnswer }: { onAnswer: (agreed: boolean) => void }) {
   return (
     <div role="group" aria-label="Gửi ảnh cho Google">
-      <p>Ảnh cảnh sẽ được gửi cho Google và có thể được dùng để cải thiện sản phẩm của họ. Chỉ gửi ảnh không có mặt người.</p>
+      <p>Ảnh cảnh sẽ được gửi cho Google. Với khóa miễn phí, Google có thể dùng ảnh để cải thiện sản phẩm và người của họ có thể xem ảnh. Chỉ gửi ảnh không có mặt người.</p>
       <div className="row" style={{ marginTop: 8 }}>
         <button className="btn" onClick={() => onAnswer(false)}>
           Không gửi
