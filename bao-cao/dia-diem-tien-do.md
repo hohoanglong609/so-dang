@@ -46,3 +46,7 @@ Không còn phần dữ liệu đang dở. Bước tiếp là nối màn Địa 
 
 - Đã đối chiếu tên từng bài với danh sách 418 bài Chromium. Phiên bị ngắt, chạy tiếp các bài còn lại bằng một luồng. Tổng 295 + 30 + 92 = 417 bài khác nhau đạt, một bài chụp ảnh của 3-2 bỏ qua theo cấu hình. Không còn bài đỏ. Chi tiết các lần chạy lại trong [báo cáo](dia-diem/bao-cao.md).
 - Agent mới tự bấm đủ H trên bản đóng gói khi ngắt mạng, kiểm lại 29 điểm ở ba cỡ. Đạt vòng 1. Đã ghi TASKS, trạng thái chờ soát. Chưa thử WebKit và iPhone thật. Chưa mở yêu cầu gộp, chưa gộp. Bước tiếp là Anh thử trên máy thật theo báo cáo.
+
+## Lượt sửa trước khi gộp
+
+- PR #24, quay lại Cảnh đạt 20/20 trên Chromium. Thử riêng làm mất cú bấm khi đổi màn trên cả main và nhánh phiếu. Chưa có bằng chứng do Địa điểm. WebKit bị chặn tải. Bước tiếp là kiểm chữ Đà Lạt và chạy cả bộ.

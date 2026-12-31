@@ -31,3 +31,15 @@ Một agent mới đọc mã, đối chiếu kết quả và tự bấm theo m�
 ## Chưa thử
 
 Chưa thử WebKit hoặc iPhone thật. Anh cần mở từ màn hình chính, chờ giữ đủ dữ liệu, bật chế độ máy bay rồi đóng và mở lại app, vào một điểm mới, thử bài chụp và vuốt lùi. Khi có mạng, mở nguồn rồi quay lại Kiểm tra máy để thử camera. Chưa kiểm chứng tại chỗ giá, giờ và tình trạng dốc sau sửa.
+
+## Lượt sửa trước khi gộp
+
+### 1. Quay lại Cảnh trên PR #24
+
+**Chưa thấy lỗi do nhánh Địa điểm.** Trên cả `origin/main` (`9cc610a`) và nhánh này (`6fe03e1`), có thể làm mất cú bấm tab Cảnh nếu màn Dáng thay màn cũ giữa lúc nhấn và nhả. Khi ấy app vẫn ở Dáng nên không có nút “Chụp cảnh mới”. Đây là một cách tái hiện cùng triệu chứng trên Chromium. Chưa xác nhận được có đúng nhịp đó trong lần WebKit hết 90 giây trên GitHub hay không.
+
+- `HomeScreen` được nhập trực tiếp. Nút nằm trong phần đầu trang, hiện cả khi chưa đọc xong danh sách. Liên kết mới nằm sau danh sách và liên kết chọn nhanh, cùng đợi `scenes || late`. Các phần tử con không co lại. Không thay CSS của trang Cảnh, thanh tab hay cách mở Cảnh mới.
+- Ba màn Địa điểm chỉ tải khi vào đúng đường dẫn. Không đổi `Suspense`, không yêu cầu tải trước khi hiện liên kết. Trong lượt thử Cảnh mới → Cảnh → Dáng → Cảnh trên Vite, không thấy yêu cầu tải các màn, CSS hay dữ liệu Địa điểm. Bản đóng gói có giữ file để dùng khi mất mạng, bài này chạy trên máy chủ phát triển.
+- Dùng Playwright trên hai bản với ba cỡ 360 × 780, 390 × 844 và 430 × 932. Sau khi trở về, nút đều ở x = 30, y ≈ 344 px, cao 56 px, rộng lần lượt 300, 330 và 370 px. Liên kết mới bắt đầu ở y ≈ 546 px. Tâm nút nhận đúng cú bấm và mở Cảnh mới cả 6 lần.
+- Ghi lại sự kiện cho thấy ở cả 6 lượt, lúc bấm tab Cảnh, đường dẫn đã là `#/dang` nhưng tiêu đề vẫn là Cảnh. Bài ở dòng 1308 tìm tab Cảnh có trên cả hai màn. Thử riêng ở 390 × 844, giữ phản hồi `LibraryScreen.tsx`, nhấn tab Cảnh, cho Dáng tải xong rồi mới nhả. Cả hai bản đều không phát sinh sự kiện bấm Cảnh và vẫn ở `#/dang`. Bấm lại sau khi Dáng đã hiện thì cả hai bản đều mở được Cảnh mới. Giữ nguyên mã ứng dụng, bài e2e và thời hạn.
+- Sau `git fetch origin`, lấy riêng nhánh phiếu do máy chỉ theo dõi main, chuyển nhánh, `git pull --ff-only origin phieu/dia-diem` và `npm ci`. Chạy `npx playwright test e2e/new-scene.spec.ts:1293 --repeat-each=20 --workers=1` với Chromium của máy, đạt **20/20** trong 3,8 phút, không chạy lại. Máy thiếu WebKit. Cả `npx playwright install webkit` và tải ảnh Playwright v1.66.1-noble của GitHub CI đều bị chặn HTTP 403. Chưa thử trên iPhone.
