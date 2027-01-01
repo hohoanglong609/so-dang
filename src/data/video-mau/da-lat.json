@@ -16,6 +16,37 @@
       "facing": "Quay lưng về máy, nhìn xuống đường và lấy mặt hồ bên phải.",
       "when": "Lúc hoàng hôn.",
       "checkedOn": "2027-01-01"
+    },
+    {
+      "id": "v-nha-tho-con-ga-01",
+      "placeId": "nha-tho-con-ga",
+      "recipeId": "DL-5.3",
+      "url": "https://www.youtube.com/watch?v=cfhQkrQncV8",
+      "platform": "youtube",
+      "author": "@chupanhngoaicanhalat99k",
+      "postedOn": "2026-12-07",
+      "clipAt": "0:58",
+      "landmark": "Bậc đá bên cột vuông, sau lưng là hai cửa gỗ có thánh giá vàng dưới vòm lớn thấy ở 0:17.",
+      "where": "Ngồi cạnh nhau trên mép bậc sát chân cột để chừa lối lên cửa.",
+      "facing": "Nhìn chếch ra sân, đặt máy thấp hơn bậc ngồi để lấy cả đôi cửa gỗ.",
+      "when": "Buổi tối.",
+      "checkedOn": "2027-01-01"
+    },
+    {
+      "id": "v-nha-tho-con-ga-02",
+      "placeId": "nha-tho-con-ga",
+      "recipeId": null,
+      "angle": "Cầm ô dọc hông nhà thờ",
+      "url": "https://www.youtube.com/watch?v=Fy9XaFHOmCI",
+      "platform": "youtube",
+      "author": "@thaihaminhanhtv",
+      "postedOn": "2026-12-22",
+      "clipAt": "1:38",
+      "landmark": "Hai tầng cửa vòm dọc tường màu đào, chân tường ốp đá và tháp chuông ở đầu dãy.",
+      "where": "Đứng trên lối trong sân đối diện dãy cửa vòm, cầm ô cao hơn đầu.",
+      "facing": "Nhìn vào máy, chụp dọc hông nhà thờ để lấy tháp chuông bên trái.",
+      "when": "Không rõ giờ quay",
+      "checkedOn": "2027-01-01"
     }
   ],
   "missing": [
@@ -30,6 +61,18 @@
       "recipeId": "DL-8.3",
       "tried": "Dốc Sương Nguyệt Ánh bước đi tạo dáng nhìn hồ Đà Lạt | dốc Sương Nguyệt Ánh bậc thang ngắm hồ chụp ảnh check in",
       "reason": "Cảnh bước đi nhìn ngang chưa cho thấy lối gỗ hoặc bậc gạch mới. Cảnh thấy rõ dốc sau sửa lại thiếu dáng đi."
+    },
+    {
+      "placeId": "nha-tho-con-ga",
+      "recipeId": "DL-5.1",
+      "tried": "nhà thờ con gà Đà Lạt chụp ảnh cổng check in tháp chuông | Dalat Cathedral church Da Lat photoshoot pose",
+      "reason": "Cảnh lấy đủ tháp chủ yếu quay kiến trúc. Có người đi từ sân lên bậc nhưng chưa thấy người đứng nhìn máy trên lối trong cổng chính."
+    },
+    {
+      "placeId": "nha-tho-con-ga",
+      "recipeId": "DL-5.2",
+      "tried": "nhà thờ con gà Đà Lạt tường vàng chụp hình nắng sớm | chụp hình nhà thờ chính tòa đà lạt bậc thềm tường vàng",
+      "reason": "Chưa thấy cảnh nửa người bên tường có nắng sớm chiếu xiên. Cảnh cầm ô lấy toàn thân từ xa."
     }
   ]
 }

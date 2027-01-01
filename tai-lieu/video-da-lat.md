@@ -24,9 +24,19 @@ Ngày đăng tính theo giờ Việt Nam. Mốc xem ghi theo phút và giây tí
 
 - **DL-8.1 · Đứng mép dốc, đường ven hồ to phía sau** — @binh.le.520932 · 2026-12-26 · **0:10** — Đường ven hồ uốn cong dưới chân dốc, ở 0:16 thấy bậc gạch đỏ vòng cung mới có các dải hoa thấp. Đứng ở phần đất bằng phía trong mép cỏ trên dốc. Quay lưng về máy, nhìn xuống đường và lấy mặt hồ bên phải. Lúc hoàng hôn. [Facebook](https://www.facebook.com/reel/2789198914880041/)
 
+### Nhà thờ Con Gà
+
+- **DL-5.3 · Ngồi bậc thềm** — @chupanhngoaicanhalat99k · 2026-12-07 · **0:58** — Bậc đá bên cột vuông, sau lưng là hai cửa gỗ có thánh giá vàng dưới vòm lớn thấy ở 0:17. Ngồi cạnh nhau trên mép bậc sát chân cột để chừa lối lên cửa. Nhìn chếch ra sân, đặt máy thấp hơn bậc ngồi để lấy cả đôi cửa gỗ. Buổi tối. [YouTube](https://www.youtube.com/watch?v=cfhQkrQncV8)
+- **Góc riêng · Cầm ô dọc hông nhà thờ** — @thaihaminhanhtv · 2026-12-22 · **1:38** — Hai tầng cửa vòm dọc tường màu đào, chân tường ốp đá và tháp chuông ở đầu dãy. Đứng trên lối trong sân đối diện dãy cửa vòm, cầm ô cao hơn đầu. Nhìn vào máy, chụp dọc hông nhà thờ để lấy tháp chuông bên trái. Không rõ giờ quay. [YouTube](https://www.youtube.com/watch?v=Fy9XaFHOmCI)
+
 ## Chưa tìm được theo từng công thức
 
 ### Dốc Sương Nguyệt Ánh (nhìn ra hồ Xuân Hương)
 
 - **DL-8.2 · Ngồi dưới gốc thông nhìn hồ lúc hoàng hôn** — Đã tìm “dốc Sương Nguyệt Ánh hoàng hôn tháng 12 Đà Lạt”, “Dốc Sương Nguyệt Ánh Đà Lạt tháng 12 hoàng hôn mới công viên”. Ở dốc đã sửa chỉ thấy cảnh ngồi ghế gỗ, chưa thấy người ngồi trên cỏ dưới gốc thông lúc hoàng hôn.
 - **DL-8.3 · Đi trên dốc, nhìn sang bên** — Đã tìm “Dốc Sương Nguyệt Ánh bước đi tạo dáng nhìn hồ Đà Lạt”, “dốc Sương Nguyệt Ánh bậc thang ngắm hồ chụp ảnh check in”. Cảnh bước đi nhìn ngang chưa cho thấy lối gỗ hoặc bậc gạch mới. Cảnh thấy rõ dốc sau sửa lại thiếu dáng đi.
+
+### Nhà thờ Con Gà
+
+- **DL-5.1 · Người ở cổng, tháp chuông trọn phía sau** — Đã tìm “nhà thờ con gà Đà Lạt chụp ảnh cổng check in tháp chuông”, “Dalat Cathedral church Da Lat photoshoot pose”. Cảnh lấy đủ tháp chủ yếu quay kiến trúc. Có người đi từ sân lên bậc nhưng chưa thấy người đứng nhìn máy trên lối trong cổng chính.
+- **DL-5.2 · Nửa người trước tường vàng, nắng xiên sáng sớm** — Đã tìm “nhà thờ con gà Đà Lạt tường vàng chụp hình nắng sớm”, “chụp hình nhà thờ chính tòa đà lạt bậc thềm tường vàng”. Chưa thấy cảnh nửa người bên tường có nắng sớm chiếu xiên. Cảnh cầm ô lấy toàn thân từ xa.

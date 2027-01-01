@@ -23,3 +23,14 @@ Ngày 01/01/2027. Nhánh `phieu/video-dia-diem` từ `58fd39f`.
 - Đã xem ít nhất 16 video dốc, nhận 1. Loại hai TikTok thiếu dấu hiệu mới cùng các cảnh quay xe, đám đông hoặc không thấy đúng tư thế. DL-8.2 chỉ thấy ghế gỗ, DL-8.3 chưa thấy dáng đi ngang ở dốc mới. Đã ghi hai lý do và từ khóa.
 - `npm test -- tests/video-mau.test.ts` lọc khuôn, liên kết, hàm đọc và DL-8 qua 36 bài, bỏ qua 30 bài của bảy điểm khác.
 - **DỞ:** khối 1 chưa đạt. Bước kế tiếp kiểm thêm cổng và bậc thềm nhà thờ Con Gà, ghi từng công thức DL-5, rồi làm tiếp các điểm còn lại. Còn phải chạy toàn bộ kiểm tra và soát độc lập. Claude Code chỉ tiếp tục khối 1 sau khi Codex dừng, từ commit đã kiểm trên nhánh này.
+
+## Mốc 2/8 · Nhà thờ Con Gà
+
+Đã xem khung hình của 24 video, nhận 2, loại 22. Phần lớn cảnh lấy trọn tháp quay từ trên cao hoặc từ ngoài đường. Cảnh người đi ngang thiếu chân dung bên tường nắng sớm. Tách riêng cảnh cầm ô vì góc này ở hông nhà thờ.
+
+- [@chupanhngoaicanhalat99k](https://www.youtube.com/watch?v=cfhQkrQncV8) · DL-5.3 · 2026-12-07 · 0,57 → 1,90 giây · 0:58 · Bậc đá bên cột vuông, sau lưng là hai cửa gỗ có thánh giá vàng dưới vòm lớn thấy ở 0:17.
+- [@thaihaminhanhtv](https://www.youtube.com/watch?v=Fy9XaFHOmCI) · Cầm ô dọc hông nhà thờ · 2026-12-22 · 1,94 → 3,24 giây · 1:38 · Hai tầng cửa vòm dọc tường màu đào, chân tường ốp đá và tháp chuông ở đầu dãy.
+
+Đã đối chiếu tiêu đề và tác giả qua YouTube oEmbed. Các cặp số giây là hai lần đọc đồng hồ phát khi mở liên kết chưa đăng nhập, trước khi tua. `npm test -- tests/video-mau.test.ts` lọc hai điểm và khuôn, 40 qua, 26 chưa chạy.
+
+**DỞ:** DL-5.1, DL-5.2 chưa có clip đạt. Khối 1 chưa đủ điều kiện bàn giao hoàn tất. Bước tiếp theo xem thêm mảng tường hồng, đối chiếu khóm hoa và sân chính tại Domaine de Marie rồi kiểm DL-4.
