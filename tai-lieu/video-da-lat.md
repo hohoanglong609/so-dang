@@ -31,19 +31,20 @@ Ngày đăng tính theo giờ Việt Nam. Mốc xem ghi theo phút và giây tí
 
 ### Nhà thờ Domaine de Marie (nhà thờ hồng)
 
-- **DL-4.3 · Trọn mặt tiền, người đứng ở lối chính** — @lequanghung4668 · 2026-12-29 · **0:01** — Mặt tiền màu hồng có tháp chuông và thánh giá trên đỉnh, ở 0:05 thấy cận tường hồng và cửa vòm. Đứng giữa lối đi chính trước mặt tiền, chân đặt thẳng về phía máy. Máy đặt thấp ngay trục lối đi, ngước lên để lấy trọn tháp và thánh giá. Không rõ giờ quay. Gợi ý: Chọn lúc trời trong để tường hồng lên màu như trong clip. [TikTok](https://www.tiktok.com/@lequanghung4668/video/7724726971795672340)
+- **DL-4.3 · Trọn mặt tiền, người đứng ở lối chính** — @lequanghung4668 · 2026-12-29 · **0:01** — Mặt tiền hồng mái nhọn, cửa sổ hoa hồng và thánh giá trên đỉnh. Đứng giữa lối đi chính trước mặt tiền, chân đặt thẳng về phía máy. Máy đặt ngay trục lối đi, lùi đủ xa để thấy trọn mái nhọn và thánh giá. Không rõ giờ quay. Gợi ý: Chọn lúc trời trong để tường hồng lên màu như trong clip. [TikTok](https://www.tiktok.com/@lequanghung4668/video/7724726971795672340)
 
 ### Hồ Xuân Hương
 
-- **Góc riêng · Đứng cuối bến gỗ, chụp xa từ bờ cỏ** — @huydl331 · 2026-12-18 · **0:00** — Nhà hàng Thủy Tạ trên mặt hồ phía sau, bến gỗ thấp và bóng người in xuống nước. Người mẫu đứng ở cuối bến gỗ. Người chụp nằm trên bờ cỏ dốc ven hồ. Chĩa ống kính xa ra hồ về phía Thủy Tạ, người mẫu nằm giữa khung. Không rõ giờ quay. [TikTok](https://www.tiktok.com/@huydl331/video/7720440137410186514)
+- **Góc riêng · Đứng cuối bến gỗ, chụp xa từ bờ cỏ** — @huydl331 · 2026-12-18 · **0:00** — Nhà hàng Thủy Tạ trên mặt hồ phía sau, bến gỗ thấp và bóng người in xuống nước. Người mẫu đứng ở cuối bến gỗ. Người chụp nằm trên bờ cỏ dốc ven hồ. Chĩa ống kính xa ra hồ về phía Thủy Tạ, người mẫu nằm giữa khung. Trong clip dùng ống tele, điện thoại nên zoom 3x trở lên. Không rõ giờ quay. [TikTok](https://www.tiktok.com/@huydl331/video/7720440137410186514)
+- **Góc riêng · Ngồi trên bờ cỏ sát mép hồ, nhìn về Thủy Tạ** — @lananhne95 · 2026-12-15 · **0:01** — Bờ cỏ dốc xuống mặt hồ, hàng thuyền thiên nga bên trái và nhà hàng Thủy Tạ phía xa. Ngồi nghiêng trên cỏ sát mép nước, váy trải ra cỏ. Người chụp đứng cao hơn trên bờ cỏ phía sau, chụp chéo từ lưng để lấy mặt hồ và Thủy Tạ. Không rõ giờ quay. [TikTok](https://www.tiktok.com/@lananhne95/video/7719471173897161992)
 
 ### Hồ Tuyền Lâm
 
-- **Góc riêng · Tựa lan can đập tràn nhìn hồ** — @chutai.dalat · 2025-08-29 · **0:01** — Lan can inox dọc đập, nền gạch đỏ, mặt hồ rộng và đồi thông phía xa. Đứng sát lan can đập, một khuỷu tay gác lên thanh trên, chân bắt chéo. Máy đứng trên lối đi, chụp dọc theo lan can để mặt hồ nằm bên phải. Không rõ giờ quay. [TikTok](https://www.tiktok.com/@chutai.dalat/video/7543928718192905480)
+- **Góc riêng · Tựa lan can bờ đập nhìn hồ** — @chutai.dalat · 2025-08-29 · **0:01** — Lan can inox dọc bờ đập, nền gạch vuông màu cam nhạt, mặt hồ rộng và đồi thông phía xa. Đứng sát lan can đập, một khuỷu tay gác lên thanh trên, chân bắt chéo. Máy đứng trên lối đi, chụp dọc theo lan can để mặt hồ nằm bên phải. Không rõ giờ quay. [TikTok](https://www.tiktok.com/@chutai.dalat/video/7543928718192905480)
 
 ### Góc "Hongkong" bên hông chợ Đà Lạt
 
-- **Góc riêng · Đứng tựa lưng lan can cầu, phố trung tâm phía sau** — @chutai.dalat · 2025-06-14 · **0:00** — Mặt cầu lát gạch bát giác vàng, lan can trắng có bồn hoa, cây tùng và các tòa nhà trung tâm phía sau, trời âm u. Hai người đứng tựa lưng vào lan can giữa cầu. Máy đặt giữa mặt cầu, nhìn thẳng vào hai người. Không rõ giờ quay. [TikTok](https://www.tiktok.com/@chutai.dalat/video/7515632684253646098)
+- **Góc riêng · Đứng trước lan can cầu, phố trung tâm phía sau** — @chutai.dalat · 2025-06-14 · **0:00** — Mặt cầu lát gạch bát giác vàng, lan can trắng có bồn hoa, cây tùng và các tòa nhà trung tâm phía sau, trời âm u. Hai người đứng sát trước lan can giữa cầu, tay buông tự nhiên. Máy đặt giữa mặt cầu, nhìn thẳng vào hai người. Không rõ giờ quay. [TikTok](https://www.tiktok.com/@chutai.dalat/video/7515632684253646098)
 
 ## Chưa tìm được theo từng công thức
 
@@ -59,37 +60,37 @@ Ngày đăng tính theo giờ Việt Nam. Mốc xem ghi theo phút và giây tí
 
 ### Nhà thờ Domaine de Marie (nhà thờ hồng)
 
-- **DL-4.1 · Tựa tường hồng, áo hợp màu** — Đã tìm “nhà thờ domaine de marie tạo dáng”, “domaine de marie góc chụp”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip mở được chỉ có cặp đôi đứng trước tường sỏi đỏ cạnh cầu thang, chưa thấy người tựa đoạn tường hồng trơn.
-- **DL-4.2 · Chụp xuyên khóm hoa** — Đã tìm “nhà thờ domaine de marie tạo dáng”, “domaine de marie góc chụp”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh đặt khóm hoa sát ống kính. Phần lớn kết quả là clip đi tham quan.
+- **DL-4.1 · Tựa tường hồng, áo hợp màu** — Đã tìm “nhà thờ domaine de marie tạo dáng”, “domaine de marie góc chụp”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip mở được chỉ có cặp đôi đứng trước tường sỏi đỏ cạnh cầu thang, chưa thấy người tựa đoạn tường hồng trơn.
+- **DL-4.2 · Chụp xuyên khóm hoa** — Đã tìm “nhà thờ domaine de marie tạo dáng”, “domaine de marie góc chụp”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh đặt khóm hoa sát ống kính. Phần lớn kết quả là clip đi tham quan.
 
 ### Hồ Xuân Hương
 
-- **DL-9.1 · Ngồi ghế ven hồ, nghiêng người** — Đã tìm “hồ xuân hương góc chụp”, “hồ xuân hương bến gỗ”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh người ngồi ghế ven hồ nghiêng người ra mặt nước.
-- **DL-9.2 · Đi ra cuối bến gỗ** — Đã tìm “hồ xuân hương góc chụp”, “hồ xuân hương bến gỗ”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Có clip người đứng cuối bến gỗ nhưng máy đặt xa trên bờ cỏ, không đứng ở đầu bến nên để thành góc riêng.
-- **DL-9.3 · Hàng thông ven hồ trong sương** — Đã tìm “hồ xuân hương góc chụp”, “hồ xuân hương bến gỗ”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa mở được clip nào thấy người dưới hàng thông ven hồ trong sương.
+- **DL-9.1 · Ngồi ghế ven hồ, nghiêng người** — Đã tìm “hồ xuân hương góc chụp”, “hồ xuân hương bến gỗ”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh người ngồi ghế ven hồ nghiêng người ra mặt nước.
+- **DL-9.2 · Đi ra cuối bến gỗ** — Đã tìm “hồ xuân hương góc chụp”, “hồ xuân hương bến gỗ”, “hồ xuân hương mù sương”, “góc checkin mới hồ xuân hương”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Có clip người đứng cuối bến gỗ nhưng máy đặt xa trên bờ cỏ, không đứng ở đầu bến nên để thành góc riêng.
+- **DL-9.3 · Hàng thông ven hồ trong sương** — Đã tìm “hồ xuân hương góc chụp”, “hồ xuân hương bến gỗ”, “hồ xuân hương mù sương”, “góc checkin mới hồ xuân hương”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip sương mù mở được chỉ quay mặt hồ và thuyền thiên nga, chưa thấy người dưới hàng thông.
 
 ### Đồi chè Cầu Đất
 
-- **DL-1.1 · Đứng trên lối giữa hai luống chè, mây phía sau** — Đã tìm “đồi chè cầu đất tạo dáng”, “đồi chè cầu đất cầu gỗ”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người đứng giữa lối luống chè có mây phía sau.
-- **DL-1.2 · Vịn lan can cầu gỗ ngắm mây** — Đã tìm “đồi chè cầu đất tạo dáng”, “đồi chè cầu đất cầu gỗ”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người vịn lan can cầu gỗ ngắm mây.
-- **DL-1.3 · Nửa người lọt giữa luống chè, nắng xiên** — Đã tìm “đồi chè cầu đất tạo dáng”, “đồi chè cầu đất cầu gỗ”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh nửa người giữa luống chè có nắng xiên.
-- **DL-1.4 · Trụ điện gió to sau lưng** — Đã tìm “đồi chè cầu đất tạo dáng”, “đồi chè cầu đất cầu gỗ”, “tuabin quạt gió đồi chè cầu đất”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip trụ điện gió mở được chỉ quay con đường lên trụ, không có người trong khung.
+- **DL-1.1 · Đứng trên lối giữa hai luống chè, mây phía sau** — Đã tìm “đồi chè cầu đất tạo dáng”, “đồi chè cầu đất cầu gỗ”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người đứng giữa lối luống chè có mây phía sau.
+- **DL-1.2 · Vịn lan can cầu gỗ ngắm mây** — Đã tìm “đồi chè cầu đất tạo dáng”, “đồi chè cầu đất cầu gỗ”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người vịn lan can cầu gỗ ngắm mây.
+- **DL-1.3 · Nửa người lọt giữa luống chè, nắng xiên** — Đã tìm “đồi chè cầu đất tạo dáng”, “đồi chè cầu đất cầu gỗ”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh nửa người giữa luống chè có nắng xiên.
+- **DL-1.4 · Trụ điện gió to sau lưng** — Đã tìm “đồi chè cầu đất tạo dáng”, “đồi chè cầu đất cầu gỗ”, “tuabin quạt gió đồi chè cầu đất”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip trụ điện gió mở được chỉ quay con đường lên trụ, không có người trong khung.
 
 ### Hồ Tuyền Lâm
 
-- **DL-2.1 · Đứng mép hồ, in bóng xuống nước** — Đã tìm “hồ tuyền lâm tạo dáng”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip hướng dẫn mở được đứng trên đập có lan can, chưa thấy người đứng mép hồ in bóng.
-- **DL-2.2 · Nắng ngược khi mặt trời vừa qua đỉnh đồi** — Đã tìm “hồ tuyền lâm tạo dáng”, “hồ tuyền lâm hoàng hôn”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip hướng dẫn chụp hoàng hôn bị khung đăng nhập che trước khi thấy rõ dáng.
-- **DL-2.3 · Đi trên lối rừng thông ven hồ, sương giữa thân cây** — Đã tìm “hồ tuyền lâm tạo dáng”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người đi trên lối rừng thông ven hồ có sương.
+- **DL-2.1 · Đứng mép hồ, in bóng xuống nước** — Đã tìm “hồ tuyền lâm tạo dáng”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip hướng dẫn mở được đứng trên đập có lan can, chưa thấy người đứng mép hồ in bóng.
+- **DL-2.2 · Nắng ngược khi mặt trời vừa qua đỉnh đồi** — Đã tìm “hồ tuyền lâm tạo dáng”, “hồ tuyền lâm hoàng hôn”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip hướng dẫn chụp hoàng hôn bị khung đăng nhập che trước khi thấy rõ dáng.
+- **DL-2.3 · Đi trên lối rừng thông ven hồ, sương giữa thân cây** — Đã tìm “hồ tuyền lâm tạo dáng”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người đi trên lối rừng thông ven hồ có sương.
 
 ### Ga Đà Lạt
 
-- **DL-3.1 · Đi trên đường ray về phía máy** — Đã tìm “ga đà lạt tạo dáng”, “ga đà lạt toa tàu chụp ảnh”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Kết quả phần lớn là clip ga khác hoặc quay kiến trúc, chưa thấy người đi trên đường ray về phía máy.
-- **DL-3.2 · Tựa cửa toa tàu gỗ** — Đã tìm “ga đà lạt tạo dáng”, “ga đà lạt toa tàu chụp ảnh”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người tựa cửa toa tàu gỗ.
-- **DL-3.3 · Mặt tiền ba chóp mái, người đứng giữa** — Đã tìm “ga đà lạt tạo dáng”, “ga đà lạt toa tàu chụp ảnh”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip ga mở được chỉ quay cận mặt tiền và đồng hồ, không có người đứng giữa.
-- **DL-3.4 · Phòng chờ, nắng qua cửa kính lớn** — Đã tìm “ga đà lạt tạo dáng”, “ga đà lạt toa tàu chụp ảnh”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh trong phòng chờ có nắng qua kính.
+- **DL-3.1 · Đi trên đường ray về phía máy** — Đã tìm “ga đà lạt tạo dáng”, “ga đà lạt toa tàu chụp ảnh”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Kết quả phần lớn là clip ga khác hoặc quay kiến trúc, chưa thấy người đi trên đường ray về phía máy.
+- **DL-3.2 · Tựa cửa toa tàu gỗ** — Đã tìm “ga đà lạt tạo dáng”, “ga đà lạt toa tàu chụp ảnh”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người tựa cửa toa tàu gỗ. Nhật ký trước có ghi đã thấy cảnh này nhưng không ghi liên kết, nên chưa kiểm lại được.
+- **DL-3.3 · Mặt tiền ba chóp mái, người đứng giữa** — Đã tìm “ga đà lạt tạo dáng”, “ga đà lạt toa tàu chụp ảnh”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip ga mở được chỉ quay cận mặt tiền và đồng hồ, không có người đứng giữa.
+- **DL-3.4 · Phòng chờ, nắng qua cửa kính lớn** — Đã tìm “ga đà lạt tạo dáng”, “ga đà lạt toa tàu chụp ảnh”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh trong phòng chờ có nắng qua kính.
 
 ### Góc "Hongkong" bên hông chợ Đà Lạt
 
-- **DL-10.1 · Tựa lan can giữa cầu, chợ phía sau** — Đã tìm “góc hongkong chợ đà lạt”, “cầu hongkong chợ đà lạt”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip mở được quay ban ngày, hai người tựa lưng lan can nhìn máy, chưa thấy cảnh ban đêm nhìn về phía chợ nên để thành góc riêng.
-- **DL-10.2 · Ngồi cầu thang đèn lồng buổi tối** — Đã tìm “góc hongkong chợ đà lạt”, “cầu hongkong chợ đà lạt”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người ngồi cầu thang có đèn lồng buổi tối. Nhiều kết quả là HongKong Cổ Trấn ở Trại Mát nên đã loại.
-- **DL-10.3 · Ngoái qua vai trên cầu ban đêm** — Đã tìm “góc hongkong chợ đà lạt”, “cầu hongkong chợ đà lạt”. TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh ngoái qua vai trên cầu ban đêm.
+- **DL-10.1 · Tựa lan can giữa cầu, chợ phía sau** — Đã tìm “góc hongkong chợ đà lạt”, “cầu hongkong chợ đà lạt”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip mở được đặt máy thẳng trước mặt, người nhìn máy hoặc nhìn nhau, chưa thấy máy chéo dọc cầu và người nhìn xa về phía chợ nên để thành góc riêng.
+- **DL-10.2 · Ngồi cầu thang đèn lồng buổi tối** — Đã tìm “góc hongkong chợ đà lạt”, “cầu hongkong chợ đà lạt”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người ngồi cầu thang có đèn lồng buổi tối. Nhiều kết quả là HongKong Cổ Trấn ở Trại Mát nên đã loại.
+- **DL-10.3 · Ngoái qua vai trên cầu ban đêm** — Đã tìm “góc hongkong chợ đà lạt”, “cầu hongkong chợ đà lạt”. Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh ngoái qua vai trên cầu ban đêm.

@@ -57,9 +57,9 @@
       "author": "@lequanghung4668",
       "postedOn": "2026-12-29",
       "clipAt": "0:01",
-      "landmark": "Mặt tiền màu hồng có tháp chuông và thánh giá trên đỉnh, ở 0:05 thấy cận tường hồng và cửa vòm.",
+      "landmark": "Mặt tiền hồng mái nhọn, cửa sổ hoa hồng và thánh giá trên đỉnh.",
       "where": "Đứng giữa lối đi chính trước mặt tiền, chân đặt thẳng về phía máy.",
-      "facing": "Máy đặt thấp ngay trục lối đi, ngước lên để lấy trọn tháp và thánh giá.",
+      "facing": "Máy đặt ngay trục lối đi, lùi đủ xa để thấy trọn mái nhọn và thánh giá.",
       "when": "Không rõ giờ quay. Gợi ý: Chọn lúc trời trong để tường hồng lên màu như trong clip.",
       "checkedOn": "2027-01-01"
     },
@@ -75,7 +75,23 @@
       "clipAt": "0:00",
       "landmark": "Nhà hàng Thủy Tạ trên mặt hồ phía sau, bến gỗ thấp và bóng người in xuống nước.",
       "where": "Người mẫu đứng ở cuối bến gỗ. Người chụp nằm trên bờ cỏ dốc ven hồ.",
-      "facing": "Chĩa ống kính xa ra hồ về phía Thủy Tạ, người mẫu nằm giữa khung.",
+      "facing": "Chĩa ống kính xa ra hồ về phía Thủy Tạ, người mẫu nằm giữa khung. Trong clip dùng ống tele, điện thoại nên zoom 3x trở lên.",
+      "when": "Không rõ giờ quay",
+      "checkedOn": "2027-01-01"
+    },
+    {
+      "id": "v-ho-xuan-huong-02",
+      "placeId": "ho-xuan-huong",
+      "recipeId": null,
+      "angle": "Ngồi trên bờ cỏ sát mép hồ, nhìn về Thủy Tạ",
+      "url": "https://www.tiktok.com/@lananhne95/video/7719471173897161992",
+      "platform": "tiktok",
+      "author": "@lananhne95",
+      "postedOn": "2026-12-15",
+      "clipAt": "0:01",
+      "landmark": "Bờ cỏ dốc xuống mặt hồ, hàng thuyền thiên nga bên trái và nhà hàng Thủy Tạ phía xa.",
+      "where": "Ngồi nghiêng trên cỏ sát mép nước, váy trải ra cỏ.",
+      "facing": "Người chụp đứng cao hơn trên bờ cỏ phía sau, chụp chéo từ lưng để lấy mặt hồ và Thủy Tạ.",
       "when": "Không rõ giờ quay",
       "checkedOn": "2027-01-01"
     },
@@ -83,13 +99,13 @@
       "id": "v-ho-tuyen-lam-01",
       "placeId": "ho-tuyen-lam",
       "recipeId": null,
-      "angle": "Tựa lan can đập tràn nhìn hồ",
+      "angle": "Tựa lan can bờ đập nhìn hồ",
       "url": "https://www.tiktok.com/@chutai.dalat/video/7543928718192905480",
       "platform": "tiktok",
       "author": "@chutai.dalat",
       "postedOn": "2025-08-29",
       "clipAt": "0:01",
-      "landmark": "Lan can inox dọc đập, nền gạch đỏ, mặt hồ rộng và đồi thông phía xa.",
+      "landmark": "Lan can inox dọc bờ đập, nền gạch vuông màu cam nhạt, mặt hồ rộng và đồi thông phía xa.",
       "where": "Đứng sát lan can đập, một khuỷu tay gác lên thanh trên, chân bắt chéo.",
       "facing": "Máy đứng trên lối đi, chụp dọc theo lan can để mặt hồ nằm bên phải.",
       "when": "Không rõ giờ quay",
@@ -99,14 +115,14 @@
       "id": "v-goc-hongkong-01",
       "placeId": "goc-hongkong",
       "recipeId": null,
-      "angle": "Đứng tựa lưng lan can cầu, phố trung tâm phía sau",
+      "angle": "Đứng trước lan can cầu, phố trung tâm phía sau",
       "url": "https://www.tiktok.com/@chutai.dalat/video/7515632684253646098",
       "platform": "tiktok",
       "author": "@chutai.dalat",
       "postedOn": "2025-06-14",
       "clipAt": "0:00",
       "landmark": "Mặt cầu lát gạch bát giác vàng, lan can trắng có bồn hoa, cây tùng và các tòa nhà trung tâm phía sau, trời âm u.",
-      "where": "Hai người đứng tựa lưng vào lan can giữa cầu.",
+      "where": "Hai người đứng sát trước lan can giữa cầu, tay buông tự nhiên.",
       "facing": "Máy đặt giữa mặt cầu, nhìn thẳng vào hai người.",
       "when": "Không rõ giờ quay",
       "checkedOn": "2027-01-01"
@@ -141,115 +157,115 @@
       "placeId": "domaine-de-marie",
       "recipeId": "DL-4.1",
       "tried": "nhà thờ domaine de marie tạo dáng | domaine de marie góc chụp",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip mở được chỉ có cặp đôi đứng trước tường sỏi đỏ cạnh cầu thang, chưa thấy người tựa đoạn tường hồng trơn."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip mở được chỉ có cặp đôi đứng trước tường sỏi đỏ cạnh cầu thang, chưa thấy người tựa đoạn tường hồng trơn."
     },
     {
       "placeId": "domaine-de-marie",
       "recipeId": "DL-4.2",
       "tried": "nhà thờ domaine de marie tạo dáng | domaine de marie góc chụp",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh đặt khóm hoa sát ống kính. Phần lớn kết quả là clip đi tham quan."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh đặt khóm hoa sát ống kính. Phần lớn kết quả là clip đi tham quan."
     },
     {
       "placeId": "ho-xuan-huong",
       "recipeId": "DL-9.1",
       "tried": "hồ xuân hương góc chụp | hồ xuân hương bến gỗ",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh người ngồi ghế ven hồ nghiêng người ra mặt nước."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh người ngồi ghế ven hồ nghiêng người ra mặt nước."
     },
     {
       "placeId": "ho-xuan-huong",
       "recipeId": "DL-9.2",
-      "tried": "hồ xuân hương góc chụp | hồ xuân hương bến gỗ",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Có clip người đứng cuối bến gỗ nhưng máy đặt xa trên bờ cỏ, không đứng ở đầu bến nên để thành góc riêng."
+      "tried": "hồ xuân hương góc chụp | hồ xuân hương bến gỗ | hồ xuân hương mù sương | góc checkin mới hồ xuân hương",
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Có clip người đứng cuối bến gỗ nhưng máy đặt xa trên bờ cỏ, không đứng ở đầu bến nên để thành góc riêng."
     },
     {
       "placeId": "ho-xuan-huong",
       "recipeId": "DL-9.3",
-      "tried": "hồ xuân hương góc chụp | hồ xuân hương bến gỗ",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa mở được clip nào thấy người dưới hàng thông ven hồ trong sương."
+      "tried": "hồ xuân hương góc chụp | hồ xuân hương bến gỗ | hồ xuân hương mù sương | góc checkin mới hồ xuân hương",
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip sương mù mở được chỉ quay mặt hồ và thuyền thiên nga, chưa thấy người dưới hàng thông."
     },
     {
       "placeId": "doi-che-cau-dat",
       "recipeId": "DL-1.1",
       "tried": "đồi chè cầu đất tạo dáng | đồi chè cầu đất cầu gỗ",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người đứng giữa lối luống chè có mây phía sau."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người đứng giữa lối luống chè có mây phía sau."
     },
     {
       "placeId": "doi-che-cau-dat",
       "recipeId": "DL-1.2",
       "tried": "đồi chè cầu đất tạo dáng | đồi chè cầu đất cầu gỗ",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người vịn lan can cầu gỗ ngắm mây."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người vịn lan can cầu gỗ ngắm mây."
     },
     {
       "placeId": "doi-che-cau-dat",
       "recipeId": "DL-1.3",
       "tried": "đồi chè cầu đất tạo dáng | đồi chè cầu đất cầu gỗ",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh nửa người giữa luống chè có nắng xiên."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh nửa người giữa luống chè có nắng xiên."
     },
     {
       "placeId": "doi-che-cau-dat",
       "recipeId": "DL-1.4",
       "tried": "đồi chè cầu đất tạo dáng | đồi chè cầu đất cầu gỗ | tuabin quạt gió đồi chè cầu đất",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip trụ điện gió mở được chỉ quay con đường lên trụ, không có người trong khung."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip trụ điện gió mở được chỉ quay con đường lên trụ, không có người trong khung."
     },
     {
       "placeId": "ho-tuyen-lam",
       "recipeId": "DL-2.1",
       "tried": "hồ tuyền lâm tạo dáng",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip hướng dẫn mở được đứng trên đập có lan can, chưa thấy người đứng mép hồ in bóng."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip hướng dẫn mở được đứng trên đập có lan can, chưa thấy người đứng mép hồ in bóng."
     },
     {
       "placeId": "ho-tuyen-lam",
       "recipeId": "DL-2.2",
       "tried": "hồ tuyền lâm tạo dáng | hồ tuyền lâm hoàng hôn",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip hướng dẫn chụp hoàng hôn bị khung đăng nhập che trước khi thấy rõ dáng."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip hướng dẫn chụp hoàng hôn bị khung đăng nhập che trước khi thấy rõ dáng."
     },
     {
       "placeId": "ho-tuyen-lam",
       "recipeId": "DL-2.3",
       "tried": "hồ tuyền lâm tạo dáng",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người đi trên lối rừng thông ven hồ có sương."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người đi trên lối rừng thông ven hồ có sương."
     },
     {
       "placeId": "ga-da-lat",
       "recipeId": "DL-3.1",
       "tried": "ga đà lạt tạo dáng | ga đà lạt toa tàu chụp ảnh",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Kết quả phần lớn là clip ga khác hoặc quay kiến trúc, chưa thấy người đi trên đường ray về phía máy."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Kết quả phần lớn là clip ga khác hoặc quay kiến trúc, chưa thấy người đi trên đường ray về phía máy."
     },
     {
       "placeId": "ga-da-lat",
       "recipeId": "DL-3.2",
       "tried": "ga đà lạt tạo dáng | ga đà lạt toa tàu chụp ảnh",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người tựa cửa toa tàu gỗ."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người tựa cửa toa tàu gỗ. Nhật ký trước có ghi đã thấy cảnh này nhưng không ghi liên kết, nên chưa kiểm lại được."
     },
     {
       "placeId": "ga-da-lat",
       "recipeId": "DL-3.3",
       "tried": "ga đà lạt tạo dáng | ga đà lạt toa tàu chụp ảnh",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip ga mở được chỉ quay cận mặt tiền và đồng hồ, không có người đứng giữa."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip ga mở được chỉ quay cận mặt tiền và đồng hồ, không có người đứng giữa."
     },
     {
       "placeId": "ga-da-lat",
       "recipeId": "DL-3.4",
       "tried": "ga đà lạt tạo dáng | ga đà lạt toa tàu chụp ảnh",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh trong phòng chờ có nắng qua kính."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh trong phòng chờ có nắng qua kính."
     },
     {
       "placeId": "goc-hongkong",
       "recipeId": "DL-10.1",
       "tried": "góc hongkong chợ đà lạt | cầu hongkong chợ đà lạt",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip mở được quay ban ngày, hai người tựa lưng lan can nhìn máy, chưa thấy cảnh ban đêm nhìn về phía chợ nên để thành góc riêng."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Clip mở được đặt máy thẳng trước mặt, người nhìn máy hoặc nhìn nhau, chưa thấy máy chéo dọc cầu và người nhìn xa về phía chợ nên để thành góc riêng."
     },
     {
       "placeId": "goc-hongkong",
       "recipeId": "DL-10.2",
       "tried": "góc hongkong chợ đà lạt | cầu hongkong chợ đà lạt",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người ngồi cầu thang có đèn lồng buổi tối. Nhiều kết quả là HongKong Cổ Trấn ở Trại Mát nên đã loại."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy người ngồi cầu thang có đèn lồng buổi tối. Nhiều kết quả là HongKong Cổ Trấn ở Trại Mát nên đã loại."
     },
     {
       "placeId": "goc-hongkong",
       "recipeId": "DL-10.3",
       "tried": "góc hongkong chợ đà lạt | cầu hongkong chợ đà lạt",
-      "reason": "TikTok chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh ngoái qua vai trên cầu ban đêm."
+      "reason": "Mới tìm trên TikTok. Trang chỉ cho xem vài giây đầu khi chưa đăng nhập, nên chỉ nhận clip thấy đúng dáng ngay lúc mở. Chưa thấy cảnh ngoái qua vai trên cầu ban đêm."
     }
   ]
 }
