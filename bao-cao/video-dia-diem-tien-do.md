@@ -15,3 +15,11 @@ Ngày 01/01/2027. Nhánh `phieu/video-dia-diem` từ `58fd39f`.
 - Đã viết ba khuôn Zod và các hàm đọc tệp theo thành phố, công thức, góc riêng. Chưa có tệp dữ liệu nên bài thử độ phủ còn đỏ.
 - Đã xem cả 9 TikTok Anh gửi. Clip của @qingindalat qua phép thử ban đầu. Khi tuyển theo mục D, oEmbed trả đúng mã và iframe nhưng thiếu tiêu đề và tài khoản, trình phát nhúng trả 42901. Để ngoài dữ liệu nếu chưa đối chiếu được. Hai clip dốc cũ thiếu bậc mới. [Ảnh Thanh Niên sau sửa](https://thanhnien.vn/con-doc-view-trieu-do-noi-tieng-da-lat-thay-doi-the-nao-sau-6-thang-185261205171718844.htm) cho thấy các bậc đỏ vòng cung có dải cây thấp và cầu thang gỗ sẫm cạnh lối dốc.
 - DỞ: đang xem thêm YouTube và tìm trên Facebook. Đã thấy cảnh tựa cửa toa gỗ ở ga. Tiếp theo ghi video đã xác minh và lý do còn thiếu cho từng công thức, chạy kiểm tra và nhờ soát độc lập.
+
+## Mốc 1/8 · Dốc Sương Nguyệt Ánh
+
+- Đã đối chiếu `d025416` trên GitHub bằng `git ls-remote`. Commit bài thử đỏ `7d81bf1` nằm ngay trước đó. Các mốc sau cũng đối chiếu HEAD với `refs/heads/phieu/video-dia-diem` sau mỗi lần đẩy.
+- Đã thêm dữ liệu và tài liệu cho DL-8.1. [Lê Công Bình](https://www.facebook.com/reel/2789198914880041/) đăng ngày 26/12/2026, ghi ngắm hoàng hôn. Mở bài gốc, mở lại Reel khi chưa đăng nhập, thấy bộ đếm 2,64 → 3,94 giây. 0:10 thấy người quay lưng, đường uốn cong sát hồ. 0:16 thấy các bậc gạch đỏ hình vòng cung xen dải hoa giống ảnh báo sau sửa ở trên.
+- Đã xem ít nhất 16 video dốc, nhận 1. Loại hai TikTok thiếu dấu hiệu mới cùng các cảnh quay xe, đám đông hoặc không thấy đúng tư thế. DL-8.2 chỉ thấy ghế gỗ, DL-8.3 chưa thấy dáng đi ngang ở dốc mới. Đã ghi hai lý do và từ khóa.
+- `npm test -- tests/video-mau.test.ts` lọc khuôn, liên kết, hàm đọc và DL-8 qua 36 bài, bỏ qua 30 bài của bảy điểm khác.
+- **DỞ:** khối 1 chưa đạt. Bước kế tiếp kiểm thêm cổng và bậc thềm nhà thờ Con Gà, ghi từng công thức DL-5, rồi làm tiếp các điểm còn lại. Còn phải chạy toàn bộ kiểm tra và soát độc lập. Claude Code chỉ tiếp tục khối 1 sau khi Codex dừng, từ commit đã kiểm trên nhánh này.

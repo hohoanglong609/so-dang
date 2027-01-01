@@ -1,0 +1,35 @@
+{
+  "cityId": "da-lat",
+  "gatheredOn": "2027-01-01",
+  "videos": [
+    {
+      "id": "v-doc-suong-nguyet-anh-01",
+      "placeId": "doc-suong-nguyet-anh",
+      "recipeId": "DL-8.1",
+      "url": "https://www.facebook.com/reel/2789198914880041/",
+      "platform": "facebook",
+      "author": "@binh.le.520932",
+      "postedOn": "2026-12-26",
+      "clipAt": "0:10",
+      "landmark": "Đường ven hồ uốn cong dưới chân dốc, ở 0:16 thấy bậc gạch đỏ vòng cung mới có các dải hoa thấp.",
+      "where": "Đứng ở phần đất bằng phía trong mép cỏ trên dốc.",
+      "facing": "Quay lưng về máy, nhìn xuống đường và lấy mặt hồ bên phải.",
+      "when": "Lúc hoàng hôn.",
+      "checkedOn": "2027-01-01"
+    }
+  ],
+  "missing": [
+    {
+      "placeId": "doc-suong-nguyet-anh",
+      "recipeId": "DL-8.2",
+      "tried": "dốc Sương Nguyệt Ánh hoàng hôn tháng 12 Đà Lạt | Dốc Sương Nguyệt Ánh Đà Lạt tháng 12 hoàng hôn mới công viên",
+      "reason": "Ở dốc đã sửa chỉ thấy cảnh ngồi ghế gỗ, chưa thấy người ngồi trên cỏ dưới gốc thông lúc hoàng hôn."
+    },
+    {
+      "placeId": "doc-suong-nguyet-anh",
+      "recipeId": "DL-8.3",
+      "tried": "Dốc Sương Nguyệt Ánh bước đi tạo dáng nhìn hồ Đà Lạt | dốc Sương Nguyệt Ánh bậc thang ngắm hồ chụp ảnh check in",
+      "reason": "Cảnh bước đi nhìn ngang chưa cho thấy lối gỗ hoặc bậc gạch mới. Cảnh thấy rõ dốc sau sửa lại thiếu dáng đi."
+    }
+  ]
+}
