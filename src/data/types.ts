@@ -153,3 +153,58 @@ export const citySchema = z.strictObject({
   return new Set(places.map(p => p.id)).size === places.length && new Set(recipeIds).size === recipeIds.length
 })
 export type City = z.infer<typeof citySchema>
+
+// Video góc chụp. Chỉ lưu liên kết gốc, không kèm tham số chia sẻ.
+const videoUrls = {
+  tiktok: /^https:\/\/www\.tiktok\.com\/@[\w.]+\/video\/[0-9]+$/,
+  youtube: /^https:\/\/(?:www\.youtube\.com\/watch\?v=|youtu\.be\/)[\w-]{11}$/,
+  facebook: /^https:\/\/www\.facebook\.com\/(?:[\w.-]+\/)*[\w-]+\/?$/,
+  instagram: /^https:\/\/www\.instagram\.com\/(?:reel|p)\/[\w-]+\/?$/,
+}
+const videoText = z.string().trim().min(1).regex(/^[^#\r\n\p{Extended_Pictographic}\p{Regional_Indicator}\u20e3]+$/u)
+const videoTarget = {
+  placeId: slug,
+  recipeId: z.string().regex(/^DL-[1-9]\d*\.[1-9]\d*$/).nullable(),
+}
+
+function describesTime(value: string) {
+  const [time, tip, ...rest] = value.split(/\.? Gợi ý: /)
+  if (!time || rest.length || (tip !== undefined && !tip.trim()) || /gợi ý/i.test(time)) return false
+  if (time === 'Không rõ giờ quay') return true
+  return !time.startsWith('Không rõ') &&
+    /(?:^|\s)(?:(?:[01]?\d|2[0-3])(?:h(?:[0-5]\d)?|:[0-5]\d| giờ)|sáng|trưa|chiều|tối|đêm|bình minh|hoàng hôn)(?:\s|[.,–-]|$)/i.test(time)
+}
+
+export const spotVideoSchema = z.strictObject({
+  ...videoTarget,
+  id: slug.startsWith('v-'),
+  angle: videoText.max(80).optional(),
+  url: z.string(),
+  platform: z.enum(['tiktok', 'youtube', 'facebook', 'instagram']),
+  author: videoText,
+  postedOn: z.iso.date(),
+  clipAt: z.string().regex(/^\d+:[0-5]\d$/),
+  landmark: videoText,
+  where: videoText,
+  facing: videoText,
+  when: videoText.refine(describesTime),
+  checkedOn: z.iso.date(),
+}).refine(v => v.recipeId !== null || !!v.angle, { path: ['angle'] })
+  .refine(v => videoUrls[v.platform].test(v.url), { path: ['url'] })
+  .refine(v => v.checkedOn >= v.postedOn, { path: ['checkedOn'] })
+export type SpotVideo = z.infer<typeof spotVideoSchema>
+
+export const missingVideoSchema = z.strictObject({
+  ...videoTarget,
+  tried: videoText,
+  reason: videoText,
+})
+export type MissingVideo = z.infer<typeof missingVideoSchema>
+
+export const cityVideosSchema = z.strictObject({
+  cityId: slug,
+  gatheredOn: z.iso.date(),
+  videos: z.array(spotVideoSchema),
+  missing: z.array(missingVideoSchema),
+})
+export type CityVideos = z.infer<typeof cityVideosSchema>
