@@ -34,3 +34,18 @@ Ngày 01/01/2027. Nhánh `phieu/video-dia-diem` từ `58fd39f`.
 Đã đối chiếu tiêu đề và tác giả qua YouTube oEmbed. Các cặp số giây là hai lần đọc đồng hồ phát khi mở liên kết chưa đăng nhập, trước khi tua. `npm test -- tests/video-mau.test.ts` lọc hai điểm và khuôn, 40 qua, 26 chưa chạy.
 
 **DỞ:** DL-5.1, DL-5.2 chưa có clip đạt. Khối 1 chưa đủ điều kiện bàn giao hoàn tất. Bước tiếp theo xem thêm mảng tường hồng, đối chiếu khóm hoa và sân chính tại Domaine de Marie rồi kiểm DL-4.
+
+## Mốc 3–8/8 · Sáu điểm còn lại (Claude Code, tiếp sau Codex)
+
+Bắt đầu từ `bb01d10`, đã đối chiếu đúng đầu nhánh trên GitHub trước khi sửa. Tìm 12 lượt trên TikTok qua dữ liệu tìm kiếm, khoảng 360 kết quả, rồi mở từng clip đáng thử trong trình duyệt chưa đăng nhập. Bộ đếm phát chạy khi mở (ví dụ 00:00 → 00:01 → 00:05), nên clip phát công khai. Sau khoảng 5 giây TikTok hiện khung đăng nhập che giữa hình, nút bỏ qua dẫn tới ô hỏi ngày sinh nên không điền. Vì vậy chỉ nhận clip thấy đúng dáng và dấu mốc trong một hai giây đầu. Lấy tác giả, ngày đăng và tiêu đề từ trang TikTok và dữ liệu tìm kiếm, vì máy này không gọi được oEmbed của TikTok.
+
+- [@lequanghung4668](https://www.tiktok.com/@lequanghung4668/video/7724726971795672340) · DL-4.3 · 2026-12-29 · gắn điểm Domaine de Marie Church · 0:01 người đứng giữa lối chính, thấy trọn tháp và thánh giá; 0:05 cận tường hồng.
+- [@huydl331](https://www.tiktok.com/@huydl331/video/7720440137410186514) · góc riêng Hồ Xuân Hương · 2026-12-18 · 0:00 người đứng cuối bến gỗ, Thủy Tạ phía sau, người chụp nằm trên bờ cỏ. Không tính cho DL-9.2 vì máy không ở đầu bến.
+- [@chutai.dalat](https://www.tiktok.com/@chutai.dalat/video/7543928718192905480) · góc riêng Hồ Tuyền Lâm · 2025-08-29 · 0:01 tựa lan can đập nhìn hồ.
+- [@chutai.dalat](https://www.tiktok.com/@chutai.dalat/video/7515632684253646098) · góc riêng cầu Hongkong · 2025-06-14 · 0:00 hai người tựa lưng lan can, ban ngày. Không tính cho DL-10.1 vì công thức là ban đêm, nhìn về phía chợ.
+
+Loại: một clip nhà thờ khác bị gắn nhầm tên Domaine, cặp cưới trước tường sỏi đỏ (không phải tường hồng trơn), clip trụ điện gió không có người, clip ga chỉ quay mặt tiền và đồng hồ, các clip "HongKong Cổ Trấn" ở Trại Mát. Clip hoàng hôn Tuyền Lâm bị khung đăng nhập che trước khi thấy dáng. YouTube trong trình duyệt này đòi xác minh người máy nên không dùng.
+
+Đã ghi 19 dòng thiếu kèm từ khóa và lý do cho DL-4.1, 4.2, 9.1–9.3, 1.1–1.4, 2.1–2.3, 3.1–3.4, 10.1–10.3. `npx vitest run tests/video-mau.test.ts`: 66 qua.
+
+**Chưa xác minh:** phần sau giây thứ 5 của các clip TikTok. Nhiều công thức thiếu có thể có clip đạt nếu xem được trọn clip, nên cần một lượt xem trên máy đã đăng nhập hoặc trên iPhone.
