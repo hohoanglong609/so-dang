@@ -13,7 +13,7 @@ export interface LibraryFilter {
 }
 
 /** Tách thành từng chữ, bỏ dấu, bỏ hoa thường */
-const words = (text: string): string[] =>
+export const words = (text: string): string[] =>
   text
     .normalize('NFD')
     .replace(/\p{M}/gu, '')

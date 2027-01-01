@@ -38,6 +38,8 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | [3-3](viec/3-3.md) | Sao lưu | chờ soát |
 | [3-4](viec/3-4.md) | Lưu dáng của mình, nhập dáng bằng chữ | chưa |
 | [3-5](viec/3-5.md) | Tự viết và sửa dáng | chưa |
+| [Địa điểm](bao-cao/dia-diem-tien-do.md) | Dữ liệu Đà Lạt, 29 điểm và 74 công thức | chờ soát |
+| [Địa điểm Đà Lạt](bao-cao/dia-diem/bao-cao.md) | Ba màn chọn thành phố, tìm điểm và xem công thức | chờ soát |
 
 ## Một vòng cho mỗi đợt, khi ngồi laptop
 
@@ -295,6 +297,25 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 15. Cảnh đã xóa trong file vẫn ghi nhưng không đếm vào số thêm, cập nhật, giữ nguyên.
 16. Lỗi lạ khi nhập báo "Không nhập được file này."
 
+**Địa điểm, dữ liệu Đà Lạt**
+
+- `when` lấy cột giờ nên tới. Giữ số thứ tự 30 của vườn cẩm tú cầu và mã DL-30 dù bảng đã bỏ hàng 29.
+- DL-1.4 ghi "như trên" ở chiều sâu. Lấy cách một trong dòng Chỗ đặt máy, bấm 3x để Kéo nền lại gần. DL-22.2 ghi "sát mặt nước, thấp hơn gối", dùng ngang gối.
+- Hồ Tuyền Lâm có tháng 12, 1, 2 theo đoạn tả sương lúc bình minh. Trường Đại học Đà Lạt xếp vào rừng theo bảng cảnh và hai bài dưới thông.
+
+**Địa điểm Đà Lạt, ba màn**
+
+1. Bỏ Cối Xay Gió, còn 29 điểm.
+2. Sửa “Nguyệt Anh” thành “Nguyệt Ánh”.
+3. DL-8.1 đến DL-8.3 viết theo dốc cũ, kèm câu chưa xác minh.
+4. Thêm độ cao Ngang ngực, không có thẻ thư viện.
+5. “Lấy trọn phía sau” không bấm được. “Không cần” không có chip.
+6. Ô có hai lựa chọn lấy cái đầu cho chip.
+7. Không ghi zoom thì lấy 1x.
+8. DL-20.1 và DL-24.2 không có dáng.
+9. Xem cách chụp dùng ảnh minh họa. Trường `scene` để dành cho cảnh AI Đà Lạt.
+10. Long cho riêng phiếu này tạo `mau/dia-diem/` và sửa SPEC mục 4, 7, 8.
+
 ## Ý để sau
 
 - Màn So với mẫu: cho "Chọn ảnh khác" hiện cả khi vừa chọn xong lần đầu. Hiện chọn nhầm tấm thì phải lùi về bài rồi bấm lại "Tôi chụp xong rồi".
@@ -305,6 +326,12 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 - Chỗ thêm bằng thẻ "Thêm chỗ" chưa bỏ đi riêng được, muốn bỏ thì phải xóa cả cảnh. Nên có nút bỏ một chỗ do chính tay mình thêm.
 
 ## Nhật ký
+
+- 31/12/2026, Codex soát PR #24, tái hiện cú bấm bị mất khi đổi màn trên cả main và nhánh phiếu, sửa 37 ô chữ Đà Lạt. [Lượt sửa trước khi gộp](bao-cao/dia-diem/bao-cao.md#lượt-sửa-trước-khi-gộp) chờ soát.
+
+- 31/12/2026, Codex nối ba màn Địa điểm Đà Lạt trên `phieu/dia-diem`, thử 29 điểm và mở khi mất mạng. [Báo cáo và ảnh](bao-cao/dia-diem/bao-cao.md) chờ soát.
+
+- 31/12/2026, Codex làm dữ liệu Địa điểm Đà Lạt trên `phieu/dia-diem`. Hai bản JSON khớp từng byte, 10 bài mới và cả bộ 1.164 bài đạt. Một agent khác đã soát. Chưa nối màn hình.
 
 - 30/12/2026, Codex hoàn thành phiếu 3-3 trên Cloud, đã thử xuất, nhập và nhắc sao lưu. Chờ soát, gộp sau 3-2.
 
