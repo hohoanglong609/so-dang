@@ -153,3 +153,53 @@ export const citySchema = z.strictObject({
   return new Set(places.map(p => p.id)).size === places.length && new Set(recipeIds).size === recipeIds.length
 })
 export type City = z.infer<typeof citySchema>
+
+// Lịch một chuyến đi: các chỗ chụp theo thứ tự ngày, gắn vào điểm có sẵn của thành phố khi trùng.
+const lens = z.enum(['0.5x', '1x', '2x', '3x'])
+const blockSchema = z.strictObject({ title: text, lines: z.array(text).min(1) })
+const angleSchema = z.strictObject({
+  title: text,
+  time: text,
+  /** Người mẫu đứng đâu, làm gì */
+  model: text,
+  /** Người chụp đứng đâu, máy cao bao nhiêu */
+  camera: text,
+  zoom: z.array(lens),
+  lens: text,
+  outfit: text,
+  note: text.optional(),
+  /** Chưa thấy ai chụp đúng kiểu này */
+  suggested: z.literal(true).optional(),
+}).refine(a => a.zoom.every(x => a.lens.includes(x)))
+const tripSpotSchema = z.strictObject({
+  number: z.int().positive(),
+  name: text,
+  day: z.int().positive(),
+  time: text,
+  places: z.array(slug),
+  before: z.array(blockSchema),
+  angles: z.array(angleSchema).min(1),
+  after: z.array(blockSchema),
+})
+export const tripSchema = z.strictObject({
+  id: slug,
+  cityId: slug,
+  title: text,
+  madeOn: z.iso.date(),
+  summary: z.array(text).min(1),
+  days: z.array(z.strictObject({
+    title: text,
+    rows: z.array(z.strictObject({ time: text, what: text, travel: text.optional(), spot: z.int().positive().optional() })).min(1),
+    note: text.optional(),
+  })).min(1),
+  planB: z.array(text),
+  spots: z.array(tripSpotSchema).min(1),
+  bring: text,
+  tips: z.array(text),
+  unverified: z.array(text),
+}).refine(({ spots, days }) =>
+  spots.every((s, i) => s.number === i + 1 && s.day <= days.length) &&
+  days.every(d => d.rows.every(r => r.spot === undefined || r.spot <= spots.length)))
+export type Trip = z.infer<typeof tripSchema>
+export type TripSpot = Trip['spots'][number]
+export type TripAngle = TripSpot['angles'][number]
