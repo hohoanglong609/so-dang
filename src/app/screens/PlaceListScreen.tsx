@@ -1,5 +1,6 @@
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { words } from '../../core/filter'
+import { angleCount, tripPath, trips } from '../../data/trips'
 import type { City } from '../../data/types'
 import { Icon } from '../../ui/Icon'
 import { from } from '../../ui/use-leave'
@@ -33,6 +34,18 @@ function PlaceList({ city }: { city: City }) {
           <p className="small">{citySummary(city.places.length, city.gatheredOn)}</p>
         </div>
       </header>
+      {trips().filter(trip => trip.cityId === city.id).map(trip => (
+        <Link key={trip.id} className="place-row trip-entry" to={tripPath(trip)} state={from(city.name)}>
+          <span className="place-icon" aria-hidden="true">
+            <svg className="icon" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3v4M16 3v4M4 10h16" /></svg>
+          </span>
+          <span>
+            <b>Lịch chụp {trip.title}</b>
+            {trip.spots.length} chỗ, {angleCount(trip)} góc, theo giờ từng ngày
+          </span>
+          <Icon name="next" />
+        </Link>
+      ))}
       <label className="place-search">
         <Icon name="search" />
         <input className="field" type="search" aria-label="Tìm điểm" placeholder="Tìm điểm..." value={query}

@@ -1,0 +1,136 @@
+/* Lịch chụp một chuyến đi, dùng chung khung với mục Địa điểm */
+.trip-spots,
+.trip-day ul,
+.trip-bullets {
+  list-style: none;
+}
+.trip-spots {
+  display: grid;
+  gap: 10px;
+}
+.trip-spots .place-row {
+  min-height: 68px;
+}
+.trip-number {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+}
+.trip-entry {
+  border-color: var(--accent);
+}
+.trip-day h2 {
+  margin-bottom: 4px;
+}
+.trip-day li > * {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+.trip-day li:first-child > * {
+  border-top: 0;
+}
+.trip-day a {
+  color: var(--accent);
+  font-weight: 600;
+}
+.one-place .trip-day a .icon {
+  flex: none;
+  width: 16px;
+  margin: 2px 0 0 auto;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.trip-time {
+  flex: none;
+  min-width: 86px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ink);
+}
+.trip-travel {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.trip-note {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.trip-day .trip-note {
+  margin-top: 8px;
+}
+.trip-bullets li {
+  position: relative;
+  padding-left: 14px;
+}
+.trip-bullets li + li {
+  margin-top: 6px;
+}
+.trip-bullets li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.trip-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.trip-link + .trip-link {
+  border-top: 1px solid var(--line);
+}
+/* Mũi tên trong khung: bỏ nền ô vuông mà .one-place section .icon dành cho biểu tượng tiêu đề */
+.one-place .trip-link .icon {
+  flex: none;
+  width: 16px;
+  margin-left: auto;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+/* Thẻ góc đầu tiên không phải "Cho người mới": giữ màu huy hiệu thường */
+.trip .recipe:first-of-type .place-badge {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--line);
+}
+.trip .recipe-summary .trip-number {
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+}
+.trip-nav {
+  margin-top: 8px;
+}
+.trip-nav .btn {
+  flex: 1;
+  min-height: 46px;
+  text-align: center;
+}

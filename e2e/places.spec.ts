@@ -23,12 +23,14 @@ test('từ Cảnh tới Đà Lạt, tìm không dấu, xem các ô và quay lạ
   await expect(page.getByRole('listitem')).toHaveCount(1)
   await page.getByRole('link', { name: /Dốc Sương Nguyệt Ánh/ }).click()
   await expect(page.locator('h1')).toContainText('Dốc Sương Nguyệt Ánh')
-  await expect(page.locator('h2')).toHaveText(['Nên tới', 'Vé và lưu ý', 'Mặc gì', 'Công thức chụp', 'Nguồn'])
+  await expect(page.locator('h2')).toHaveText(['Nên tới', 'Vé và lưu ý', 'Mặc gì', 'Có trong lịch Đà Lạt 6–7/1', 'Công thức chụp', 'Nguồn'])
   await expect(page.getByText('Giá và giờ theo bài viết, hỏi lại tại chỗ.')).toBeVisible()
   for (const label of ['Kiểu', 'Màu hợp nền', 'Màu nên tránh', 'Đạo cụ', 'Chưa xác minh']) {
     await expect(page.getByText(label + ':', { exact: false }).first()).toBeVisible()
   }
   await expect(page.locator('a[target="_blank"][rel~="noopener"]')).toHaveCount(2)
+  // Dòng lịch chụp đẩy danh sách xuống: thẻ đầu có thể nằm ngay chỗ vừa chạm. Chạm lại gần chỗ cũ trong 0,4 giây sau khi đổi màn thì app coi là chạm đúp và bỏ qua
+  await page.waitForTimeout(400)
   const first = cards(page).first()
   await expect(first).toContainText('Cho người mới')
   await expect(cards(page).nth(1)).toContainText('Khó hơn')
@@ -112,6 +114,8 @@ test.describe('bản đóng gói', () => {
       await page.getByRole('link', { name: homeLink }).click()
       await page.getByRole('link', { name: /Đà Lạt/ }).click()
       await page.getByRole('link', { name: /Đồi chè Cầu Đất/ }).click()
+      await expect(page.locator('h1')).toHaveText('Đồi chè Cầu Đất')
+      await page.waitForTimeout(400)
       await cards(page).first().getByRole('button', { name: /Cho người mới/ }).click()
       await expect(cards(page).first().locator('img')).toBeVisible()
       await page.getByText('Xem cách chụp').click()

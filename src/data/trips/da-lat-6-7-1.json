@@ -1,0 +1,1001 @@
+{
+  "id": "da-lat-6-7-1",
+  "cityId": "da-lat",
+  "title": "Đà Lạt 6–7/1",
+  "madeOn": "2027-01-02",
+  "summary": [
+    "Hai ngày một đêm: tới khoảng 6:00 sáng thứ Tư 6/1/2027, về lúc 22:00 thứ Năm 7/1/2027. Sáu chỗ chụp, mỗi chỗ 6 đến 8 góc.",
+    "Mặt trời cả hai ngày mọc 6:08, lặn 17:36. Trời sáng dần từ 5:45, tối hẳn 17:58. Tính theo tọa độ Đà Lạt; chỗ có núi che thì lệch vài phút.",
+    "Giả định khách sạn ở trung tâm gần hồ Xuân Hương, xuống xe ở bến xe liên tỉnh đường Tô Hiến Thành, đi lại bằng xe máy thuê hoặc Grab. Ở chỗ khác thì cộng trừ giờ đi.",
+    "Festival hoa đã hết 03/01. Chậu hoa lễ hội ở dốc có thể đã dọn; cỏ lau và cúc họa mi trồng cố định trên dốc vẫn còn."
+  ],
+  "days": [
+    {
+      "title": "Ngày 1: thứ Tư 6/1/2027",
+      "rows": [
+        {
+          "time": "6:00",
+          "what": "Tới bến xe, về khách sạn gửi đồ",
+          "travel": "Bến xe về hồ khoảng 2 km, 10 phút (ước)"
+        },
+        {
+          "time": "6:45–8:00",
+          "what": "Chỗ 1: dốc Sương Nguyệt Ánh, bờ hồ Xuân Hương",
+          "travel": "Đi bộ",
+          "spot": 1
+        },
+        {
+          "time": "8:00–8:35",
+          "what": "Ăn sáng bò thố đá Sông Hương (Mạc Đĩnh Chi)",
+          "travel": "5 phút (ước)"
+        },
+        {
+          "time": "9:00–11:15",
+          "what": "Chỗ 2: thác Datanla",
+          "travel": "5–7 km theo đèo Prenn, 15–20 phút",
+          "spot": 2
+        },
+        {
+          "time": "11:15–12:30",
+          "what": "Về trung tâm, nghỉ",
+          "travel": "15–20 phút"
+        },
+        {
+          "time": "12:30",
+          "what": "Cơm Hồi đó (5 Lý Nam Đế)",
+          "travel": "Trong trung tâm"
+        },
+        {
+          "time": "14:00",
+          "what": "Nhận phòng, nghỉ"
+        },
+        {
+          "time": "15:30–18:05",
+          "what": "Chỗ 3: Tiệm cà phê Túi Mơ To",
+          "travel": "Rời lúc 14:50, 25–35 phút",
+          "spot": 3
+        },
+        {
+          "time": "18:30",
+          "what": "Ăn tối Tiệm nướng Đồi Nhà Đèn",
+          "travel": "Cùng khu, vài phút"
+        },
+        {
+          "time": "20:15–21:45",
+          "what": "Chỗ 4: chợ đêm, cầu Hongkong, cầu thang",
+          "travel": "Rời lúc 19:50, khoảng 25 phút (ước)",
+          "spot": 4
+        },
+        {
+          "time": "22:00",
+          "what": "Về khách sạn, ngủ sớm",
+          "travel": "Đi bộ hoặc 5 phút"
+        }
+      ]
+    },
+    {
+      "title": "Ngày 2: thứ Năm 7/1/2027",
+      "rows": [
+        {
+          "time": "4:30",
+          "what": "Rời khách sạn",
+          "travel": "Đường dốc tối, đi xe số, áo khoác dày"
+        },
+        {
+          "time": "5:00–7:10",
+          "what": "Chỗ 5: Hoàng Hôn Chiều, săn mây, ăn sáng tại quán",
+          "travel": "20–30 phút",
+          "spot": 5
+        },
+        {
+          "time": "8:00–11:00",
+          "what": "Chỗ 6: Thiền viện Trúc Lâm, hồ Tuyền Lâm",
+          "travel": "Rời 7:10, đi ngang thành phố, 35–45 phút (ước)",
+          "spot": 6
+        },
+        {
+          "time": "11:20–12:30",
+          "what": "Nhà hàng Một Chút Thái (62 Hà Huy Tập), giờ mở chưa xác minh",
+          "travel": "15–20 phút (ước)"
+        },
+        {
+          "time": "12:45–14:45",
+          "what": "Về phòng ngủ bù, tắm, thay bộ đồ buổi chiều",
+          "travel": "Trong trung tâm"
+        },
+        {
+          "time": "15:00",
+          "what": "Bánh căn Cô Thương (2A Hoàng Hoa Thám)",
+          "travel": "Trong trung tâm"
+        },
+        {
+          "time": "15:40–16:15",
+          "what": "Tùy chọn: nhà thờ Domaine de Marie, chụp ngoài sân",
+          "travel": "Gần trung tâm"
+        },
+        {
+          "time": "16:30–17:45",
+          "what": "Tùy chọn: dốc Sương Nguyệt Ánh và bờ hồ lúc hoàng hôn, xem đoạn “Nếu dời sang chiều” của Chỗ 1",
+          "travel": "5–10 phút (ước)",
+          "spot": 1
+        },
+        {
+          "time": "17:50–18:50",
+          "what": "Về phòng tắm, thay đồ đi xe, xếp vali",
+          "travel": "Đi bộ hoặc 5 phút"
+        },
+        {
+          "time": "18:50",
+          "what": "Trả phòng, gửi vali ở lễ tân tới khoảng 21:00"
+        },
+        {
+          "time": "19:00–19:50",
+          "what": "Nem nướng Hùng Vân (150 Bùi Thị Xuân)",
+          "travel": "Trong trung tâm"
+        },
+        {
+          "time": "19:55–20:40",
+          "what": "Kem bơ Phụng, nhà thờ Con Gà (khuôn viên đóng 18:00, chỉ chụp từ cổng); tháp Vinaphone chỉ khi có đèn",
+          "travel": "Trong trung tâm"
+        },
+        {
+          "time": "20:50",
+          "what": "Lấy vali, ra chỗ đón xe"
+        },
+        {
+          "time": "22:00",
+          "what": "Xe chạy"
+        }
+      ],
+      "note": "Phòng trả lúc 19:00 ngày 7/1, nên trưa về ngủ bù sau buổi dậy 4:30 và thay bộ đồ chiều, tối về tắm, thay đồ đi xe rồi mới trả. Sau đó chỉ cần gửi vali ở lễ tân khoảng hai tiếng, hỏi lễ tân trước. Tháp Vinaphone thường chỉ bật đèn thứ Bảy, Chủ nhật, nên tối thứ Năm nhiều khả năng tắt."
+    }
+  ],
+  "planB": [
+    "Nếu sáng 6/1 xe tới trễ quá 7:15, mưa, hoặc mệt sau chuyến đêm, ngày 1 đi thẳng Datanla. Dốc và bờ hồ dời vào khung 16:30–17:45 thứ Năm 7/1, làm đủ các góc thay vì chỉ vài tấm hoàng hôn; khi đó bỏ Domaine de Marie để ra dốc sớm giữ chỗ. Cách chụp buổi chiều ở đoạn “Nếu dời sang chiều” trong Chỗ 1.",
+    "Nếu sáng 7/1 không có mây thì vẫn đi Hoàng Hôn Chiều, vì quán còn bình minh sau dãy điện gió và đồi cỏ."
+  ],
+  "spots": [
+    {
+      "number": 1,
+      "name": "Dốc Sương Nguyệt Ánh và bờ hồ Xuân Hương",
+      "day": 1,
+      "time": "Thứ Tư 6/1, 6:45–8:00",
+      "places": [
+        "doc-suong-nguyet-anh",
+        "ho-xuan-huong"
+      ],
+      "before": [
+        {
+          "title": "Vé và giờ",
+          "lines": [
+            "Miễn phí, mở cả ngày. Dốc sửa xong cuối 11/2026: hai lối gỗ mới từ đường Trần Quốc Toản đi lên, hai bên cỏ lau, ngọc thảo, cúc họa mi, có ghế, đèn và một sân khấu gỗ hình hạt đậu (Thanh Niên 07/12/2026)."
+          ]
+        },
+        {
+          "title": "Nắng",
+          "lines": [
+            "Đứng trên dốc nhìn xuống là nhìn dọc thân hồ về hướng tây nam. Mặt trời sáng 6/1 ở đông nam, cao 7° lúc 6:45 và 24° lúc 8:00, nên nắng chiếu từ sau lưng người chụp, lệch trái. Người mẫu xoay mặt nhẹ sang phải (phía đường Sương Nguyệt Ánh) là nắng vào gần đủ mặt. Trước 7:00 đồi thông phía đông có thể còn che nắng, nên làm góc quay lưng trước, chân dung sau."
+          ]
+        },
+        {
+          "title": "Thứ tự đi bộ",
+          "lines": [
+            "Bắt đầu ở đỉnh dốc, đi xuống theo lối gỗ, qua đường ra bờ cỏ ven hồ, cả đoạn khoảng 200 m."
+          ]
+        }
+      ],
+      "angles": [
+        {
+          "title": "Quay lưng ở đỉnh dốc",
+          "time": "6:45",
+          "model": "Đứng mép cỏ trên đỉnh, nhìn xuống đường và hồ. Một tay kéo khăn, đầu nghiêng về hồ.",
+          "camera": "Đứng sau 4–5 m.",
+          "zoom": [
+            "2x"
+          ],
+          "lens": "2x, khung dọc, đường cong bờ hồ ở một phần ba trên.",
+          "outfit": "Áo nâu hoặc be, khăn kem."
+        },
+        {
+          "title": "Đi xuống lối gỗ giữa cỏ lau",
+          "time": "6:50",
+          "model": "Bước chậm xuống, quay đầu nhìn lại.",
+          "camera": "Đứng đầu trên lối gỗ.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x, lối gỗ chạy từ đáy khung lên giữa dẫn mắt ra hồ, bật chụp liên tục.",
+          "outfit": "Áo trắng kem hoặc váy dài màu nhạt.",
+          "note": "Chưa thấy ai chụp đúng dáng này, cảnh có ảnh trong bài Thanh Niên.",
+          "suggested": true
+        },
+        {
+          "title": "Ngồi mép sân khấu gỗ hạt đậu",
+          "time": "7:00",
+          "model": "Chân thả xuống, hai tay chống ra sau, ngửa mặt đón nắng; tấm sau quay về máy cười.",
+          "camera": "Lệch bên 3 m, ngồi xổm ngang tầm mắt.",
+          "zoom": [
+            "1x",
+            "2x"
+          ],
+          "lens": "1x, đông người phía sau thì 2x.",
+          "outfit": "Áo trắng, xanh nhạt hoặc vàng nhạt, tránh nâu trùng màu gỗ."
+        },
+        {
+          "title": "Ghế đỏ trắng quay ra hồ",
+          "time": "7:10",
+          "model": "Ngồi lưng về máy, quay nửa người nhìn qua vai, tay gác lưng ghế hoặc cầm ly cà phê.",
+          "camera": "Sau ghế 3 m, máy cao hơn đầu một chút.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x.",
+          "outfit": "Áo trắng, kem hoặc đen, tránh đỏ."
+        },
+        {
+          "title": "Cột sọc đỏ trắng, cúc họa mi phía trước",
+          "time": "7:15",
+          "model": "Đứng mép dưới dốc, nghiêng ba phần tư, tay vén tóc nhìn ra hồ.",
+          "camera": "Lùi 5 m, máy ngang hông, chụp qua khóm cúc cho hoa nhòe.",
+          "zoom": [
+            "2x"
+          ],
+          "lens": "2x.",
+          "outfit": "Áo hồng nhạt hoặc xanh pastel."
+        },
+        {
+          "title": "Chân dung xa, thông và hồ nhòe",
+          "time": "7:20–7:40",
+          "model": "Lưng về hồ, mặt xoay nhẹ sang phải, hai tay kéo khăn ngang cằm.",
+          "camera": "Phía trên dốc, cách 6–8 m.",
+          "zoom": [
+            "3x"
+          ],
+          "lens": "3x, chạm vào mặt lấy nét, kéo sáng xuống một nấc nếu mặt hồ cháy.",
+          "outfit": "Áo hồng, đỏ đô hoặc khăn kẻ ô."
+        },
+        {
+          "title": "Đi dọc bờ cỏ có cột đèn ven hồ",
+          "time": "7:40–8:00",
+          "model": "Qua đường Trần Quốc Toản đúng vạch, đi chậm hoặc chạy nhẹ về phía cây thông cao đứng riêng.",
+          "camera": "Đứng lề, lia theo.",
+          "zoom": [
+            "2x"
+          ],
+          "lens": "2x, máy ngang đầu gối, chụp liên tục.",
+          "outfit": "Váy trắng hoặc kem.",
+          "note": "Đoạn bờ chính xác suy từ chú thích của video mẫu, chưa chắc."
+        }
+      ],
+      "after": [
+        {
+          "title": "Còn giờ thì làm thêm",
+          "lines": [
+            "Ngồi thấp giữa cúc họa mi, người chụp nằm sát đất, ống 0,5x lấy cả hoa, dốc và hồ. Bến gỗ trước nhà hàng Thủy Tạ đẹp ngược sáng buổi sáng, nhưng cách dốc 1,7 km nên chỉ đi khi bỏ bớt góc."
+          ]
+        },
+        {
+          "title": "Nếu dời sang chiều thứ Năm 7/1 (16:30–17:50)",
+          "lines": [
+            "Mặt trời lặn 17:36 phía trên hồ, đứng trên dốc là ngược nắng. Góc 1 và góc 4 đổi thành bóng người tối trên nền trời cam, chạm vào bầu trời để lấy sáng, cành thông làm khung. Góc 2, 3, 6 chụp viền tóc sáng; góc 5 cúc ngược nắng đẹp hơn sáng. 16:00–17:30 rất đông, có mặt 16:30 để giữ chỗ."
+          ]
+        },
+        {
+          "title": "Tránh đông",
+          "lines": [
+            "Thanh Niên ghi sáng sớm và hoàng hôn là lúc đông nhất; thứ Tư đỡ hơn cuối tuần. Đỉnh dốc kín người thì làm góc 2, 3 ở lối gỗ và sân khấu trước, quay lại góc 1 sau, và dùng 2x–3x để cắt bớt người phía sau."
+          ]
+        },
+        {
+          "title": "Mưa hoặc sương",
+          "lines": [
+            "Tháng 1 là mùa khô, ít mưa. Mưa nhỏ thì lối gỗ trơn: góc 2 bước thật chậm, góc 7 đi bộ, không chạy. Sương dày che hồ thì làm góc 6 và 2 trước, đợi sương tan khoảng 7:15–7:30 rồi làm góc 1. Trời trong không mây vẫn đẹp, chỉ cần kéo sáng xuống."
+          ]
+        },
+        {
+          "title": "Lưu ý",
+          "lines": [
+            "Hồ đang sửa kè, một số đoạn bờ có thể quây rào. Dốc cao vài mét so với mặt đường, đừng lùi sát mép khi chụp."
+          ]
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "name": "Thác Datanla",
+      "day": 1,
+      "time": "Thứ Tư 6/1, 9:00–11:15",
+      "places": [
+        "thac-datanla"
+      ],
+      "before": [
+        {
+          "title": "Vé và giờ",
+          "lines": [
+            "Mua vé xe trượt khứ hồi Thác 1, hết 210.000 đ một người lớn. Bỏ Thác 3 vì không đủ giờ.",
+            "Tham quan Thác 1: 80.000 đ người lớn, 50.000 đ trẻ em. Xe trượt Thác 1 một chiều: 110.000 đ và 80.000 đ. Xe trượt Thác 1 khứ hồi: 130.000 đ và 90.000 đ. Xe trượt Thác 3 khứ hồi: 250.000 đ và 150.000 đ. Theo trang bán vé chính thức, xem 01/01/2027.",
+            "Giá xe trượt Thác 1 chưa gồm vé tham quan. Nhận khách 7:15–16:30, khu đóng 17:00. Mỗi xe tối đa 2 người, 120 kg. Nhà vệ sinh chỉ có ở khu cổng, đi trước khi xuống."
+          ]
+        },
+        {
+          "title": "Lịch trong khu",
+          "lines": [
+            "9:00 mua vé. 9:10 trượt xuống. 9:20–10:40 làm góc 1 đến 5 quanh chân Thác 1. 10:40 trượt lên. 10:55 ghé quầy hình xem ảnh máy tự chụp trên máng. 11:15 rời khu. Từ 9 giờ khách đông dần, nên tới đúng 9:00 và xuống ngay."
+          ]
+        }
+      ],
+      "angles": [
+        {
+          "title": "Giữa cầu cong giả gỗ trước thác",
+          "time": "9:20",
+          "model": "Một tay vịn lan can, nghiêng đầu nhìn thác rồi quay về máy.",
+          "camera": "Đứng trên bờ đá lệch một bên cầu, thấp ngang hông.",
+          "zoom": [
+            "0,5x",
+            "1x"
+          ],
+          "lens": "0,5x khung ngang lấy trọn cầu và các tầng thác; 1x khung dọc khi cắt gần.",
+          "outfit": "Áo trắng, vàng hoặc đỏ.",
+          "note": "Cảnh có ảnh, dáng là gợi ý.",
+          "suggested": true
+        },
+        {
+          "title": "Vịn lan can quay lưng nhìn thác",
+          "time": "9:40",
+          "model": "Hai tay đặt lên thanh vịn, nhìn lên các tầng thác.",
+          "camera": "Sau lưng 2–3 m, thấp ngang hông, cho lan can chạy chéo.",
+          "zoom": [
+            "1x",
+            "2x"
+          ],
+          "lens": "1x khung dọc; có tượng khỉ đột phía sau thì lùi xa, đổi 2x.",
+          "outfit": "Áo khoác nâu, thêm túi đỏ làm điểm màu."
+        },
+        {
+          "title": "Ngồi trên tảng đá khô giữa vũng nước",
+          "time": "10:00",
+          "model": "Hai chân co, ôm gối hoặc chống tay ra sau, ngửa mặt.",
+          "camera": "Ngồi thấp trên bờ, máy cách mặt nước 30–50 cm, thác ở nửa trên khung.",
+          "zoom": [
+            "0,5x",
+            "1x"
+          ],
+          "lens": "0,5x hoặc 1x, khung dọc.",
+          "outfit": "Áo len trắng, quần đen.",
+          "note": "Chỉ ngồi đá khô, không lội qua đá rêu."
+        },
+        {
+          "title": "Ngồi tảng đá lớn, vươn tay về thác",
+          "time": "10:10",
+          "model": "Duỗi một chân, tay kia chống, ngón tay mềm.",
+          "camera": "Máy thấp sát mặt đá, đứng phía sau lệch bên.",
+          "zoom": [
+            "0,5x"
+          ],
+          "lens": "0,5x khung dọc.",
+          "outfit": "Áo trắng rộng, giày trắng."
+        },
+        {
+          "title": "Đứng trên tảng đá phẳng trước thác, toàn thân",
+          "time": "10:20",
+          "model": "Nghiêng người, tay vén tóc, nhìn lên thác.",
+          "camera": "Thấp hơn tảng đá, ngang thắt lưng, cách 4–5 m.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x khung dọc, lấy từ chân lên đỉnh thác.",
+          "outfit": "Áo đen nổi trên nền nước trắng."
+        },
+        {
+          "title": "Ảnh máy tự chụp trên máng trượt",
+          "time": "Lượt xuống 9:10, lượt lên 10:40",
+          "model": "Cất điện thoại vào túi có khóa kéo. Thấy bảng báo hoặc camera bên ray thì phanh chậm, giơ tay chữ V, nhìn sang camera, cười.",
+          "camera": "Máy của khu du lịch tự chụp bên ray.",
+          "zoom": [],
+          "lens": "Không dùng điện thoại.",
+          "outfit": "Áo sáng hoặc có một món đỏ, vàng; buộc tóc gọn.",
+          "note": "Giá ảnh in chưa xác minh (các nguồn cũ ghi 60.000–90.000 đ), mang tiền mặt lẻ và xem ảnh trên màn hình trước khi mua."
+        }
+      ],
+      "after": [
+        {
+          "title": "Tránh đông",
+          "lines": [
+            "Tới 9:00 ngày thứ Tư, làm góc cầu trước vì cầu kín người nhanh nhất."
+          ]
+        },
+        {
+          "title": "Mưa",
+          "lines": [
+            "Mưa nhỏ máng vẫn có thể chạy, đá và bậc rất trơn; ray ướt hoặc sương dày thì máng có thể tạm ngừng. Trời ướt thì hỏi quầy máng có chạy không trước khi mua vé; máng ngừng thì mua vé tham quan 80.000 đ và đi bộ (khoảng 1 km, 200 bậc), chỉ làm góc 1, 2, 5 từ lối đi, bỏ góc 3, 4 trên đá."
+          ]
+        },
+        {
+          "title": "Nắng gắt, không mây",
+          "lines": [
+            "Lòng thác có cây nên nắng lốm đốm trên mặt. Cho người mẫu đứng chỗ râm đều hoặc quay lưng về nắng, kéo sáng xuống để nước trắng không cháy."
+          ]
+        },
+        {
+          "title": "Lưu ý",
+          "lines": [
+            "Không dừng xe giữa đèo Prenn để chụp, xe lớn chạy nhiều."
+          ]
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "name": "Tiệm cà phê Túi Mơ To",
+      "day": 1,
+      "time": "Thứ Tư 6/1, 15:30–18:05",
+      "places": [
+        "quan-ca-phe-san-may"
+      ],
+      "before": [
+        {
+          "title": "Vé và giờ",
+          "lines": [
+            "Hẻm 31 Sào Nam. Vào cổng không mất vé, nước 30.000–70.000 đ, gọi ở nhà gỗ bên trái lối vào. Quán ghi mở 7:30–22:00 trên TikTok tháng 12/2026; HDV Local (28/11/2026) và MIA (13/05/2026) ghi đóng 21:30. Cúc họa mi nở kín luống trong ảnh 06/12 và 25/12/2026, nên 6/1 gần như chắc còn."
+          ]
+        },
+        {
+          "title": "Chỗ ngồi",
+          "lines": [
+            "Bàn sân gạch hoặc quầy gỗ mép sân phía nhà hàng, nhìn thẳng thung lũng nhà kính. Tới trước 16:30 giữ chỗ cho giờ hoàng hôn; sân kín khách từ khoảng 17:00."
+          ]
+        }
+      ],
+      "angles": [
+        {
+          "title": "Cổng gỗ và luống cúc họa mi",
+          "time": "15:30",
+          "model": "Đứng trên lối gỗ dưới cổng có đèn treo, bước chậm về máy, tay chạm nhẹ cột cổng; kiểu hai là quay lưng đi vào, ngoái qua vai.",
+          "camera": "Lùi 4–5 m, máy ngang hông hơi ngửa lên.",
+          "zoom": [
+            "1x",
+            "2x"
+          ],
+          "lens": "1x, hoặc 2x cho cúc mờ tiền cảnh.",
+          "outfit": "Áo kem, nâu cà phê, đỏ đô; tránh trắng tinh vì lẫn vào cúc."
+        },
+        {
+          "title": "Quầy bar “have a nice day”",
+          "time": "15:40–16:15, hoặc 17:40 khi bật đèn",
+          "model": "Đứng hoặc ngồi ghế đẩu trước quầy, chống khuỷu tay lên quầy, cười quay sang như vừa được gọi tên.",
+          "camera": "Sau luống cúc, chếch 30°.",
+          "zoom": [
+            "2x"
+          ],
+          "lens": "2x, cúc ở một phần ba dưới khung.",
+          "outfit": "Áo đỏ hoặc xanh rêu."
+        },
+        {
+          "title": "Nhà kính nhỏ mái nhọn",
+          "time": "16:15",
+          "model": "Ngồi mép lối gỗ cạnh hồ nước nhỏ, chân buông, nghiêng đầu nhìn mặt nước.",
+          "camera": "Phía bên kia luống cúc, máy thấp sát mép hồ để thấy bóng nhà kính dưới nước.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x.",
+          "outfit": "Áo nâu hoặc be.",
+          "note": "Chỉ có ảnh khoảng 2021, có thể đã đổi."
+        },
+        {
+          "title": "Ghế gỗ trước sườn hoa nhiều màu",
+          "time": "16:25",
+          "model": "Ngồi lệch một bên, tay gác thành ghế, nhìn lên sườn hoa.",
+          "camera": "Cuối sàn gỗ, chụp dọc theo sàn, máy ngang mặt người ngồi.",
+          "zoom": [
+            "2x"
+          ],
+          "lens": "2x.",
+          "outfit": "Áo trắng hoặc xanh nhạt.",
+          "note": "Cũng chỉ có ảnh khoảng 2021."
+        },
+        {
+          "title": "Sàn gỗ nhìn xuống thung lũng",
+          "time": "16:35",
+          "model": "Hai tay khoanh trên lan can, nghiêng người nhìn xa.",
+          "camera": "Đứng trên bậc cao hơn một tầng, chụp chéo xuống.",
+          "zoom": [
+            "1x",
+            "0,5x"
+          ],
+          "lens": "1x, hoặc 0,5x để có cả dù trắng và cây.",
+          "outfit": "Áo trắng kem hoặc hồng phấn nếu mai anh đào đã nở, xanh dương nếu chưa."
+        },
+        {
+          "title": "Hiên nhà gỗ lúc hoàng hôn",
+          "time": "16:50–17:30",
+          "model": "Tựa cột hiên có quả thông treo, cầm ly nước, nhìn về thung lũng.",
+          "camera": "Trong vườn cách 6–8 m, máy thấp ngang ngực, để cúc chắn phần dưới khung.",
+          "zoom": [
+            "3x"
+          ],
+          "lens": "3x.",
+          "outfit": "Áo xanh nhạt, be hoặc đen, tách khỏi nền gỗ cam."
+        },
+        {
+          "title": "Nhà gỗ lên đèn",
+          "time": "17:36–17:48",
+          "model": "Đứng tựa khung cửa nhà gỗ, dây đèn vàng trên đầu, tay cầm vạt áo khoác.",
+          "camera": "Lùi ra lối đá, máy thấp ngang đầu gối, tì tay lên gối.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x, để chế độ ban đêm tự bật.",
+          "outfit": "Áo len đỏ hoặc kem."
+        },
+        {
+          "title": "Quầy gỗ mép sân, thung lũng lên đèn",
+          "time": "17:48–18:00",
+          "model": "Ngồi quay lưng, ôm ly nóng, nghiêng đầu nhìn sang trái.",
+          "camera": "Sau lưng 2 m, máy ngang vai.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x, chạm vào thung lũng lấy nét xa, kéo sáng xuống một nấc giữ màu đèn.",
+          "outfit": "Áo xanh dương hoặc đen, mũ nồi."
+        }
+      ],
+      "after": [
+        {
+          "title": "Tránh đông",
+          "lines": [
+            "Thứ Tư là ngày thường, quán đông nhất cuối tuần. Cổng và quầy bar vắng nhất lúc mới tới."
+          ]
+        },
+        {
+          "title": "Mưa hoặc không mây",
+          "lines": [
+            "Mưa: hiên nhà gỗ, quầy bar và nhà kính có mái. Chụp góc 2, 3, 6 rồi ngồi chờ tạnh.",
+            "Không mây: dồn vào giờ xanh 17:36–17:58 với dây đèn (góc 7, 8) thay cho trời cam."
+          ]
+        },
+        {
+          "title": "Lưu ý",
+          "lines": [
+            "Hẻm dốc, trời tối nhanh, đặt Grab sẵn lúc 17:55. Không bước vào luống cúc lấy góc. Đèn Giáng sinh có thể đã gỡ sau 1/1. Ăn tối ở Tiệm nướng Đồi Nhà Đèn lúc 18:30; nhà hàng của Túi Mơ To là phương án khác, món từ khoảng 199.000 đ một người theo MIA."
+          ]
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "name": "Chợ đêm, cầu góc “Hongkong”, cầu thang lớn",
+      "day": 1,
+      "time": "Thứ Tư 6/1, 20:15–21:45",
+      "places": [
+        "cho-dem-da-lat",
+        "goc-hongkong"
+      ],
+      "before": [
+        {
+          "title": "Vé và giờ",
+          "lines": [
+            "Miễn phí, gửi xe 5.000–10.000 đ ở đầu cầu, đẹp nhất 19:00–22:00 (HDV Local 28/11/2026). Ngoài đời sau lưng là phố Đà Lạt và tòa Dalat Center sáng chữ; nhiều bài trên mạng ghép nền phố Hong Kong thật, đừng kỳ vọng xe buýt đỏ. Cầu có dãy ống sắt chạy trước tường, ảnh 06/12/2026 vẫn thấy; chụp nửa người thì không lộ."
+          ]
+        },
+        {
+          "title": "Thứ tự",
+          "lines": [
+            "20:15 lên cầu (góc 1–3), 20:50 xuống cầu thang lớn (góc 4–5), 21:15 vào chợ ăn và chụp góc 6–7, 21:45 về."
+          ]
+        },
+        {
+          "title": "Chụp đêm",
+          "lines": [
+            "Dùng 1x là chính, 0,5x và 3x ban đêm nhiễu hơn. Chế độ ban đêm tự bật (mặt trăng vàng). Chạm vào mặt người mẫu lấy nét rồi kéo sáng xuống một chút để đèn không cháy. Tì khuỷu tay lên lan can, cả hai đứng yên trong 1–3 giây máy đếm. Tắt flash, lau ống kính."
+          ]
+        }
+      ],
+      "angles": [
+        {
+          "title": "Nửa người sát lan can cầu, Dalat Center phía sau",
+          "time": "20:15",
+          "model": "Đứng giữa hai chậu cây trên lan can, cúi mặt, hai tay đút túi áo khoác; kiểu hai kéo cổ áo lên sát cằm.",
+          "camera": "Giữa mặt cầu, cách 2 m, máy ngang ngực.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x, khung dọc.",
+          "outfit": "Áo trắng, kem hoặc xám sáng."
+        },
+        {
+          "title": "Toàn thân giữa cầu",
+          "time": "20:25",
+          "model": "Đứng sát tường để thân che ống sắt, một tay dựa lan can, ngước mặt lên; kiểu hai đứng thẳng, tay sau lưng, nhìn thẳng máy.",
+          "camera": "Ngồi xổm cách 3 m, máy ngang đầu gối.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x.",
+          "outfit": "Áo sáng, quần tối."
+        },
+        {
+          "title": "Từ cầu nhìn xuống dãy hàng sáng đèn",
+          "time": "20:35",
+          "model": "Quay lưng nhìn xuống chợ, nép một bên mép khung, tay trên lan can.",
+          "camera": "Sát lan can bên kia, chĩa xuống dọc dãy hàng.",
+          "zoom": [
+            "1x",
+            "2x"
+          ],
+          "lens": "1x, hoặc 2x để dồn đèn các sạp lại.",
+          "outfit": "Áo đen hoặc nâu để đèn chợ nổi."
+        },
+        {
+          "title": "Chân cầu thang lớn",
+          "time": "20:50",
+          "model": "Đứng dưới chân thang, nghiêng đầu, hai tay cầm quai túi trước bụng.",
+          "camera": "Cách 3 m trên lối đi bộ, máy ngang ngực.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x, chế độ Chân dung cho đám đông mờ.",
+          "outfit": "Áo khoác be hoặc nâu, mũ len."
+        },
+        {
+          "title": "Đầu cầu thang nhìn xuống chợ",
+          "time": "21:00",
+          "model": "Đứng bậc trên cùng quay lưng, một tay chỉ xuống chợ, ngoái đầu qua vai.",
+          "camera": "Cao hơn hai bậc sau lưng.",
+          "zoom": [
+            "0,5x",
+            "1x"
+          ],
+          "lens": "0,5x lấy cả vòng chợ, đông quá thì 1x.",
+          "outfit": "Áo đỏ hoặc vàng mù tạt.",
+          "note": "Video mẫu quay ngày lễ nên rất đông."
+        },
+        {
+          "title": "Cầu thang đèn lồng lên quán TASTY",
+          "time": "21:15",
+          "model": "Ngồi bậc giữa.",
+          "camera": "Máy đặt thấp dưới chân thang chụp ngược lên cho đèn lồng trên đầu.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x.",
+          "outfit": "Áo đỏ hoặc trắng.",
+          "note": "Chưa thấy ảnh 2025–2026. Đèn lồng sáng tới khoảng 22:00 theo HDV Local.",
+          "suggested": true
+        },
+        {
+          "title": "Cầm đồ ăn nóng dưới đèn quầy",
+          "time": "21:25",
+          "model": "Cầm bánh tráng nướng hoặc ly sữa đậu nành bốc khói, đứng sát đèn quầy.",
+          "camera": "Chếch 45°.",
+          "zoom": [
+            "2x"
+          ],
+          "lens": "2x, lấy nửa người cùng khói.",
+          "outfit": "Áo tối màu (đen, nâu, xanh đậm) để khói trắng nổi.",
+          "suggested": true
+        }
+      ],
+      "after": [
+        {
+          "title": "Tránh đông",
+          "lines": [
+            "Tối thứ Tư, festival đã xong 03/01, nên thưa hơn cuối tuần. Lên cầu trước, xuống cầu thang sau vì thang kín người nhanh hơn."
+          ]
+        },
+        {
+          "title": "Mưa",
+          "lines": [
+            "Đường ướt phản chiếu đèn nên đẹp hơn. Mang ô trong suốt làm đạo cụ, chụp góc 4 và 5; cầu không mái, mưa to thì bỏ góc 1–3. Chỗ này không cần mây."
+          ]
+        },
+        {
+          "title": "Lưu ý",
+          "lines": [
+            "Đeo túi trước ngực, giữ điện thoại bằng dây đeo khi chụp qua lan can, không trèo lên lan can. Xe máy vẫn chạy trong lối chợ, người chụp đi lùi phải có người nhìn giùm. Chợ đang có đề xuất sắp xếp lại; làm tới đâu chưa xác minh."
+          ]
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "name": "Tiệm cà phê Hoàng Hôn Chiều, săn mây",
+      "day": 2,
+      "time": "Thứ Năm 7/1, 5:00–7:10",
+      "places": [
+        "quan-ca-phe-san-may"
+      ],
+      "before": [
+        {
+          "title": "Vé và giờ",
+          "lines": [
+            "Dốc số 9 Trại Mát. Mở 5:00–20:00, không thu vé, nước 60.000–75.000 đ (HDV Local sửa 10/12/2026, MIA sửa 24/06/2026); một nguồn nói khung 5:00–7:00 thu cố định 80.000 đ, chưa kiểm. 5:00–5:40 gọi nước và bánh, ăn trong lúc chờ trời sáng. Từ trung tâm 20–30 phút; rời khách sạn 4:30, đi xe số, mang áo khoác dày và đèn."
+          ]
+        },
+        {
+          "title": "Hướng và mặt trời",
+          "lines": [
+            "Sàn gỗ nhìn về phía đông hơi lệch nam, về dãy điện gió Cầu Đất. Mặt trời 7/1 mọc khoảng 6:08 ở hướng đông đông nam, lên ngay trên dãy núi trước sàn, trễ vài phút vì núi che. Người mẫu quay mặt về máy sẽ ngược sáng: chạm giữ vào mặt để khóa nét và sáng rồi kéo sáng lên, hoặc chạm vào trời để được bóng đen."
+          ]
+        },
+        {
+          "title": "Mây",
+          "lines": [
+            "Tháng 12/2026 trên TikTok: có mây ở quán này ngày 13/12; có người báo có mây ngày 14, 24, 28–29 và 31/12; ngày 27/12 có người báo trượt. Không phải sáng nào cũng có. Tốt nhất là tối hôm trước mưa, sáng lặng gió."
+          ]
+        }
+      ],
+      "angles": [
+        {
+          "title": "Sàn gỗ nhìn biển mây",
+          "time": "5:45–6:05",
+          "model": "Ngồi ghế xếp hàng sát mép sàn, quay lưng về máy, hai tay ôm ly nóng, đầu nghiêng nhẹ.",
+          "camera": "Sau lưng 2 m, máy ngang vai người ngồi, chân trời ở một phần ba trên.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x.",
+          "outfit": "Áo len hoặc khăn kem, nâu đất."
+        },
+        {
+          "title": "Bình minh sau dãy điện gió",
+          "time": "6:05–6:25",
+          "model": "Đứng mép sàn hoặc chỗ có cỏ lau, quay nghiêng 45° về mặt trời, tay vén tóc, lệch người để không che mặt trời.",
+          "camera": "Lùi 3–4 m, máy thấp ngang hông cho cỏ lau mờ tiền cảnh.",
+          "zoom": [
+            "2x"
+          ],
+          "lens": "2x kéo điện gió lại gần.",
+          "outfit": "Áo cam đất hoặc đỏ gạch."
+        },
+        {
+          "title": "Dựa lan can, nền thung lũng nhà kính",
+          "time": "6:15–6:40",
+          "model": "Đứng dựa hông vào lan can (không ngồi lên, sàn nằm trên sườn dốc), hai tay đặt trên thanh sau lưng, nhìn về phía mặt trời.",
+          "camera": "Giữa sàn, cách 3 m, máy ngang ngực.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x.",
+          "outfit": "Áo dạ tối màu hoặc áo họa tiết với váy đen."
+        },
+        {
+          "title": "Ghế bập bênh gỗ góc sàn",
+          "time": "6:20–6:45",
+          "model": "Ngả lưng, tay trên tay vịn, chân duỗi, nhìn ra thung lũng.",
+          "camera": "Phía trong 3 m, máy ngang vai, cành cây ở mép trên khung.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x.",
+          "outfit": "Váy trắng dài."
+        },
+        {
+          "title": "Lối cột đèn gỗ qua cỏ lau",
+          "time": "6:30–6:50",
+          "model": "Đi giữa lối, lưng về máy, hai tay giơ qua đầu hoặc xoay váy.",
+          "camera": "Ở đầu lối, máy ngang gối để lối kéo sâu vào khung.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x.",
+          "outfit": "Váy voan trắng hoặc kem.",
+          "note": "Làm lúc khách còn ngồi trên sàn ngắm mây."
+        },
+        {
+          "title": "Ghế trắng trên đồi cỏ sau quán",
+          "time": "6:40–7:00",
+          "model": "Ngồi lệch một đầu ghế, tay đặt lên lưng ghế, quay đầu về máy.",
+          "camera": "Thấp hơn trên dốc, cách 4 m, máy ngang hông để thấy nhiều trời.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x.",
+          "outfit": "Váy hoa nền sáng hoặc váy xanh đậm nổi trên cỏ vàng.",
+          "note": "Ảnh từ 2022, ghế có thể không còn."
+        },
+        {
+          "title": "Cửa sổ tròn trong vách gỗ tầng trên",
+          "time": "7:00–7:10",
+          "model": "Ngồi nghiêng ghế bành cạnh cửa sổ, gác chân, chống cằm nhìn ra ngoài.",
+          "camera": "Chếch 45°, cách 2 m, để vành tròn làm khung quanh người.",
+          "zoom": [
+            "2x"
+          ],
+          "lens": "2x.",
+          "outfit": "Đồ be, nâu nhạt.",
+          "note": "Ảnh từ 2022. Sân dù có nhà gỗ cửa tròn phía sau là góc dự phòng nếu còn vài phút."
+        }
+      ],
+      "after": [
+        {
+          "title": "Tránh đông",
+          "lines": [
+            "Thứ Năm là ngày thường. Tới 5:00 giữ chỗ mép sàn; làm lối cột đèn và đồi cỏ khi mọi người còn ngồi trên sàn."
+          ]
+        },
+        {
+          "title": "Không mây hoặc mưa",
+          "lines": [
+            "Không mây: vẫn có bình minh sau điện gió (góc 2), thung lũng nhà kính (góc 3) và đồi cỏ nắng sớm (góc 6), không mất buổi.",
+            "Mưa: ở trong nhà gỗ chụp cửa sổ tròn và người ngồi bên kính mờ hơi nước; đường dốc trơn, mưa to thì bỏ buổi và ngủ thêm."
+          ]
+        },
+        {
+          "title": "Rời quán 7:10",
+          "lines": [
+            "Để kịp Trúc Lâm 8:00: từ Trại Mát sang phải đi ngang thành phố, ước 35–45 phút. Sàn gỗ và cỏ ướt sương, đi giày đế bám."
+          ]
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "name": "Thiền viện Trúc Lâm và hồ Tuyền Lâm",
+      "day": 2,
+      "time": "Thứ Năm 7/1, 8:00–11:00",
+      "places": [
+        "thien-vien-truc-lam",
+        "ho-tuyen-lam"
+      ],
+      "before": [
+        {
+          "title": "Vé và giờ",
+          "lines": [
+            "Vào cửa miễn phí, gửi xe máy 5.000–10.000 đ. Giờ mở hai nguồn ghi khác nhau (7:00–17:00 theo vietnamtourism, 5:00–21:00 theo travelbui 03/11/2026), khung 8:00–11:00 nằm trong cả hai. Xe đoàn tới từ khoảng 8:30, nên làm cổng và hiên trước."
+          ]
+        },
+        {
+          "title": "Quy định",
+          "lines": [
+            "Mặc kín vai và gối, không váy ngắn, áo hai dây, đồ xuyên thấu. Không chụp bên trong chánh điện, chỉ chụp ở sân và hiên. Không bay flycam, không chụp cận mặt tăng ni khi chưa xin, không trèo tượng hay lan can, không giẫm cỏ, không vào khu nội viện."
+          ]
+        },
+        {
+          "title": "Lịch trong khu",
+          "lines": [
+            "8:00–8:30 góc 1. 8:30–9:15 góc 2, 3, 4. 9:15–9:40 đi lối thông xuống bến, góc 6 rồi góc 5 (lối đá 15–20 phút). 9:40–10:05 leo lại bãi xe; lối 140 bậc có lúc khóa, khi đó đi đường cũ. 10:15–10:55 đi xe sang phía đập tràn, góc 7 rồi góc 8; đoạn xe này chưa đo giờ. Thiếu giờ thì bỏ góc 5, vì góc này chưa có ảnh người chụp đúng chỗ."
+          ]
+        }
+      ],
+      "angles": [
+        {
+          "title": "Bậc đá lên cổng tam quan",
+          "time": "8:00–8:30",
+          "model": "Đứng bậc thứ hai hoặc ba giữa hai hàng chậu hoa, bước lên một bậc, quay nửa người nhìn máy, tay chắp nhẹ trước bụng.",
+          "camera": "Ở chân bậc, lùi 5 m, máy ngang gối.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x, thấy cả mái cổng và hàng thông.",
+          "outfit": "Áo dài hoặc váy dài trơn trắng, kem, xanh nhạt; tránh vàng và nâu đỏ trùng màu cổng.",
+          "note": "Cổng đã đổi so với ảnh blog cũ, video 30/11/2026 là chuẩn."
+        },
+        {
+          "title": "Bậc chánh điện dưới hiên mái cong",
+          "time": "8:30–9:00",
+          "model": "Đứng trên bậc giữa cột gỗ và đèn đá, một tay giữ vành mũ, chân trước bước xuống một bậc.",
+          "camera": "Dưới sân, lệch bên lư hương, máy ngang hông ngửa lên.",
+          "zoom": [
+            "0,5x"
+          ],
+          "lens": "0,5x lấy trọn đường mái.",
+          "outfit": "Váy trắng kín vai, nổi trên tường vàng và cột nâu."
+        },
+        {
+          "title": "Sân trên nhìn xuống hồ",
+          "time": "8:40–9:00",
+          "model": "Đứng mép sân quay lưng, trước mặt là mái ngói thấp, thông và hồ xa; nghiêng đầu nhìn xuống hồ.",
+          "camera": "Sau 2 m, máy ngang vai, có hoa thì đưa vào góc dưới khung.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x.",
+          "outfit": "Áo jean hoặc xanh nhạt.",
+          "note": "Travelbui gọi đây là góc được tìm nhiều nhất, đẹp nhất khi còn sương."
+        },
+        {
+          "title": "Cẩm tú cầu trước gác trống",
+          "time": "8:50–9:15",
+          "model": "Đứng sau hàng rào gỗ thấp, cúi nhẹ về phía hoa, không chạm, mắt nhìn xuống rồi ngước lên máy.",
+          "camera": "Ngồi xổm ngoài lối đá, máy ngang hoa.",
+          "zoom": [
+            "2x"
+          ],
+          "lens": "2x cho hoa mờ tiền cảnh.",
+          "outfit": "Áo trắng hoặc tím nhạt.",
+          "note": "Tháng 1 còn hoa không thì chưa kiểm."
+        },
+        {
+          "title": "Lối đá gần bến, mái Thiền viện phía sau",
+          "time": "9:30–9:40",
+          "model": "Đứng trên lối đá quay lưng về hồ, ngước nhìn lên mái, một tay đặt lên thành đá.",
+          "camera": "Đứng thấp hơn trên lối.",
+          "zoom": [
+            "3x"
+          ],
+          "lens": "3x kéo mái lại gần.",
+          "outfit": "Áo trắng hoặc xanh nhạt.",
+          "note": "Chỉ có ảnh flycam cho thấy mái đỏ ngay trên sườn.",
+          "suggested": true
+        },
+        {
+          "title": "Lối thông có lan can gỗ",
+          "time": "9:15–9:30, gặp trước góc 5 trên đường xuống",
+          "model": "Đứng quay lưng sát lan can, một tay vịn, nghiêng đầu nhìn lên tán thông.",
+          "camera": "Sau 2 m, máy ngang vai, thân thông thẳng hai bên khung.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x.",
+          "outfit": "Quần ống rộng kem, áo nâu.",
+          "note": "Chưa rõ đúng đoạn nào của lối."
+        },
+        {
+          "title": "Lan can bờ đập",
+          "time": "10:15–10:40",
+          "model": "Dựa lan can inox, một tay chạm vành mũ, chân bắt chéo, cúi nhìn xuống.",
+          "camera": "Lùi 3 m dọc lan can, máy ngang ngực cho lan can chạy chéo.",
+          "zoom": [
+            "1x"
+          ],
+          "lens": "1x.",
+          "outfit": "Áo sáng quần tối, hoặc váy đỏ nổi trên nước xanh.",
+          "note": "Không có bóng râm, chụp nhanh."
+        },
+        {
+          "title": "Cầu tàu trên hồ",
+          "time": "10:40–10:55",
+          "model": "Đứng đầu cầu tàu bê tông quay lưng nhìn ra hồ, dang tay nhẹ, hoặc ngồi mép cầu thả chân.",
+          "camera": "Đứng trên cầu Đập Tràn.",
+          "zoom": [
+            "3x"
+          ],
+          "lens": "3x, máy ngang mặt.",
+          "outfit": "Áo trắng hoặc đỏ.",
+          "note": "Hiệu ứng “vô cực” (nước ngập ngang mặt cầu) chỉ có khi hồ đầy tháng 10–11; tháng 1 mùa khô nên nhiều khả năng cầu nhô cao hơn nước. Hàng rào ngập gần cầu sâu khoảng 50 cm, không đứng sát mép."
+        }
+      ],
+      "after": [
+        {
+          "title": "Tránh đông",
+          "lines": [
+            "Tới đúng 8:00, xong cổng và hiên trước 8:30. Bỏ tượng Bồ Đề Đạt Ma vì hay phải xếp hàng. Vườn hoa là chỗ khách dừng lâu nhất, chụp nhanh rồi xuống hồ."
+          ]
+        },
+        {
+          "title": "Mưa, sương, nắng gắt",
+          "lines": [
+            "Mưa: chụp dưới hiên mái cong, đứng trong phần có mái, không vào chánh điện; bỏ lối đá xuống hồ vì bậc trơn.",
+            "Sương dày: ưu tiên góc 3 trước.",
+            "Nắng gắt sau 10:00: bờ đập không có bóng râm, chụp góc 7 thật nhanh rồi sang cầu tàu; người mẫu quay lưng về nắng, kéo sáng xuống một nấc."
+          ]
+        },
+        {
+          "title": "Cáp treo Đồi Robin",
+          "lines": [
+            "Tùy chọn, không có trong lịch. Ba nguồn ghi ba giá, từ 80.000 đ đến 150.000 đ; ngày thường nghỉ trưa khoảng 11:30–13:00. Nếu đi thì hỏi giá tại ga."
+          ]
+        }
+      ]
+    }
+  ],
+  "bring": "Áo khoác dày cho 4:30 sáng (Đà Lạt tháng 1 sáng sớm thường dưới 15°C), khăn choàng kem và một món đỏ làm điểm màu, váy trắng dài, áo kín vai và gối cho Trúc Lâm, giày đế bám cho đá Datanla và sàn gỗ ướt sương, túi có khóa kéo cho máng trượt, ô trong suốt, tiền mặt lẻ cho gửi xe và ảnh in, pin dự phòng, dây đeo điện thoại.",
+  "tips": [
+    "Ống 1x sạch nhất, nhất là lúc sáng sớm và ban đêm. 3x hợp chân dung xa ban ngày.",
+    "Chạm vào mặt người để lấy nét, rồi kéo thanh sáng xuống một nấc khi nền là trời, hồ hoặc nước thác.",
+    "Ngược sáng: chạm vào trời để có bóng đen, chạm vào mặt rồi kéo sáng lên để thấy mặt.",
+    "Bật chụp liên tục (giữ nút chụp kéo sang trái) cho các góc đi, chạy, xoay váy.",
+    "Ban đêm tì tay lên lan can hoặc đầu gối, tắt flash."
+  ],
+  "unverified": [
+    "Dốc có bị đồi thông che nắng trước 7:00 không; chậu hoa lễ hội ở nút giao còn hay đã dọn.",
+    "Giá ảnh in trên máng trượt Datanla, và máy chụp đặt ở đoạn nào.",
+    "Túi Mơ To còn đèn Giáng sinh sau 1/1 không; nhà kính nhỏ và sườn hoa chỉ có ảnh khoảng 2021.",
+    "Cầu thang đèn lồng lên quán TASTY hiện ra sao; chợ đêm đã sắp xếp lại chưa.",
+    "Sáng 7/1 có mây không; ghế trắng và cửa sổ tròn ở Hoàng Hôn Chiều còn như ảnh 2022 không.",
+    "Cầu tàu hồ Tuyền Lâm tháng 1 còn nước ngang mặt cầu không; cẩm tú cầu ở Trúc Lâm còn hoa không.",
+    "Giờ mở của nhà hàng Một Chút Thái; thời gian đi từ Trại Mát sang Trúc Lâm; lối 140 bậc ở Trúc Lâm có mở không.",
+    "Chỗ đón xe về tối 7/1, và lễ tân có giữ vali sau khi trả phòng không."
+  ]
+}

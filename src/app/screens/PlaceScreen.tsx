@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { DEPTH_CARDS } from '../../core/depth-cards'
+import { spotsAtPlace, tripPath } from '../../data/trips'
 import type { PlaceRecipe, PlaceSpot } from '../../data/types'
 import { PosePicture } from '../../ui/Drawing'
 import { Icon } from '../../ui/Icon'
@@ -82,6 +83,19 @@ function Place({ place, list }: { place: PlaceSpot; list: string }) {
         <p><b>Màu nên tránh:</b> {outfit.avoid}</p>
         {outfit.props && <p><b>Đạo cụ:</b> {outfit.props}</p>}
       </section>
+      {spotsAtPlace(place.id).map(({ trip, spots }) => (
+        <section key={trip.id} className="trip-at-place">
+          <h2>
+            <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3v4M16 3v4M4 10h16" /></svg>
+            Có trong lịch {trip.title}
+          </h2>
+          {spots.map(spot => (
+            <Link key={spot.number} className="trip-link" to={tripPath(trip, spot.number)} state={from(name)}>
+              Chỗ {spot.number}: {spot.name}, {spot.angles.length} góc<Icon name="next" />
+            </Link>
+          ))}
+        </section>
+      ))}
       <h2>Công thức chụp</h2>
       {recipes.map(recipe => {
         const open = recipe.id === selected
