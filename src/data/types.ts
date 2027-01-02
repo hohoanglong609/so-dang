@@ -155,7 +155,7 @@ export const citySchema = z.strictObject({
 export type City = z.infer<typeof citySchema>
 
 // Lịch một chuyến đi: các chỗ chụp theo thứ tự ngày, gắn vào điểm có sẵn của thành phố khi trùng.
-const lens = z.enum(['0.5x', '1x', '2x', '3x'])
+const lens = z.enum(['0,5x', '1x', '2x', '3x'])
 const blockSchema = z.strictObject({ title: text, lines: z.array(text).min(1) })
 const angleSchema = z.strictObject({
   title: text,

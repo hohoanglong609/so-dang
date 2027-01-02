@@ -23,7 +23,7 @@ test('từ Cảnh tới Đà Lạt, tìm không dấu, xem các ô và quay lạ
   await expect(page.getByRole('listitem')).toHaveCount(1)
   await page.getByRole('link', { name: /Dốc Sương Nguyệt Ánh/ }).click()
   await expect(page.locator('h1')).toContainText('Dốc Sương Nguyệt Ánh')
-  await expect(page.locator('h2')).toHaveText(['Nên tới', 'Vé và lưu ý', 'Mặc gì', 'Công thức chụp', 'Nguồn'])
+  await expect(page.locator('h2')).toHaveText(['Nên tới', 'Vé và lưu ý', 'Mặc gì', 'Có trong lịch Đà Lạt 6–7/1', 'Công thức chụp', 'Nguồn'])
   await expect(page.getByText('Giá và giờ theo bài viết, hỏi lại tại chỗ.')).toBeVisible()
   for (const label of ['Kiểu', 'Màu hợp nền', 'Màu nên tránh', 'Đạo cụ', 'Chưa xác minh']) {
     await expect(page.getByText(label + ':', { exact: false }).first()).toBeVisible()

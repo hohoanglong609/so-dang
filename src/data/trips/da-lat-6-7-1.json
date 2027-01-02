@@ -271,7 +271,7 @@
         {
           "title": "Còn giờ thì làm thêm",
           "lines": [
-            "Ngồi thấp giữa cúc họa mi, người chụp nằm sát đất, ống 0.5x lấy cả hoa, dốc và hồ. Bến gỗ trước nhà hàng Thủy Tạ đẹp ngược sáng buổi sáng, nhưng cách dốc 1,7 km nên chỉ đi khi bỏ bớt góc."
+            "Ngồi thấp giữa cúc họa mi, người chụp nằm sát đất, ống 0,5x lấy cả hoa, dốc và hồ. Bến gỗ trước nhà hàng Thủy Tạ đẹp ngược sáng buổi sáng, nhưng cách dốc 1,7 km nên chỉ đi khi bỏ bớt góc."
           ]
         },
         {
@@ -331,10 +331,10 @@
           "model": "Một tay vịn lan can, nghiêng đầu nhìn thác rồi quay về máy.",
           "camera": "Đứng trên bờ đá lệch một bên cầu, thấp ngang hông.",
           "zoom": [
-            "0.5x",
+            "0,5x",
             "1x"
           ],
-          "lens": "0.5x khung ngang lấy trọn cầu và các tầng thác; 1x khung dọc khi cắt gần.",
+          "lens": "0,5x khung ngang lấy trọn cầu và các tầng thác; 1x khung dọc khi cắt gần.",
           "outfit": "Áo trắng, vàng hoặc đỏ.",
           "note": "Cảnh có ảnh, dáng là gợi ý.",
           "suggested": true
@@ -357,10 +357,10 @@
           "model": "Hai chân co, ôm gối hoặc chống tay ra sau, ngửa mặt.",
           "camera": "Ngồi thấp trên bờ, máy cách mặt nước 30–50 cm, thác ở nửa trên khung.",
           "zoom": [
-            "0.5x",
+            "0,5x",
             "1x"
           ],
-          "lens": "0.5x hoặc 1x, khung dọc.",
+          "lens": "0,5x hoặc 1x, khung dọc.",
           "outfit": "Áo len trắng, quần đen.",
           "note": "Chỉ ngồi đá khô, không lội qua đá rêu."
         },
@@ -370,9 +370,9 @@
           "model": "Duỗi một chân, tay kia chống, ngón tay mềm.",
           "camera": "Máy thấp sát mặt đá, đứng phía sau lệch bên.",
           "zoom": [
-            "0.5x"
+            "0,5x"
           ],
-          "lens": "0.5x khung dọc.",
+          "lens": "0,5x khung dọc.",
           "outfit": "Áo trắng rộng, giày trắng."
         },
         {
@@ -501,9 +501,9 @@
           "camera": "Đứng trên bậc cao hơn một tầng, chụp chéo xuống.",
           "zoom": [
             "1x",
-            "0.5x"
+            "0,5x"
           ],
-          "lens": "1x, hoặc 0.5x để có cả dù trắng và cây.",
+          "lens": "1x, hoặc 0,5x để có cả dù trắng và cây.",
           "outfit": "Áo trắng kem hoặc hồng phấn nếu mai anh đào đã nở, xanh dương nếu chưa."
         },
         {
@@ -587,7 +587,7 @@
         {
           "title": "Chụp đêm",
           "lines": [
-            "Dùng 1x là chính, 0.5x và 3x ban đêm nhiễu hơn. Chế độ ban đêm tự bật (mặt trăng vàng). Chạm vào mặt người mẫu lấy nét rồi kéo sáng xuống một chút để đèn không cháy. Tì khuỷu tay lên lan can, cả hai đứng yên trong 1–3 giây máy đếm. Tắt flash, lau ống kính."
+            "Dùng 1x là chính, 0,5x và 3x ban đêm nhiễu hơn. Chế độ ban đêm tự bật (mặt trăng vàng). Chạm vào mặt người mẫu lấy nét rồi kéo sáng xuống một chút để đèn không cháy. Tì khuỷu tay lên lan can, cả hai đứng yên trong 1–3 giây máy đếm. Tắt flash, lau ống kính."
           ]
         }
       ],
@@ -643,10 +643,10 @@
           "model": "Đứng bậc trên cùng quay lưng, một tay chỉ xuống chợ, ngoái đầu qua vai.",
           "camera": "Cao hơn hai bậc sau lưng.",
           "zoom": [
-            "0.5x",
+            "0,5x",
             "1x"
           ],
-          "lens": "0.5x lấy cả vòng chợ, đông quá thì 1x.",
+          "lens": "0,5x lấy cả vòng chợ, đông quá thì 1x.",
           "outfit": "Áo đỏ hoặc vàng mù tạt.",
           "note": "Video mẫu quay ngày lễ nên rất đông."
         },
@@ -877,9 +877,9 @@
           "model": "Đứng trên bậc giữa cột gỗ và đèn đá, một tay giữ vành mũ, chân trước bước xuống một bậc.",
           "camera": "Dưới sân, lệch bên lư hương, máy ngang hông ngửa lên.",
           "zoom": [
-            "0.5x"
+            "0,5x"
           ],
-          "lens": "0.5x lấy trọn đường mái.",
+          "lens": "0,5x lấy trọn đường mái.",
           "outfit": "Váy trắng kín vai, nổi trên tường vàng và cột nâu."
         },
         {
