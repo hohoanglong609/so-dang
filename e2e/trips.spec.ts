@@ -18,6 +18,8 @@ test('từ danh sách Đà Lạt vào lịch, theo giờ ngày 1 tới Chỗ 1, 
   await page.locator('.trip-day').first().getByRole('link', { name: /Chỗ 1: dốc Sương Nguyệt Ánh/ }).click()
   await expect(page.locator('h1')).toHaveText('Chỗ 1: Dốc Sương Nguyệt Ánh và bờ hồ Xuân Hương')
   await expect(page.getByRole('heading', { name: '7 góc chụp' })).toBeVisible()
+  // Chạm lại gần chỗ cũ trong 0,4 giây sau khi đổi màn thì app coi là chạm đúp và bỏ qua
+  await page.waitForTimeout(400)
   await expect(cards(page)).toHaveCount(7)
   const second = cards(page).nth(1)
   await expect(second).toContainText('Góc gợi ý')
@@ -27,6 +29,7 @@ test('từ danh sách Đà Lạt vào lịch, theo giờ ngày 1 tới Chỗ 1, 
   await expect(page.getByRole('heading', { name: 'Nếu dời sang chiều thứ Năm 7/1 (16:30–17:50)' })).toBeVisible()
   await page.getByRole('link', { name: 'Chỗ tiếp theo: 2' }).click()
   await expect(page.locator('h1')).toHaveText('Chỗ 2: Thác Datanla')
+  await page.waitForTimeout(400)
   await page.getByRole('button', { name: 'Quay lại' }).click()
   await expect(page.locator('h1')).toHaveText('Đà Lạt 6–7/1')
 })
@@ -37,6 +40,8 @@ test('điểm cũ dẫn tới chỗ trong lịch và ngược lại', async ({ p
   await expect(at.getByRole('link')).toHaveText([/Chỗ 3: Tiệm cà phê Túi Mơ To, 8 góc/, /Chỗ 5: Tiệm cà phê Hoàng Hôn Chiều, săn mây, 7 góc/])
   await at.getByRole('link', { name: /Chỗ 5/ }).click()
   await expect(page.locator('h1')).toContainText('Chỗ 5')
+  // Chạm lại gần chỗ cũ trong 0,4 giây sau khi đổi màn thì app coi là chạm đúp và bỏ qua
+  await page.waitForTimeout(400)
   await page.getByRole('link', { name: 'Quán cà phê nhìn ra đồi, săn mây' }).click()
   await expect(page.locator('h1')).toHaveText('Quán cà phê nhìn ra đồi, săn mây')
   await page.goto('/#/dia-diem/da-lat/ga-da-lat')
@@ -74,6 +79,7 @@ test.describe('bản đóng gói', () => {
       app.offline = true
       await page.goto(app.home + '#/dia-diem/da-lat')
       await page.getByRole('link', { name: /Lịch chụp Đà Lạt/ }).click()
+      await page.waitForTimeout(400)
       await page.getByRole('link', { name: /Chỗ 6: Thiền viện/ }).first().click()
       await expect(cards(page)).toHaveCount(8)
       expect(app.missed.filter(name => name !== 'sw.js')).toEqual([])
