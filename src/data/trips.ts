@@ -1,7 +1,7 @@
 import daLat from './trips/da-lat-6-7-1.json'
-import { tripSchema, type Trip, type TripSpot } from './types'
+import { tripSchema, tripVideoSchema, type Trip, type TripSpot } from './types'
 
-export { tripSchema }
+export { tripSchema, tripVideoSchema }
 
 export function parseTrip(data: unknown): Trip | null {
   const result = tripSchema.safeParse(data)

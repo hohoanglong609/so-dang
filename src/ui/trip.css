@@ -134,3 +134,54 @@
   min-height: 46px;
   text-align: center;
 }
+.trip-videos {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.trip-videos-toggle {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+.trip-videos-toggle .icon {
+  width: 16px;
+  margin-left: auto;
+}
+.trip-videos-toggle[aria-expanded='true'] .icon {
+  transform: rotate(90deg);
+}
+.trip-videos .row {
+  margin: 0 0 10px;
+}
+.trip-videos .row .btn {
+  flex: 1;
+}
+.trip-videos .row .btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.trip-video {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 9 / 16;
+  max-height: 70vh;
+  margin: 0 auto 10px;
+  border: 0;
+  border-radius: 12px;
+  background: #000;
+}
+.trip-videos a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+}

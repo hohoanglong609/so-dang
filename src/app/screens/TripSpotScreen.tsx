@@ -5,6 +5,7 @@ import { loadCity } from '../../data/places'
 import { tripById, tripPath } from '../../data/trips'
 import type { Trip, TripAngle, TripSpot } from '../../data/types'
 import { Icon } from '../../ui/Icon'
+import { TripVideos } from '../../ui/TripVideos'
 import { from } from '../../ui/use-leave'
 import { useScroll } from '../../ui/use-scroll'
 import { MissingPlace, PlaceBack } from './Places'
@@ -45,6 +46,7 @@ function Spot({ trip, spot }: { trip: Trip; spot: TripSpot }) {
         </div>
       </header>
       {spot.before.map(block => <Block key={block.title} {...block} />)}
+      {spot.outfits && <Block title="Gợi ý đồ" lines={spot.outfits} />}
       <h2>{spot.angles.length} góc chụp</h2>
       {spot.angles.map((angle, i) => {
         const n = i + 1,
@@ -85,7 +87,7 @@ function Block({ title, lines }: { title: string; lines: string[] }) {
 }
 
 function Angle({ n, angle, open, toggle }: { n: number; angle: TripAngle; open: boolean; toggle: () => void }) {
-  const { title, time, model, camera, zoom, lens, outfit, note, suggested } = angle
+  const { title, time, model, camera, zoom, lens, outfit, note, suggested, videos } = angle
   return (
     <>
       <div className="recipe-summary">
@@ -109,6 +111,7 @@ function Angle({ n, angle, open, toggle }: { n: number; angle: TripAngle; open: 
           <p><b>Ống:</b> {lens}</p>
           <p><b>Mặc:</b> {outfit}</p>
           {note && <p className="trip-note">{note}</p>}
+          {videos && <TripVideos videos={videos} />}
         </div>
       )}
     </>

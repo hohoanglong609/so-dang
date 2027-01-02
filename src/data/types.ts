@@ -157,6 +157,30 @@ export type City = z.infer<typeof citySchema>
 // Lịch một chuyến đi: các chỗ chụp theo thứ tự ngày, gắn vào điểm có sẵn của thành phố khi trùng.
 const lens = z.enum(['0,5x', '1x', '2x', '3x'])
 const blockSchema = z.strictObject({ title: text, lines: z.array(text).min(1) })
+const tripVideoUrls = {
+  tiktok: /^https:\/\/www\.tiktok\.com\/@[\w.]+\/video\/(\d+)$/,
+  youtube: /^https:\/\/www\.youtube\.com\/(?:shorts\/|watch\?v=)([\w-]{11})$/,
+  facebook: /^https:\/\/www\.facebook\.com\/reel\/(\d+)$/,
+  instagram: /^https:\/\/www\.instagram\.com\/reel\/([\w-]+)$/,
+}
+/** Mã video trong đường dẫn gốc; null khi đường dẫn không đúng nền tảng hoặc còn kèm tham số chia sẻ */
+export const tripVideoId = (v: { platform: keyof typeof tripVideoUrls; url: string }) => tripVideoUrls[v.platform].exec(v.url)?.[1] ?? null
+/** Video của người khác quay đúng góc này. Chỉ lưu đường dẫn, không lưu hình */
+export const tripVideoSchema = z.strictObject({
+  platform: z.enum(['tiktok', 'youtube', 'facebook', 'instagram']),
+  url: z.string(),
+  author: text,
+  postedOn: z.iso.date(),
+  /** Giây thấy đúng góc */
+  clipAt: z.int().nonnegative(),
+  /** Dáng và đồ thấy trong hình */
+  look: z.string().trim().min(1),
+  /** Giờ trong ngày, đoán từ ánh sáng */
+  light: text,
+  checkedOn: z.iso.date(),
+}).refine(v => tripVideoId(v) !== null, { path: ['url'] })
+  .refine(v => v.checkedOn >= v.postedOn, { path: ['checkedOn'] })
+export type TripVideo = z.infer<typeof tripVideoSchema>
 const angleSchema = z.strictObject({
   title: text,
   time: text,
@@ -170,6 +194,8 @@ const angleSchema = z.strictObject({
   note: text.optional(),
   /** Chưa thấy ai chụp đúng kiểu này */
   suggested: z.literal(true).optional(),
+  videos: z.array(tripVideoSchema).min(1).max(3)
+    .refine(list => new Set(list.map(v => v.url)).size === list.length).optional(),
 }).refine(a => a.zoom.every(x => a.lens.includes(x)))
 const tripSpotSchema = z.strictObject({
   number: z.int().positive(),
@@ -179,6 +205,8 @@ const tripSpotSchema = z.strictObject({
   places: z.array(slug),
   before: z.array(blockSchema),
   angles: z.array(angleSchema).min(1),
+  /** Gợi ý đồ, rút từ các video mẫu của chỗ này */
+  outfits: z.array(text).min(1).optional(),
   after: z.array(blockSchema),
 })
 export const tripSchema = z.strictObject({
