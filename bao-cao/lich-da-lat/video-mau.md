@@ -30,7 +30,9 @@ Một agent con chưa tham gia tìm video đã mở lại cả 56 video, tự ch
 
 - `npm ci`: xong.
 - `npm run check`: 51 file, 1.191 bài xanh, build được.
-- `npm run e2e -- trips`: 8 bài của phần lịch xanh trên Chrome. Toàn bộ bài thử, cả WebKit, do GitHub chạy trong yêu cầu gộp.
+- Toàn bộ bài thử trình duyệt trên Chrome, chạy chia hai phần: 424 bài xanh, 1 bài bỏ qua sẵn, 1 bài đỏ.
+- Bài đỏ là `e2e/backup.spec.ts:43` (sao lưu), cũng đỏ trên main ở máy này. Máy cloud không đặt bảng mã UTF-8 nên Chrome không đọc được file có dấu tiếng Việt trong đường dẫn. Chạy lại với `LANG=C.UTF-8 LC_ALL=C.UTF-8` thì xanh 3 trên 3 lần. Không phải lỗi của app.
+- WebKit chỉ chạy trên GitHub, trong yêu cầu gộp.
 
 ## Chưa chắc, chưa thử được
 
