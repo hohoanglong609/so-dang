@@ -151,12 +151,14 @@
   font-weight: 600;
   text-align: left;
 }
-.trip-videos-toggle .icon {
+.recipe .trip-videos-toggle .icon {
   width: 16px;
   margin-left: auto;
-}
-.trip-videos-toggle[aria-expanded='true'] .icon {
+  color: var(--accent);
   transform: rotate(90deg);
+}
+.recipe .trip-videos-toggle[aria-expanded='true'] .icon {
+  transform: rotate(-90deg);
 }
 .trip-videos .row {
   margin: 0 0 10px;
@@ -165,8 +167,8 @@
   flex: 1;
 }
 .trip-videos .row .btn[aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--accent);
+  color: #fff;
 }
 .trip-video {
   display: block;

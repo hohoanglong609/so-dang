@@ -41,6 +41,7 @@ Long không cần laptop cho đợt 2. Đừng bảo Long mở laptop: việc n�
 | [Địa điểm](bao-cao/dia-diem-tien-do.md) | Dữ liệu Đà Lạt, 29 điểm và 74 công thức | chờ soát |
 | [Địa điểm Đà Lạt](bao-cao/dia-diem/bao-cao.md) | Ba màn chọn thành phố, tìm điểm và xem công thức | chờ soát |
 | [Lịch Đà Lạt 6–7/1](bao-cao/lich-da-lat/bao-cao.md) | Lịch chụp hai ngày: 6 chỗ, 43 góc, nối với điểm có sẵn | chờ soát |
+| [Video mẫu lịch Đà Lạt](bao-cao/lich-da-lat/video-mau.md) | Video mẫu cho từng góc, gợi ý đồ cho từng chỗ | chờ soát |
 
 ## Một vòng cho mỗi đợt, khi ngồi laptop
 
@@ -324,6 +325,9 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 3. Bỏ hết đường dẫn và tên tài khoản trong Doc. Câu xưng "em", gọi "Anh" viết lại thành câu trung tính. "0.5x" viết "0,5x" như phần còn lại của app.
 4. Không thêm điểm mới. Túi Mơ To (Chỗ 3) và Hoàng Hôn Chiều (Chỗ 5) cùng nối vào "Quán cà phê nhìn ra đồi, săn mây".
 5. Góc chụp mở từng cái một, ghi vào `?goc=N` như công thức ở màn điểm.
+6. Long giao thêm "Video mẫu" và "Gợi ý đồ" cho lịch này. SPEC chưa có, khung chat nên thêm vào mục lịch chụp.
+7. Video đúng chỗ, đúng vật mốc nhưng khác dáng vẫn lấy, và ghi rõ chỗ khác trong lời mô tả. Góc nào không có video đúng chỗ thì để trống.
+8. TikTok không phát được trong khung thì hiện: TikTok chưa phát được ở đây. Bấm "Mở trên TikTok" bên dưới.
 
 ## Ý để sau
 
@@ -336,6 +340,7 @@ Agent ghi vào đây những chỗ SPEC chưa nói rõ mà mình đã chọn.
 
 ## Nhật ký
 
+- 02/01/2027, Claude Code thêm video mẫu và gợi ý đồ cho lịch Đà Lạt 6–7/1 trên `claude/gracious-ptolemy-9ab7kl`: 28 trên 43 góc có video, 15 góc thiếu. Chưa thử được khung TikTok thật. [Báo cáo](bao-cao/lich-da-lat/video-mau.md) chờ soát.
 - 02/01/2027, Claude Code đưa lịch chụp Đà Lạt 6–7/1 vào app trên `phieu/lich-da-lat-6-7-1`: 6 chỗ, 43 góc, nối 8 điểm có sẵn. `npm run check` xanh, e2e chạy trên GitHub vì máy cloud không có trình duyệt. [Báo cáo](bao-cao/lich-da-lat/bao-cao.md) chờ soát.
 
 - 31/12/2026, Codex soát PR #24, tái hiện cú bấm bị mất khi đổi màn trên cả main và nhánh phiếu, sửa 37 ô chữ Đà Lạt. [Lượt sửa trước khi gộp](bao-cao/dia-diem/bao-cao.md#lượt-sửa-trước-khi-gộp) chờ soát.
