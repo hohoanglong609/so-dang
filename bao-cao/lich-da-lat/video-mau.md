@@ -32,7 +32,8 @@ Một agent con chưa tham gia tìm video đã mở lại cả 56 video, tự ch
 - `npm run check`: 51 file, 1.191 bài xanh, build được.
 - Toàn bộ bài thử trình duyệt trên Chrome, chạy chia hai phần: 424 bài xanh, 1 bài bỏ qua sẵn, 1 bài đỏ.
 - Bài đỏ là `e2e/backup.spec.ts:43` (sao lưu), cũng đỏ trên main ở máy này. Máy cloud không đặt bảng mã UTF-8 nên Chrome không đọc được file có dấu tiếng Việt trong đường dẫn. Chạy lại với `LANG=C.UTF-8 LC_ALL=C.UTF-8` thì xanh 3 trên 3 lần. Không phải lỗi của app.
-- WebKit chỉ chạy trên GitHub, trong yêu cầu gộp.
+- GitHub: Chrome 425 bài xanh, WebKit 424 bài xanh và 1 bài phải chạy lại.
+- Bài chạy lại là `e2e/scene-review.spec.ts:351`, từng chập chờn y như vậy ngày 31/12/2026. Sau khi đánh dấu đã chụp, app ghi dấu trước rồi ghi bù chỗ đứng ngay sau, bài thử đọc đúng lúc ở giữa. Dữ liệu không mất. Bài thử giờ đợi cả hai nằm trong máy; tắt phần ghi bù của app thì bài vẫn đỏ.
 
 ## Chưa chắc, chưa thử được
 

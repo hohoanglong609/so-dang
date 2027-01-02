@@ -356,9 +356,12 @@ test('chỗ ghi hỏng từ trước, lúc ghi bù không xóa mất dấu đã 
   await expect(page.getByText(UNSAVED)).toBeVisible()
   await lesson(page, 'Cách chụp')
   await markShot(page)
+  // Dấu đã chụp vào máy trước, chỗ đứng ghi bù ngay sau. Câu báo cũng vắng trong lúc đổi màn, nên đợi cả hai nằm trong máy
+  await expect.poll(async () => {
+    const { done, x } = await stored(page)
+    return { done, x: x.toFixed(5) }
+  }).toEqual({ done: true, x: (before.x + 0.02).toFixed(5) })
   await expect(page.getByText(UNSAVED)).toHaveCount(0)
-  expect(await stored(page)).toMatchObject({ done: true })
-  expect((await stored(page)).x).toBeCloseTo(before.x + 0.02, 5)
 })
 
 /** Làm hỏng tấm thứ hai của cảnh mẫu, tấm có chỗ 3 */
