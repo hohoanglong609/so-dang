@@ -49,7 +49,8 @@ it('điểm biết mình có trong lịch, chỗ nào', async () => {
   expect(spotsAtPlace('ga-da-lat')).toEqual([])
 })
 
-it('không có đường dẫn, tài khoản hay giọng "em" của bản nháp', () => {
+it('không có đường dẫn, tài khoản hay giọng "em" của bản nháp, trừ phần nguồn của video mẫu', () => {
+  const raw = JSON.stringify(trip(), (key, value) => key === 'videos' ? undefined : value)
   expect(raw).not.toMatch(/https?:|www\.|tiktok\.com|@[a-z0-9._]/i)
   expect(raw).not.toMatch(/\bem (gợi ý|chưa|tự|ước|suy)|\bAnh\b/)
   expect(raw).not.toMatch(/Nguyệt Anh/)

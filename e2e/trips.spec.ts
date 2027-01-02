@@ -59,6 +59,77 @@ test('mở đủ sáu chỗ, đủ số góc, không có đường dẫn ra ngo�
   await expect(page.getByRole('link', { name: /Chỗ tiếp theo/ })).toHaveCount(0)
 })
 
+test('Video mẫu ẩn sẵn, bấm mới tải khung nhúng và tua tới đúng giây', async ({ page }) => {
+  // Khung giả thay cho TikTok: báo sẵn sàng rồi ghi lại tin app gửi vào
+  await page.route(/^https:\/\/www\.tiktok\.com\//, route => route.fulfill({
+    contentType: 'text/html',
+    body: '<p></p><script>addEventListener("message",e=>{document.querySelector("p").textContent+=JSON.stringify(e.data)});parent.postMessage({type:"onPlayerReady","x-tiktok-player":true},"*")</script>',
+  }))
+  const at = trip.spots.flatMap(s => s.angles.map((a, i) => ({ spot: s.number, n: i + 1, videos: ('videos' in a ? a.videos : undefined) ?? [] })))
+    .find(a => a.videos.length > 1 && a.videos.every(v => v.platform === 'tiktok'))!
+  await page.goto(`${plan}/cho-${at.spot}?goc=${at.n}`)
+  const card = cards(page).nth(at.n - 1),
+    toggle = card.getByRole('button', { name: /^Video mẫu/ }),
+    frame = card.locator('iframe')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.locator('iframe')).toHaveCount(0)
+  await toggle.click()
+  for (const [i, video] of at.videos.entries()) {
+    if (i) {
+      await page.waitForTimeout(400)
+      await card.getByRole('button', { name: `Video ${i + 1}`, exact: true }).click()
+    }
+    await expect(frame).toHaveCount(1)
+    await expect(frame).toHaveAttribute('src', new RegExp('^https://www\\.tiktok\\.com/player/v1/' + video.url.split('/').pop()))
+    await expect(frame.contentFrame().locator('p')).toHaveText(`{"type":"seekTo","value":${video.clipAt},"x-tiktok-player":true}`)
+    await expect(card.getByText('Xem từ ')).toContainText(video.look)
+    await expect(card.getByText(video.author)).toBeVisible()
+    await expect(card.getByRole('link', { name: 'Mở trên TikTok' })).toHaveAttribute('href', video.url)
+  }
+  await page.waitForTimeout(400)
+  await toggle.click()
+  await expect(page.locator('iframe')).toHaveCount(0)
+})
+
+test('Khung TikTok: bấm phát thì tua lại một lần, lỗi thì báo và chỉ sang TikTok', async ({ page }) => {
+  // Khung giả: hai nút phát ra đúng tin TikTok gửi khi bắt đầu chạy và khi lỗi
+  await page.route(/^https:\/\/www\.tiktok\.com\//, route => route.fulfill({
+    contentType: 'text/html',
+    body: `<p></p><button id="play"></button><button id="fail"></button><script>
+      const say = (type, value) => parent.postMessage({ type, value, 'x-tiktok-player': true }, '*')
+      addEventListener('message', e => { document.querySelector('p').textContent += e.data.type + e.data.value + ';' })
+      play.onclick = () => say('onStateChange', 1)
+      fail.onclick = () => say('onPlayerError', { errorCode: 2005 })
+      say('onPlayerReady')
+    </script>`,
+  }))
+  const at = trip.spots.flatMap(s => s.angles.map((a, i) => ({ spot: s.number, n: i + 1, video: ('videos' in a ? a.videos : undefined)?.[0] }))).find(a => a.video)!
+  await page.goto(`${plan}/cho-${at.spot}?goc=${at.n}`)
+  const card = cards(page).nth(at.n - 1)
+  await card.getByRole('button', { name: /^Video mẫu/ }).click()
+  const inside = card.locator('iframe').contentFrame(),
+    seek = `seekTo${at.video!.clipAt};`,
+    say = (id: string) => inside.locator('#' + id).evaluate((b: HTMLElement) => b.click())
+  await expect(inside.locator('p')).toHaveText(seek)
+  await say('play')
+  await expect(inside.locator('p')).toHaveText(seek + seek)
+  await say('play')
+  await expect(card.getByRole('status')).toHaveText('')
+  await say('fail')
+  await expect(card.getByRole('status')).toHaveText('TikTok chưa phát được ở đây. Bấm "Mở trên TikTok" bên dưới.')
+  await expect(inside.locator('p')).toHaveText(seek + seek)
+})
+
+test('Gợi ý đồ hiện ở chỗ có video mẫu', async ({ page }) => {
+  for (const spot of trip.spots) {
+    const lines = ('outfits' in spot ? spot.outfits : undefined) ?? []
+    await page.goto(`${plan}/cho-${spot.number}`)
+    await expect(cards(page)).toHaveCount(spot.angles.length)
+    await expect(page.getByRole('heading', { name: 'Gợi ý đồ' })).toHaveCount(lines.length ? 1 : 0)
+    for (const line of lines) await expect(page.getByText(line)).toBeVisible()
+  }
+})
+
 test('lịch hoặc chỗ không có', async ({ page }) => {
   await page.goto(plan + '/cho-9')
   await expect(page.getByText('Không tìm thấy chỗ này.')).toBeVisible()
