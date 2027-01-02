@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { DEPTH_CARDS } from '../../core/depth-cards'
-import { spotsAtPlace } from '../../data/trips'
+import { spotsAtPlace, tripPath } from '../../data/trips'
 import type { PlaceRecipe, PlaceSpot } from '../../data/types'
 import { PosePicture } from '../../ui/Drawing'
 import { Icon } from '../../ui/Icon'
@@ -9,7 +9,6 @@ import { from } from '../../ui/use-leave'
 import { useScroll } from '../../ui/use-scroll'
 import { compositions, poseById } from '../../ve'
 import { CityData, MissingPlace, PlaceBack } from './Places'
-import { tripPath } from './TripScreen'
 
 const order = { moi: 0, kho: 1, thuong: 2 },
   heights = {

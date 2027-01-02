@@ -2,13 +2,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { loadCity } from '../../data/places'
-import { tripById } from '../../data/trips'
+import { tripById, tripPath } from '../../data/trips'
 import type { Trip, TripAngle, TripSpot } from '../../data/types'
 import { Icon } from '../../ui/Icon'
 import { from } from '../../ui/use-leave'
 import { useScroll } from '../../ui/use-scroll'
 import { MissingPlace, PlaceBack } from './Places'
-import { tripPath } from './TripScreen'
 import '../../ui/places.css'
 import '../../ui/trip.css'
 
@@ -58,12 +57,12 @@ function Spot({ trip, spot }: { trip: Trip; spot: TripSpot }) {
         )
       })}
       {spot.after.map(block => <Block key={block.title} {...block} />)}
-      {spot.places.length > 0 && (
+      {spot.places.some(id => names[id]) && (
         <section>
           <h2>Trong mục Địa điểm</h2>
-          {spot.places.map(id => (
+          {spot.places.filter(id => names[id]).map(id => (
             <Link key={id} className="trip-link" to={`/dia-diem/${trip.cityId}/${id}`} state={back}>
-              {names[id] ?? 'Xem điểm'}<Icon name="next" />
+              {names[id]}<Icon name="next" />
             </Link>
           ))}
         </section>

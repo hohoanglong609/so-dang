@@ -1,12 +1,11 @@
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { words } from '../../core/filter'
-import { trips } from '../../data/trips'
+import { angleCount, tripPath, trips } from '../../data/trips'
 import type { City } from '../../data/types'
 import { Icon } from '../../ui/Icon'
 import { from } from '../../ui/use-leave'
 import { useScroll } from '../../ui/use-scroll'
 import { CityData, citySummary, PlaceBack } from './Places'
-import { angleCount, tripPath } from './TripScreen'
 
 const icons = import.meta.glob<string>('../../ui/place-icons/*.svg', { eager: true, import: 'default', query: '?inline' })
 

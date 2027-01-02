@@ -24,3 +24,8 @@ export function spotsAtPlace(placeId: string): { trip: Trip; spots: TripSpot[] }
     .map(trip => ({ trip, spots: trip.spots.filter(s => s.places.includes(placeId)) }))
     .filter(m => m.spots.length)
 }
+
+/** Đường tới lịch, hoặc tới một chỗ trong lịch */
+export const tripPath = (trip: Pick<Trip, 'id'>, spot?: number) => `/lich/${trip.id}${spot ? `/cho-${spot}` : ''}`
+/** Tổng số góc chụp của cả lịch */
+export const angleCount = (trip: Trip) => trip.spots.reduce((n, s) => n + s.angles.length, 0)

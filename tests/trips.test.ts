@@ -63,3 +63,11 @@ it('lịch hỏng khuôn thì không hiện', async () => {
   lens.spots[0]!.angles[0]!.zoom = ['3x']
   expect(parseTrip(lens)).toBeNull()
 })
+
+it('đường tới lịch, tới một chỗ, và đếm đủ 43 góc', async () => {
+  const { tripById, tripPath, angleCount } = await import('../src/data/trips')
+  const trip = tripById('da-lat-6-7-1')!
+  expect(tripPath(trip)).toBe('/lich/da-lat-6-7-1')
+  expect(tripPath(trip, 3)).toBe('/lich/da-lat-6-7-1/cho-3')
+  expect(angleCount(trip)).toBe(43)
+})

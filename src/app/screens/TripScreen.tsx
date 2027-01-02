@@ -1,6 +1,6 @@
 // Lịch chụp một chuyến đi: các chỗ theo thứ tự hai ngày, phương án B, đồ mang theo.
 import { Link, useParams } from 'react-router-dom'
-import { tripById } from '../../data/trips'
+import { angleCount, tripById, tripPath } from '../../data/trips'
 import type { Trip } from '../../data/types'
 import { Icon } from '../../ui/Icon'
 import { from } from '../../ui/use-leave'
@@ -9,8 +9,6 @@ import { MissingPlace, PlaceBack } from './Places'
 import '../../ui/places.css'
 import '../../ui/trip.css'
 
-export const tripPath = (trip: Pick<Trip, 'id'>, spot?: number) => `/lich/${trip.id}${spot ? `/cho-${spot}` : ''}`
-export const angleCount = (trip: Trip) => trip.spots.reduce((n, s) => n + s.angles.length, 0)
 
 export function TripScreen() {
   const trip = tripById(useParams().tripId ?? '')
