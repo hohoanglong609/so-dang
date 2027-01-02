@@ -47,14 +47,18 @@
   color: var(--accent);
   font-weight: 600;
 }
-.trip-day a .icon {
+.one-place .trip-day a .icon {
   flex: none;
   width: 16px;
   margin: 2px 0 0 auto;
+  padding: 0;
+  background: none;
+  border-radius: 0;
 }
 .trip-time {
   flex: none;
-  width: 84px;
+  min-width: 86px;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: var(--ink);
@@ -102,10 +106,20 @@
 .trip-link + .trip-link {
   border-top: 1px solid var(--line);
 }
-.trip-link .icon {
+/* Mũi tên trong khung: bỏ nền ô vuông mà .one-place section .icon dành cho biểu tượng tiêu đề */
+.one-place .trip-link .icon {
   flex: none;
   width: 16px;
   margin-left: auto;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+/* Thẻ góc đầu tiên không phải "Cho người mới": giữ màu huy hiệu thường */
+.trip .recipe:first-of-type .place-badge {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--line);
 }
 .trip .recipe-summary .trip-number {
   width: 30px;
